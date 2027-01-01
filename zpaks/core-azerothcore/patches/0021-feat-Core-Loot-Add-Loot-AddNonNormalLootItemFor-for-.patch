@@ -1,4 +1,4 @@
-From 78f2ea715b5cd276722703fbbe56bdaa3862924a Mon Sep 17 00:00:00 2001
+From 3f5f306873a708a916a930fcd1adaf56c57c49cb Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 14 Jun 2026 10:39:34 +0000
 Subject: [PATCH] feat(Core/Loot): Add Loot::AddNonNormalLootItemFor for AoE
@@ -19,10 +19,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 34 insertions(+)
 
 diff --git a/src/server/game/Loot/LootMgr.cpp b/src/server/game/Loot/LootMgr.cpp
-index a103aab09..fdf83f8e6 100644
+index 269a6df97..2358c97b1 100644
 --- a/src/server/game/Loot/LootMgr.cpp
 +++ b/src/server/game/Loot/LootMgr.cpp
-@@ -889,6 +889,33 @@ uint32 Loot::GetMaxSlotInLootFor(Player* player) const
+@@ -1030,6 +1030,33 @@ uint32 Loot::GetMaxSlotInLootFor(Player* player) const
      return items.size() + (itr != PlayerQuestItems.end() ?  itr->second->size() : 0);
  }
  
@@ -57,10 +57,10 @@ index a103aab09..fdf83f8e6 100644
  {
      // Gold is always lootable
 diff --git a/src/server/game/Loot/LootMgr.h b/src/server/game/Loot/LootMgr.h
-index 62b2adc60..e8e7800a7 100644
+index 34ae90f80..0412053d3 100644
 --- a/src/server/game/Loot/LootMgr.h
 +++ b/src/server/game/Loot/LootMgr.h
-@@ -386,6 +386,13 @@ struct Loot
+@@ -433,6 +433,13 @@ struct Loot
      [[nodiscard]] bool hasOverThresholdItem() const;
      void FillNotNormalLootFor(Player* player);
  

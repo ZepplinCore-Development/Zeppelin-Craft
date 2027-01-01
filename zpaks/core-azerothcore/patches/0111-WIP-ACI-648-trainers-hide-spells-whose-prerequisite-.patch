@@ -1,0 +1,114 @@
+From e8a0dd2e0377e04d6223cfcc5817952303481bc2 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 08:53:33 +0800
+Subject: [PATCH] WIP: ACI-648 - trainers hide spells whose prerequisite the
+ client cannot show
+
+- A spell missing a spell_required spell that is not in ReqAbility stays off the list, higher ranks too
+- The list is sent again when a purchase brings hidden spells into it (Cat Form)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Entities/Creature/Trainer.cpp | 43 +++++++++++++++++++
+ src/server/game/Entities/Creature/Trainer.h   |  2 +
+ 2 files changed, 45 insertions(+)
+
+diff --git a/src/server/game/Entities/Creature/Trainer.cpp b/src/server/game/Entities/Creature/Trainer.cpp
+index 074cc6dc9..b9a84755f 100644
+--- a/src/server/game/Entities/Creature/Trainer.cpp
++++ b/src/server/game/Entities/Creature/Trainer.cpp
+@@ -22,6 +22,8 @@
+ #include "ScriptMgr.h"
+ #include "SpellInfo.h"
+ #include "SpellMgr.h"
++#include "WorldSession.h"
++#include <algorithm>
+ 
+ namespace Trainer
+ {
+@@ -49,6 +51,9 @@ namespace Trainer
+             if (!player->IsSpellFitByClassAndRace(trainerSpell.SpellId))
+                 continue;
+ 
++            if (IsHiddenFromPlayer(player, &trainerSpell))
++                continue;
++
+             SpellInfo const* trainerSpellInfo = sSpellMgr->AssertSpellInfo(trainerSpell.SpellId);
+ 
+             bool primaryProfessionFirstRank = false;
+@@ -108,6 +113,8 @@ namespace Trainer
+ 
+         player->ModifyMoney(-moneyCost);
+ 
++        std::size_t const hiddenBefore = CountHiddenFromPlayer(player);
++
+         npc->SendPlaySpellVisual(179); // 53 SpellCastDirected
+         npc->SendPlaySpellImpact(player->GetGUID(), 362); // 113 EmoteSalute
+ 
+@@ -122,6 +129,11 @@ namespace Trainer
+         SendTeachSucceeded(npc, player, spellId);
+ 
+         sScriptMgr->OnPlayerAfterTrainSpell(player, npc, spellId);
++
++        // the client only updates the rows it already has, so send the list again when this purchase
++        // (Cat Form) brings hidden spells into it
++        if (hiddenBefore && CountHiddenFromPlayer(player) != hiddenBefore)
++            SendSpells(npc, player, player->GetSession()->GetSessionDbLocaleIndex());
+     }
+ 
+     Spell const* Trainer::GetSpell(uint32 spellId) const
+@@ -252,6 +264,37 @@ namespace Trainer
+         return SpellState::Available;
+     }
+ 
++    // The list packet carries ReqAbility but not spell_required, and the client works out the state of a
++    // row by itself: a spell that only misses a spell_required spell (Demoralizing Roar without Bear Form)
++    // is offered as trainable, then refused. Such a spell, and its higher ranks, stays off the list.
++    bool Trainer::IsHiddenFromPlayer(Player const* player, Spell const* trainerSpell) const
++    {
++        if (GetSpellState(player, trainerSpell) != SpellState::Unavailable)
++            return false;
++
++        for (uint32 rankId = trainerSpell->SpellId; rankId && !player->HasSpell(rankId); rankId = sSpellMgr->GetPrevSpellInChain(rankId))
++        {
++            Spell const* rank = GetSpell(rankId);
++            if (!rank)
++                continue;
++
++            for (auto const& requirePair : sSpellMgr->GetSpellsRequiredForSpellBounds(rankId))
++                if (!player->HasSpell(requirePair.second) &&
++                    std::find(rank->ReqAbility.begin(), rank->ReqAbility.end(), requirePair.second) == rank->ReqAbility.end())
++                    return true;
++        }
++
++        return false;
++    }
++
++    std::size_t Trainer::CountHiddenFromPlayer(Player const* player) const
++    {
++        return std::count_if(_spells.begin(), _spells.end(), [this, player](Spell const& trainerSpell)
++        {
++            return player->IsSpellFitByClassAndRace(trainerSpell.SpellId) && IsHiddenFromPlayer(player, &trainerSpell);
++        });
++    }
++
+     bool Trainer::IsTrainerValidForPlayer(Player const* player) const
+     {
+         if (!GetTrainerRequirement())
+diff --git a/src/server/game/Entities/Creature/Trainer.h b/src/server/game/Entities/Creature/Trainer.h
+index 377274403..d2157d4a4 100644
+--- a/src/server/game/Entities/Creature/Trainer.h
++++ b/src/server/game/Entities/Creature/Trainer.h
+@@ -80,6 +80,8 @@ namespace Trainer
+             private:
+             SpellState GetSpellState(Player const* player, Spell const* trainerSpell) const;
+             SpellState GetDefaultSpellState(Player const* player, Spell const* trainerSpell) const;
++            bool IsHiddenFromPlayer(Player const* player, Spell const* trainerSpell) const;
++            std::size_t CountHiddenFromPlayer(Player const* player) const;
+             void SendTeachFailure(Creature const* npc, Player const* player, uint32 spellId, FailReason reason) const;
+             void SendTeachSucceeded(Creature const* npc, Player const* player, uint32 spellId) const;
+             [[nodiscard]] std::string const& GetGreeting(LocaleConstant locale) const;
+-- 
+2.34.1
+

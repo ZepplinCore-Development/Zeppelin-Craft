@@ -201,9 +201,9 @@ def is_valid_race_class_combo(cursor, race_id, class_id):
     """Check if a race/class combination exists in playercreateinfo."""
     query = """
         SELECT COUNT(*) FROM playercreateinfo
-        WHERE race = %s AND class = %s
+        WHERE raceMask & %s AND classMask & %s
     """
-    cursor.execute(query, (race_id, class_id))
+    cursor.execute(query, (1 << (race_id - 1), 1 << (class_id - 1)))
     result = cursor.fetchone()
     return result[0] > 0
 

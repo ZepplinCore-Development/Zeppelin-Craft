@@ -1,0 +1,54 @@
+From c1d44e75598f87192cff88a5697e4df778677696 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 03:27:50 +0800
+Subject: [PATCH] WIP: ACI-572 - Doom'rel casts Immolate every 25 s, timers
+ reset per pull
+
+The Immolate event was scheduled twice after each cast (25 s and the 1 s
+retry), and each retry cancelled the cast in progress, Shadow Bolt Volley
+included. Do not start a cast while casting. Old timers also survived a
+wipe and ran beside the new ones.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../BlackrockDepths/boss_tomb_of_seven.cpp               | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp b/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp
+index 758b41a99..2600b34e8 100644
+--- a/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp
++++ b/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp
+@@ -119,6 +119,7 @@ struct boss_doomrel : public ScriptedAI
+ 
+     void JustEngagedWith(Unit* /*who*/) override
+     {
++        _events.Reset(); // a wipe leaves the old timers, which would run twice
+         _events.ScheduleEvent(EVENT_SPELL_SHADOWBOLTVOLLEY, 10s);
+         _events.ScheduleEvent(EVENT_SPELL_IMMOLATE, 18s);
+         _events.ScheduleEvent(EVENT_SPELL_CURSEOFWEAKNESS, 5s);
+@@ -144,6 +145,10 @@ struct boss_doomrel : public ScriptedAI
+ 
+         _events.Update(diff);
+ 
++        // a new cast would cancel the one in progress
++        if (me->HasUnitState(UNIT_STATE_CASTING))
++            return;
++
+         switch (_events.ExecuteEvent())
+         {
+             case EVENT_SPELL_SHADOWBOLTVOLLEY:
+@@ -156,8 +161,8 @@ struct boss_doomrel : public ScriptedAI
+                     DoCast(target, SPELL_IMMOLATE);
+                     _events.ScheduleEvent(EVENT_SPELL_IMMOLATE, 25s);
+                 }
+-                // Didn't get a target, try again in 1s
+-                _events.ScheduleEvent(EVENT_SPELL_IMMOLATE, 1s);
++                else // Didn't get a target, try again in 1s
++                    _events.ScheduleEvent(EVENT_SPELL_IMMOLATE, 1s);
+                 break;
+             case EVENT_SPELL_CURSEOFWEAKNESS:
+                 DoCastVictim(SPELL_CURSEOFWEAKNESS);
+-- 
+2.34.1
+

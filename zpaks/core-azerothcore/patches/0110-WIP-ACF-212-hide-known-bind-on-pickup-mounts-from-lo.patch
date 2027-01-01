@@ -1,0 +1,163 @@
+From 3ef5fbd1b9dd89a61d9dbf29516a6abbec7ef44e Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 07:39:50 +0800
+Subject: [PATCH] WIP: ACF-212 - hide known bind-on-pickup mounts from loot
+
+- LootItem::AllowedForPlayer refuses a BoP item teaching a mount the player knows
+- New hook OnPlayerKnowsAccountMount for mounts known on the account
+- A master looter who knows the mount still sees it, to hand it out
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Loot/LootMgr.cpp              | 43 ++++++++++++++++++-
+ src/server/game/Loot/LootMgr.h                |  3 +-
+ .../Scripting/ScriptDefines/PlayerScript.cpp  |  5 +++
+ .../Scripting/ScriptDefines/PlayerScript.h    | 12 ++++++
+ src/server/game/Scripting/ScriptMgr.h         |  1 +
+ 5 files changed, 61 insertions(+), 3 deletions(-)
+
+diff --git a/src/server/game/Loot/LootMgr.cpp b/src/server/game/Loot/LootMgr.cpp
+index 80d34b68e..6c6fb32a1 100644
+--- a/src/server/game/Loot/LootMgr.cpp
++++ b/src/server/game/Loot/LootMgr.cpp
+@@ -440,8 +440,42 @@ LootItem::LootItem(LootStoreItem const& li)
+     groupid = li.groupid;
+ }
+ 
++// CUSTOM (ACF-212): does the item teach a mount the player already has, on this character or on the account?
++// The taught spell is either named by the item (trigger 6, next to the generic learn spell) or by a learn effect of its use spell.
++// Item subclass is no guide: Riding Turtle 23720 is not in the mount subclass.
++static bool TeachesKnownMount(ItemTemplate const* proto, Player const* player)
++{
++    auto isKnownMount = [player](uint32 spellId)
++    {
++        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
++        return spellInfo && spellInfo->HasAura(SPELL_AURA_MOUNTED) &&
++            (player->HasSpell(spellId) || sScriptMgr->OnPlayerKnowsAccountMount(player, spellId));
++    };
++
++    for (_Spell const& itemSpell : proto->Spells)
++    {
++        if (itemSpell.SpellId <= 0)
++            continue;
++
++        if (itemSpell.SpellTrigger == ITEM_SPELLTRIGGER_LEARN_SPELL_ID)
++        {
++            if (isKnownMount(itemSpell.SpellId))
++                return true;
++        }
++        else if (itemSpell.SpellTrigger == ITEM_SPELLTRIGGER_ON_USE)
++        {
++            if (SpellInfo const* useSpell = sSpellMgr->GetSpellInfo(itemSpell.SpellId))
++                for (SpellEffectInfo const& effect : useSpell->GetEffects())
++                    if (effect.Effect == SPELL_EFFECT_LEARN_SPELL && effect.TriggerSpell && isKnownMount(effect.TriggerSpell))
++                        return true;
++        }
++    }
++
++    return false;
++}
++
+ // Basic checks for player/item compatibility - if false no chance to see the item in the loot
+-bool LootItem::AllowedForPlayer(Player const* player, ObjectGuid source) const
++bool LootItem::AllowedForPlayer(Player const* player, ObjectGuid source, bool ignoreKnownMount /*= false*/) const
+ {
+     ItemTemplate const* pProto = sObjectMgr->GetItemTemplate(itemid);
+     if (!pProto)
+@@ -467,6 +501,10 @@ bool LootItem::AllowedForPlayer(Player const* player, ObjectGuid source) const
+     if (pProto->Class == ITEM_CLASS_RECIPE && pProto->Bonding == BIND_WHEN_PICKED_UP && pProto->Spells[1].SpellId != 0 && player->HasSpell(pProto->Spells[1].SpellId))
+         return false;
+ 
++    // CUSTOM (ACF-212): bind on pickup mounts the player already has
++    if (!ignoreKnownMount && pProto->Bonding == BIND_WHEN_PICKED_UP && TeachesKnownMount(pProto, player))
++        return false;
++
+     // check quest requirements
+     if (!pProto->HasFlagCu(ITEM_FLAGS_CU_IGNORE_QUEST_STATUS))
+     {
+@@ -1268,7 +1306,8 @@ ByteBuffer& operator<<(ByteBuffer& b, LootView const& lv)
+                 // blocked rolled items and quest items, and !ffa items
+                 for (uint8 i = 0; i < l.items.size(); ++i)
+                 {
+-                    if (!l.items[i].is_looted && !l.items[i].freeforall && (l.items[i].conditions.empty() || isMasterLooter) && l.items[i].AllowedForPlayer(lv.viewer, l.sourceWorldObjectGUID))
++                    if (!l.items[i].is_looted && !l.items[i].freeforall && (l.items[i].conditions.empty() || isMasterLooter) &&
++                        l.items[i].AllowedForPlayer(lv.viewer, l.sourceWorldObjectGUID, isMasterLooter && lv.permission == MASTER_PERMISSION && l.items[i].is_blocked))
+                     {
+                         uint8 slot_type = 0;
+ 
+diff --git a/src/server/game/Loot/LootMgr.h b/src/server/game/Loot/LootMgr.h
+index a1b91fecb..2627b2644 100644
+--- a/src/server/game/Loot/LootMgr.h
++++ b/src/server/game/Loot/LootMgr.h
+@@ -177,7 +177,8 @@ struct LootItem
+     LootItem() = default;
+ 
+     // Basic checks for player/item compatibility - if false no chance to see the item in the loot
+-    bool AllowedForPlayer(Player const* player, ObjectGuid source) const;
++    // ignoreKnownMount: a master looter still sees a mount they know, to hand it to someone else (ACF-212)
++    bool AllowedForPlayer(Player const* player, ObjectGuid source, bool ignoreKnownMount = false) const;
+     void AddAllowedLooter(Player const* player);
+     [[nodiscard]] AllowedLooterSet const& GetAllowedLooters() const { return allowedGUIDs; }
+ };
+diff --git a/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp b/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp
+index a904b788c..2842efaba 100644
+--- a/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp
++++ b/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp
+@@ -552,6 +552,11 @@ bool ScriptMgr::OnPlayerCanSendErrorAlreadyLooted(Player* player)
+     CALL_ENABLED_BOOLEAN_HOOKS(PlayerScript, PLAYERHOOK_CAN_SEND_ERROR_ALREADY_LOOTED, !script->OnPlayerCanSendErrorAlreadyLooted(player));
+ }
+ 
++bool ScriptMgr::OnPlayerKnowsAccountMount(Player const* player, uint32 spellId)
++{
++    CALL_ENABLED_BOOLEAN_HOOKS_WITH_DEFAULT_FALSE(PlayerScript, PLAYERHOOK_ON_KNOWS_ACCOUNT_MOUNT, script->OnPlayerKnowsAccountMount(player, spellId));
++}
++
+ void ScriptMgr::OnPlayerAfterCreatureLoot(Player* player)
+ {
+     CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_AFTER_CREATURE_LOOT, script->OnPlayerAfterCreatureLoot(player));
+diff --git a/src/server/game/Scripting/ScriptDefines/PlayerScript.h b/src/server/game/Scripting/ScriptDefines/PlayerScript.h
+index 689aa0c0a..8f23c3d35 100644
+--- a/src/server/game/Scripting/ScriptDefines/PlayerScript.h
++++ b/src/server/game/Scripting/ScriptDefines/PlayerScript.h
+@@ -237,6 +237,7 @@ enum PlayerHook
+     PLAYERHOOK_ON_GET_TRAINER_SPELL_STATE,
+     PLAYERHOOK_ON_AFTER_TRAIN_SPELL,
+     PLAYERHOOK_ON_GET_QUEST_MIN_LEVEL,
++    PLAYERHOOK_ON_KNOWS_ACCOUNT_MOUNT,
+     PLAYERHOOK_END
+ };
+ 
+@@ -814,6 +815,17 @@ public:
+      */
+     virtual bool OnPlayerCanSendErrorAlreadyLooted(Player* /*player*/) { return true; }
+ 
++    /**
++     * @brief CUSTOM (ACF-212): asks whether the player's account already owns a mount this character may not have learned.
++     *        Runs on map threads, for the looter and for the members of their group.
++     *
++     * @param player Contains information about the Player
++     * @param spellId The mount spell
++     *
++     * @return true If the account knows the mount: bind on pickup items that teach it are hidden from the player's loot
++     */
++    [[nodiscard]] virtual bool OnPlayerKnowsAccountMount(Player const* /*player*/, uint32 /*spellId*/) { return false; }
++
+     /**
+      * @brief It is used when an item is taken from a creature.
+      *
+diff --git a/src/server/game/Scripting/ScriptMgr.h b/src/server/game/Scripting/ScriptMgr.h
+index 22970c2d8..170e0d1b1 100644
+--- a/src/server/game/Scripting/ScriptMgr.h
++++ b/src/server/game/Scripting/ScriptMgr.h
+@@ -467,6 +467,7 @@ public: /* PlayerScript */
+     void OnPlayerQuestAbandon(Player* player, uint32 questId);
+     void OnPlayerQuestAccept(Player* player, Quest const* quest);
+     bool OnPlayerCanSendErrorAlreadyLooted(Player* player);
++    bool OnPlayerKnowsAccountMount(Player const* player, uint32 spellId);
+     void OnPlayerAfterCreatureLoot(Player* player);
+     void OnPlayerAfterCreatureLootMoney(Player* player);
+     bool OnPlayerCanFlyInZone(Player* player, uint32 mapId, uint32 zoneId, SpellInfo const* bySpell);
+-- 
+2.34.1
+

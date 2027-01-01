@@ -1,0 +1,669 @@
+From a8e1ec369d55d88f634c54698bff77efd56c112a Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 22:32:49 +0800
+Subject: [PATCH] WIP: ACF-233 - tool bag: inventory slots 150-165 for class 5,
+ subclass 1
+
+- 33 player fields after the quest log extension (padding + 16 item GUIDs), PRIVATE
+- a tool put in the bags goes to a free tool slot, then to the normal bags; searches, counts and tool checks cover the slots
+- the client announces the fields in CMSG_PLAYER_LOGIN ("ZEPT" + capability bits); without that the player keeps the old
+  layout and tools saved in the tool bag load into the normal bags (no room: by mail)
+- other players always get the fields without the tool slots
+- .reset items bags clears the tool slots
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Entities/Item/ItemTemplate.h  |   2 +
+ .../Object/Updates/UpdateFieldFlags.cpp       |  33 ++++
+ .../Entities/Object/Updates/UpdateFields.h    |   7 +-
+ src/server/game/Entities/Player/Player.cpp    |  11 +-
+ src/server/game/Entities/Player/Player.h      |  17 +-
+ .../game/Entities/Player/PlayerStorage.cpp    | 162 ++++++++++++++++--
+ src/server/game/Entities/Unit/Unit.cpp        |   9 +-
+ src/server/game/Handlers/CharacterHandler.cpp |  14 ++
+ src/server/game/Server/WorldSession.h         |   3 +
+ src/server/scripts/Commands/cs_reset.cpp      |  10 ++
+ 10 files changed, 243 insertions(+), 25 deletions(-)
+
+diff --git a/src/server/game/Entities/Item/ItemTemplate.h b/src/server/game/Entities/Item/ItemTemplate.h
+index b5e915ffd..b2b54718a 100644
+--- a/src/server/game/Entities/Item/ItemTemplate.h
++++ b/src/server/game/Entities/Item/ItemTemplate.h
+@@ -405,6 +405,7 @@ enum ItemSubclassArmor
+ enum ItemSubclassReagent
+ {
+     ITEM_SUBCLASS_REAGENT                       = 0,
++    ITEM_SUBCLASS_ZEP_TOOL                      = 1, // CUSTOM (ACF-233): profession tools
+     ITEM_SUBCLASS_TOOL                          = 1
+ };
+ 
+@@ -723,6 +724,7 @@ struct ItemTemplate
+         return false;
+     }
+ 
++    [[nodiscard]] bool IsZepTool() const { return Class == ITEM_CLASS_REAGENT && SubClass == ITEM_SUBCLASS_ZEP_TOOL; } // CUSTOM (ACF-233): goes in the tool bag
+     [[nodiscard]] bool IsCurrencyToken() const { return BagFamily & BAG_FAMILY_MASK_CURRENCY_TOKENS; }
+     [[nodiscard]] bool IsTemporary() const { return Duration > 0; }
+ 
+diff --git a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
+index 394b78ffa..d4af9808c 100644
+--- a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
++++ b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
+@@ -1862,6 +1862,39 @@ uint32 UnitUpdateFieldFlags[PLAYER_END] =
+     UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_QUEST_LOG_100_3
+     UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_QUEST_LOG_100_3+1
+     UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_QUEST_LOG_100_4
++    UF_FLAG_NONE,                                           // PLAYER_ZEP_TOOL_PAD (ACF-233)
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+1
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+2
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+3
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+4
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+5
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+6
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+7
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+8
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+9
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+10
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+11
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+12
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+13
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+14
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+15
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+16
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+17
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+18
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+19
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+20
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+21
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+22
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+23
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+24
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+25
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+26
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+27
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+28
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+29
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+30
++    UF_FLAG_PRIVATE,                                        // PLAYER_ZEP_TOOL_SLOT_1+31
+ };
+ 
+ uint32 GameObjectUpdateFieldFlags[GAMEOBJECT_END] =
+diff --git a/src/server/game/Entities/Object/Updates/UpdateFields.h b/src/server/game/Entities/Object/Updates/UpdateFields.h
+index aa2c8c471..93be90cb2 100644
+--- a/src/server/game/Entities/Object/Updates/UpdateFields.h
++++ b/src/server/game/Entities/Object/Updates/UpdateFields.h
+@@ -392,7 +392,12 @@ enum EUnitFields
+     // CUSTOM (F-171): quest log slots 26-100 (75 x 5) appended after the stock block so no stock index moves.
+     // Only the Zeppelin x64 client reads this layout; the stock 3.3.5a exe is not supported.
+     PLAYER_ZEP_QUEST_LOG_26_1                 = UNIT_END + 0x049A, // Size: 375, Type: INT, Flags: PRIVATE
+-    PLAYER_END                                = UNIT_END + 0x049A + 0x0177,
++    // CUSTOM (ACF-233): inventory slots 150-165, the tool bag. The padding field keeps the GUIDs 8-byte aligned in the client.
++    // Only sent to the owner, and only when its client announced the layout at login (WorldSession::HasZepToolBag);
++    // for every other client the player ends at PLAYER_ZEP_TOOL_PAD.
++    PLAYER_ZEP_TOOL_PAD                       = UNIT_END + 0x0611, // Size: 1, Type: INT, Flags: NONE
++    PLAYER_ZEP_TOOL_SLOT_1                    = UNIT_END + 0x0612, // Size: 32, Type: LONG, Flags: PRIVATE
++    PLAYER_END                                = UNIT_END + 0x0632,
+ };
+ 
+ enum EGameObjectFields
+diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
+index 455f22746..11d508d81 100644
+--- a/src/server/game/Entities/Player/Player.cpp
++++ b/src/server/game/Entities/Player/Player.cpp
+@@ -174,7 +174,8 @@ Player::Player(WorldSession* session): Unit(), m_mover(this), _cinematicMgr(*thi
+ 
+     m_phaseMgr = std::make_unique<PhaseMgr>(this); // F-194 Cata zone phasing progression
+ 
+-    m_valuesCount = PLAYER_END;
++    // CUSTOM (ACF-233): a client without the tool bag gets the player fields without the tool slots
++    m_valuesCount = session->HasZepToolBag() ? PLAYER_END : PLAYER_ZEP_TOOL_PAD;
+ 
+     m_session = session;
+ 
+@@ -3944,7 +3945,7 @@ void Player::BuildCreateUpdateBlockForPlayer(UpdateData* data, Player* target)
+ 
+             m_items[i]->BuildCreateUpdateBlockForPlayer(data, target);
+         }
+-        for (uint8 i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++        for (uint8 i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+         {
+             if (!m_items[i])
+                 continue;
+@@ -3977,7 +3978,7 @@ void Player::DestroyForPlayer(Player* target, bool onDeath) const
+ 
+             m_items[i]->DestroyForPlayer(target);
+         }
+-        for (uint8 i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++        for (uint8 i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+         {
+             if (!m_items[i])
+                 continue;
+@@ -7346,6 +7347,10 @@ void Player::CastAllObtainSpells()
+         if (Item* item = GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+             ApplyItemObtainSpells(item, true);
+ 
++    for (uint8 slot = ZEP_TOOL_SLOT_START; slot < ZEP_TOOL_SLOT_END; ++slot) // CUSTOM (ACF-233): the tool bag
++        if (Item* item = GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
++            ApplyItemObtainSpells(item, true);
++
+     for (uint8 i = INVENTORY_SLOT_BAG_START; i < INVENTORY_SLOT_BAG_END; ++i)
+     {
+         Bag* bag = GetBagByPos(i);
+diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
+index efefee87a..50d25960a 100644
+--- a/src/server/game/Entities/Player/Player.h
++++ b/src/server/game/Entities/Player/Player.h
+@@ -640,7 +640,7 @@ enum PlayerSlots
+     // first slot for item stored (in any way in player m_items data)
+     PLAYER_SLOT_START           = 0,
+     // last+1 slot for item stored (in any way in player m_items data)
+-    PLAYER_SLOT_END             = 150,
++    PLAYER_SLOT_END             = 166,                      // CUSTOM (ACF-233): was 150, + 16 tool slots
+     PLAYER_SLOTS_COUNT          = (PLAYER_SLOT_END - PLAYER_SLOT_START)
+ };
+ 
+@@ -714,6 +714,15 @@ enum CurrencyTokenSlots                                     // 32 slots
+     CURRENCYTOKEN_SLOT_END      = 150
+ };
+ 
++// CUSTOM (ACF-233): the tool bag. Holds items of class 5, subclass 1 (ItemTemplate::IsZepTool). Directly behind the currency
++// slots, so inventory searches run from KEYRING_SLOT_START to ZEP_TOOL_SLOT_END; the update fields are not adjacent, use
++// Player::InvSlotField(slot).
++enum ZepToolSlots                                           // 16 slots
++{
++    ZEP_TOOL_SLOT_START         = 150,
++    ZEP_TOOL_SLOT_END           = 166
++};
++
+ enum EquipmentSetUpdateState
+ {
+     EQUIPMENT_SET_UNCHANGED = 0,
+@@ -1379,6 +1388,12 @@ public:
+     Item* GetItemFromBuyBackSlot(uint32 slot);
+     void RemoveItemFromBuyBackSlot(uint32 slot, bool del);
+     [[nodiscard]] uint32 GetMaxKeyringSize() const { return KEYRING_SLOT_END - KEYRING_SLOT_START; }
++    // CUSTOM (ACF-233): true when this player's client has the tool slots (fixed when the Player object is made)
++    [[nodiscard]] bool HasZepToolBag() const { return m_valuesCount == PLAYER_END; }
++    [[nodiscard]] static uint16 InvSlotField(uint8 slot)
++    {
++        return slot < ZEP_TOOL_SLOT_START ? PLAYER_FIELD_INV_SLOT_HEAD + slot * 2 : PLAYER_ZEP_TOOL_SLOT_1 + (slot - ZEP_TOOL_SLOT_START) * 2;
++    }
+     void SendEquipError(InventoryResult msg, Item* pItem, Item* pItem2 = nullptr, uint32 itemid = 0);
+     void SendBuyError(BuyResult msg, Creature* creature, uint32 item, uint32 param);
+     void SendSellError(SellResult msg, Creature* creature, ObjectGuid guid, uint32 param);
+diff --git a/src/server/game/Entities/Player/PlayerStorage.cpp b/src/server/game/Entities/Player/PlayerStorage.cpp
+index 99cd55582..644b9a1e1 100644
+--- a/src/server/game/Entities/Player/PlayerStorage.cpp
++++ b/src/server/game/Entities/Player/PlayerStorage.cpp
+@@ -305,7 +305,7 @@ InventoryResult Player::CanUnequipItems(uint32 item, uint32 count) const
+                     return EQUIP_ERR_OK;
+             }
+ 
+-    for (uint8 i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++    for (uint8 i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+         if (Item* pItem = GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+             if (pItem->GetEntry() == item)
+             {
+@@ -337,7 +337,7 @@ uint32 Player::GetItemCount(uint32 item, bool inBankAlso, Item* skipItem) const
+             if (pItem != skipItem &&  pItem->GetEntry() == item)
+                 count += pItem->GetCount();
+ 
+-    for (uint8 i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++    for (uint8 i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+         if (Item* pItem = GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+             if (pItem != skipItem && pItem->GetEntry() == item)
+                 count += pItem->GetCount();
+@@ -384,7 +384,7 @@ uint32 Player::GetItemCountWithLimitCategory(uint32 limitCategory, Item* skipIte
+                     if (pProto->ItemLimitCategory == limitCategory)
+                         count += pItem->GetCount();
+ 
+-    for (int i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++    for (int i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+         if (Item* pItem = GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+             if (pItem != skipItem)
+                 if (ItemTemplate const* pProto = pItem->GetTemplate())
+@@ -416,7 +416,7 @@ Item* Player::GetItemByGuid(ObjectGuid guid) const
+             if (pItem->GetGUID() == guid)
+                 return pItem;
+ 
+-    for (uint8 i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++    for (uint8 i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+         if (Item* pItem = GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+             if (pItem->GetGUID() == guid)
+                 return pItem;
+@@ -452,7 +452,7 @@ Item* Player::GetItemByPos(uint16 pos) const
+ 
+ Item* Player::GetItemByPos(uint8 bag, uint8 slot) const
+ {
+-    if (bag == INVENTORY_SLOT_BAG_0 && (slot < BANK_SLOT_BAG_END || (slot >= KEYRING_SLOT_START && slot < CURRENCYTOKEN_SLOT_END)))
++    if (bag == INVENTORY_SLOT_BAG_0 && (slot < BANK_SLOT_BAG_END || (slot >= KEYRING_SLOT_START && slot < ZEP_TOOL_SLOT_END)))
+         return m_items[slot];
+     else if (Bag* pBag = GetBagByPos(bag))
+         return pBag->GetItemByPos(slot);
+@@ -567,7 +567,7 @@ bool Player::IsInventoryPos(uint8 bag, uint8 slot)
+         return true;
+     if (bag >= INVENTORY_SLOT_BAG_START && bag < INVENTORY_SLOT_BAG_END)
+         return true;
+-    if (bag == INVENTORY_SLOT_BAG_0 && (slot >= KEYRING_SLOT_START && slot < CURRENCYTOKEN_SLOT_END))
++    if (bag == INVENTORY_SLOT_BAG_0 && (slot >= KEYRING_SLOT_START && slot < ZEP_TOOL_SLOT_END))
+         return true;
+     return false;
+ }
+@@ -631,6 +631,10 @@ bool Player::IsValidPos(uint8 bag, uint8 slot, bool explicit_pos)
+         if (slot >= KEYRING_SLOT_START && slot < KEYRING_SLOT_END)
+             return true;
+ 
++        // tool bag slots (ACF-233)
++        if (slot >= ZEP_TOOL_SLOT_START && slot < ZEP_TOOL_SLOT_END)
++            return true;
++
+         // bank main slots
+         if (slot >= BANK_SLOT_ITEM_START && slot < BANK_SLOT_ITEM_END)
+             return true;
+@@ -670,7 +674,7 @@ bool Player::HasItemCount(uint32 item, uint32 count, bool inBankAlso) const
+                 return true;
+         }
+     }
+-    for (uint8 i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++    for (uint8 i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+     {
+         Item* pItem = GetItemByPos(INVENTORY_SLOT_BAG_0, i);
+         if (pItem && pItem->GetEntry() == item && !pItem->IsInTrade())
+@@ -867,7 +871,7 @@ bool Player::HasItemTotemCategory(uint32 TotemCategory) const
+         if (pItem && IsTotemCategoryCompatiableWith(pItem->GetTemplate(), TotemCategory))
+             return true;
+     }
+-    for (uint8 i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++    for (uint8 i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+     {
+         pItem = GetItemByPos(INVENTORY_SLOT_BAG_0, i);
+         if (pItem && IsTotemCategoryCompatiableWith(pItem->GetTemplate(), TotemCategory))
+@@ -939,6 +943,10 @@ InventoryResult Player::CanStoreItem_InSpecificSlot(uint8 bag, uint8 slot, ItemP
+             if (slot >= CURRENCYTOKEN_SLOT_START && slot < CURRENCYTOKEN_SLOT_END && !(pProto->IsCurrencyToken()))
+                 return EQUIP_ERR_ITEM_DOESNT_GO_INTO_BAG;
+ 
++            // tool bag case (ACF-233)
++            if (slot >= ZEP_TOOL_SLOT_START && slot < ZEP_TOOL_SLOT_END && (!HasZepToolBag() || !pProto->IsZepTool()))
++                return EQUIP_ERR_ITEM_DOESNT_GO_INTO_BAG;
++
+             // prevent cheating
+             if ((slot >= BUYBACK_SLOT_START && slot < BUYBACK_SLOT_END) || slot >= PLAYER_SLOT_END)
+                 return EQUIP_ERR_ITEM_DOESNT_GO_INTO_BAG;
+@@ -1189,7 +1197,7 @@ InventoryResult Player::CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& des
+         {
+             if (bag == INVENTORY_SLOT_BAG_0)               // inventory
+             {
+-                res = CanStoreItem_InInventorySlots(KEYRING_SLOT_START, CURRENCYTOKEN_SLOT_END, dest, pProto, count, true, pItem, bag, slot);
++                res = CanStoreItem_InInventorySlots(KEYRING_SLOT_START, ZEP_TOOL_SLOT_END, dest, pProto, count, true, pItem, bag, slot);
+                 if (res != EQUIP_ERR_OK)
+                 {
+                     if (no_space_count)
+@@ -1254,6 +1262,28 @@ InventoryResult Player::CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& des
+         // search free slot in bag for place to
+         if (bag == INVENTORY_SLOT_BAG_0)                     // inventory
+         {
++            // search free slot - tool bag case (ACF-233)
++            if (HasZepToolBag() && pProto->IsZepTool())
++            {
++                res = CanStoreItem_InInventorySlots(ZEP_TOOL_SLOT_START, ZEP_TOOL_SLOT_END, dest, pProto, count, false, pItem, bag, slot);
++                if (res != EQUIP_ERR_OK)
++                {
++                    if (no_space_count)
++                        *no_space_count = count + no_similar_count;
++                    return res;
++                }
++
++                if (count == 0)
++                {
++                    if (no_similar_count == 0)
++                        return EQUIP_ERR_OK;
++
++                    if (no_space_count)
++                        *no_space_count = count + no_similar_count;
++                    return EQUIP_ERR_CANT_CARRY_MORE_OF_THIS;
++                }
++            }
++
+             // search free slot - keyring case
+             if (pProto->BagFamily & BAG_FAMILY_MASK_KEYS)
+             {
+@@ -1363,7 +1393,7 @@ InventoryResult Player::CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& des
+     // search stack for merge to
+     if (pProto->Stackable != 1)
+     {
+-        res = CanStoreItem_InInventorySlots(KEYRING_SLOT_START, CURRENCYTOKEN_SLOT_END, dest, pProto, count, true, pItem, bag, slot);
++        res = CanStoreItem_InInventorySlots(KEYRING_SLOT_START, ZEP_TOOL_SLOT_END, dest, pProto, count, true, pItem, bag, slot);
+         if (res != EQUIP_ERR_OK)
+         {
+             if (no_space_count)
+@@ -1437,6 +1467,28 @@ InventoryResult Player::CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& des
+         }
+     }
+ 
++    // search free slot - tool bag case (ACF-233); full: the normal bags below
++    if (HasZepToolBag() && pProto->IsZepTool())
++    {
++        res = CanStoreItem_InInventorySlots(ZEP_TOOL_SLOT_START, ZEP_TOOL_SLOT_END, dest, pProto, count, false, pItem, bag, slot);
++        if (res != EQUIP_ERR_OK)
++        {
++            if (no_space_count)
++                *no_space_count = count + no_similar_count;
++            return res;
++        }
++
++        if (count == 0)
++        {
++            if (no_similar_count == 0)
++                return EQUIP_ERR_OK;
++
++            if (no_space_count)
++                *no_space_count = count + no_similar_count;
++            return EQUIP_ERR_CANT_CARRY_MORE_OF_THIS;
++        }
++    }
++
+     // search free slot - special bag case
+     if (pProto->BagFamily)
+     {
+@@ -1557,12 +1609,14 @@ InventoryResult Player::CanStoreItems(Item** items, int count, uint32* itemLimit
+     uint32 bagCounts[INVENTORY_SLOT_BAG_END - INVENTORY_SLOT_BAG_START][MAX_BAG_SIZE] = {};
+     uint32 keyringCounts[KEYRING_SLOT_END - KEYRING_SLOT_START] = {};
+     uint32 currencyCounts[CURRENCYTOKEN_SLOT_END - CURRENCYTOKEN_SLOT_START] = {};
++    uint32 toolCounts[ZEP_TOOL_SLOT_END - ZEP_TOOL_SLOT_START] = {}; // ACF-233
+ 
+     // Item pointers
+     Item* inventoryPointers[INVENTORY_SLOT_ITEM_END - INVENTORY_SLOT_ITEM_START] = {};
+     Item* bagPointers[INVENTORY_SLOT_BAG_END - INVENTORY_SLOT_BAG_START][MAX_BAG_SIZE] = {};
+     Item* keyringPointers[KEYRING_SLOT_END - KEYRING_SLOT_START] = {};
+     Item* currencyPointers[CURRENCYTOKEN_SLOT_END - CURRENCYTOKEN_SLOT_START] = {};
++    Item* toolPointers[ZEP_TOOL_SLOT_END - ZEP_TOOL_SLOT_START] = {};
+ 
+     // filling inventory
+     for (uint8 i = INVENTORY_SLOT_ITEM_START; i < INVENTORY_SLOT_ITEM_END; i++)
+@@ -1598,6 +1652,17 @@ InventoryResult Player::CanStoreItems(Item** items, int count, uint32* itemLimit
+         }
+     }
+ 
++    for (uint8 i = ZEP_TOOL_SLOT_START; i < ZEP_TOOL_SLOT_END; i++)
++    {
++        // build items in the tool bag (ACF-233)
++        item2 = GetItemByPos(INVENTORY_SLOT_BAG_0, i);
++        if (item2 && !item2->IsInTrade())
++        {
++            toolCounts[i - ZEP_TOOL_SLOT_START] = item2->GetCount();
++            toolPointers[i - ZEP_TOOL_SLOT_START] = item2;
++        }
++    }
++
+     for (uint8 i = INVENTORY_SLOT_BAG_START; i < INVENTORY_SLOT_BAG_END; i++)
+         if (Bag* pBag = GetBagByPos(i))
+             for (uint32 j = 0; j < pBag->GetBagSize(); j++)
+@@ -1685,6 +1750,23 @@ InventoryResult Player::CanStoreItems(Item** items, int count, uint32* itemLimit
+                 }
+             }
+ 
++            if (b_found)
++                continue;
++
++            for (int t = 0; t < ZEP_TOOL_SLOT_END - ZEP_TOOL_SLOT_START; ++t) // ACF-233
++            {
++                item2 = toolPointers[t];
++                if (item2 && item2->CanBeMergedPartlyWith(pProto) == EQUIP_ERR_OK && toolCounts[t] < pProto->GetMaxStackSize())
++                {
++                    toolCounts[t] += remaining_count;
++                    remaining_count = toolCounts[t] < pProto->GetMaxStackSize() ? 0 : toolCounts[t] - pProto->GetMaxStackSize();
++
++                    b_found = remaining_count == 0;
++                    if (b_found)
++                        break;
++                }
++            }
++
+             if (b_found)
+                 continue;
+ 
+@@ -1738,6 +1820,26 @@ InventoryResult Player::CanStoreItems(Item** items, int count, uint32* itemLimit
+                 continue;
+         }
+ 
++        // tool bag case (ACF-233)
++        if (HasZepToolBag() && pProto->IsZepTool())
++        {
++            bool b_found = false;
++            for (int t = 0; t < ZEP_TOOL_SLOT_END - ZEP_TOOL_SLOT_START; ++t)
++            {
++                if (toolCounts[t] == 0)
++                {
++                    toolCounts[t] = remaining_count;
++                    toolPointers[t] = item;
++
++                    b_found = true;
++                    break;
++                }
++            }
++
++            if (b_found)
++                continue;
++        }
++
+         // special bag case
+         if (pProto->BagFamily)
+         {
+@@ -2745,7 +2847,7 @@ Item* Player::_StoreItem(uint16 pos, Item* pItem, uint32 count, bool clone, bool
+         if (!pBag)
+         {
+             m_items[slot] = pItem;
+-            SetGuidValue(PLAYER_FIELD_INV_SLOT_HEAD + (slot * 2), pItem->GetGUID());
++            SetGuidValue(InvSlotField(slot), pItem->GetGUID());
+             pItem->SetGuidValue(ITEM_FIELD_CONTAINED, GetGUID());
+             pItem->SetGuidValue(ITEM_FIELD_OWNER, GetGUID());
+ 
+@@ -2995,7 +3097,7 @@ void Player::VisualizeItem(uint8 slot, Item* pItem)
+     LOG_DEBUG("entities.player.items", "STORAGE: EquipItem slot = {}, item = {}", slot, pItem->GetEntry());
+ 
+     m_items[slot] = pItem;
+-    SetGuidValue(PLAYER_FIELD_INV_SLOT_HEAD + (slot * 2), pItem->GetGUID());
++    SetGuidValue(InvSlotField(slot), pItem->GetGUID());
+     pItem->SetGuidValue(ITEM_FIELD_CONTAINED, GetGUID());
+     pItem->SetGuidValue(ITEM_FIELD_OWNER, GetGUID());
+     pItem->SetSlot(slot);
+@@ -3064,7 +3166,7 @@ void Player::RemoveItem(uint8 bag, uint8 slot, bool update)
+                 }
+             }
+ 
+-            SetGuidValue(PLAYER_FIELD_INV_SLOT_HEAD + (slot * 2), ObjectGuid::Empty);
++            SetGuidValue(InvSlotField(slot), ObjectGuid::Empty);
+ 
+             if (slot < EQUIPMENT_SLOT_END)
+                 SetVisibleItemSlot(slot, nullptr);
+@@ -3164,7 +3266,7 @@ void Player::DestroyItem(uint8 bag, uint8 slot, bool update)
+ 
+         if (bag == INVENTORY_SLOT_BAG_0)
+         {
+-            SetGuidValue(PLAYER_FIELD_INV_SLOT_HEAD + (slot * 2), ObjectGuid::Empty);
++            SetGuidValue(InvSlotField(slot), ObjectGuid::Empty);
+ 
+             // equipment and equipped bags can have applied bonuses
+             if (slot < INVENTORY_SLOT_BAG_END)
+@@ -3252,7 +3354,7 @@ void Player::DestroyItemCount(uint32 itemEntry, uint32 count, bool update, bool
+         }
+     }
+ 
+-    for (uint8 i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++    for (uint8 i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+     {
+         if (Item* item = GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+         {
+@@ -3419,7 +3521,7 @@ void Player::DestroyZoneLimitedItem(bool update, uint32 new_zone)
+             if (pItem->IsLimitedToAnotherMapOrZone(GetMapId(), new_zone))
+                 DestroyItem(INVENTORY_SLOT_BAG_0, i, update);
+ 
+-    for (uint8 i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++    for (uint8 i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+         if (Item* pItem = GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+             if (pItem->IsLimitedToAnotherMapOrZone(GetMapId(), new_zone))
+                 DestroyItem(INVENTORY_SLOT_BAG_0, i, update);
+@@ -3474,7 +3576,7 @@ Item* Player::GetItemByEntry(uint32 entry) const
+             if (pItem->GetEntry() == entry)
+                 return pItem;
+ 
+-    for (uint8 i = KEYRING_SLOT_START; i < CURRENCYTOKEN_SLOT_END; ++i)
++    for (uint8 i = KEYRING_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
+         if (Item* pItem = GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+             if (pItem->GetEntry() == entry)
+                 return pItem;
+@@ -5178,7 +5280,7 @@ bool Player::LoadFromDB(ObjectGuid playerGuid, CharacterDatabaseQueryHolder cons
+     // cleanup inventory related item value fields (its will be filled correctly in _LoadInventory)
+     for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+     {
+-        SetGuidValue(PLAYER_FIELD_INV_SLOT_HEAD + (slot * 2), ObjectGuid::Empty);
++        SetGuidValue(InvSlotField(slot), ObjectGuid::Empty);
+         SetVisibleItemSlot(slot, nullptr);
+ 
+         delete m_items[slot];
+@@ -6002,6 +6104,7 @@ void Player::_LoadInventory(PreparedQueryResult result, uint32 timeDiff)
+         std::map<ObjectGuid::LowType, Bag*> bagMap;                 // fast guid lookup for bags
+         std::map<ObjectGuid::LowType, Item*> invalidBagMap;         // fast guid lookup for bags
+         std::list<Item*> problematicItems;
++        std::list<Item*> homelessTools;                             // ACF-233: see below
+         CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+ 
+         // Prevent items from being added to the queue while loading
+@@ -6024,6 +6127,16 @@ void Player::_LoadInventory(PreparedQueryResult result, uint32 timeDiff)
+                     if (IsInventoryPos(INVENTORY_SLOT_BAG_0, slot))
+                     {
+                         ItemPosCountVec dest;
++                        // ACF-233: a tool saved in the tool bag, but this client has none: any free bag slot. The bags are
++                        // not all loaded yet (order by bag, slot), so these wait until the loop is done.
++                        if (slot >= ZEP_TOOL_SLOT_START && slot < ZEP_TOOL_SLOT_END && !HasZepToolBag())
++                        {
++                            item->SetSlot(NULL_SLOT);
++                            item->SetState(ITEM_UNCHANGED, this);
++                            homelessTools.push_back(item);
++                            continue;
++                        }
++
+                         err = CanStoreItem(INVENTORY_SLOT_BAG_0, slot, dest, item, false);
+                         if (err == EQUIP_ERR_OK)
+                             item = StoreItem(dest, item, true);
+@@ -6100,6 +6213,19 @@ void Player::_LoadInventory(PreparedQueryResult result, uint32 timeDiff)
+ 
+         m_itemUpdateQueueBlocked = false;
+ 
++        // ACF-233: the new place is saved with the character; no room at all = by mail, like other problematic items
++        for (Item* tool : homelessTools)
++        {
++            ItemPosCountVec dest;
++            if (CanStoreItem(NULL_BAG, NULL_SLOT, dest, tool, false) == EQUIP_ERR_OK)
++                StoreItem(dest, tool, true);
++            else
++            {
++                tool->DeleteFromInventoryDB(trans);
++                problematicItems.push_back(tool);
++            }
++        }
++
+         // Send problematic items by mail
+         while (!problematicItems.empty())
+         {
+diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
+index cc0d4a9bb..23db0b6eb 100644
+--- a/src/server/game/Entities/Unit/Unit.cpp
++++ b/src/server/game/Entities/Unit/Unit.cpp
+@@ -16825,10 +16825,15 @@ void Unit::BuildValuesUpdate(uint8 updateType, ByteBuffer* data, Player* target)
+ 
+     ByteBuffer fieldBuffer(400);
+ 
++    // CUSTOM (ACF-233): the tool slots are private and not every client knows them, so other players get the fields before them
++    uint16 valuesCount = m_valuesCount;
++    if (target != this && IsPlayer())
++        valuesCount = std::min<uint16>(valuesCount, PLAYER_ZEP_TOOL_PAD);
++
+     UpdateMask updateMask;
+-    updateMask.SetCount(m_valuesCount);
++    updateMask.SetCount(valuesCount);
+ 
+-    for (uint16 index = 0; index < m_valuesCount; ++index)
++    for (uint16 index = 0; index < valuesCount; ++index)
+     {
+         if (_fieldNotifyFlags & flags[index] ||
+                 ((flags[index] & visibleFlag) & UF_FLAG_SPECIAL_INFO) ||
+diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
+index d4f51dc8b..dce0c8a05 100644
+--- a/src/server/game/Handlers/CharacterHandler.cpp
++++ b/src/server/game/Handlers/CharacterHandler.cpp
+@@ -887,6 +887,12 @@ void WorldSession::HandlePlayerLoginOpcode(WorldPacket& recvData)
+     ObjectGuid playerGuid;
+     recvData >> playerGuid;
+ 
++    // CUSTOM (ACF-233): the x64 client appends "ZEPT" and its capability bits; without them the player has no tool bag
++    _zepClientCaps = 0;
++    if (recvData.size() - recvData.rpos() >= 8)
++        if (recvData.read<uint32>() == 0x5450455A)
++            recvData >> _zepClientCaps;
++
+     // The ownership check is delegated to the gateway in cluster mode, but a
+     // non-player GUID is invalid regardless of who authenticated the session.
+     if (!playerGuid.IsPlayer() || (!sToCloud9Sidecar->ClusterModeEnabled() && !IsLegitCharacterForAccount(playerGuid)))
+@@ -927,6 +933,14 @@ void WorldSession::HandlePlayerLoginOpcode(WorldPacket& recvData)
+                 return;
+             }
+ 
++            // CUSTOM (ACF-233): the player still in world was made for a client with another field layout: log it out first
++            if (p->HasZepToolBag() != HasZepToolBag())
++            {
++                sess->KickPlayer("Reconnect with another client layout");
++                SendCharLoginFailed(LoginFailureReason::DuplicateCharacter);
++                return;
++            }
++
+             uint8 limitA = 10, limitB = 10, limitC = 10; // pussywizard: this somehow froze (probably, ahh crash logs ...), and while (far) have never frozen in LogoutPlayer o_O maybe it's the combination of while(far); while(near);
+             while (sess->GetPlayer() && (sess->GetPlayer()->IsBeingTeleportedFar() || (sess->GetPlayer()->IsInWorld() && sess->GetPlayer()->IsBeingTeleportedNear())))
+             {
+diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
+index 9fa18eef6..57ab955a3 100644
+--- a/src/server/game/Server/WorldSession.h
++++ b/src/server/game/Server/WorldSession.h
+@@ -472,6 +472,8 @@ public:
+     uint8 GetBillingPlanFlags() const;
+ 
+     bool PlayerLoading() const { return m_playerLoading; }
++    // CUSTOM (ACF-233): the client announced the tool bag fields in CMSG_PLAYER_LOGIN
++    [[nodiscard]] bool HasZepToolBag() const { return _zepClientCaps & 0x1; }
+     bool PlayerLogout() const { return m_playerLogout; }
+     bool PlayerRecentlyLoggedOut() const { return m_playerRecentlyLogout; }
+     bool PlayerLogoutWithSave() const { return m_playerLogout && m_playerSave; }
+@@ -1392,6 +1394,7 @@ private:
+     bool m_playerLoading;                               // code processed in LoginPlayer
+     bool m_playerLogout;                                // code processed in LogoutPlayer
+     bool m_playerRecentlyLogout;
++    uint32 _zepClientCaps = 0;                          // CUSTOM (ACF-233): capability bits from CMSG_PLAYER_LOGIN
+     bool m_playerSave;
+     LocaleConstant m_sessionDbcLocale;
+     LocaleConstant m_sessionDbLocaleIndex;
+diff --git a/src/server/scripts/Commands/cs_reset.cpp b/src/server/scripts/Commands/cs_reset.cpp
+index bc61aa5e0..2848fa4b3 100644
+--- a/src/server/scripts/Commands/cs_reset.cpp
++++ b/src/server/scripts/Commands/cs_reset.cpp
+@@ -564,6 +564,16 @@ private:
+         }
+ 
+         int16 count = 0;
++        // Tool bag (ACF-233) :
++        for (uint8 i = ZEP_TOOL_SLOT_START; i < ZEP_TOOL_SLOT_END; ++i)
++        {
++            if (playerTarget->GetItemByPos(INVENTORY_SLOT_BAG_0, i))
++            {
++                playerTarget->DestroyItem(INVENTORY_SLOT_BAG_0, i, true);
++                ++count;
++            }
++        }
++
+         // Default bagpack :
+         for (uint8 i = INVENTORY_SLOT_ITEM_START; i < INVENTORY_SLOT_ITEM_END; ++i)
+         {
+-- 
+2.34.1
+

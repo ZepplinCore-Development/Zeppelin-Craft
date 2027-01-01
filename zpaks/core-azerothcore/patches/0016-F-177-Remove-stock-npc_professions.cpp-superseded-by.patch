@@ -1,4 +1,4 @@
-From 3e41577bec2d6176abae121830349e90c4b6bdcd Mon Sep 17 00:00:00 2001
+From 6932c95693f8c6406049bdcab39b78c52a9bede2 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 14 Jun 2026 04:40:37 +0000
 Subject: [PATCH] F-177: Remove stock npc_professions.cpp, superseded by

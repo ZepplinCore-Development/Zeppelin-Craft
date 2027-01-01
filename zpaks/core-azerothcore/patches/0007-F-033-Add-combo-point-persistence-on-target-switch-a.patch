@@ -1,4 +1,4 @@
-From bbadb50245dd1676d6307df5c2405b8924c4a88b Mon Sep 17 00:00:00 2001
+From da8a2668d451b59fd738840b39a5e863b3a09ec8 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 11 Apr 2026 12:35:01 +0000
 Subject: [PATCH] F-033: Add combo point persistence on target switch and death
@@ -8,19 +8,19 @@ Subject: [PATCH] F-033: Add combo point persistence on target switch and death
  1 file changed, 7 insertions(+), 3 deletions(-)
 
 diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
-index a5923b587..ff202f8e2 100644
+index 3454bbe6b..81d6c45f8 100644
 --- a/src/server/game/Entities/Unit/Unit.cpp
 +++ b/src/server/game/Entities/Unit/Unit.cpp
-@@ -11153,7 +11153,7 @@ void Unit::setDeathState(DeathState s, bool despawn)
-         if (wasAlive)
+@@ -11298,7 +11298,7 @@ void Unit::setDeathState(DeathState s, bool despawn)
              GetCombatManager().RestartPvPCombatTimers();
+         }
          CombatStop(false, /*mutualPvP*/ true, /*keepPvPForOthers*/ true);
 -        ClearComboPointHolders();                           // any combo points pointed to unit lost at it death
 +        //ClearComboPointHolders();                           // prevents combo point loss on death
  
          if (IsNonMeleeSpellCast(false))
              InterruptNonMeleeSpells(false);
-@@ -12880,9 +12880,13 @@ void Unit::AddComboPoints(Unit* target, int8 count)
+@@ -13071,9 +13071,13 @@ void Unit::AddComboPoints(Unit* target, int8 count)
          {
              m_comboTarget->RemoveComboPointHolder(this);
          }

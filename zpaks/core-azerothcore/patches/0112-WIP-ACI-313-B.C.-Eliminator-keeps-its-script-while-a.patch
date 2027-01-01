@@ -1,0 +1,49 @@
+From c2319c48d8e71f6238c4dce341c6fee371bcbd84 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 12:44:54 +0800
+Subject: [PATCH] WIP: ACI-313 - B.C. Eliminator keeps its script while a
+ player rides it
+
+Seat 7545 has CAN_CONTROL, so boarding charms the turret and the default
+CreatureAI::OnCharmed swapped npc_zep_bc_eliminator for PossessedAI: no
+Oomlot stream, no damage guard, no eject on complete or abandon (q24901).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../scripts/Custom/zeppelin_goblin_creatures.cpp     | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
+index f02f6f3a8..49887b63e 100644
+--- a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
++++ b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
+@@ -84,6 +84,10 @@ static inline G3D::Vector3 ZepPt(float x, float y, float z)
+  *
+  * Closure is complete for this one: 75116 Oomlot Warrior, 42716 and 50630 all
+  * exist in our DB/DBC, and 38526 already has its 5 spawns.
++ *
++ * Seat 7545 has VEHICLE_SEAT_FLAG_CAN_CONTROL, so boarding charms the turret. The
++ * default CreatureAI::OnCharmed would then swap this AI for PossessedAI for the
++ * whole ride (no stream, no damage guard, no eject), hence the empty override.
+  * =========================================================================== */
+ enum ZepEliminator
+ {
+@@ -113,6 +117,14 @@ struct npc_zep_bc_eliminator : public ScriptedAI
+         DoCast(me, SPELL_ROOT_SELF, true);
+     }
+ 
++    // Keep this AI running while a player controls the turret (see above).
++    void OnCharmed(bool /*apply*/) override { }
++
++    void SummonedCreatureDespawn(Creature* summon) override
++    {
++        _summons.Despawn(summon);
++    }
++
+     void PassengerBoarded(Unit* passenger, int8 /*seatId*/, bool apply) override
+     {
+         Player* player = passenger->ToPlayer();
+-- 
+2.34.1
+

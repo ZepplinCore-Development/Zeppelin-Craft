@@ -6,10 +6,10 @@
 -- ============================================================================
 -- Orc Mage (race 2, class 8): starts in the Valley of Trials like every orc
 -- ============================================================================
-DELETE FROM `playercreateinfo` WHERE `race` = 2 AND `class` = 8;
+DELETE FROM `playercreateinfo` WHERE `raceMask` = 2 AND `classMask` = 128;
 INSERT INTO `playercreateinfo` SET
-  `race` = 2,
-  `class` = 8,
+  `raceMask` = 2,
+  `classMask` = 128,
   `map` = 1,
   `zone` = 14,
   `position_x` = -618.518,
@@ -18,11 +18,11 @@ INSERT INTO `playercreateinfo` SET
   `orientation` = 0;
 
 -- Fireball, Frost Armor, Blood Fury (spell power version)
-DELETE FROM `playercreateinfo_action` WHERE `race` = 2 AND `class` = 8;
-INSERT INTO `playercreateinfo_action` (`race`, `class`, `button`, `action`, `type`) VALUES
-(2, 8, 0, 133, 0),
-(2, 8, 1, 168, 0),
-(2, 8, 2, 33702, 0);
+DELETE FROM `playercreateinfo_action` WHERE `raceMask` = 2 AND `classMask` = 128;
+INSERT INTO `playercreateinfo_action` (`raceMask`, `classMask`, `button`, `action`, `type`) VALUES
+(2, 128, 0, 133, 0),
+(2, 128, 1, 168, 0),
+(2, 128, 2, 33702, 0);
 
 -- Glyphic Tablet (Gornek -> Mai'ah, Valley of Trials): was troll only (128), now orc + troll
 UPDATE `quest_template` SET `AllowableRaces` = 130 WHERE `ID` = 3086;

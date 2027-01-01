@@ -1,4 +1,4 @@
-From 02c9eb552c1b5b8f04af28c0dd1bdf936a228894 Mon Sep 17 00:00:00 2001
+From 7ebbeeb5a987e4ddbfa6e430908042b743ed9d2c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 12:17:18 +0000
 Subject: [PATCH] F-058: Adjust Auchindoun dungeon bosses for smaller groups
@@ -20,7 +20,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  3 files changed, 7 insertions(+), 5 deletions(-)
 
 diff --git a/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp b/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp
-index 7413ed4f2..5c607cdd1 100644
+index c753b4657..27bfe548e 100644
 --- a/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp
 +++ b/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp
 @@ -46,7 +46,7 @@ enum Spells
@@ -42,11 +42,11 @@ index 7413ed4f2..5c607cdd1 100644
                      });
                      break;
 diff --git a/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp b/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp
-index 846f786a5..c02450485 100644
+index 6b16391dc..d386f5b93 100644
 --- a/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp
 +++ b/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp
 @@ -79,14 +79,16 @@ struct boss_nexusprince_shaffar : public BossAI
-         _JustEngagedWith();
+         _JustEngagedWith(who);
          Talk(SAY_AGGRO);
          summons.DoZoneInCombat();
 -        scheduler.Schedule(10s, [this](TaskContext context)

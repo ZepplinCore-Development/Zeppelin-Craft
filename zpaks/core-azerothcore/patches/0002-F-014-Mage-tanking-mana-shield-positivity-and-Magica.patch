@@ -1,4 +1,4 @@
-From 9513c753c5cbf3affc17b2afe20e85f0a81def18 Mon Sep 17 00:00:00 2001
+From f886f706f8f33678e49da5066f497cc93d038183 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 24 Feb 2026 23:47:05 +0000
 Subject: [PATCH] F-014: Mage tanking - mana shield positivity and Magical
@@ -11,10 +11,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 50 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/game/Spells/SpellInfo.cpp b/src/server/game/Spells/SpellInfo.cpp
-index 84e390079..42857b588 100644
+index 2ab8eb094..36ba20ad3 100644
 --- a/src/server/game/Spells/SpellInfo.cpp
 +++ b/src/server/game/Spells/SpellInfo.cpp
-@@ -3071,7 +3071,7 @@ bool SpellInfo::_IsPositiveEffect(uint8 effIndex, bool deep) const
+@@ -3095,7 +3095,7 @@ bool SpellInfo::_IsPositiveEffect(uint8 effIndex, bool deep) const
      // Special case: effects which determine positivity of whole spell
      for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
      {
@@ -24,10 +24,10 @@ index 84e390079..42857b588 100644
      }
  
 diff --git a/src/server/scripts/Spells/spell_mage.cpp b/src/server/scripts/Spells/spell_mage.cpp
-index db3fed8da..cdc64ff40 100644
+index 866e58343..be5071eba 100644
 --- a/src/server/scripts/Spells/spell_mage.cpp
 +++ b/src/server/scripts/Spells/spell_mage.cpp
-@@ -71,7 +71,9 @@ enum MageSpells
+@@ -72,7 +72,9 @@ enum MageSpells
      SPELL_MAGE_MANA_SURGE                        = 37445,
      SPELL_MAGE_FROST_NOVA                        = 122,
      SPELL_MAGE_LIVING_BOMB_R1                    = 44457,
@@ -38,7 +38,7 @@ index db3fed8da..cdc64ff40 100644
  };
  
  enum MageSpellIcons
-@@ -1636,6 +1638,51 @@ class spell_mage_deep_freeze_immunity_state : public AuraScript
+@@ -1619,6 +1621,51 @@ class spell_mage_deep_freeze_immunity_state : public AuraScript
      }
  };
  
@@ -90,7 +90,7 @@ index db3fed8da..cdc64ff40 100644
  void AddSC_mage_spell_scripts()
  {
      RegisterSpellScript(spell_mage_arcane_blast);
-@@ -1681,4 +1728,5 @@ void AddSC_mage_spell_scripts()
+@@ -1664,4 +1711,5 @@ void AddSC_mage_spell_scripts()
      RegisterSpellScript(spell_mage_fingers_of_frost);
      RegisterSpellScript(spell_mage_magic_absorption);
      RegisterSpellScript(spell_mage_deep_freeze_immunity_state);

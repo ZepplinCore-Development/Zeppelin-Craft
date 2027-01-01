@@ -1,4 +1,4 @@
-From 210b7e2567005e6707ddfe59f008b2db88be1386 Mon Sep 17 00:00:00 2001
+From f151363866c2054c9abc89f68bc72bde2c3d5354 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 12 Feb 2026 16:01:21 +0000
 Subject: [PATCH] fix(Core/Spells): Support faction filtering on aura 156 for
@@ -15,10 +15,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 7 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index a1b2b9c66..ce1dc42ff 100644
+index 445104c76..7c6f7c0b9 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
-@@ -6050,9 +6050,14 @@ float Player::CalculateReputationGain(ReputationSource source, uint32 creatureOr
+@@ -6038,9 +6038,14 @@ float Player::CalculateReputationGain(ReputationSource source, uint32 creatureOr
  {
      float percent = 100.0f;
  

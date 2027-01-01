@@ -1,4 +1,4 @@
-From 2a7050f53275ae23a488afc8850a95c314975e41 Mon Sep 17 00:00:00 2001
+From 9ec10af16206e3940b4409ac0f4e614b908248c7 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 14 Jun 2026 04:40:38 +0000
 Subject: [PATCH] feat(Core/Spells): F-164 Earthwarden shaman core scripts
@@ -13,10 +13,10 @@ no C++ here.
  2 files changed, 127 insertions(+)
 
 diff --git a/src/server/game/Spells/SpellEffects.cpp b/src/server/game/Spells/SpellEffects.cpp
-index d684660c9..70865a75d 100644
+index 8f15750ae..8e1e3b2db 100644
 --- a/src/server/game/Spells/SpellEffects.cpp
 +++ b/src/server/game/Spells/SpellEffects.cpp
-@@ -3195,6 +3195,25 @@ void Spell::EffectEnchantItemTmp(SpellEffIndex effIndex)
+@@ -3174,6 +3174,25 @@ void Spell::EffectEnchantItemTmp(SpellEffIndex effIndex)
              case 11:
                  spell_id = 36760;
                  break;               // 20%
@@ -43,10 +43,10 @@ index d684660c9..70865a75d 100644
                  LOG_ERROR("spells.effect", "Spell::EffectEnchantItemTmp: Damage {} not handled in S'RW", damage);
                  return;
 diff --git a/src/server/scripts/Spells/spell_shaman.cpp b/src/server/scripts/Spells/spell_shaman.cpp
-index eef753444..8e943de51 100644
+index dcc40da30..a9977ca98 100644
 --- a/src/server/scripts/Spells/spell_shaman.cpp
 +++ b/src/server/scripts/Spells/spell_shaman.cpp
-@@ -22,6 +22,7 @@
+@@ -23,6 +23,7 @@
  #include "SpellMgr.h"
  #include "SpellScript.h"
  #include "SpellScriptLoader.h"
@@ -54,7 +54,7 @@ index eef753444..8e943de51 100644
  #include "Unit.h"
  /*
   * Scripts for spells with SPELLFAMILY_SHAMAN and SPELLFAMILY_GENERIC spells used by shaman players.
-@@ -86,6 +87,11 @@ enum ShamanSpells
+@@ -87,6 +88,11 @@ enum ShamanSpells
      SPELL_SHAMAN_T10_ENHANCEMENT_4P_BONUS       = 70832,
      SPELL_SHAMAN_LAVA_BURST_BONUS_DAMAGE        = 71824,
      SPELL_SHAMAN_TOTEM_OF_WRATH_SPELL_POWER     = 63283,
@@ -66,7 +66,7 @@ index eef753444..8e943de51 100644
  };
  
  enum ShamanSpellIcons
-@@ -1249,6 +1255,30 @@ class spell_sha_stoneclaw_totem : public SpellScript
+@@ -1250,6 +1256,30 @@ class spell_sha_stoneclaw_totem : public SpellScript
      }
  };
  
@@ -97,7 +97,7 @@ index eef753444..8e943de51 100644
  // -51490 - Thunderstorm
  class spell_sha_thunderstorm : public SpellScript
  {
-@@ -2169,6 +2199,82 @@ class spell_sha_windfury_weapon : public AuraScript
+@@ -2170,6 +2200,82 @@ class spell_sha_windfury_weapon : public AuraScript
      }
  };
  
@@ -180,7 +180,7 @@ index eef753444..8e943de51 100644
  void AddSC_shaman_spell_scripts()
  {
      RegisterSpellScript(spell_sha_totem_of_wrath);
-@@ -2202,6 +2308,7 @@ void AddSC_shaman_spell_scripts()
+@@ -2203,6 +2309,7 @@ void AddSC_shaman_spell_scripts()
      RegisterSpellScript(spell_sha_nature_guardian);
      RegisterSpellScript(spell_sha_sentry_totem);
      RegisterSpellScript(spell_sha_stoneclaw_totem);
@@ -188,7 +188,7 @@ index eef753444..8e943de51 100644
      RegisterSpellScript(spell_sha_thunderstorm);
      RegisterSpellScript(spell_sha_flurry_proc);
      RegisterSpellScript(spell_sha_glyph_of_healing_wave);
-@@ -2228,4 +2335,5 @@ void AddSC_shaman_spell_scripts()
+@@ -2229,4 +2336,5 @@ void AddSC_shaman_spell_scripts()
      RegisterSpellScript(spell_sha_t9_elemental_4p_bonus);
      RegisterSpellScript(spell_sha_tidal_force_dummy);
      RegisterSpellScript(spell_sha_windfury_weapon);

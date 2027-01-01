@@ -1,0 +1,43 @@
+From 1434a242a5649659dc1babfb02dca21e8c6d536e Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 05:02:14 +0800
+Subject: [PATCH] WIP: ACI-572 - Doom'rel ends his engagement on evade, so
+ every pull starts fresh
+
+His EnterEvadeMode override never called EngagementOver(), so
+JustEngagedWith (timer reset) did not run on the second pull.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp b/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp
+index 2600b34e8..0604dfff3 100644
+--- a/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp
++++ b/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp
+@@ -119,7 +119,7 @@ struct boss_doomrel : public ScriptedAI
+ 
+     void JustEngagedWith(Unit* /*who*/) override
+     {
+-        _events.Reset(); // a wipe leaves the old timers, which would run twice
++        _events.Reset(); // a wipe leaves the old timers
+         _events.ScheduleEvent(EVENT_SPELL_SHADOWBOLTVOLLEY, 10s);
+         _events.ScheduleEvent(EVENT_SPELL_IMMOLATE, 18s);
+         _events.ScheduleEvent(EVENT_SPELL_CURSEOFWEAKNESS, 5s);
+@@ -133,9 +133,10 @@ struct boss_doomrel : public ScriptedAI
+         me->GetThreatMgr().ClearAllThreat();
+         me->CombatStop(true);
+         me->LoadCreaturesAddon(true);
++        me->SetLootRecipient(nullptr);
++        EngagementOver(); // or the next pull never calls JustEngagedWith
+         if (me->IsAlive())
+             me->GetMotionMaster()->MoveTargetedHome();
+-        me->SetLootRecipient(nullptr);
+     }
+ 
+     void UpdateAI(uint32 diff) override
+-- 
+2.34.1
+

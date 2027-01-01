@@ -1,0 +1,33 @@
+From 95c289a8543ef870fb2b145ec20c00a6240aad15 Mon Sep 17 00:00:00 2001
+From: Andrew <47818697+Nyeriah@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 20:48:02 -0300
+Subject: [PATCH] fix(UBRS): pass the engaging unit to BossAI for Drakkisath
+ (#1316)
+
+azerothcore-wotlk#27693 made BossAI::_JustEngagedWith take the engaging
+unit, so the no-argument call no longer compiles. Calling
+BossAI::JustEngagedWith(who) builds on cores from before and after that
+change.
+---
+ src/vanillaScripts/boss_drakkisath.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/vanillaScripts/boss_drakkisath.cpp b/src/vanillaScripts/boss_drakkisath.cpp
+index d441f92..1bd25e3 100644
+--- a/src/vanillaScripts/boss_drakkisath.cpp
++++ b/src/vanillaScripts/boss_drakkisath.cpp
+@@ -49,9 +49,9 @@ public:
+     {
+         boss_drakkisathAI_50_59_B(Creature* creature) : BossAI(creature, DATA_GENERAL_DRAKKISATH) {}
+ 
+-        void JustEngagedWith(Unit* /*who*/) override
++        void JustEngagedWith(Unit* who) override
+         {
+-            _JustEngagedWith();
++            BossAI::JustEngagedWith(who);
+             events.ScheduleEvent(EVENT_FLAMESTRIKE, 6s);
+             events.ScheduleEvent(EVENT_CLEAVE, 8s);
+             events.ScheduleEvent(EVENT_CONFLAGRATION, 15s);
+-- 
+2.34.1
+

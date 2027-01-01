@@ -16,6 +16,9 @@
   "sql_updates_path": "../Zeppelin-Core/data/sql/updates/db_world",
   "sql_chars_updates_path": "../Zeppelin-Core/data/sql/updates/db_characters",
   "sql_auth_updates_path": "../Zeppelin-Core/data/sql/updates/db_auth",
+  "sql_updates_skip": {
+    "2026_11_21_01.sql": "Skettis: mod-individual-progression already rebuilt the area with its own spawns, this would double them (ACF-221)"
+  },
   "contents": {
     "patches": [
       "patches/*.patch"

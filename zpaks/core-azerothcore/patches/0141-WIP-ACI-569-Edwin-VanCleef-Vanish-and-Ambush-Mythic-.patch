@@ -1,0 +1,272 @@
+From c70e81e7755202064f543ab5b9a33b09d2d26a0f Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 05:14:20 +0800
+Subject: [PATCH] WIP: ACI-569 - Edwin VanCleef: Vanish and Ambush, Mythic only
+
+He disappears every 20 s, marks a 5 yd spot under a random player and strikes there 2 s later from behind.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Deadmines/boss_edwin_vancleef.cpp         | 168 +++++++++++++++++-
+ 1 file changed, 164 insertions(+), 4 deletions(-)
+
+diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
+index 3f263f9d1..2a71aca55 100644
+--- a/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
++++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
+@@ -18,6 +18,8 @@
+ // Zeppelin (ACI-569): replaces Edwin VanCleef's stock SmartAI script (lines, VanCleef's Allies, Thrash).
+ // Fan of Knives, Heroic and Mythic: he turns to the tank, marks a cone on the ground in front of him and winds up without
+ // turning again. Whoever is still in the cone when the cast ends is hit.
++// Vanish and Ambush, Mythic only: he disappears, a mark appears on the ground under a random player, and 2 s later he comes out
++// of the shadows behind that spot. Whoever is still on the mark is hit.
+ 
+ #include "CreatureScript.h"
+ #include "Map.h"
+@@ -35,9 +37,22 @@ enum VanCleef
+     SPELL_KNIFE             = 901158, // a knife in flight, harmless
+     SPELL_KNIFE_HIT_H       = 901159,
+     SPELL_KNIFE_HIT_M       = 901160,
++    SPELL_VANISH            = 901161,
++    SPELL_AMBUSH_MARK       = 901162, // the ring on the ground
++    SPELL_AMBUSH            = 901163, // his stab, harmless
++    SPELL_AMBUSH_HIT        = 901164,
++
++    NPC_AMBUSH_MARK         = 9109021,
++
++    KIT_SMOKE               = 90253,
+ 
+     EVENT_THRASH            = 1,
+     EVENT_FAN_OF_KNIVES     = 2,
++    EVENT_VANISH            = 3,
++    EVENT_AMBUSH_MARK       = 4,
++    EVENT_AMBUSH_APPEAR     = 5,
++    EVENT_AMBUSH_STRIKE     = 6,
++    EVENT_AMBUSH_END        = 7,
+ 
+     SAY_AGGRO               = 0,
+     SAY_HEALTH_75           = 1,
+@@ -45,7 +60,8 @@ enum VanCleef
+     SAY_HEALTH_35           = 3,
+     SAY_KILL                = 4,
+     SAY_HEALTH_10           = 5,
+-    EMOTE_FAN_OF_KNIVES     = 6
++    EMOTE_FAN_OF_KNIVES     = 6,
++    EMOTE_VANISH            = 7
+ };
+ 
+ Milliseconds constexpr TIME_BETWEEN_FANS = 20s; // from cast to cast
+@@ -53,6 +69,12 @@ float constexpr FAN_RADIUS = 15.0f;             // both as in the picture on the
+ float constexpr FAN_ANGLE = 2.0f * float(M_PI) / 3.0f;
+ int32 constexpr KNIVES_PER_SIDE = 4;            // and one straight ahead
+ 
++Milliseconds constexpr TIME_BETWEEN_VANISHES = 20s; // halfway between two fans
++Milliseconds constexpr AMBUSH_WARNING = 2s;         // from the mark to the strike
++Milliseconds constexpr AMBUSH_VISIBLE_BEFORE = 200ms; // the client must know him before it can show the stab
++float constexpr AMBUSH_RADIUS = 5.0f;               // as in the picture on the ground (ZEP_AMBUSHRING, ground_decals.json)
++float constexpr AMBUSH_RANGE = 45.0f;
++
+ struct boss_edwin_vancleef : public ScriptedAI
+ {
+     boss_edwin_vancleef(Creature* creature) : ScriptedAI(creature) { }
+@@ -65,6 +87,7 @@ struct boss_edwin_vancleef : public ScriptedAI
+         calledAllies = false;
+         said35 = false;
+         said10 = false;
++        EndVanish();
+     }
+ 
+     void JustEngagedWith(Unit* /*who*/) override
+@@ -73,6 +96,8 @@ struct boss_edwin_vancleef : public ScriptedAI
+         events.ScheduleEvent(EVENT_THRASH, 8s, 12s);
+         if (IsHeroic()) // and Mythic
+             events.ScheduleEvent(EVENT_FAN_OF_KNIVES, 10s);
++        if (IsMythic())
++            events.ScheduleEvent(EVENT_VANISH, 20s);
+     }
+ 
+     void KilledUnit(Unit* /*victim*/) override
+@@ -83,6 +108,7 @@ struct boss_edwin_vancleef : public ScriptedAI
+     void JustDied(Unit* /*killer*/) override
+     {
+         events.Reset();
++        EndVanish(); // a damage over time spell can kill him while he is hidden
+     }
+ 
+     void OnSpellCast(SpellInfo const* spell) override
+@@ -121,6 +147,21 @@ struct boss_edwin_vancleef : public ScriptedAI
+             case EVENT_FAN_OF_KNIVES:
+                 events.ScheduleEvent(EVENT_FAN_OF_KNIVES, StartFan() ? TIME_BETWEEN_FANS : 500ms);
+                 break;
++            case EVENT_VANISH:
++                events.ScheduleEvent(EVENT_VANISH, StartVanish() ? TIME_BETWEEN_VANISHES : 500ms);
++                break;
++            case EVENT_AMBUSH_MARK:
++                PlaceAmbushMark();
++                break;
++            case EVENT_AMBUSH_APPEAR:
++                AppearBehindMark();
++                break;
++            case EVENT_AMBUSH_STRIKE:
++                Ambush();
++                break;
++            case EVENT_AMBUSH_END:
++                EndVanish();
++                break;
+         }
+ 
+         DoMeleeAttackIfReady();
+@@ -139,7 +180,7 @@ private:
+ 
+     bool IsBusy() const
+     {
+-        return me->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_LOST_CONTROL);
++        return vanished || me->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_LOST_CONTROL);
+     }
+ 
+     void CheckHealth()
+@@ -202,19 +243,138 @@ private:
+             me->CastSpell(x, y, me->GetPositionZ() + 1.0f, SPELL_KNIFE, true);
+         }
+ 
++        HitEnemies(IsMythic() ? SPELL_KNIFE_HIT_M : SPELL_KNIFE_HIT_H, [this](Unit const* enemy) { return IsInFan(enemy); });
++    }
++
++    template <typename Check>
++    void HitEnemies(uint32 spellId, Check&& isHit)
++    {
+         GuidVector hit;
+         for (auto const& [guid, ref] : me->GetCombatManager().GetPvECombatRefs())
+         {
+             Unit* enemy = ref->GetOther(me);
+-            if (enemy->IsAlive() && me->IsValidAttackTarget(enemy) && IsInFan(enemy))
++            if (enemy->IsAlive() && me->IsValidAttackTarget(enemy) && isHit(enemy))
+                 hit.push_back(guid);
+         }
+         for (ObjectGuid const& guid : hit)
+             if (Unit* enemy = ObjectAccessor::GetUnit(*me, guid))
+-                me->CastSpell(enemy, IsMythic() ? SPELL_KNIFE_HIT_M : SPELL_KNIFE_HIT_H, true);
++                me->CastSpell(enemy, spellId, true);
++    }
++
++    Unit* SelectAmbushTarget()
++    {
++        return SelectTarget(SelectTargetMethod::Random, 0, [this](Unit* unit)
++        {
++            // no line of sight needed, or hiding from him would switch this off
++            return unit->IsPlayer() && unit->IsAlive() && !unit->HasUnitState(UNIT_STATE_STUNNED) && !unit->IsInWater()
++                && me->IsWithinDist(unit, AMBUSH_RANGE);
++        });
++    }
++
++    bool StartVanish()
++    {
++        if (IsBusy() || !SelectAmbushTarget())
++            return false;
++
++        me->CastSpell(me, SPELL_VANISH, true);
++        Talk(EMOTE_VANISH);
++        PlaySmoke(me->GetPosition());
++
++        // passive keeps him in the fight without a target, and nobody loses threat
++        vanished = true;
++        me->SetReactState(REACT_PASSIVE);
++        me->AttackStop();
++        me->RemoveAllAttackers();
++        me->GetMotionMaster()->Clear();
++        me->GetMotionMaster()->MoveIdle();
++        me->StopMoving();
++        me->SetVisible(false);
++        events.ScheduleEvent(EVENT_AMBUSH_MARK, 1s);
++        return true;
++    }
++
++    void PlaceAmbushMark()
++    {
++        Unit* target = SelectAmbushTarget();
++        if (!target)
++        {
++            // everyone is stunned or out of reach: he comes back where he was
++            EndVanish();
++            return;
++        }
++
++        Position pos = target->GetPosition();
++        float const ground = me->GetMap()->GetHeight(me->GetPhaseMask(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + 1.0f, true, 20.0f);
++        if (ground > INVALID_HEIGHT)
++            pos.m_positionZ = ground;
++
++        Creature* mark = me->SummonCreature(NPC_AMBUSH_MARK, pos, TEMPSUMMON_TIMED_DESPAWN, 6000);
++        if (!mark)
++        {
++            EndVanish();
++            return;
++        }
++
++        markGUID = mark->GetGUID();
++        mark->CastSpell(mark, SPELL_AMBUSH_MARK, true);
++
++        // behind the player's back, or on the mark if there is no room
++        behindMark = mark->GetFirstCollisionPosition(2.5f, float(M_PI));
++        if (std::fabs(behindMark.GetPositionZ() - pos.GetPositionZ()) > 2.0f)
++            behindMark = pos;
++        behindMark.SetOrientation(pos.GetOrientation());
++
++        events.ScheduleEvent(EVENT_AMBUSH_APPEAR, AMBUSH_WARNING - AMBUSH_VISIBLE_BEFORE);
++        events.ScheduleEvent(EVENT_AMBUSH_STRIKE, AMBUSH_WARNING);
++    }
++
++    void AppearBehindMark()
++    {
++        me->NearTeleportTo(behindMark);
++        me->SetVisible(true);
++        PlaySmoke(behindMark);
++    }
++
++    void Ambush()
++    {
++        me->CastSpell(me, SPELL_AMBUSH, true);
++        if (Creature* mark = ObjectAccessor::GetCreature(*me, markGUID))
++        {
++            HitEnemies(SPELL_AMBUSH_HIT, [mark](Unit const* enemy)
++            {
++                return mark->GetExactDist2d(enemy) <= AMBUSH_RADIUS && std::fabs(mark->GetPositionZ() - enemy->GetPositionZ()) <= 5.0f;
++            });
++            mark->DespawnOrUnsummon();
++        }
++        markGUID.Clear();
++        // he finishes the stab before he turns to the tank
++        events.ScheduleEvent(EVENT_AMBUSH_END, 700ms);
++    }
++
++    void EndVanish()
++    {
++        if (Creature* mark = ObjectAccessor::GetCreature(*me, markGUID))
++            mark->DespawnOrUnsummon();
++        markGUID.Clear();
++        if (!vanished)
++            return;
++
++        vanished = false;
++        me->SetVisible(true);
++        me->SetReactState(REACT_AGGRESSIVE);
++    }
++
++    void PlaySmoke(Position const& pos)
++    {
++        // on a helper, because the client drops the effects of a creature that disappears
++        if (Creature* smoke = me->SummonCreature(NPC_AMBUSH_MARK, pos, TEMPSUMMON_TIMED_DESPAWN, 4000))
++            smoke->m_Events.AddEventAtOffset([smoke]() { smoke->SendPlaySpellVisual(KIT_SMOKE); }, 100ms);
+     }
+ 
+     EventMap events;
++    ObjectGuid markGUID;
++    Position behindMark;
++    bool vanished = false;
+     bool said75 = false;
+     bool calledAllies = false;
+     bool said35 = false;
+-- 
+2.34.1
+

@@ -1,0 +1,108 @@
+From bbeb6f397768b6c5471a624722f0b1e4604e0eab Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 10:59:21 +0800
+Subject: [PATCH] WIP: ACI-569 - PathGenerator: no more "no path" when the
+ smooth path gets stuck on a mesh corner
+
+FindSmoothPath bounces around a navmesh corner when a 4 yd step lands a few cm beside it, runs out of points and
+the path is dropped: the creature stands still and evades. Build the path from the corners of the same poly path then.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../MovementGenerators/PathGenerator.cpp      | 58 +++++++++++++++++++
+ .../MovementGenerators/PathGenerator.h        |  2 +
+ 2 files changed, 60 insertions(+)
+
+diff --git a/src/server/game/Movement/MovementGenerators/PathGenerator.cpp b/src/server/game/Movement/MovementGenerators/PathGenerator.cpp
+index ee1df8882..ac6621922 100644
+--- a/src/server/game/Movement/MovementGenerators/PathGenerator.cpp
++++ b/src/server/game/Movement/MovementGenerators/PathGenerator.cpp
+@@ -650,6 +650,11 @@ void PathGenerator::BuildPointPath(float const* startPoint, float const* endPoin
+             pathPoints,         // [out] path corner points
+             (int*)&pointCount,
+             _pointPathLimit);    // maximum number of points
++
++        // Zeppelin (ACI-569): a step that lands a few cm beside a corner of the mesh can send FindSmoothPath back and forth
++        // around that corner until it runs out of points. The way itself is fine, so walk it from corner to corner.
++        if (pointCount >= _pointPathLimit && !_slopeCheck)
++            BuildCornerPath(startPoint, endPoint, pathPoints, pointCount, dtResult);
+     }
+ 
+     // Special case with start and end positions very close to each other
+@@ -720,6 +725,59 @@ void PathGenerator::BuildPointPath(float const* startPoint, float const* endPoin
+     }
+ }
+ 
++// The corners of the current poly path, with extra points between them so that it still follows the ground.
++// Changes nothing if that needs too many points as well (the way really is too long).
++void PathGenerator::BuildCornerPath(float const* startPoint, float const* endPoint, float* pathPoints, uint32& pointCount, dtStatus& result) const
++{
++    float corners[MAX_POINT_PATH_LENGTH * VERTEX_SIZE];
++    uint32 cornerCount = 0;
++    dtStatus const cornerResult = _navMeshQuery->findStraightPath(startPoint, endPoint, _pathPolyRefs, _polyLength,
++        corners, nullptr, nullptr, (int*)&cornerCount, MAX_POINT_PATH_LENGTH);
++    if (dtStatusFailed(cornerResult) || dtStatusDetail(cornerResult, DT_BUFFER_TOO_SMALL) || cornerCount < 2)
++        return;
++
++    float points[MAX_POINT_PATH_LENGTH * VERTEX_SIZE];
++    uint32 count = 0;
++    dtVcopy(points, corners);
++    ++count;
++    for (uint32 i = 1; i < cornerCount; ++i)
++    {
++        float const* from = &corners[(i - 1) * VERTEX_SIZE];
++        float const* to = &corners[i * VERTEX_SIZE];
++        uint32 const steps = std::max<uint32>(1, uint32(std::ceil(dtVdist(from, to) / SMOOTH_PATH_STEP_SIZE)));
++        if (count + steps >= _pointPathLimit)
++            return;
++
++        for (uint32 step = 1; step <= steps; ++step)
++        {
++            float* point = &points[count++ * VERTEX_SIZE];
++            dtVlerp(point, from, to, float(step) / float(steps));
++            // the smooth path's points are half a yard above the mesh too, NormalizePath puts them on the ground
++            if (step < steps || i + 1 < cornerCount)
++                SetMeshHeight(point);
++        }
++    }
++
++    memcpy(pathPoints, points, count * VERTEX_SIZE * sizeof(float));
++    pointCount = count;
++    result = DT_SUCCESS;
++}
++
++void PathGenerator::SetMeshHeight(float* point) const
++{
++    // corners lie on the edge of two polygons: take the height from the one that has the point, nearest to where it is now
++    float best = FLT_MAX;
++    for (uint32 i = 0; i < _polyLength; ++i)
++    {
++        float height;
++        if (dtStatusSucceed(_navMeshQuery->getPolyHeight(_pathPolyRefs[i], point, &height)) && std::fabs(height - point[1]) < std::fabs(best - point[1]))
++            best = height;
++    }
++    if (best != FLT_MAX)
++        point[1] = best;
++    point[1] += 0.5f;
++}
++
+ void PathGenerator::NormalizePath()
+ {
+     bool const snapBladeEdgeArenaRopes = _source->GetMapId() == MAP_BLADES_EDGE_ARENA;
+diff --git a/src/server/game/Movement/MovementGenerators/PathGenerator.h b/src/server/game/Movement/MovementGenerators/PathGenerator.h
+index fd005935b..43086e217 100644
+--- a/src/server/game/Movement/MovementGenerators/PathGenerator.h
++++ b/src/server/game/Movement/MovementGenerators/PathGenerator.h
+@@ -179,6 +179,8 @@ class PathGenerator
+         dtStatus FindSmoothPath(float const* startPos, float const* endPos,
+                               dtPolyRef const* polyPath, uint32 polyPathSize,
+                               float* smoothPath, int* smoothPathSize, uint32 smoothPathMaxSize);
++        void BuildCornerPath(float const* startPoint, float const* endPoint, float* pathPoints, uint32& pointCount, dtStatus& result) const; // ACI-569
++        void SetMeshHeight(float* point) const;
+ 
+         void AddFarFromPolyFlags(bool startFarFromPoly, bool endFarFromPoly);
+ };
+-- 
+2.34.1
+

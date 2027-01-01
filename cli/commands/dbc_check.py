@@ -4,6 +4,7 @@ from pathlib import Path
 
 import click
 
+from commands.core_update import deployer_action, pending_core_updates
 from lib.server_dbc import EXPORTS_DIR, SERVER_DBC_DIR, check_server_dbc, fix_server_dbc
 
 
@@ -12,7 +13,8 @@ from lib.server_dbc import EXPORTS_DIR, SERVER_DBC_DIR, check_server_dbc, fix_se
               show_default=True, help='Server dbc directory to check')
 @click.option('--fix', is_flag=True, help='Copy the mismatching/missing files from cli/DBC Exports into --data-dir')
 @click.option('-v', '--verbose', is_flag=True, help='List the matching files too')
-def dbc_check(data_dir, fix, verbose):
+@click.pass_context
+def dbc_check(ctx, data_dir, fix, verbose):
     """Check that every cli/DBC Exports/*.dbc is byte-identical in the server's data/dbc.
 
     Run this BEFORE EVERY worldserver restart that follows a map/vmap/mmap extraction or any
@@ -31,6 +33,9 @@ def dbc_check(data_dir, fix, verbose):
     - Since core ACI-570 the worldserver also aborts the boot when sentinel custom rows are
       missing (Zeppelin.DbcGuard.Enable); this command catches it before the restart.
 
+    When the host deployer calls it for a recreate it also fails while upstream database updates
+    wait (`zep world core-update`): the new core does not start on the old tables (ACF-221).
+
     data/dbc may hold extra stock files (248 vs 161 exports); only the exports are compared.
 
     \b
@@ -39,6 +44,10 @@ def dbc_check(data_dir, fix, verbose):
       zep world dbc-check --fix
       zep world dbc-check --data-dir /some/copy/dbc
     """
+    if deployer_action() == 'recreate' and (wait := pending_core_updates(ctx.obj['craft_root'])):
+        click.secho(f'FAIL: {len(wait)} upstream database updates wait for the newer core. Do NOT recreate before '
+                    '`zep world core-update --apply` (see its --help, ACF-221).', fg='red')
+        sys.exit(1)
     try:
         res = check_server_dbc(data_dir)
     except FileNotFoundError as e:

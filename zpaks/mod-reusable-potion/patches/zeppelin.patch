@@ -1,7 +1,7 @@
 From 61bacdff9db7e3ded99aff16f8bb676f372c676e Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 6 Feb 2026 01:41:52 +0000
-Subject: [PATCH 1/3] Zeppelin customizations for ReusablePotion module
+Subject: [PATCH 1/4] Zeppelin customizations for ReusablePotion module
 
 - Rename OnSpellCast to OnPlayerSpellCast (AC API change)
 - Remove StatsCount from SQL item_template INSERTs (I-098)
@@ -146,7 +146,7 @@ index fa78460..d22fc28 100644
 From b5415d3546535effa0abd8887713c753d3aa0c48 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 25 Dec 2026 09:56:35 +0800
-Subject: [PATCH 2/3] WIP: ACI-606 - keep the pending potion on the player, not
+Subject: [PATCH 2/4] WIP: ACI-606 - keep the pending potion on the player, not
  a raw Player* in the script
 
 The script kept the last potion user as a Player* and called it at the next cast by anyone;
@@ -246,7 +246,7 @@ index d22fc28..6f72ce8 100644
 From 6901572ff6f17b804e412722e19ccea5e48cd03c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 16:35:09 +0800
-Subject: [PATCH 3/3] WIP: ACI-673 - a potion's random extra effect does not
+Subject: [PATCH 3/4] WIP: ACI-673 - a potion's random extra effect does not
  count as a potion of its own
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -271,6 +271,42 @@ index 96f0122..76c8afd 100644
      // remember the potion on the player until their next cast
      player->CustomData.GetDefault<ReusablePotionPending>("ReusablePotion")->spellInfo = spellInfo;
  }
+-- 
+2.34.1
+
+
+From d63fd61dc8a30e81bb3f70644e32cea49de5b920 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 13:01:35 +0800
+Subject: [PATCH 4/4] WIP: ACF-221 - cooldown event through SpellHistory
+ (upstream core 993749501)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSgYLeaeB7jyRWPUCE
+---
+ src/ReusablePotion.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/ReusablePotion.cpp b/src/ReusablePotion.cpp
+index 76c8afd..9d85a98 100644
+--- a/src/ReusablePotion.cpp
++++ b/src/ReusablePotion.cpp
+@@ -1,5 +1,6 @@
+ #include "ReusablePotion.h"
+ #include "GameTime.h"
++#include "SpellHistory.h"
+ 
+ void SetPlayerPvPState(Player* player, bool state)
+ {
+@@ -104,7 +105,7 @@ void ReusablePotionPlayerScript::OnPlayerSpellCast( Player* player,Spell* spell,
+         if (SpellInfo const* potion = pending->spellInfo)
+         {
+             pending->spellInfo = nullptr;
+-            player->SendCooldownEvent(potion);
++            player->GetSpellHistory()->SendCooldownEvent(potion);
+             player->SetLastPotionId(0);
+         }
+     }
 -- 
 2.34.1
 

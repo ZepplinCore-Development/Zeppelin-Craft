@@ -1,0 +1,38 @@
+From ce2aa006d7e46158fcec0bf00762dbc6e4b08019 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 15:50:27 +0800
+Subject: [PATCH] WIP: ACI-569 - Cookie: the rats eat at the edge of the heap
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
+index 8e1b7c020..e2ff638ac 100644
+--- a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
++++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
+@@ -94,6 +94,7 @@ float constexpr SOUP_TO_DISH = 6.0f;             // nobody has to stand in the s
+ Milliseconds constexpr TIME_BETWEEN_ROTTEN = 25s;
+ Milliseconds constexpr TIME_TO_BREAK_HEAP = 8s;
+ Milliseconds constexpr TIME_RATS_EAT = 5s;       // the run to the heap included
++float constexpr RAT_EATING_DISTANCE = 1.9f;      // from the middle of the heap; the heap reaches 1 yd, a rat's nose 1.1 yd
+ float constexpr ROTTEN_RADIUS = 5.0f;            // the ring's size in the client (ground_decals.json)
+ float constexpr ROTTEN_SPEED = 20.0f;            // speed of SPELL_ROTTEN_MISSILE
+ 
+@@ -488,9 +489,9 @@ private:
+             {
+                 rat->SetWalk(false);
+                 float const dist = rat->GetExactDist2d(heap);
+-                if (dist > 1.5f)
++                if (dist > RAT_EATING_DISTANCE + 0.3f)
+                 {
+-                    float const part = 1.2f / dist;
++                    float const part = RAT_EATING_DISTANCE / dist;
+                     rat->GetMotionMaster()->MovePoint(1, heap->GetPositionX() + (rat->GetPositionX() - heap->GetPositionX()) * part,
+                         heap->GetPositionY() + (rat->GetPositionY() - heap->GetPositionY()) * part, heap->GetPositionZ());
+                 }
+-- 
+2.34.1
+

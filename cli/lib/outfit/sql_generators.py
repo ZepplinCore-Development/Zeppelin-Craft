@@ -249,8 +249,8 @@ def generate_starting_ammo_sql(dbc_cursor, sql_dir, amount=2000):
         ammo_name = 'Rough Arrow' if ammo_item == 2512 else 'Light Shot' if ammo_item == 2516 else f'Item {ammo_item}'
         sql_lines.append(f"-- {race_name} {class_name}: {ammo_name} x{amount}")
         sql_lines.append(
-            f"INSERT INTO `playercreateinfo_item` (`race`, `class`, `itemid`, `amount`) "
-            f"VALUES ({race_id}, {class_id}, {ammo_item}, {amount});"
+            f"INSERT INTO `playercreateinfo_item` (`raceMask`, `classMask`, `itemid`, `amount`) "
+            f"VALUES ({1 << (race_id - 1)}, {1 << (class_id - 1)}, {ammo_item}, {amount});"
         )
 
     sql_lines.append("")

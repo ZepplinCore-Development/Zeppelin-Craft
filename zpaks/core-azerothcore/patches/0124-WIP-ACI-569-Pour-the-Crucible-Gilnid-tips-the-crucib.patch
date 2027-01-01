@@ -1,0 +1,124 @@
+From 747c17c7655843ce951cce73698fb5253780cac3 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 29 Dec 2026 19:18:24 +0800
+Subject: [PATCH] WIP: ACI-569 - Pour the Crucible: Gilnid tips the crucible
+ over a lane
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../scripts/Custom/zeppelin_deadmines.cpp     | 84 +++++++++++++++++++
+ 1 file changed, 84 insertions(+)
+
+diff --git a/src/server/scripts/Custom/zeppelin_deadmines.cpp b/src/server/scripts/Custom/zeppelin_deadmines.cpp
+index ff6c7119d..3c1af9e65 100644
+--- a/src/server/scripts/Custom/zeppelin_deadmines.cpp
++++ b/src/server/scripts/Custom/zeppelin_deadmines.cpp
+@@ -2,12 +2,20 @@
+  * Zeppelin (ACI-569): spell scripts of the Deadmines bosses' own Heroic and Mythic mechanics.
+  */
+ 
++#include "Containers.h"
++#include "Creature.h"
++#include "CreatureAI.h"
++#include "GameObject.h"
+ #include "Map.h"
++#include "ObjectAccessor.h"
++#include "Player.h"
+ #include "ScriptMgr.h"
+ #include "SpellInfo.h"
+ #include "SpellScript.h"
+ #include "Unit.h"
++#include <array>
+ #include <cmath>
++#include <vector>
+ 
+ // 901116 - Sawblade Launch, the blade (Sneed's Shredder, Mythic)
+ // Effect 1 hits everyone in a line in front, effect 2 only gives the blade its landing point. Its target type (55, made
+@@ -94,7 +102,83 @@ class spell_zep_sawblade_launch : public SpellScript
+     float _hitZ = 0.0f;
+ };
+ 
++// 901121 - Pour the Crucible (Gilnid, Mythic)
++// Tips the basin on the pillar in the middle of his room over one of its four corners. He summons a trigger at the foot of
++// the pillar that faces down the lane: its script marks the lane, then lets it burn. The lane is the free one nearest to
++// a random player. The four angles belong to the model (Zeppelin-Craft cli/lib/crucible.py): animation i pours over
++// corner i.
++class spell_zep_pour_crucible : public SpellScript
++{
++    PrepareSpellScript(spell_zep_pour_crucible);
++
++    static constexpr uint32 NPC_MOLTEN_LANE = 9109002;
++    static constexpr uint32 GO_CRUCIBLE = 9109002;
++    static constexpr std::array<float, 4> LANES = { 1.8256f, 3.3964f, 4.9672f, 0.2548f };   // 104.6, 194.6, 284.6, 14.6 degrees
++    static constexpr float START_DISTANCE = 6.0f;           // from the middle of the pillar
++    static constexpr float FLOOR_Z = 21.0f;
++    static constexpr float ROOM_RADIUS = 45.0f;
++    static constexpr uint32 LANE_TIME = 24 * IN_MILLISECONDS;   // 3 s marked, 20 s burning
++
++    void HandleDummy(SpellEffIndex /*effIndex*/)
++    {
++        Creature* gilnid = GetCaster()->ToCreature();
++        if (!gilnid || !gilnid->IsAIEnabled || !gilnid->IsInCombat())
++            return;
++
++        GameObject* crucible = gilnid->FindNearestGameObject(GO_CRUCIBLE, 100.0f);
++        if (!crucible)
++            return;
++
++        std::list<Creature*> burning;
++        gilnid->GetCreatureListWithEntryInGrid(burning, NPC_MOLTEN_LANE, 100.0f);
++        std::vector<uint32> freeLanes;
++        for (uint32 i = 0; i < LANES.size(); ++i)
++        {
++            bool isFree = true;
++            for (Creature* lane : burning)
++                if (AngleBetween(lane->GetOrientation(), LANES[i]) < 0.1f)
++                    isFree = false;
++
++            if (isFree)
++                freeLanes.push_back(i);
++        }
++
++        if (freeLanes.empty())
++            return;
++
++        uint32 index = Acore::Containers::SelectRandomContainerElement(freeLanes);
++        Unit* target = gilnid->AI()->SelectTarget(SelectTargetMethod::Random, 0, [&](Unit* unit)
++        {
++            return unit->IsPlayer() && unit->IsAlive() && unit->GetExactDist2d(crucible) < ROOM_RADIUS;
++        });
++        if (target)
++        {
++            float const angle = crucible->GetAbsoluteAngle(target);
++            for (uint32 i : freeLanes)
++                if (AngleBetween(angle, LANES[i]) < AngleBetween(angle, LANES[index]))
++                    index = i;
++        }
++
++        float const orientation = LANES[index];
++        Position const start(crucible->GetPositionX() + START_DISTANCE * std::cos(orientation),
++            crucible->GetPositionY() + START_DISTANCE * std::sin(orientation), FLOOR_Z, orientation);
++        if (gilnid->SummonCreature(NPC_MOLTEN_LANE, start, TEMPSUMMON_TIMED_DESPAWN, LANE_TIME))
++            crucible->SendCustomAnim(index);
++    }
++
++    static float AngleBetween(float a, float b)
++    {
++        return std::fabs(std::remainder(a - b, 2.0f * float(M_PI)));
++    }
++
++    void Register() override
++    {
++        OnEffectHitTarget += SpellEffectFn(spell_zep_pour_crucible::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
++    }
++};
++
+ void AddSC_zeppelin_deadmines()
+ {
+     RegisterSpellScript(spell_zep_sawblade_launch);
++    RegisterSpellScript(spell_zep_pour_crucible);
+ }
+-- 
+2.34.1
+

@@ -911,8 +911,11 @@ def char_test_setup(name, race, cls, gender, level, account, before, done, take,
     account_id = int(acc[0]['id'])
 
     pci = _q(_run_world_query,
-             f"SELECT map, zone, position_x, position_y, position_z, orientation "
-             f"FROM playercreateinfo WHERE race = {race_id} AND class = {class_id}")
+             "SELECT map, zone, position_x, position_y, position_z, orientation " + (
+             f"FROM playercreateinfo WHERE raceMask & {1 << (race_id - 1)} AND classMask & {1 << (class_id - 1)}"
+             if _q(_run_world_query, "SELECT 1 x FROM information_schema.columns WHERE table_schema = DATABASE() "
+                                     "AND table_name = 'playercreateinfo' AND column_name = 'raceMask'")
+             else f"FROM playercreateinfo WHERE race = {race_id} AND class = {class_id}"))  # a copy from before ACF-221
     if not pci:
         raise click.ClickException(
             f"{RACE_NAMES[race_id].title()} {CLASS_NAMES[class_id]} has no playercreateinfo row")

@@ -1,0 +1,314 @@
+From e9d96fcc6dd9a56d4ede2890235ff73721aa29ae Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 20:54:54 +0800
+Subject: [PATCH] WIP: ACI-569 - Captain Greenskin: Boarding Party, Mythic
+
+Every 25 s a Defias Pirate swings onto the deck on a rope and joins the fight (creature 9109019,
+own AI npc_defias_boarder, at most 5 alive).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Deadmines/boss_captain_greenskin.cpp      | 199 +++++++++++++++++-
+ 1 file changed, 196 insertions(+), 3 deletions(-)
+
+diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp
+index 342dfd242..cfbf59c46 100644
+--- a/src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp
++++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp
+@@ -18,9 +18,12 @@
+ // Zeppelin (ACI-569): replaces Captain Greenskin's stock SmartAI script (Cleave, Poisoned Harpoon).
+ // Powder Keg Fuse, Heroic and Mythic: a keg of powder appears some way off with a fuse running to it, and he lights his end.
+ // The spark runs along the fuse. Unless players destroy the keg before it gets there, the blast hits all of them.
++// Boarding Party, Mythic: every 25 s a Defias Pirate swings onto the deck on a rope and joins the fight.
+ 
+ #include "CreatureScript.h"
+ #include "Map.h"
++#include "MoveSpline.h"
++#include "MoveSplineInit.h"
+ #include "ObjectAccessor.h"
+ #include "PathGenerator.h"
+ #include "ScriptedCreature.h"
+@@ -38,11 +41,13 @@ enum Greenskin
+     SPELL_KEG_BLAST_M       = 901151,
+     SPELL_FUSE              = 901152, // the picture of a piece of fuse, an aura on NPC_FUSE
+     SPELL_SPARK             = 901153, // the fire that runs along it, an aura on NPC_SPARK
++    SPELL_BOARDING_ROPE     = 901154, // channelled by the pirate on the rope's upper end while he swings
+ 
+     NPC_POWDER_KEG          = 9109004, // the same keg and marker as Mr. Smite's
+     NPC_KEG_MARKER          = 9109005,
+     NPC_FUSE                = 9109017,
+     NPC_SPARK               = 9109018,
++    NPC_BOARDER             = 9109019, // the pirate; NPC_KEG_MARKER is also the upper end of his rope
+ 
+     KIT_KEG_EXPLODES        = 90228,
+     KIT_KEG_BREAKS          = 90229,
+@@ -52,22 +57,38 @@ enum Greenskin
+     EVENT_FUSE              = 3,
+     EVENT_FUSE_BURNS        = 4,
+     EVENT_KEG_EXPLODES      = 5,
++    EVENT_BOARDER           = 6,
+ 
+-    EMOTE_FUSE              = 0
++    EMOTE_FUSE              = 0,
++    EMOTE_BOARDER           = 1,
++
++    MAX_BOARDERS            = 5       // alive at the same time
+ };
+ 
+ Milliseconds constexpr TIME_FUSE_BURNS = 12s; // whatever its length
+ Milliseconds constexpr TIME_BETWEEN_FUSES = 30s; // from cast to cast
+ float constexpr FUSE_PIECE = 2.0f; // length of one piece in the client (ground_decals.json)
++Milliseconds constexpr TIME_BETWEEN_BOARDERS = 25s;
++float constexpr SWING_SPEED = 10.0f;
++float constexpr HAND_HEIGHT = 2.2f; // of the hand that holds the rope, above his feet
++uint32 constexpr SWING_STEPS = 8;
++
++struct Swing
++{
++    float Rope;  // its length
++    float Reach; // how far from the landing spot he starts
++};
++Swing constexpr SWINGS[] = { { 26.0f, 20.0f }, { 24.0f, 17.0f }, { 18.0f, 14.0f }, { 12.0f, 10.0f } };
+ 
+ struct boss_captain_greenskin : public ScriptedAI
+ {
+-    boss_captain_greenskin(Creature* creature) : ScriptedAI(creature), summons(creature) { }
++    boss_captain_greenskin(Creature* creature) : ScriptedAI(creature), summons(creature), boarders(creature) { }
+ 
+     void Reset() override
+     {
+         events.Reset();
+         ClearFuse();
++        boarders.DespawnAll();
+     }
+ 
+     void JustEngagedWith(Unit* /*who*/) override
+@@ -76,22 +97,30 @@ struct boss_captain_greenskin : public ScriptedAI
+         events.ScheduleEvent(EVENT_HARPOON, 6s, 13s);
+         if (IsHeroic()) // and Mythic
+             events.ScheduleEvent(EVENT_FUSE, 10s);
++        if (IsMythic())
++            events.ScheduleEvent(EVENT_BOARDER, 20s);
+     }
+ 
+     void JustDied(Unit* /*killer*/) override
+     {
+         events.Reset();
+         ClearFuse();
++        // pirates who are already here fight on
+     }
+ 
+     void JustSummoned(Creature* summon) override
+     {
+-        summons.Summon(summon);
++        // apart: ClearFuse removes everything in `summons`
++        if (summon->GetEntry() == NPC_BOARDER)
++            boarders.Summon(summon);
++        else
++            summons.Summon(summon);
+     }
+ 
+     void SummonedCreatureDespawn(Creature* summon) override
+     {
+         summons.Despawn(summon);
++        boarders.Despawn(summon);
+     }
+ 
+     void SummonedCreatureDies(Creature* summon, Unit* /*killer*/) override
+@@ -176,6 +205,9 @@ struct boss_captain_greenskin : public ScriptedAI
+                     me->CastSpell(me, IsMythic() ? SPELL_KEG_BLAST_M : SPELL_KEG_BLAST_H, true);
+                 }
+                 break;
++            case EVENT_BOARDER:
++                events.ScheduleEvent(EVENT_BOARDER, SendBoarder() ? TIME_BETWEEN_BOARDERS : 2s);
++                break;
+         }
+ 
+         DoMeleeAttackIfReady();
+@@ -289,6 +321,127 @@ private:
+         return true;
+     }
+ 
++    bool IsFree(Position const& from, Position const& to) const
++    {
++        return me->GetMap()->isInLineOfSight(from.GetPositionX(), from.GetPositionY(), from.GetPositionZ(), to.GetPositionX(), to.GetPositionY(),
++            to.GetPositionZ(), me->GetPhaseMask(), LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
++    }
++
++    // His way through the air, where his feet are: part of a circle around `top`, which is straight above the landing spot
++    bool FindSwing(Swing const& swing, float angle, Position const& landing, Position const& top, bool fromOverboard, std::vector<Position>& way) const
++    {
++        way.clear();
++        float const widest = std::asin(swing.Reach / swing.Rope);
++        for (uint32 i = 0; i <= SWING_STEPS; ++i)
++        {
++            float const part = widest * float(SWING_STEPS - i) / float(SWING_STEPS);
++            float const out = swing.Rope * std::sin(part);
++            way.emplace_back(landing.GetPositionX() + std::cos(angle) * out, landing.GetPositionY() + std::sin(angle) * out,
++                landing.GetPositionZ() + swing.Rope * (1.0f - std::cos(part)));
++        }
++
++        if (fromOverboard)
++        {
++            Position const& start = way.front();
++            float const below = me->GetMap()->GetHeight(me->GetPhaseMask(), start.GetPositionX(), start.GetPositionY(), start.GetPositionZ(), true, 60.0f);
++            if (below > landing.GetPositionZ() - 5.0f)
++                return false;
++        }
++
++        auto above = [](Position const& pos, float z) { return Position(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + z); };
++        for (std::size_t i = 0; i < way.size(); ++i)
++        {
++            // nothing in the way of the rope, his feet and his head
++            if (!IsFree(above(way[i], HAND_HEIGHT), top))
++                return false;
++            if (i && (!IsFree(above(way[i - 1], 0.4f), above(way[i], 0.4f)) || !IsFree(above(way[i - 1], HAND_HEIGHT), above(way[i], HAND_HEIGHT))))
++                return false;
++        }
++        return true;
++    }
++
++    // Places on the deck: beside the tank, or further away for a tank who stands under a roof
++    std::vector<Position> FindLandings(Unit* tank, bool near) const
++    {
++        std::vector<float> const dists = near ? std::vector<float>{ 6.0f, 4.0f } : std::vector<float>{ 12.0f, 18.0f, 24.0f };
++        float const slope = near ? 1.5f : 3.0f;
++        std::vector<Position> landings;
++        float const start = frand(0.0f, 2.0f * float(M_PI));
++        for (float dist : dists)
++            for (uint8 i = 0; i < 6; ++i)
++            {
++                float const angle = start + float(M_PI) / 3.0f * i;
++                float const x = tank->GetPositionX() + std::cos(angle) * dist;
++                float const y = tank->GetPositionY() + std::sin(angle) * dist;
++                float const z = me->GetMap()->GetHeight(me->GetPhaseMask(), x, y, tank->GetPositionZ() + slope, true, slope * 2.0f);
++                if (z <= INVALID_HEIGHT || std::fabs(z - tank->GetPositionZ()) > slope || (near && !tank->IsWithinLOS(x, y, z + 1.5f)))
++                    continue;
++                PathGenerator path(me);
++                if (path.CalculatePath(x, y, z) && path.GetPathType() == PATHFIND_NORMAL && path.getPathLength() < 50.0f)
++                    landings.emplace_back(x, y, z);
++            }
++        return landings;
++    }
++
++    bool SendBoarder()
++    {
++        uint32 alive = 0;
++        for (ObjectGuid const& guid : boarders)
++            if (Creature* boarder = ObjectAccessor::GetCreature(*me, guid))
++                if (boarder->IsAlive())
++                    ++alive;
++        Unit* tank = me->GetVictim();
++        if (alive >= MAX_BOARDERS || !tank)
++            return false;
++
++        // from beyond the ship's side if there is such a way, with the longest rope that has room
++        std::vector<Position> landings;
++        std::vector<Position> way;
++        Position top;
++        bool found = false;
++        float const start = frand(0.0f, 2.0f * float(M_PI));
++        for (bool near : { true, false })
++        {
++            if (found)
++                break;
++            std::vector<Position> const places = FindLandings(tank, near);
++            landings.insert(landings.end(), places.begin(), places.end());
++            for (bool fromOverboard : { true, false })
++                for (Swing const& swing : SWINGS)
++                    for (Position const& landing : places)
++                        for (uint8 i = 0; i < 12 && !found; ++i)
++                        {
++                            top.Relocate(landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ() + HAND_HEIGHT + swing.Rope);
++                            found = FindSwing(swing, start + float(M_PI) / 6.0f * i, landing, top, fromOverboard, way);
++                        }
++        }
++        if (landings.empty())
++            return false;
++
++        // no room for a rope anywhere near: he is just there
++        Position from = found ? way.front() : landings.front();
++        from.SetOrientation(from.GetAngle(found ? &way.back() : tank));
++        Creature* boarder = me->SummonCreature(NPC_BOARDER, from, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 30000);
++        if (!boarder)
++            return false;
++
++        if (found)
++        {
++            if (Creature* end = me->SummonCreature(NPC_KEG_MARKER, top, TEMPSUMMON_TIMED_DESPAWN, 10000))
++                boarder->CastSpell(end, SPELL_BOARDING_ROPE, true);
++            Movement::PointsArray points;
++            for (Position const& pos : way)
++                points.emplace_back(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ());
++            Movement::MoveSplineInit init(boarder);
++            init.MovebyPath(points);
++            init.SetFly();
++            init.SetVelocity(SWING_SPEED);
++            init.Launch();
++        }
++        Talk(EMOTE_BOARDER);
++        return true;
++    }
++
+     void BurnFuse()
+     {
+         if (Creature* spark = me->SummonCreature(NPC_SPARK, sparkFrom, TEMPSUMMON_MANUAL_DESPAWN))
+@@ -336,6 +489,7 @@ private:
+ 
+     EventMap events;
+     SummonList summons;
++    SummonList boarders;
+     ObjectGuid kegGUID;
+     ObjectGuid markerGUID; // invisible, plays the explosion at the keg
+     ObjectGuid sparkGUID;
+@@ -345,7 +499,46 @@ private:
+     Milliseconds pieceTime = 1s;
+ };
+ 
++// The pirate. boss_captain_greenskin starts his swing in the moment it summons him; he fights once he has landed.
++struct npc_defias_boarder : public ScriptedAI
++{
++    npc_defias_boarder(Creature* creature) : ScriptedAI(creature)
++    {
++        me->SetReactState(REACT_PASSIVE);
++        me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
++        me->SetSheath(SHEATH_STATE_UNARMED); // the hand with the rope
++    }
++
++    void UpdateAI(uint32 /*diff*/) override
++    {
++        if (!landed)
++        {
++            if (me->movespline->Finalized())
++                Land();
++            return;
++        }
++
++        if (UpdateVictim())
++            DoMeleeAttackIfReady();
++    }
++
++private:
++    void Land()
++    {
++        landed = true;
++        me->InterruptNonMeleeSpells(true);
++        me->SetHomePosition(me->GetPosition()); // not up in the air
++        me->SetSheath(SHEATH_STATE_MELEE);
++        me->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
++        me->SetReactState(REACT_AGGRESSIVE);
++        me->SetInCombatWithZone();
++    }
++
++    bool landed = false;
++};
++
+ void AddSC_boss_captain_greenskin()
+ {
++    RegisterCreatureAI(npc_defias_boarder);
+     RegisterCreatureAIWithFactory(boss_captain_greenskin, GetDeadminesAI);
+ }
+-- 
+2.34.1
+

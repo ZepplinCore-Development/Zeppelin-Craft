@@ -79,9 +79,11 @@ def load_skills(world_q, races):
     rc = {}
     # Death knights (class 6) start at 55 in Acherus and never play a start zone: left out,
     # or their plate and polearms would make every item "usable".
-    for r in world_q("SELECT DISTINCT race, class FROM playercreateinfo WHERE race IN (%s)"
-                     " AND class <> 6" % ",".join(str(x) for x in races)):
-        rc.setdefault(int(r["race"]), set()).add(int(r["class"]))
+    for r in world_q("SELECT raceMask, classMask FROM playercreateinfo"):
+        for race in races:
+            if int(r["raceMask"]) & (1 << (int(race) - 1)):
+                rc.setdefault(int(race), set()).update(
+                    c for c in range(1, 12) if c != 6 and int(r["classMask"]) & (1 << (c - 1)))
     rows = world_q("SELECT raceMask, classMask, skill FROM playercreateinfo_skills")
     skills = {}
     for race, classes in rc.items():

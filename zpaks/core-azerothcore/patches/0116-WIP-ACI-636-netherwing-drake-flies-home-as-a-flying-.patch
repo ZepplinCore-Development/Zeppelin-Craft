@@ -1,0 +1,31 @@
+From 6dbf39484e4c70a4178fbf431fd4164d0bacf9c0 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 03:27:32 +0800
+Subject: [PATCH] WIP: ACI-636 - netherwing drake flies home as a flying move
+
+The flight home started as a ground move, so the client played the run
+animation, with still wings, all the way through the air.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/scripts/Outland/zone_shadowmoon_valley.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
+index 62c80575d..b419d1b03 100644
+--- a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
++++ b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
+@@ -414,6 +414,9 @@ public:
+                         }
+ 
+                         Reset();
++                        // Zeppelin ACI-636: the move home takes its flying flag from the unit when it starts. Without
++                        // it the client plays the run animation, with still wings, all the way through the air.
++                        me->SetDisableGravity(true);
+                         me->GetMotionMaster()->MoveTargetedHome();
+                     }
+                 }
+-- 
+2.34.1
+

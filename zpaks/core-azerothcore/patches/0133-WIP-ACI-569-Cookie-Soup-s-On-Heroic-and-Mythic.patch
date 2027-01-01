@@ -1,0 +1,282 @@
+From 0e9ace94f6b3fae9166af37f14a572e662520169 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 12:00:17 +0800
+Subject: [PATCH] WIP: ACI-569 - Cookie: Soup's On, Heroic and Mythic
+
+Every 15 s he pours a pool of hot soup at his feet that stays. Once a second it
+burns enemies within 5 yd and heals him while he stands in one. Dishes of the
+Feast Table are laid outside the soup.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../EasternKingdoms/Deadmines/boss_cookie.cpp | 169 +++++++++++++++---
+ 1 file changed, 141 insertions(+), 28 deletions(-)
+
+diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
+index eb9c2bb5c..f901197c9 100644
+--- a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
++++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
+@@ -17,7 +17,9 @@
+ 
+ // Zeppelin (ACI-569): replaces Cookie's stock SmartAI script. Feast Table, all difficulties: below 50% health he lays out
+ // three dishes, walks to one after the other and eats it for a big heal. Players stop him by destroying the dishes.
++// Soup's On, Heroic and Mythic: he pours a pool of hot soup at his feet that stays. It burns players and heals him.
+ 
++#include "CombatManager.h"
+ #include "CreatureScript.h"
+ #include "ObjectAccessor.h"
+ #include "PathGenerator.h"
+@@ -32,11 +34,20 @@ enum Cookie
+     SPELL_FEAST_N           = 901133, // 3 s cast, heals him
+     SPELL_FEAST_H           = 901134,
+     SPELL_FEAST_M           = 901135,
++    SPELL_SOUP_H            = 901136, // 2 s cast, he pours it
++    SPELL_SOUP_M            = 901137,
++    SPELL_SOUP_POOL         = 901138, // the pool's picture, an aura on NPC_SOUP
++    SPELL_SOUP_BURN_H       = 901139,
++    SPELL_SOUP_BURN_M       = 901140,
++    SPELL_SOUP_HEAL_H       = 901141,
++    SPELL_SOUP_HEAL_M       = 901142,
+ 
+     NPC_DISH_NORMAL         = 9109007, // and the next two: boar, fish, fruit
+     NPC_DISH_HEROIC         = 9109010, // the same three at level 60, Heroic and Mythic
+     NPC_DISH_MARKER         = 9109005, // plays the break effect, the dish's model has nothing to attach it to
+ 
++    NPC_SOUP                = 9109013,
++
+     KIT_DISH_BREAKS         = 90229,
+ 
+     EVENT_ACID_SPLASH       = 1,
+@@ -45,14 +56,21 @@ enum Cookie
+     EVENT_AT_DISH           = 4,
+     EVENT_CHEW              = 5,
+     EVENT_RESTORE_COMBAT    = 6,
++    EVENT_SOUP              = 7,
++    EVENT_SOUP_TICK         = 8,
+ 
+     EMOTE_FEAST             = 0,
++    EMOTE_SOUP              = 1,
+ 
+-    MAX_DISHES              = 3
++    MAX_DISHES              = 3,
++    MAX_SOUPS               = 6       // a long fight must not run out of clean deck
+ };
+ 
+ Milliseconds constexpr TIME_BETWEEN_DISHES = 6s; // plus the walk and the 3 s cast: one dish about every 10 s
+ uint32 constexpr MAX_WALK_CHECKS = 40;           // of 250 ms each, then he gives up on that dish
++Milliseconds constexpr TIME_BETWEEN_SOUPS = 15s;
++float constexpr SOUP_RADIUS = 5.0f;              // the size of the pool in the client (ground_decals.json)
++float constexpr SOUP_TO_DISH = 6.0f;             // nobody has to stand in the soup to break a dish
+ 
+ struct boss_cookie : public ScriptedAI
+ {
+@@ -74,6 +92,11 @@ struct boss_cookie : public ScriptedAI
+     {
+         events.ScheduleEvent(EVENT_ACID_SPLASH, 5s);
+         events.ScheduleEvent(EVENT_CHECK_HEALTH, 500ms);
++        if (IsHeroic()) // and Mythic
++        {
++            events.ScheduleEvent(EVENT_SOUP, 8s);
++            events.ScheduleEvent(EVENT_SOUP_TICK, 1s);
++        }
+     }
+ 
+     void JustSummoned(Creature* summon) override
+@@ -107,6 +130,12 @@ struct boss_cookie : public ScriptedAI
+ 
+     void OnSpellCast(SpellInfo const* spell) override
+     {
++        if (IsSoupSpell(spell->Id))
++        {
++            PourSoup();
++            return;
++        }
++
+         if (!IsFeastSpell(spell->Id))
+             return;
+ 
+@@ -118,6 +147,9 @@ struct boss_cookie : public ScriptedAI
+ 
+     void OnSpellFailed(SpellInfo const* spell) override
+     {
++        if (IsSoupSpell(spell->Id))
++            events.RescheduleEvent(EVENT_SOUP, 3s);
++
+         // a stun only delays him
+         if (IsFeastSpell(spell->Id) && dishGUID)
+         {
+@@ -151,6 +183,21 @@ struct boss_cookie : public ScriptedAI
+                 me->CastSpell(me, SPELL_ACID_SPLASH, false);
+                 events.ScheduleEvent(EVENT_ACID_SPLASH, 27s, 36s);
+                 break;
++            case EVENT_SOUP:
++                // each pool on clean floor, and none over a dish or the spot beside it where he eats
++                if (IsBusy() || IsInSoup(me, SOUP_RADIUS) || IsDishWithin(SOUP_TO_DISH + 2.0f)
++                    || me->CastSpell(me, IsMythic() ? SPELL_SOUP_M : SPELL_SOUP_H, false) != SPELL_CAST_OK)
++                {
++                    events.ScheduleEvent(EVENT_SOUP, 500ms);
++                    break;
++                }
++                Talk(EMOTE_SOUP);
++                events.RescheduleEvent(EVENT_SOUP, TIME_BETWEEN_SOUPS);
++                break;
++            case EVENT_SOUP_TICK:
++                events.ScheduleEvent(EVENT_SOUP_TICK, 1s);
++                SoupTick();
++                break;
+             case EVENT_CHECK_HEALTH:
+                 events.ScheduleEvent(EVENT_CHECK_HEALTH, 500ms);
+                 if (IsBusy())
+@@ -214,11 +261,74 @@ private:
+         return spellId >= SPELL_FEAST_N && spellId <= SPELL_FEAST_M;
+     }
+ 
++    static bool IsSoupSpell(uint32 spellId)
++    {
++        return spellId == SPELL_SOUP_H || spellId == SPELL_SOUP_M;
++    }
++
+     static bool IsDish(Creature const* summon)
+     {
+         return summon->GetEntry() >= NPC_DISH_NORMAL && summon->GetEntry() < NPC_DISH_HEROIC + MAX_DISHES;
+     }
+ 
++    bool IsMythic() const
++    {
++        return GetDifficulty() == DUNGEON_DIFFICULTY_EPIC;
++    }
++
++    // `who`: a unit, or a spot for a dish
++    bool IsInSoup(Position const* who, float radius) const
++    {
++        for (ObjectGuid const& guid : summons)
++            if (guid.GetEntry() == NPC_SOUP)
++                if (Creature* soup = ObjectAccessor::GetCreature(*me, guid))
++                    if (soup->GetExactDist2d(who) <= radius && std::fabs(soup->GetPositionZ() - who->GetPositionZ()) <= 3.0f)
++                        return true;
++        return false;
++    }
++
++    bool IsDishWithin(float dist) const
++    {
++        Creature* dish = NearestDish();
++        return dish && me->GetExactDist2d(dish) < dist;
++    }
++
++    void PourSoup()
++    {
++        GuidVector soups;
++        for (ObjectGuid const& guid : summons)
++            if (guid.GetEntry() == NPC_SOUP)
++                soups.push_back(guid);
++
++        if (soups.size() >= MAX_SOUPS)
++            if (Creature* oldest = ObjectAccessor::GetCreature(*me, soups.front()))
++                oldest->DespawnOrUnsummon();
++
++        // a moment to step out once the pool shows
++        events.RescheduleEvent(EVENT_SOUP_TICK, 1500ms);
++        if (Creature* soup = me->SummonCreature(NPC_SOUP, me->GetPosition(), TEMPSUMMON_MANUAL_DESPAWN))
++            soup->CastSpell(soup, SPELL_SOUP_POOL, true);
++    }
++
++    // Once a second, and once for each unit, however many pools it stands in
++    void SoupTick()
++    {
++        GuidVector burned;
++        for (auto const& [guid, ref] : me->GetCombatManager().GetPvECombatRefs())
++        {
++            Unit* enemy = ref->GetOther(me);
++            if (enemy->IsAlive() && IsInSoup(enemy, SOUP_RADIUS) && me->IsValidAttackTarget(enemy))
++                burned.push_back(guid);
++        }
++
++        for (ObjectGuid const& guid : burned)
++            if (Unit* enemy = ObjectAccessor::GetUnit(*me, guid))
++                me->CastSpell(enemy, IsMythic() ? SPELL_SOUP_BURN_M : SPELL_SOUP_BURN_H, true);
++
++        if (me->IsAlive() && !me->IsFullHealth() && IsInSoup(me, SOUP_RADIUS))
++            me->CastSpell(me, IsMythic() ? SPELL_SOUP_HEAL_M : SPELL_SOUP_HEAL_H, true);
++    }
++
+     bool IsEatingSpell() const
+     {
+         Spell const* spell = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+@@ -240,34 +350,38 @@ private:
+         return nearest;
+     }
+ 
+-    // Three free spots around him that he can walk to, as far apart as the place allows
++    // Three free spots around him that he can walk to, out of the soup and as far apart as the place allows
+     void LayTable()
+     {
+         std::vector<Position> spots;
+-        for (float dist : { 7.0f, 5.0f, 3.5f })
+-            for (uint8 i = 0; i < 12 && spots.size() < MAX_DISHES; ++i)
+-            {
+-                // 0, 120, 240, then 30, 150, 270 degrees and so on
+-                float const angle = float(M_PI) / 6.0f * float(i % 3 * 4 + i / 3);
+-                Position pos = me->GetPosition();
+-                me->MovePositionToFirstCollision(pos, dist, angle);
+-                // on his own level: the ledges around the deck are 1.5 yd high
+-                if (me->GetExactDist2d(&pos) < dist - 1.0f || std::fabs(pos.GetPositionZ() - me->GetPositionZ()) > 1.0f)
+-                    continue;
+-
+-                bool tooClose = false;
+-                for (Position const& other : spots)
+-                    tooClose |= pos.GetExactDist2d(&other) < 4.0f;
+-                if (tooClose)
+-                    continue;
+-
+-                PathGenerator path(me);
+-                if (!path.CalculatePath(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ()) || path.GetPathType() != PATHFIND_NORMAL
+-                    || path.getPathLength() > dist * 1.5f)
+-                    continue;
+-
+-                spots.push_back(pos);
+-            }
++        for (bool avoidSoup : { true, false })
++            for (float dist : { 7.0f, 5.0f, 3.5f })
++                for (uint8 i = 0; i < 12 && spots.size() < MAX_DISHES; ++i)
++                {
++                    // 0, 120, 240, then 30, 150, 270 degrees and so on
++                    float const angle = float(M_PI) / 6.0f * float(i % 3 * 4 + i / 3);
++                    Position pos = me->GetPosition();
++                    me->MovePositionToFirstCollision(pos, dist, angle);
++                    // on his own level: the ledges around the deck are 1.5 yd high
++                    if (me->GetExactDist2d(&pos) < dist - 1.0f || std::fabs(pos.GetPositionZ() - me->GetPositionZ()) > 1.0f)
++                        continue;
++
++                    if (avoidSoup && IsInSoup(&pos, SOUP_TO_DISH))
++                        continue;
++
++                    bool tooClose = false;
++                    for (Position const& other : spots)
++                        tooClose |= pos.GetExactDist2d(&other) < 4.0f;
++                    if (tooClose)
++                        continue;
++
++                    PathGenerator path(me);
++                    if (!path.CalculatePath(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ()) || path.GetPathType() != PATHFIND_NORMAL
++                        || path.getPathLength() > dist * 1.5f)
++                        continue;
++
++                    spots.push_back(pos);
++                }
+ 
+         while (spots.size() < MAX_DISHES)
+             spots.push_back(me->GetPosition());
+@@ -319,8 +433,7 @@ private:
+         me->GetMotionMaster()->Clear();
+         me->StopMoving();
+         me->SetFacingToObject(dish);
+-        bool const isMythic = GetDifficulty() == DUNGEON_DIFFICULTY_EPIC;
+-        if (me->CastSpell(me, isMythic ? SPELL_FEAST_M : IsHeroic() ? SPELL_FEAST_H : SPELL_FEAST_N, false) == SPELL_CAST_OK)
++        if (me->CastSpell(me, IsMythic() ? SPELL_FEAST_M : IsHeroic() ? SPELL_FEAST_H : SPELL_FEAST_N, false) == SPELL_CAST_OK)
+         {
+             events.CancelEvent(EVENT_AT_DISH);
+             events.RescheduleEvent(EVENT_CHEW, 100ms);
+-- 
+2.34.1
+

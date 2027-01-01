@@ -1,4 +1,4 @@
-From 6ed46794dbb6bebfa013e9a677a2d56f5b5a846f Mon Sep 17 00:00:00 2001
+From 63eb50b49169ff51e2e26bb0de3859581ba0024b Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 27 Jun 2026 02:08:55 +0000
 Subject: [PATCH] feat(Core/Spells): Split Stonebond scripts from F-164
@@ -118,10 +118,10 @@ index d5272513c..c9d9170a7 100644
  
  struct npc_pet_shaman_fire_elemental : public ScriptedAI
 diff --git a/src/server/scripts/Spells/spell_shaman.cpp b/src/server/scripts/Spells/spell_shaman.cpp
-index 2376ecbe2..c81660719 100644
+index 872e5e0d0..cfc1c7127 100644
 --- a/src/server/scripts/Spells/spell_shaman.cpp
 +++ b/src/server/scripts/Spells/spell_shaman.cpp
-@@ -60,6 +60,9 @@ enum ShamanSpells
+@@ -61,6 +61,9 @@ enum ShamanSpells
      SPELL_SHAMAN_NATURE_GUARDIAN_THREAT         = 39301,
      SPELL_SHAMAN_SATED                          = 57724,
      SPELL_SHAMAN_STONECLAW_TOTEM                = 55277,
@@ -131,7 +131,7 @@ index 2376ecbe2..c81660719 100644
      SPELL_SHAMAN_STORM_EARTH_AND_FIRE           = 51483,
      SPELL_SHAMAN_TOTEM_EARTHBIND_EARTHGRAB      = 64695,
      SPELL_SHAMAN_TOTEM_EARTHBIND_TOTEM          = 6474,
-@@ -1255,6 +1258,99 @@ class spell_sha_stoneclaw_totem : public SpellScript
+@@ -1256,6 +1259,99 @@ class spell_sha_stoneclaw_totem : public SpellScript
      }
  };
  
@@ -231,7 +231,7 @@ index 2376ecbe2..c81660719 100644
  // 900119 - Rockslam (F-164 Earthwarden signature single-target)
  // Shield Slam analog: adds the caster's shield block value to the hit on top of
  // the spell's base + AP damage, so it scales with Rocksteady's block-value boost
-@@ -2332,6 +2428,8 @@ void AddSC_shaman_spell_scripts()
+@@ -2333,6 +2429,8 @@ void AddSC_shaman_spell_scripts()
      RegisterSpellScript(spell_sha_nature_guardian);
      RegisterSpellScript(spell_sha_sentry_totem);
      RegisterSpellScript(spell_sha_stoneclaw_totem);

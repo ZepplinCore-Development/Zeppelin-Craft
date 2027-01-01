@@ -1,0 +1,107 @@
+From 7478838cebe2a96ec11c86a2ed89acebe026d5e7 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 13:13:15 +0800
+Subject: [PATCH] WIP: ACF-031 - a practice lock is used up when it is picked
+
+The four practice locks hold no loot and cannot be opened, so a picked one
+stayed in the bags as junk. A Pick Lock script now destroys the player's own
+practice lock after a successful pick.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ .../scripts/Custom/custom_script_loader.cpp   |  2 +
+ .../scripts/Custom/zeppelin_professions.cpp   | 63 +++++++++++++++++++
+ 2 files changed, 65 insertions(+)
+ create mode 100644 src/server/scripts/Custom/zeppelin_professions.cpp
+
+diff --git a/src/server/scripts/Custom/custom_script_loader.cpp b/src/server/scripts/Custom/custom_script_loader.cpp
+index 936d6d827..b4e6067e2 100644
+--- a/src/server/scripts/Custom/custom_script_loader.cpp
++++ b/src/server/scripts/Custom/custom_script_loader.cpp
+@@ -23,6 +23,7 @@ void AddSC_zeppelin_rares();
+ void AddSC_zeppelin_item_vault();
+ void AddSC_zeppelin_mounts();
+ void AddSC_zeppelin_deadmines();
++void AddSC_zeppelin_professions();
+ 
+ // The name of this function should match:
+ // void Add${NameOfDirectory}Scripts()
+@@ -35,4 +36,5 @@ void AddCustomScripts()
+     AddSC_zeppelin_item_vault();
+     AddSC_zeppelin_mounts();
+     AddSC_zeppelin_deadmines();
++    AddSC_zeppelin_professions();
+ }
+diff --git a/src/server/scripts/Custom/zeppelin_professions.cpp b/src/server/scripts/Custom/zeppelin_professions.cpp
+new file mode 100644
+index 000000000..75c256d88
+--- /dev/null
++++ b/src/server/scripts/Custom/zeppelin_professions.cpp
+@@ -0,0 +1,63 @@
++/*
++ * Zeppelin custom: professions (zpak zep-professions).
++ */
++
++#include "Item.h"
++#include "Player.h"
++#include "ScriptMgr.h"
++#include "SpellScript.h"
++#include "SpellScriptLoader.h"
++
++using namespace std::chrono_literals;
++
++enum PracticeLocks
++{
++    ITEM_BEGINNERS_PRACTICE_LOCK  = 6712,
++    ITEM_JOURNEYMANS_PRACTICE_LOCK = 57220,
++    ITEM_EXPERTS_PRACTICE_LOCK    = 57221,
++    ITEM_ARTISANS_PRACTICE_LOCK   = 57222
++};
++
++// 1804 - Pick Lock (ACF-031)
++// A practice lock holds nothing, so it cannot be opened like a lockbox: it is used up when it is picked.
++class spell_zep_pick_practice_lock : public SpellScript
++{
++    PrepareSpellScript(spell_zep_pick_practice_lock);
++
++    void ConsumePracticeLock()
++    {
++        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
++        Item* item = GetExplTargetItem();
++        // Still locked = the pick failed. A lock in another player's trade window stays theirs.
++        if (!player || !item || item->GetOwnerGUID() != player->GetGUID() || item->IsLocked())
++            return;
++
++        switch (item->GetEntry())
++        {
++            case ITEM_BEGINNERS_PRACTICE_LOCK:
++            case ITEM_JOURNEYMANS_PRACTICE_LOCK:
++            case ITEM_EXPERTS_PRACTICE_LOCK:
++            case ITEM_ARTISANS_PRACTICE_LOCK:
++                break;
++            default:
++                return;
++        }
++
++        // Not here: the spell still points at the item, and one that was never saved is freed at once.
++        player->m_Events.AddEventAtOffset([player, guid = item->GetGUID()]()
++        {
++            if (Item* lock = player->GetItemByGuid(guid))
++                player->DestroyItem(lock->GetBagSlot(), lock->GetSlot(), true);
++        }, 1ms);
++    }
++
++    void Register() override
++    {
++        AfterCast += SpellCastFn(spell_zep_pick_practice_lock::ConsumePracticeLock);
++    }
++};
++
++void AddSC_zeppelin_professions()
++{
++    RegisterSpellScript(spell_zep_pick_practice_lock);
++}
+-- 
+2.34.1
+

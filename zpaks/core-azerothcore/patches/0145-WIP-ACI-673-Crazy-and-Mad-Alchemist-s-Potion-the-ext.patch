@@ -1,0 +1,40 @@
+From 78724627d1fb2a4d8112ddbc1deeed92e38b4f05 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 16:35:09 +0800
+Subject: [PATCH] WIP: ACI-673 - Crazy and Mad Alchemist's Potion: the extra
+ effect ignores the potion cooldown
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ src/server/scripts/Spells/spell_item.cpp | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/server/scripts/Spells/spell_item.cpp b/src/server/scripts/Spells/spell_item.cpp
+index 8f4872936..4eaced5b4 100644
+--- a/src/server/scripts/Spells/spell_item.cpp
++++ b/src/server/scripts/Spells/spell_item.cpp
+@@ -5045,8 +5045,9 @@ class spell_item_mad_alchemists_potion : public SpellScript
+             }
+         }
+ 
++        // Triggered: the potion item is used up and its cooldown is running by now, a normal cast is refused
+         if (useElixir)
+-            target->CastSpell(target, chosenElixir, GetCastItem());
++            target->CastSpell(target, chosenElixir, true);
+     }
+ 
+     void Register() override
+@@ -5086,7 +5087,8 @@ class spell_item_crazy_alchemists_potion : public SpellScript
+ 
+         uint32 chosenElixir = Acore::Containers::SelectRandomContainerElement(availableElixirs);
+ 
+-        target->CastSpell(target, chosenElixir, GetCastItem());
++        // Triggered: the potion item is used up and its cooldown is running by now, a normal cast is refused
++        target->CastSpell(target, chosenElixir, true);
+     }
+ 
+     void Register() override
+-- 
+2.34.1
+

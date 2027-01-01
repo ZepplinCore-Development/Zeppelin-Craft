@@ -1,0 +1,58 @@
+From 443df4b9d02297d1e1b85fd64eb2b4e7d053ef0e Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 11:05:19 +0800
+Subject: [PATCH] WIP: ACF-001A - a profession tool can let a craft use no
+ materials
+
+Spell::TakeReagents rolls the free craft chance of a profession tool: a dummy
+aura effect on a family 14 buff, amount = chance, misc value = skill line. Only
+the highest chance counts. Covers the bags and the Item Vault.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Spells/Spell.cpp | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/src/server/game/Spells/Spell.cpp b/src/server/game/Spells/Spell.cpp
+index 00e0d940f..9ba613a44 100644
+--- a/src/server/game/Spells/Spell.cpp
++++ b/src/server/game/Spells/Spell.cpp
+@@ -5791,6 +5791,23 @@ void Spell::TakeRunePower(bool didHit)
+             player->ModifyPower(POWER_RUNIC_POWER, int32(rp));
+ }
+ 
++// CUSTOM (ACF-001A): the free craft chance of a profession tool is a dummy aura effect on its buff
++// (spell family 14, Professions): amount = chance in %, misc value = the skill line whose recipes it covers.
++// The skill line decides, not the family mask: some recipes of other professions carry the Blacksmithing mask.
++// Only the best tool counts.
++static bool RollFreeCraft(Player const* player, SpellInfo const* spellInfo)
++{
++    constexpr uint32 SPELLFAMILY_ZEP_PROFESSIONS = 14;
++
++    int32 chance = 0;
++    for (AuraEffect const* aurEff : player->GetAuraEffectsByType(SPELL_AURA_DUMMY))
++        if (aurEff->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_ZEP_PROFESSIONS && aurEff->GetMiscValue() > 0 &&
++            aurEff->GetAmount() > chance && IsPartOfSkillLine(aurEff->GetMiscValue(), spellInfo->Id))
++            chance = aurEff->GetAmount();
++
++    return chance > 0 && roll_chance_i(chance);
++}
++
+ void Spell::TakeReagents()
+ {
+     Unit* unitCaster = m_caster->ToUnit();
+@@ -5810,6 +5827,10 @@ void Spell::TakeReagents()
+     if (p_caster->CanNoReagentCast(m_spellInfo))
+         return;
+ 
++    // CUSTOM (ACF-001A): a profession tool may let a recipe of its skill line use no materials
++    if (!castItemTemplate && RollFreeCraft(p_caster, m_spellInfo))
++        return;
++
+     for (uint32 x = 0; x < MAX_SPELL_REAGENTS; ++x)
+     {
+         if (m_spellInfo->Reagent[x] <= 0)
+-- 
+2.34.1
+

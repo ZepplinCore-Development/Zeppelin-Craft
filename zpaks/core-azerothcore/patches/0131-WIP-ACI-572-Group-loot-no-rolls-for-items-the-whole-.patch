@@ -1,0 +1,69 @@
+From 3e746dd24879418a2a4e35c0210530573cdc5229 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 09:55:28 +0800
+Subject: [PATCH] WIP: ACI-572 - Group loot: no rolls for items the whole group
+ cannot see
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Groups/Group.cpp | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/src/server/game/Groups/Group.cpp b/src/server/game/Groups/Group.cpp
+index 418614658..f239488a9 100644
+--- a/src/server/game/Groups/Group.cpp
++++ b/src/server/game/Groups/Group.cpp
+@@ -21,6 +21,7 @@
+ #include "ArenaTeamMgr.h"
+ #include "Battleground.h"
+ #include "BattlegroundMgr.h"
++#include "ConditionMgr.h"
+ #include "Config.h"
+ #include "DatabaseEnv.h"
+ #include "GameTime.h"
+@@ -1180,6 +1181,21 @@ bool CanRollOnItem(LootItem const& item, Player const* player, Loot* loot)
+     return true;
+ }
+ 
++// ZEPPELIN ACI-572: an item whose conditions no member here meets is hidden from everyone (one chest holding
++// the loot of every difficulty). Rolling it would only print an automatic pass per player for unseen loot.
++static bool IsHiddenFromGroup(Group* group, LootItem const& item, WorldObject* lootedObject)
++{
++    if (item.conditions.empty())
++        return false;
++
++    for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
++        if (Player* member = itr->GetSource())
++            if (member->IsInMap(lootedObject) && sConditionMgr->IsObjectMeetToConditions(member, item.conditions))
++                return false;
++
++    return true;
++}
++
+ void Group::GroupLoot(Loot* loot, WorldObject* pLootedObject)
+ {
+     std::vector<LootItem>::iterator i;
+@@ -1191,6 +1207,9 @@ void Group::GroupLoot(Loot* loot, WorldObject* pLootedObject)
+         if (i->freeforall)
+             continue;
+ 
++        if (IsHiddenFromGroup(this, *i, pLootedObject))
++            continue;
++
+         item = sObjectMgr->GetItemTemplate(i->itemid);
+         if (!item)
+         {
+@@ -1354,6 +1373,9 @@ void Group::NeedBeforeGreed(Loot* loot, WorldObject* lootedObject)
+         if (i->freeforall)
+             continue;
+ 
++        if (IsHiddenFromGroup(this, *i, lootedObject))
++            continue;
++
+         item = sObjectMgr->GetItemTemplate(i->itemid);
+ 
+         //roll for over-threshold item if it's one-player loot
+-- 
+2.34.1
+

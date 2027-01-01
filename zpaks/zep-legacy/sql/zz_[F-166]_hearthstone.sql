@@ -147,8 +147,8 @@ INSERT INTO `item_template` SET
 -- zz_[F-022]_starting_items.sql clears this table and sorts before this file.
 DELETE FROM `playercreateinfo_item` WHERE `itemid` = 6948;
 INSERT INTO `playercreateinfo_item` SET
-  `race` = 0,
-  `class` = 0,
+  `raceMask` = 0,
+  `classMask` = 0,
   `itemid` = 6948,
   `amount` = 1,
   `Note` = 'Hearthstone (F-166)';

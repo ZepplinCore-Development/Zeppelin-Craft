@@ -1,0 +1,397 @@
+From ee8e1e91bea0dcc47920df9731c5741e72981c81 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 18:13:47 +0800
+Subject: [PATCH] WIP: ACI-569 - Captain Greenskin: Powder Keg Fuse, Heroic and
+ Mythic
+
+- boss_captain_greenskin replaces his SmartAI script (Cleave, Poisoned Harpoon)
+- every 30 s he lights a fuse to a powder keg; players have 12 s to destroy it
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Deadmines/boss_captain_greenskin.cpp      | 351 ++++++++++++++++++
+ .../eastern_kingdoms_script_loader.cpp        |   2 +
+ 2 files changed, 353 insertions(+)
+ create mode 100644 src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp
+
+diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp
+new file mode 100644
+index 000000000..342dfd242
+--- /dev/null
++++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp
+@@ -0,0 +1,351 @@
++/*
++ * This file is part of the AzerothCore Project. See AUTHORS file for Copyright information
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
++ * more details.
++ *
++ * You should have received a copy of the GNU General Public License along
++ * with this program. If not, see <http://www.gnu.org/licenses/>.
++ */
++
++// Zeppelin (ACI-569): replaces Captain Greenskin's stock SmartAI script (Cleave, Poisoned Harpoon).
++// Powder Keg Fuse, Heroic and Mythic: a keg of powder appears some way off with a fuse running to it, and he lights his end.
++// The spark runs along the fuse. Unless players destroy the keg before it gets there, the blast hits all of them.
++
++#include "CreatureScript.h"
++#include "Map.h"
++#include "ObjectAccessor.h"
++#include "PathGenerator.h"
++#include "ScriptedCreature.h"
++#include "Spell.h"
++#include "SpellInfo.h"
++#include "deadmines.h"
++
++enum Greenskin
++{
++    SPELL_CLEAVE            = 40505,
++    SPELL_POISONED_HARPOON  = 5208,
++    SPELL_LIGHT_FUSE_H      = 901148, // 2 s cast, he lights it
++    SPELL_LIGHT_FUSE_M      = 901149,
++    SPELL_KEG_BLAST_H       = 901150,
++    SPELL_KEG_BLAST_M       = 901151,
++    SPELL_FUSE              = 901152, // the picture of a piece of fuse, an aura on NPC_FUSE
++    SPELL_SPARK             = 901153, // the fire that runs along it, an aura on NPC_SPARK
++
++    NPC_POWDER_KEG          = 9109004, // the same keg and marker as Mr. Smite's
++    NPC_KEG_MARKER          = 9109005,
++    NPC_FUSE                = 9109017,
++    NPC_SPARK               = 9109018,
++
++    KIT_KEG_EXPLODES        = 90228,
++    KIT_KEG_BREAKS          = 90229,
++
++    EVENT_CLEAVE            = 1,
++    EVENT_HARPOON           = 2,
++    EVENT_FUSE              = 3,
++    EVENT_FUSE_BURNS        = 4,
++    EVENT_KEG_EXPLODES      = 5,
++
++    EMOTE_FUSE              = 0
++};
++
++Milliseconds constexpr TIME_FUSE_BURNS = 12s; // whatever its length
++Milliseconds constexpr TIME_BETWEEN_FUSES = 30s; // from cast to cast
++float constexpr FUSE_PIECE = 2.0f; // length of one piece in the client (ground_decals.json)
++
++struct boss_captain_greenskin : public ScriptedAI
++{
++    boss_captain_greenskin(Creature* creature) : ScriptedAI(creature), summons(creature) { }
++
++    void Reset() override
++    {
++        events.Reset();
++        ClearFuse();
++    }
++
++    void JustEngagedWith(Unit* /*who*/) override
++    {
++        events.ScheduleEvent(EVENT_CLEAVE, 5s, 18s);
++        events.ScheduleEvent(EVENT_HARPOON, 6s, 13s);
++        if (IsHeroic()) // and Mythic
++            events.ScheduleEvent(EVENT_FUSE, 10s);
++    }
++
++    void JustDied(Unit* /*killer*/) override
++    {
++        events.Reset();
++        ClearFuse();
++    }
++
++    void JustSummoned(Creature* summon) override
++    {
++        summons.Summon(summon);
++    }
++
++    void SummonedCreatureDespawn(Creature* summon) override
++    {
++        summons.Despawn(summon);
++    }
++
++    void SummonedCreatureDies(Creature* summon, Unit* /*killer*/) override
++    {
++        if (summon->GetGUID() != kegGUID)
++            return;
++
++        // first, so that OnSpellFailed does not take the interrupt for a stun
++        kegGUID.Clear();
++        summon->DespawnOrUnsummon(100ms);
++        EndFuse(KIT_KEG_BREAKS);
++        if (Spell* spell = me->GetCurrentSpell(CURRENT_GENERIC_SPELL))
++            if (IsLightSpell(spell->GetSpellInfo()->Id))
++                me->InterruptSpell(CURRENT_GENERIC_SPELL);
++    }
++
++    void OnSpellCast(SpellInfo const* spell) override
++    {
++        if (IsLightSpell(spell->Id) && kegGUID)
++            BurnFuse();
++    }
++
++    void OnSpellFailed(SpellInfo const* spell) override
++    {
++        // stunned while lighting it: he starts again
++        if (IsLightSpell(spell->Id) && kegGUID)
++        {
++            ClearFuse();
++            events.RescheduleEvent(EVENT_FUSE, 3s);
++        }
++    }
++
++    void UpdateAI(uint32 diff) override
++    {
++        if (!UpdateVictim())
++            return;
++
++        events.Update(diff);
++        switch (events.ExecuteEvent())
++        {
++            case EVENT_CLEAVE:
++                if (IsBusy() || !me->IsWithinMeleeRange(me->GetVictim()))
++                {
++                    events.ScheduleEvent(EVENT_CLEAVE, 1s);
++                    break;
++                }
++                me->CastSpell(me->GetVictim(), SPELL_CLEAVE, false);
++                events.ScheduleEvent(EVENT_CLEAVE, 17s, 42s);
++                break;
++            case EVENT_HARPOON:
++            {
++                Unit* target = IsBusy() ? nullptr : SelectTarget(SelectTargetMethod::Random, 0, 10.0f, false, true, -int32(SPELL_POISONED_HARPOON));
++                if (!target)
++                {
++                    events.ScheduleEvent(EVENT_HARPOON, 1s);
++                    break;
++                }
++                me->CastSpell(target, SPELL_POISONED_HARPOON, false);
++                events.ScheduleEvent(EVENT_HARPOON, 37s, 97s);
++                break;
++            }
++            case EVENT_FUSE:
++                if (IsBusy() || !LayFuse())
++                    events.ScheduleEvent(EVENT_FUSE, 1s);
++                break;
++            case EVENT_FUSE_BURNS:
++                // the piece the spark has just left
++                if (!fuse.empty())
++                {
++                    if (Creature* piece = ObjectAccessor::GetCreature(*me, fuse.front()))
++                        piece->DespawnOrUnsummon();
++                    fuse.erase(fuse.begin());
++                    events.ScheduleEvent(EVENT_FUSE_BURNS, pieceTime);
++                }
++                break;
++            case EVENT_KEG_EXPLODES:
++                if (Creature* keg = ObjectAccessor::GetCreature(*me, kegGUID))
++                {
++                    kegGUID.Clear();
++                    keg->DespawnOrUnsummon(100ms);
++                    EndFuse(KIT_KEG_EXPLODES);
++                    me->CastSpell(me, IsMythic() ? SPELL_KEG_BLAST_M : SPELL_KEG_BLAST_H, true);
++                }
++                break;
++        }
++
++        DoMeleeAttackIfReady();
++    }
++
++private:
++    static bool IsLightSpell(uint32 spellId)
++    {
++        return spellId == SPELL_LIGHT_FUSE_H || spellId == SPELL_LIGHT_FUSE_M;
++    }
++
++    bool IsMythic() const
++    {
++        return GetDifficulty() == DUNGEON_DIFFICULTY_EPIC;
++    }
++
++    bool IsBusy() const
++    {
++        return me->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_LOST_CONTROL);
++    }
++
++    // Would someone who stands at `pos` pull creatures that are not in this fight?
++    bool IsNearOthers(Position const& pos) const
++    {
++        for (auto const& [spawnId, other] : me->GetMap()->GetCreatureBySpawnIdStore())
++            if (other != me && other->IsAlive() && !other->IsInCombat() && !other->IsCivilian() && other->IsHostileTo(me->GetVictim())
++                && other->GetExactDist(&pos) < other->GetAggroRange(me->GetVictim()) + 2.0f
++                && other->IsWithinLOS(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + 1.5f))
++                return true;
++        return false;
++    }
++
++    // The line of the fuse from him to a spot `dist` yards away: points on the ground, one for each piece and the keg's last
++    bool FindLine(float dist, float angle, std::vector<Position>& line) const
++    {
++        Position end = me->GetPosition();
++        me->MovePositionToFirstCollision(end, dist, angle);
++        if (me->GetExactDist2d(&end) < dist - 0.5f)
++            return false;
++
++        float const direction = me->GetAngle(&end);
++        uint32 const pieces = uint32((dist - 1.0f) / FUSE_PIECE); // it starts 1 yard in front of him
++        line.clear();
++        float z = me->GetPositionZ();
++        for (uint32 i = 0; i <= pieces; ++i)
++        {
++            float const x = me->GetPositionX() + std::cos(direction) * (1.0f + FUSE_PIECE * i);
++            float const y = me->GetPositionY() + std::sin(direction) * (1.0f + FUSE_PIECE * i);
++            float const ground = me->GetMap()->GetHeight(me->GetPhaseMask(), x, y, z + 1.5f, true, 5.0f);
++            // no steps, ledges or the edge of the deck
++            if (ground <= INVALID_HEIGHT || std::fabs(ground - z) > 1.0f)
++                return false;
++            z = ground;
++            line.emplace_back(x, y, z, direction);
++        }
++
++        PathGenerator path(me);
++        Position const& keg = line.back();
++        return path.CalculatePath(keg.GetPositionX(), keg.GetPositionY(), keg.GetPositionZ()) && path.GetPathType() == PATHFIND_NORMAL
++            && path.getPathLength() < dist * 1.4f;
++    }
++
++    bool LayFuse()
++    {
++        // as far away as the place allows; next to creatures outside this fight only if there is no other spot
++        std::vector<Position> line;
++        bool found = false;
++        float const start = frand(0.0f, 2.0f * float(M_PI));
++        for (bool avoidOthers : { true, false })
++            for (float dist : { 18.0f, 14.0f, 10.0f, 6.0f })
++                for (uint8 i = 0; i < 12 && !found; ++i)
++                    found = FindLine(dist, start + float(M_PI) / 6.0f * i, line) && !(avoidOthers && IsNearOthers(line.back()));
++        if (!found)
++            return false;
++
++        ClearFuse();
++        Position const spot = line.back();
++        Creature* keg = me->SummonCreature(NPC_POWDER_KEG, spot, TEMPSUMMON_MANUAL_DESPAWN);
++        if (!keg)
++            return false;
++        kegGUID = keg->GetGUID();
++        // the keg's model has nothing to attach an effect to, and it is gone when the effect plays
++        if (Creature* marker = me->SummonCreature(NPC_KEG_MARKER, spot, TEMPSUMMON_MANUAL_DESPAWN))
++            markerGUID = marker->GetGUID();
++
++        // the cast clears his target, so he keeps this facing
++        me->SetOrientation(me->GetAngle(&spot));
++        if (me->CastSpell(me, IsMythic() ? SPELL_LIGHT_FUSE_M : SPELL_LIGHT_FUSE_H, false) != SPELL_CAST_OK)
++        {
++            ClearFuse();
++            return false;
++        }
++
++        sparkFrom = line.front();
++        sparkTo = spot;
++        // a piece's picture is centred on its creature
++        for (std::size_t i = 0; i + 1 < line.size(); ++i)
++        {
++            Position const middle((line[i].GetPositionX() + line[i + 1].GetPositionX()) / 2.0f, (line[i].GetPositionY() + line[i + 1].GetPositionY()) / 2.0f,
++                (line[i].GetPositionZ() + line[i + 1].GetPositionZ()) / 2.0f, line[i].GetOrientation());
++            if (Creature* piece = me->SummonCreature(NPC_FUSE, middle, TEMPSUMMON_MANUAL_DESPAWN))
++            {
++                piece->CastSpell(piece, SPELL_FUSE, true);
++                fuse.push_back(piece->GetGUID());
++            }
++        }
++        pieceTime = TIME_FUSE_BURNS / int64(line.size() - 1);
++
++        Talk(EMOTE_FUSE);
++        events.RescheduleEvent(EVENT_FUSE, TIME_BETWEEN_FUSES);
++        return true;
++    }
++
++    void BurnFuse()
++    {
++        if (Creature* spark = me->SummonCreature(NPC_SPARK, sparkFrom, TEMPSUMMON_MANUAL_DESPAWN))
++        {
++            sparkGUID = spark->GetGUID();
++            spark->CastSpell(spark, SPELL_SPARK, true);
++            float const speed = sparkFrom.GetExactDist(&sparkTo) * 1000.0f / float(TIME_FUSE_BURNS.count());
++            spark->GetMotionMaster()->MovePoint(1, sparkTo.GetPositionX(), sparkTo.GetPositionY(), sparkTo.GetPositionZ(),
++                FORCED_MOVEMENT_RUN, speed, 0.0f, false, false);
++        }
++        events.RescheduleEvent(EVENT_FUSE_BURNS, pieceTime);
++        events.RescheduleEvent(EVENT_KEG_EXPLODES, TIME_FUSE_BURNS);
++    }
++
++    // The keg is gone, one way or the other
++    void EndFuse(uint32 kit)
++    {
++        events.CancelEvent(EVENT_FUSE_BURNS);
++        events.CancelEvent(EVENT_KEG_EXPLODES);
++        for (ObjectGuid const& guid : fuse)
++            if (Creature* piece = ObjectAccessor::GetCreature(*me, guid))
++                piece->DespawnOrUnsummon();
++        fuse.clear();
++        if (Creature* spark = ObjectAccessor::GetCreature(*me, sparkGUID))
++            spark->DespawnOrUnsummon();
++        sparkGUID.Clear();
++        if (Creature* marker = ObjectAccessor::GetCreature(*me, markerGUID))
++        {
++            marker->SendPlaySpellVisual(kit);
++            marker->DespawnOrUnsummon(5s);
++        }
++        markerGUID.Clear();
++    }
++
++    void ClearFuse()
++    {
++        events.CancelEvent(EVENT_FUSE_BURNS);
++        events.CancelEvent(EVENT_KEG_EXPLODES);
++        kegGUID.Clear();
++        markerGUID.Clear();
++        sparkGUID.Clear();
++        fuse.clear();
++        summons.DespawnAll();
++    }
++
++    EventMap events;
++    SummonList summons;
++    ObjectGuid kegGUID;
++    ObjectGuid markerGUID; // invisible, plays the explosion at the keg
++    ObjectGuid sparkGUID;
++    GuidVector fuse;       // the pieces that have not burned yet, his end first
++    Position sparkFrom;
++    Position sparkTo;
++    Milliseconds pieceTime = 1s;
++};
++
++void AddSC_boss_captain_greenskin()
++{
++    RegisterCreatureAIWithFactory(boss_captain_greenskin, GetDeadminesAI);
++}
+diff --git a/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp b/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
+index 9ee3c7bf8..2331cb4f1 100644
+--- a/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
++++ b/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
+@@ -61,6 +61,7 @@ void AddSC_boss_flamegor();
+ void AddSC_boss_chromaggus();
+ void AddSC_boss_nefarian();
+ void AddSC_instance_blackwing_lair();
++void AddSC_boss_captain_greenskin();
+ void AddSC_boss_cookie();
+ void AddSC_boss_mr_smite();
+ void AddSC_instance_deadmines();             //Deadmines
+@@ -210,6 +211,7 @@ void AddEasternKingdomsScripts()
+     AddSC_boss_chromaggus();
+     AddSC_boss_nefarian();
+     AddSC_instance_blackwing_lair();
++    AddSC_boss_captain_greenskin();
+     AddSC_boss_cookie();
+     AddSC_boss_mr_smite();
+     AddSC_instance_deadmines();             //Deadmines
+-- 
+2.34.1
+

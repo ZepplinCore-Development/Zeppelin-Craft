@@ -1,0 +1,274 @@
+From 35c73bf51a8e9a88c56e73b43c144441da6bbee0 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 15:42:53 +0800
+Subject: [PATCH] WIP: ACI-313 - Sassy drives the player to the yacht (quest
+ 14126, Hot Rod 37676)
+
+- npc_zep_life_savings_hot_rod: seats Sassy at the wheel, drives the two donor
+  legs, jumps onto the yacht, ejects the player there; cleans up if the rider leaves
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Custom/zeppelin_goblin_creatures.cpp      | 232 ++++++++++++++++++
+ 1 file changed, 232 insertions(+)
+
+diff --git a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
+index cdea35142..20b5ee6b4 100644
+--- a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
++++ b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
+@@ -48,6 +48,7 @@
+ #include "CreatureScript.h"
+ #include "MotionMaster.h"
+ #include "MoveSpline.h"
++#include "MoveSplineInit.h"
+ #include "ObjectAccessor.h"
+ #include "Player.h"
+ #include "ScriptedCreature.h"
+@@ -568,6 +569,236 @@ private:
+     ZepCompanionData const* _data = nullptr;
+ };
+ 
++/* ===========================================================================
++ * q14126 "Life Savings" — Sassy's drive to the yacht (Hot Rod 37676)
++ *
++ * Donor: npc_hot_rod__life_saving_vehicle (kezan.cpp:994). Sassy's gossip option
++ * makes the player cast 70321, which summons this car and seats the player next
++ * to her (seat 1). She drives down through burning Kezan, turns back at the
++ * blocked road, jumps the car onto the yacht and drops the player by Gallywix.
++ *
++ * Neither seat has CAN_CONTROL, so boarding does not charm the car and this AI
++ * keeps running during the ride.
++ *
++ * The legs are launched as smooth (Catmull-Rom) splines like the donor's
++ * MoveSmoothPath: the points are up to 50yd apart over hills, and the donor's
++ * stunt jumps and bridges are points well above the terrain on purpose.
++ *
++ * Two donor spells are replaced by direct calls: 70329 (periodic trigger of the
++ * 70330 knockback) by a timer, 70325 (skid) by the one thing it holds, a sound.
++ * =========================================================================== */
++enum ZepLifeSavings
++{
++    NPC_HOT_ROD_SASSY           = 37680,
++
++    SPELL_HOT_ROD_KNOCKBACK     = 70330, // throws Kezan Citizens / Villa Mooks aside
++    SOUND_HOT_ROD_SKID          = 11760,
++
++    SAY_SASSY_GO_AROUND         = 0,
++    SAY_SASSY_OUT_OF_THE_WAY    = 1,
++    SAY_SASSY_DOUBLE_CROSSED    = 2
++};
++
++// Donor HotRodSavingPath1[25] -> map 1. Leg 1: headquarters to the blocked road.
++static G3D::Vector3 const HotRodLeg1[] =
++{
++    ZepPt(-8419.166f, 1335.844f,  102.48f),
++    ZepPt(-8400.743f, 1335.867f,  102.00f),
++    ZepPt(-8386.796f, 1346.295f,  102.04f),
++    ZepPt(-8375.958f, 1349.280f,  101.92f),
++    ZepPt(-8366.845f, 1347.834f,  100.73f),
++    ZepPt(-8356.833f, 1344.556f,  97.269f),
++    ZepPt(-8347.336f, 1340.407f,  91.547f),
++    ZepPt(-8336.646f, 1333.636f,  87.198f),
++    ZepPt(-8323.668f, 1324.263f,  87.844f),
++    ZepPt(-8312.716f, 1316.000f,  86.308f),
++    ZepPt(-8297.570f, 1307.516f,  78.293f),
++    ZepPt(-8285.078f, 1301.720f,  66.797f),
++    ZepPt(-8268.652f, 1296.309f,  54.460f),
++    ZepPt(-8244.688f, 1292.379f,  41.914f),
++    ZepPt(-8217.560f, 1290.675f,  32.779f),
++    ZepPt(-8188.618f, 1292.371f,  28.257f),
++    ZepPt(-8163.327f, 1296.255f,  24.468f),
++    ZepPt(-8140.116f, 1296.728f,  21.007f),
++    ZepPt(-8128.656f, 1302.450f,  19.691f),
++    ZepPt(-8125.476f, 1331.897f,  17.645f),
++    ZepPt(-8123.439f, 1361.889f,  20.013f),
++    ZepPt(-8120.380f, 1385.929f,  23.721f),
++    ZepPt(-8117.381f, 1407.449f,  20.311f),
++    ZepPt(-8112.809f, 1433.652f,  12.075f),
++    ZepPt(-8106.359f, 1461.755f,  10.059f)
++};
++
++// Donor HotRodSavingPath2[27] -> map 1. Leg 2: back around to the pier. The first
++// point is the end of leg 1: a spline replaces its first point by the position of
++// the unit, so the donor's own first point has to be the second one here.
++static G3D::Vector3 const HotRodLeg2[] =
++{
++    ZepPt(-8106.359f, 1461.755f,  10.059f),
++    ZepPt(-8113.119f, 1471.103f,  10.112f),
++    ZepPt(-8122.227f, 1490.323f,  10.944f),
++    ZepPt(-8122.208f, 1503.192f,  10.396f),
++    ZepPt(-8117.462f, 1510.558f,  10.308f),
++    ZepPt(-8108.864f, 1516.237f,  9.7056f),
++    ZepPt(-8101.130f, 1533.864f,  9.3755f),
++    ZepPt(-8098.356f, 1578.926f,  8.8980f),
++    ZepPt(-8096.260f, 1630.549f,  8.9184f),
++    ZepPt(-8100.937f, 1689.483f,  15.027f),
++    ZepPt(-8110.045f, 1695.833f,  16.542f),
++    ZepPt(-8124.124f, 1708.939f,  26.371f),
++    ZepPt(-8136.201f, 1730.589f,  33.885f),
++    ZepPt(-8137.760f, 1749.137f,  35.077f),
++    ZepPt(-8132.282f, 1763.100f,  33.241f),
++    ZepPt(-8119.330f, 1779.162f,  28.901f),
++    ZepPt(-8108.613f, 1787.707f,  29.318f),
++    ZepPt(-8098.528f, 1800.007f,  32.382f),
++    ZepPt(-8084.839f, 1822.489f,  39.515f),
++    ZepPt(-8072.442f, 1823.315f,  42.396f),
++    ZepPt(-8050.656f, 1821.790f,  42.564f),
++    ZepPt(-8034.430f, 1822.313f,  39.825f),
++    ZepPt(-8009.152f, 1820.231f,  27.477f),
++    ZepPt(-7984.329f, 1824.981f,  17.194f),
++    ZepPt(-7963.231f, 1833.948f,  10.702f),
++    ZepPt(-7948.875f, 1834.749f,  6.6716f),
++    ZepPt(-7910.810f, 1833.957f,  5.2614f),
++    ZepPt(-7883.048f, 1833.121f,  4.2327f)
++};
++
++// Donor HotRodPositions[0] (-7849.27 1840.16 7.59): the yacht's deck.
++static Position const HotRodYachtJump = { -8382.603f, -10959.840f, 7.59f, 0.0f };
++
++struct npc_zep_life_savings_hot_rod : public ScriptedAI
++{
++    npc_zep_life_savings_hot_rod(Creature* creature) : ScriptedAI(creature) { }
++
++    enum Leg : uint8 { LEG_IDLE, LEG_ONE, LEG_TWO, LEG_JUMP, LEG_DONE };
++
++    void IsSummonedBy(WorldObject* summoner) override
++    {
++        me->SetReactState(REACT_PASSIVE);
++        if (!summoner->IsPlayer())
++            return;
++
++        // The timer is only a net for a car that vanishes without its rider leaving.
++        if (Creature* sassy = me->SummonCreature(NPC_HOT_ROD_SASSY, *me, TEMPSUMMON_TIMED_DESPAWN, 180000))
++        {
++            _sassyGUID = sassy->GetGUID();
++            sassy->SetReactState(REACT_PASSIVE);
++            sassy->EnterVehicle(me, 0);
++        }
++    }
++
++    void PassengerBoarded(Unit* passenger, int8 /*seatId*/, bool apply) override
++    {
++        if (!passenger->IsPlayer())
++            return;
++
++        if (apply)
++        {
++            if (_leg == LEG_IDLE)
++                _timer = 1500;          // donor EVENT_LIFE_SAVING_1
++            return;
++        }
++
++        // The rider got off, at the yacht or on the way: Sassy and the car go too.
++        _leg = LEG_DONE;
++        _timer = 0;
++        if (Creature* sassy = ObjectAccessor::GetCreature(*me, _sassyGUID))
++            sassy->DespawnOrUnsummon(100ms);
++        me->DespawnOrUnsummon(100ms);
++    }
++
++    void UpdateAI(uint32 diff) override
++    {
++        if (_leg == LEG_ONE || _leg == LEG_TWO)
++        {
++            if (_knockbackTimer <= diff)
++            {
++                _knockbackTimer = 250;
++                DoCastSelf(SPELL_HOT_ROD_KNOCKBACK, true);
++            }
++            else
++                _knockbackTimer -= diff;
++        }
++
++        if (_timer)
++        {
++            if (_timer > diff)
++            {
++                _timer -= diff;
++                return;
++            }
++            _timer = 0;
++
++            switch (_leg)
++            {
++                case LEG_IDLE:
++                    _leg = LEG_ONE;
++                    Drive(_leg1);
++                    break;
++                case LEG_ONE:
++                    _leg = LEG_TWO;
++                    SassyTalk(SAY_SASSY_OUT_OF_THE_WAY, 1s);
++                    Drive(_leg2);
++                    break;
++                case LEG_JUMP:
++                    // Donor EVENT_LIFE_SAVING_3: skid to a halt on the deck.
++                    _leg = LEG_DONE;
++                    me->PlayDirectSound(SOUND_HOT_ROD_SKID);
++                    SassyTalk(SAY_SASSY_DOUBLE_CROSSED, 1s);
++                    _timer = 4500;
++                    break;
++                case LEG_DONE:
++                    // PassengerBoarded cleans up Sassy and the car.
++                    DoCastSelf(SPELL_EJECT_ALL_PASSENGERS, true);
++                    break;
++                default:
++                    break;
++            }
++            return;
++        }
++
++        if ((_leg != LEG_ONE && _leg != LEG_TWO) || !me->movespline->Finalized())
++            return;
++
++        if (_leg == LEG_ONE)            // donor MovementInform point 24 (last of path 1)
++        {
++            SassyTalk(SAY_SASSY_GO_AROUND);
++            _timer = 500;
++        }
++        else                            // donor MovementInform point 26 (last of path 2)
++        {
++            _leg = LEG_JUMP;
++            me->GetMotionMaster()->MoveJump(HotRodYachtJump, 20.0f, 20.0f);
++            _timer = 1800;
++        }
++    }
++
++private:
++    void Drive(Movement::PointsArray const& leg)
++    {
++        Movement::MoveSplineInit init(me);
++        init.MovebyPath(leg);
++        init.SetSmooth();
++        init.SetWalk(false);
++        init.Launch();
++    }
++
++    void SassyTalk(uint8 group, Milliseconds delay = 0ms)
++    {
++        if (Creature* sassy = ObjectAccessor::GetCreature(*me, _sassyGUID))
++            sassy->AI()->Talk(group, delay);
++    }
++
++    ObjectGuid _sassyGUID;
++    Leg _leg = LEG_IDLE;
++    uint32 _timer = 0;
++    uint32 _knockbackTimer = 0;
++
++    Movement::PointsArray const _leg1{ std::begin(HotRodLeg1), std::end(HotRodLeg1) };
++    Movement::PointsArray const _leg2{ std::begin(HotRodLeg2), std::end(HotRodLeg2) };
++};
++
+ /*
+  * I-247 — Kezan Training Dummy (48304). Donor ScriptName npc_training_dummy.
+  * The stock AC npc_training_dummy is a NullCreatureAI, which would silence the
+@@ -645,5 +876,6 @@ void AddSC_zeppelin_goblin_creatures()
+     RegisterCreatureAI(npc_zep_super_booster_rocket_boots);
+     RegisterCreatureAI(npc_zep_wild_mine_cart);
+     RegisterCreatureAI(npc_zep_wild_cart_companion);
++    RegisterCreatureAI(npc_zep_life_savings_hot_rod);
+     RegisterCreatureAI(npc_zep_training_dummy);
+ }
+-- 
+2.34.1
+

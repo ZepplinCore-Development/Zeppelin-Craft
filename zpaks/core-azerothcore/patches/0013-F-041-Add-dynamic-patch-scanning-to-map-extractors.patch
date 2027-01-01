@@ -1,4 +1,4 @@
-From f0529098e27df71fa81c68f642deeac416b64c05 Mon Sep 17 00:00:00 2001
+From 1fa14efebd8c9fea77a8cb3d970ff07d964994f0 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 1 Feb 2026 00:33:21 +0000
 Subject: [PATCH] F-041: Add dynamic patch scanning to map extractors

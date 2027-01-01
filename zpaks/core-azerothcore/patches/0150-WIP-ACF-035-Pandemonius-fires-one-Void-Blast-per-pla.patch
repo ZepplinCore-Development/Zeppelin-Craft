@@ -1,0 +1,136 @@
+From 0203126e9597e1d9b27eed2bb3a2c99d07973438 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 01:44:53 +0800
+Subject: [PATCH] WIP: ACF-035 - Pandemonius fires one Void Blast per player in
+ the instance
+
+- 1 / 2 / 3 / 4 / 5 (stock) blasts per volley, counted when the volley starts, GM-mode players left out
+- A blast waits for the cast before it, so none is lost; Dark Shell no longer cuts a volley short
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
+---
+ .../Auchindoun/ManaTombs/boss_pandemonius.cpp | 66 +++++++++++++------
+ 1 file changed, 47 insertions(+), 19 deletions(-)
+
+diff --git a/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp b/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp
+index 76ba42b85..6121ff572 100644
+--- a/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp
++++ b/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp
+@@ -16,9 +16,11 @@
+  */
+ 
+ #include "CreatureScript.h"
++#include "Map.h"
+ #include "Player.h"
+ #include "ScriptedCreature.h"
+ #include "mana_tombs.h"
++#include <algorithm>
+ 
+ enum Texts
+ {
+@@ -36,7 +38,7 @@ enum Spells
+ 
+ enum Groups
+ {
+-    GROUP_VOID_BLAST = 1
++    GROUP_DARK_SHELL = 1
+ };
+ 
+ enum RoomAdds
+@@ -50,41 +52,64 @@ float const ROOM_PULL_RANGE    = 70.0f;
+ float const ROOM_ENTERANCE     = -50.0f;
+ float const ROOM_EXIT          = -145.0f;
+ 
+-constexpr uint8 MAX_VOID_BLAST = 1; // normally 5, but should ideally scale to the number of players in the dungeon.
+-
+ struct boss_pandemonius : public BossAI
+ {
+-    boss_pandemonius(Creature* creature) : BossAI(creature, DATA_PANDEMONIUS)
++    boss_pandemonius(Creature* creature) : BossAI(creature, DATA_PANDEMONIUS), _voidBlastsLeft(0)
+     {    }
+ 
++    // Zeppelin (ACF-035): one Void Blast per player in the instance, 5 (stock) at most
++    uint32 GetVoidBlastCount() const
++    {
++        return std::clamp<uint32>(me->GetMap()->GetPlayersCountExceptGMs(), 1, 5);
++    }
++
++    void ScheduleVoidBlasts()
++    {
++        scheduler.Schedule(15s, 25s, [this](TaskContext context)
++        {
++            // The blast (0.5s) or Dark Shell (1s) before this one is still being cast: a cast now would be lost
++            if (me->HasUnitState(UNIT_STATE_CASTING))
++            {
++                context.Repeat(50ms);
++                return;
++            }
++
++            if (!_voidBlastsLeft)
++                _voidBlastsLeft = GetVoidBlastCount();
++
++            DoCastRandomTarget(SPELL_VOID_BLAST);
++            context.DelayGroup(GROUP_DARK_SHELL, 500ms);
++
++            if (--_voidBlastsLeft)
++                context.Repeat(500ms);
++            else
++                ScheduleVoidBlasts();
++        });
++    }
++
+     void JustEngagedWith(Unit* who) override
+     {
+         Talk(SAY_AGGRO);
+ 
++        _voidBlastsLeft = 0;
++
+         scheduler.
+-            Schedule(20s, GROUP_VOID_BLAST, [this](TaskContext context)
++            Schedule(20s, GROUP_DARK_SHELL, [this](TaskContext context)
+             {
+-                if (me->IsNonMeleeSpellCast(false))
++                // Never cut a volley short
++                if (_voidBlastsLeft || me->HasUnitState(UNIT_STATE_CASTING))
+                 {
+-                    me->InterruptNonMeleeSpells(true);
++                    context.Repeat(100ms);
++                    return;
+                 }
+ 
+                 Talk(EMOTE_DARK_SHELL);
+                 DoCastSelf(SPELL_DARK_SHELL);
+-                context.Repeat();
++                context.Repeat(20s);
+             })
+-            .Schedule(8s, 23s, [this](TaskContext context)
++            .Schedule(8s, 23s, [this](TaskContext)
+             {
+-                if (!(context.GetRepeatCounter() % (MAX_VOID_BLAST + 1)))
+-                {
+-                    context.Repeat(15s, 25s);
+-                }
+-                else
+-                {
+-                    DoCastRandomTarget(SPELL_VOID_BLAST);
+-                    context.Repeat(500ms);
+-                    context.DelayGroup(GROUP_VOID_BLAST, 500ms);
+-                }
++                ScheduleVoidBlasts();
+             })
+             .Schedule(0s, [this](TaskContext)
+             {
+@@ -121,6 +146,9 @@ struct boss_pandemonius : public BossAI
+             }
+         creatureList.clear();
+     }
++
++private:
++    uint32 _voidBlastsLeft; // in the volley under way
+ };
+ 
+ void AddSC_boss_pandemonius()
+-- 
+2.34.1
+

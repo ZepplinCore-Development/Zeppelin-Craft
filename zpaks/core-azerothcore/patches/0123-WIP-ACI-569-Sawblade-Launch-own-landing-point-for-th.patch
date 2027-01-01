@@ -1,0 +1,146 @@
+From a03ce427423f47287a26e56b94f557bdf5342eb1 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 29 Dec 2026 13:05:46 +0800
+Subject: [PATCH] WIP: ACI-569 - Sawblade Launch: own landing point for the
+ blade
+
+The blade's landing point came from target 55 (made for Blink), which stops at
+the first small floor edge, so the blade often dropped at the boss's feet. The
+spell script lands it at the furthest point within 40 yd it reaches in a
+straight line, and never before a player it hits.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../scripts/Custom/custom_script_loader.cpp   |   2 +
+ .../scripts/Custom/zeppelin_deadmines.cpp     | 100 ++++++++++++++++++
+ 2 files changed, 102 insertions(+)
+ create mode 100644 src/server/scripts/Custom/zeppelin_deadmines.cpp
+
+diff --git a/src/server/scripts/Custom/custom_script_loader.cpp b/src/server/scripts/Custom/custom_script_loader.cpp
+index ace12bfed..936d6d827 100644
+--- a/src/server/scripts/Custom/custom_script_loader.cpp
++++ b/src/server/scripts/Custom/custom_script_loader.cpp
+@@ -22,6 +22,7 @@ void AddSC_zeppelin_goblin_creatures();
+ void AddSC_zeppelin_rares();
+ void AddSC_zeppelin_item_vault();
+ void AddSC_zeppelin_mounts();
++void AddSC_zeppelin_deadmines();
+ 
+ // The name of this function should match:
+ // void Add${NameOfDirectory}Scripts()
+@@ -33,4 +34,5 @@ void AddCustomScripts()
+     AddSC_zeppelin_rares();
+     AddSC_zeppelin_item_vault();
+     AddSC_zeppelin_mounts();
++    AddSC_zeppelin_deadmines();
+ }
+diff --git a/src/server/scripts/Custom/zeppelin_deadmines.cpp b/src/server/scripts/Custom/zeppelin_deadmines.cpp
+new file mode 100644
+index 000000000..ff6c7119d
+--- /dev/null
++++ b/src/server/scripts/Custom/zeppelin_deadmines.cpp
+@@ -0,0 +1,100 @@
++/*
++ * Zeppelin (ACI-569): spell scripts of the Deadmines bosses' own Heroic and Mythic mechanics.
++ */
++
++#include "Map.h"
++#include "ScriptMgr.h"
++#include "SpellInfo.h"
++#include "SpellScript.h"
++#include "Unit.h"
++#include <cmath>
++
++// 901116 - Sawblade Launch, the blade (Sneed's Shredder, Mythic)
++// Effect 1 hits everyone in a line in front, effect 2 only gives the blade its landing point. Its target type (55, made
++// for Blink) stops at the first small edge of the uneven floor, so the blade often dropped at his feet. Here the blade
++// lands at the furthest point up to the radius that it can reach in a straight line, and never before a player it hits.
++class spell_zep_sawblade_launch : public SpellScript
++{
++    PrepareSpellScript(spell_zep_sawblade_launch);
++
++    static constexpr float BLADE_HEIGHT = 2.0f;             // over the floor: small bumps do not stop it, walls and props do
++    static constexpr float MAX_CLIMB = 2.65f;               // a higher step in one yard is a wall
++
++    void RememberTargets(std::list<WorldObject*>& targets)
++    {
++        Unit* caster = GetCaster();
++        for (WorldObject* target : targets)
++        {
++            // the core drops players out of sight only after this hook
++            if (!caster->IsWithinLOSInMap(target, VMAP::ModelIgnoreFlags::M2))
++                continue;
++
++            float distance = caster->GetExactDist2d(target);
++            if (distance > _hitDistance)
++            {
++                _hitDistance = distance;
++                _hitZ = target->GetPositionZ();
++            }
++        }
++    }
++
++    void SetLandingPoint(SpellDestination& dest)
++    {
++        Unit* caster = GetCaster();
++        Map* map = caster->GetMap();
++        uint32 const phaseMask = caster->GetPhaseMask();
++        Position const start = caster->GetPosition();
++        float const dirX = std::cos(start.GetOrientation());
++        float const dirY = std::sin(start.GetOrientation());
++
++        auto isClear = [&](Position const& from, Position const& to)
++        {
++            return map->isInLineOfSight(from.GetPositionX(), from.GetPositionY(), from.GetPositionZ() + BLADE_HEIGHT,
++                to.GetPositionX(), to.GetPositionY(), to.GetPositionZ() + BLADE_HEIGHT,
++                phaseMask, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
++        };
++
++        Position landing = start;
++        Position previous = start;
++        float flight = 0.0f;
++        int32 const maxDistance = int32(GetSpellInfo()->Effects[EFFECT_1].CalcRadius(caster));
++        for (int32 i = 1; i <= maxDistance; ++i)
++        {
++            float x = start.GetPositionX() + i * dirX;
++            float y = start.GetPositionY() + i * dirY;
++            float z = map->GetHeight(phaseMask, x, y, previous.GetPositionZ() + MAX_CLIMB);
++            if (z <= INVALID_HEIGHT)
++                break;
++
++            Position point(x, y, z, start.GetOrientation());
++            if (!isClear(previous, point))
++                break;
++
++            previous = point;
++            if (isClear(start, point))
++            {
++                landing = point;
++                flight = float(i);
++            }
++        }
++
++        if (flight < _hitDistance)
++            landing.Relocate(start.GetPositionX() + _hitDistance * dirX, start.GetPositionY() + _hitDistance * dirY, _hitZ, start.GetOrientation());
++
++        dest.Relocate(landing);
++    }
++
++    void Register() override
++    {
++        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_zep_sawblade_launch::RememberTargets, EFFECT_0, TARGET_UNIT_CONE_ENEMY_24);
++        OnDestinationTargetSelect += SpellDestinationTargetSelectFn(spell_zep_sawblade_launch::SetLandingPoint, EFFECT_1, TARGET_DEST_CASTER_FRONT_LEAP);
++    }
++
++    float _hitDistance = 0.0f;
++    float _hitZ = 0.0f;
++};
++
++void AddSC_zeppelin_deadmines()
++{
++    RegisterSpellScript(spell_zep_sawblade_launch);
++}
+-- 
+2.34.1
+

@@ -1,0 +1,259 @@
+From a4b04ad7435e11b8f1967395bd632a2f83184226 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 05:28:24 +0800
+Subject: [PATCH] WIP: ACI-569 - Mr. Smite Mythic: Anchor Throw
+
+Marks the ground under a random player, 3 s cast, then the anchor lands: players within 6 yd are
+dragged to him and hit. Waits for his weapon swaps and stuns.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Deadmines/boss_mr_smite.cpp               | 147 +++++++++++++++++-
+ 1 file changed, 142 insertions(+), 5 deletions(-)
+
+diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp
+index 5f67a5a8f..8edea1258 100644
+--- a/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp
++++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp
+@@ -59,9 +59,27 @@ enum Spells
+     EVENT_DRINK             = 9,
+ 
+     EMOTE_RUM_KEG           = 4,
+-    EMOTE_POWDER_KEG        = 5
++    EMOTE_POWDER_KEG        = 5,
++
++    // Zeppelin (ACI-569): Anchor Throw, Mythic only
++    SPELL_ANCHOR_THROW      = 901129, // 3 s cast
++    SPELL_ANCHOR_MARK       = 901130, // the ring on the ground
++    SPELL_ANCHOR_MISSILE    = 901131, // the anchor in flight, harmless
++    SPELL_ANCHOR_HIT        = 901132, // damage and drag
++
++    NPC_ANCHOR_MARK         = 9109006,
++
++    KIT_ANCHOR_LANDS        = 90234,
++
++    EVENT_ANCHOR_THROW      = 10,
++    EVENT_ANCHOR_LANDS      = 11,
++
++    EMOTE_ANCHOR_THROW      = 6
+ };
+ 
++float constexpr ANCHOR_RADIUS = 6.0f;  // the ring's size in the client
++float constexpr ANCHOR_SPEED  = 28.0f; // speed of SPELL_ANCHOR_MISSILE
++
+ // Beside his chest, on the deck
+ Position const KegPos = { 0.077f, -781.616f, 9.972f, 0.465f };
+ 
+@@ -85,14 +103,18 @@ public:
+         SummonList summons;
+         ObjectGuid kegGUID;
+         ObjectGuid markerGUID;
++        ObjectGuid anchorGUID;
+         bool health67;
+         bool health34;
+         bool swapping;
++        bool throwing;
+ 
+         void Reset() override
+         {
+             events.Reset();
+             ClearKeg();
++            anchorGUID.Clear();
++            throwing = false;
+             swapping = false;
+             health67 = false;
+             health34 = false;
+@@ -108,6 +130,93 @@ public:
+             events.ScheduleEvent(EVENT_CHECK_HEALTH1, 500ms);
+             events.ScheduleEvent(EVENT_CHECK_HEALTH2, 500ms);
+             events.ScheduleEvent(EVENT_SMITE_SLAM, 3s);
++            if (IsMythic())
++                events.ScheduleEvent(EVENT_ANCHOR_THROW, 8s);
++        }
++
++        bool IsMythic() const
++        {
++            return GetDifficulty() == DUNGEON_DIFFICULTY_EPIC;
++        }
++
++        // Zeppelin (ACI-569): Anchor Throw, Mythic only. He marks the ground under a random player, winds up, and whoever is
++        // still on the mark when the anchor lands is dragged to him.
++        void StartAnchorThrow()
++        {
++            // nobody can leave the mark while his own stun holds the tank
++            if (me->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_LOST_CONTROL) || me->GetVictim()->HasUnitState(UNIT_STATE_STUNNED))
++            {
++                events.ScheduleEvent(EVENT_ANCHOR_THROW, 500ms);
++                return;
++            }
++
++            Unit* target = SelectTarget(SelectTargetMethod::Random, 0, [this](Unit* unit)
++            {
++                return unit->IsPlayer() && unit->IsAlive() && !unit->HasUnitState(UNIT_STATE_STUNNED)
++                    && me->IsWithinDist(unit, 45.0f) && me->IsWithinLOSInMap(unit);
++            });
++            if (!target)
++            {
++                events.ScheduleEvent(EVENT_ANCHOR_THROW, 2s);
++                return;
++            }
++
++            Position pos = target->GetPosition();
++            float const ground = me->GetMap()->GetHeight(me->GetPhaseMask(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + 1.0f, true, 20.0f);
++            if (ground > INVALID_HEIGHT)
++                pos.m_positionZ = ground;
++
++            Creature* mark = me->SummonCreature(NPC_ANCHOR_MARK, pos, TEMPSUMMON_TIMED_DESPAWN, 10000);
++            if (!mark)
++            {
++                events.ScheduleEvent(EVENT_ANCHOR_THROW, 2s);
++                return;
++            }
++
++            anchorGUID = mark->GetGUID();
++            throwing = true;
++            // the cast clears his target, so he keeps this facing
++            me->SetOrientation(me->GetAngle(mark));
++            if (me->CastSpell(me, SPELL_ANCHOR_THROW, false) != SPELL_CAST_OK)
++            {
++                CancelAnchorThrow();
++                return;
++            }
++            mark->CastSpell(mark, SPELL_ANCHOR_MARK, true);
++            Talk(EMOTE_ANCHOR_THROW);
++        }
++
++        // he was stunned while winding up
++        void CancelAnchorThrow()
++        {
++            if (Creature* mark = ObjectAccessor::GetCreature(*me, anchorGUID))
++                mark->DespawnOrUnsummon();
++            anchorGUID.Clear();
++            throwing = false;
++            events.RescheduleEvent(EVENT_ANCHOR_THROW, 3s);
++        }
++
++        void LandAnchor()
++        {
++            throwing = false;
++            Creature* mark = ObjectAccessor::GetCreature(*me, anchorGUID);
++            anchorGUID.Clear();
++            if (!mark)
++                return;
++
++            mark->RemoveAurasDueToSpell(SPELL_ANCHOR_MARK);
++            mark->SendPlaySpellVisual(KIT_ANCHOR_LANDS);
++            mark->DespawnOrUnsummon(3s);
++
++            std::list<Player*> caught;
++            me->GetMap()->DoForAllPlayers([&](Player* player)
++            {
++                if (mark->GetExactDist2d(player) <= ANCHOR_RADIUS && std::fabs(mark->GetPositionZ() - player->GetPositionZ()) <= 5.0f
++                    && me->IsValidAttackTarget(player))
++                    caught.push_back(player);
++            });
++            for (Player* player : caught)
++                me->CastSpell(player, SPELL_ANCHOR_HIT, true);
+         }
+ 
+         // Zeppelin (ACI-569): Plunder, Heroic and Mythic. At each weapon swap he takes a keg out of his chest and uses it once
+@@ -176,6 +285,19 @@ public:
+ 
+         void OnSpellCast(SpellInfo const* spell) override
+         {
++            if (spell->Id == SPELL_ANCHOR_THROW)
++            {
++                if (Creature* mark = ObjectAccessor::GetCreature(*me, anchorGUID))
++                {
++                    me->CastSpell(mark->GetPositionX(), mark->GetPositionY(), mark->GetPositionZ(), SPELL_ANCHOR_MISSILE, true);
++                    events.ScheduleEvent(EVENT_ANCHOR_LANDS, Milliseconds(uint32(me->GetExactDist(mark) / ANCHOR_SPEED * 1000.0f)));
++                }
++                else
++                    throwing = false;
++                events.RescheduleEvent(EVENT_ANCHOR_THROW, 17s); // 20 s from cast to cast
++                return;
++            }
++
+             if (!IsPlunderSpell(spell->Id))
+                 return;
+ 
+@@ -185,6 +307,8 @@ public:
+ 
+         void OnSpellFailed(SpellInfo const* spell) override
+         {
++            if (spell->Id == SPELL_ANCHOR_THROW && throwing)
++                CancelAnchorThrow();
+             // a stun only delays him
+             if (IsPlunderSpell(spell->Id) && kegGUID)
+                 events.RescheduleEvent(EVENT_USE_KEG, 1s);
+@@ -194,6 +318,8 @@ public:
+         {
+             events.Reset();
+             ClearKeg();
++            anchorGUID.Clear();
++            throwing = false;
+         }
+ 
+         void UpdateAI(uint32 diff) override
+@@ -205,9 +331,10 @@ public:
+             switch (events.ExecuteEvent())
+             {
+                 case EVENT_CHECK_HEALTH1:
+-                    if (me->HealthBelowPct(67) && !health67 && !swapping)
++                    if (me->HealthBelowPct(67) && !health67 && !swapping && !throwing)
+                     {
+                         me->CastSpell(me, SPELL_SMITE_STOMP, false);
++                        events.CancelEvent(EVENT_ANCHOR_THROW);
+                         events.DelayEvents(10s);
+                         me->GetMotionMaster()->Clear();
+                         me->GetMotionMaster()->MovePoint(EQUIP_TWO_SWORDS, 1.859f, -780.72f, 9.831f);
+@@ -221,9 +348,10 @@ public:
+                     events.ScheduleEvent(EVENT_CHECK_HEALTH1, 500ms);
+                     break;
+                 case EVENT_CHECK_HEALTH2:
+-                    if (me->HealthBelowPct(34) && !health34 && !swapping)
++                    if (me->HealthBelowPct(34) && !health34 && !swapping && !throwing)
+                     {
+                         me->CastSpell(me, SPELL_SMITE_STOMP, false);
++                        events.CancelEvent(EVENT_ANCHOR_THROW);
+                         events.DelayEvents(10s);
+                         me->GetMotionMaster()->Clear();
+                         me->GetMotionMaster()->MovePoint(EQUIP_MACE, 1.859f, -780.72f, 9.831f);
+@@ -237,7 +365,7 @@ public:
+                     events.ScheduleEvent(EVENT_CHECK_HEALTH2, 500ms);
+                     break;
+                 case EVENT_SMITE_SLAM:
+-                    if (me->HealthBelowPct(33) && !swapping)
++                    if (me->HealthBelowPct(33) && !swapping && !throwing)
+                     {
+                         me->CastSpell(me->GetVictim(), SPELL_SMITE_SLAM, false);
+                         events.ScheduleEvent(EVENT_SMITE_SLAM, 6s);
+@@ -268,7 +396,7 @@ public:
+                     }
+                     me->SetStandState(UNIT_STAND_STATE_STAND);
+                     me->SetFacingToObject(keg);
+-                    bool const isMythic = GetDifficulty() == DUNGEON_DIFFICULTY_EPIC;
++                    bool const isMythic = IsMythic();
+                     if (keg->GetEntry() == NPC_RUM_KEG)
+                     {
+                         me->CastSpell(me, isMythic ? SPELL_SWIG_OF_RUM_M : SPELL_SWIG_OF_RUM_H, false);
+@@ -295,6 +423,15 @@ public:
+                         me->GetMotionMaster()->MoveChase(me->GetVictim());
+                         me->SetTarget(me->GetVictim()->GetGUID());
+                     }
++                    if (IsMythic())
++                        events.RescheduleEvent(EVENT_ANCHOR_THROW, 6s);
++                    break;
++                case EVENT_ANCHOR_THROW:
++                    if (!swapping)
++                        StartAnchorThrow();
++                    break;
++                case EVENT_ANCHOR_LANDS:
++                    LandAnchor();
+                     break;
+                 case EVENT_KNEEL:
+                     me->SendMeleeAttackStop(me->GetVictim());
+-- 
+2.34.1
+

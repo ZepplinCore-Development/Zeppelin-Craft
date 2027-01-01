@@ -1,0 +1,341 @@
+From 376f324b56a3a3ab4550fc6f6ae9f98715ed6a11 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 08:40:14 +0800
+Subject: [PATCH] WIP: ACI-569 - Miner Johnson: Pickaxe Boomerang, Mythic only
+
+- npc_zep_pickaxe_boomerang: aims at a random player, marks a lane, the pick flies to the first
+  wall and back and hits everyone in the lane once each way
+- spell_zep_pickaxe_boomerang: no pick in his hand while it flies
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../scripts/Custom/zeppelin_deadmines.cpp     | 293 ++++++++++++++++++
+ 1 file changed, 293 insertions(+)
+
+diff --git a/src/server/scripts/Custom/zeppelin_deadmines.cpp b/src/server/scripts/Custom/zeppelin_deadmines.cpp
+index 3c1af9e65..ab8c87250 100644
+--- a/src/server/scripts/Custom/zeppelin_deadmines.cpp
++++ b/src/server/scripts/Custom/zeppelin_deadmines.cpp
+@@ -2,16 +2,20 @@
+  * Zeppelin (ACI-569): spell scripts of the Deadmines bosses' own Heroic and Mythic mechanics.
+  */
+ 
++#include "CombatManager.h"
+ #include "Containers.h"
+ #include "Creature.h"
+ #include "CreatureAI.h"
+ #include "GameObject.h"
+ #include "Map.h"
+ #include "ObjectAccessor.h"
++#include "PassiveAI.h"
+ #include "Player.h"
+ #include "ScriptMgr.h"
++#include "SpellAuraEffects.h"
+ #include "SpellInfo.h"
+ #include "SpellScript.h"
++#include "TemporarySummon.h"
+ #include "Unit.h"
+ #include <array>
+ #include <cmath>
+@@ -177,8 +181,297 @@ class spell_zep_pour_crucible : public SpellScript
+     }
+ };
+ 
++// 9109022 - Pickaxe Boomerang (Miner Johnson, Mythic)
++// An invisible creature that his SmartAI summons; it runs one throw from start to end. It turns him to a random player and
++// marks a lane on the ground, he winds up, then the pick flies down the lane to the first wall, sticks there for a second and
++// flies back into his hand.
++// Whoever is in the lane when the pick passes is hit, once on the way out and once on the way back.
++class spell_zep_pickaxe_boomerang : public AuraScript
++{
++    PrepareAuraScript(spell_zep_pickaxe_boomerang);
++
++    // 901165: no pick in his hand while it flies
++    void HidePick(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
++    {
++        GetTarget()->SetVirtualItem(0, 0);
++    }
++
++    void ShowPick(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
++    {
++        if (Creature* johnson = GetTarget()->ToCreature())
++            johnson->LoadEquipment(johnson->GetCurrentEquipmentId(), true);
++    }
++
++    void Register() override
++    {
++        AfterEffectApply += AuraEffectApplyFn(spell_zep_pickaxe_boomerang::HidePick, EFFECT_0, SPELL_AURA_MOD_PACIFY, AURA_EFFECT_HANDLE_REAL);
++        AfterEffectRemove += AuraEffectRemoveFn(spell_zep_pickaxe_boomerang::ShowPick, EFFECT_0, SPELL_AURA_MOD_PACIFY, AURA_EFFECT_HANDLE_REAL);
++    }
++};
++
++struct npc_zep_pickaxe_boomerang : public NullCreatureAI
++{
++    npc_zep_pickaxe_boomerang(Creature* creature) : NullCreatureAI(creature) { }
++
++    static constexpr uint32 NPC_PICK_MARK = 9109023;        // carries the lane; another one throws the pick back
++    static constexpr uint32 SPELL_AIM = 901165;             // his cast, then the aura while the pick is away
++    static constexpr uint32 SPELL_PICK_OUT = 901166;
++    static constexpr uint32 SPELL_PICK_BACK = 901167;
++    static constexpr uint32 SPELL_PICK_HIT = 901168;
++    static constexpr uint32 SPELL_LANE = 901169;
++    static constexpr uint32 SPELL_PICK_STUCK = 901170;      // the pick in the wall
++    static constexpr uint8 EMOTE_AIM = 1;
++
++    static constexpr float PICK_RANGE = 25.0f;              // both as in the picture on the ground (ZEP_PICKLANE, ground_decals.json)
++    static constexpr float PICK_HALF_WIDTH = 2.5f;
++    static constexpr float PICK_SPEED = 12.0f;              // yards a second, the speed of 901166 and 901167
++    static constexpr float PICK_REACH = 0.75f;              // ahead of and behind the pick
++    static constexpr float PICK_HEIGHT = 1.5f;              // over the floor
++    static constexpr float MAX_CLIMB = 2.65f;               // a higher step in one yard is a wall
++    static constexpr uint32 STUCK_TIME = 1 * IN_MILLISECONDS;
++    static constexpr uint32 WAIT_TIME = 8 * IN_MILLISECONDS;
++    static constexpr uint32 MARK_TIME = 9 * IN_MILLISECONDS;
++
++    enum Phase { WAITING, AIMING, FLYING_OUT, STUCK, FLYING_BACK };
++
++    void UpdateAI(uint32 diff) override
++    {
++        Creature* johnson = GetJohnson();
++        if (!johnson || !johnson->IsAlive() || !johnson->IsInCombat())
++        {
++            Finish(johnson);
++            return;
++        }
++
++        switch (_phase)
++        {
++            case WAITING:
++                if (!Aim(johnson))
++                {
++                    // stunned, or nobody in reach: this throw is left out after a while
++                    _timer += diff;
++                    if (_timer > WAIT_TIME)
++                        Finish(johnson);
++                }
++                break;
++            case AIMING:
++                if (johnson->FindCurrentSpellBySpellId(SPELL_AIM))
++                    break;
++                if (!johnson->HasAura(SPELL_AIM)) // stunned while he took aim: he starts again
++                {
++                    RemoveMarks();
++                    _timer = 0;
++                    _phase = WAITING;
++                    break;
++                }
++                ThrowPick(johnson, _end, SPELL_PICK_OUT);
++                _phase = FLYING_OUT;
++                break;
++            case FLYING_OUT:
++                if (!Fly(johnson, diff))
++                    break;
++                _timer = 0;
++                if (_length < PICK_RANGE)
++                {
++                    if (Creature* turn = ObjectAccessor::GetCreature(*me, _turnGUID))
++                        turn->CastSpell(turn, SPELL_PICK_STUCK, true);
++                    _timer = STUCK_TIME;
++                }
++                _phase = STUCK;
++                break;
++            case STUCK:
++                if (_timer > diff)
++                {
++                    _timer -= diff;
++                    break;
++                }
++                if (Creature* turn = ObjectAccessor::GetCreature(*me, _turnGUID))
++                {
++                    turn->RemoveAurasDueToSpell(SPELL_PICK_STUCK);
++                    ThrowPick(turn, _start, SPELL_PICK_BACK);
++                }
++                _flown = 0.0f;
++                _hit.clear();
++                _phase = FLYING_BACK;
++                break;
++            case FLYING_BACK:
++                if (Fly(johnson, diff))
++                    Finish(johnson);
++                break;
++        }
++    }
++
++private:
++    Creature* GetJohnson() const
++    {
++        TempSummon* summon = me->ToTempSummon();
++        Unit* summoner = summon ? summon->GetSummonerUnit() : nullptr;
++        return summoner ? summoner->ToCreature() : nullptr;
++    }
++
++    bool Aim(Creature* johnson)
++    {
++        if (!johnson->IsAIEnabled || johnson->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_LOST_CONTROL))
++            return false;
++
++        Unit* target = johnson->AI()->SelectTarget(SelectTargetMethod::Random, 0, [johnson](Unit* unit)
++        {
++            return unit->IsPlayer() && unit->IsAlive() && johnson->GetExactDist2d(unit) < PICK_RANGE && johnson->IsWithinLOSInMap(unit);
++        });
++        if (!target)
++            return false;
++
++        // the cast clears his target, so he keeps this facing
++        johnson->StopMoving();
++        _start = johnson->GetPosition();
++        _start.SetOrientation(johnson->GetAngle(target));
++        FindEnd(johnson, target);
++
++        johnson->SetOrientation(_start.GetOrientation());
++        if (johnson->CastSpell(johnson, SPELL_AIM, false) != SPELL_CAST_OK)
++            return false;
++
++        if (Creature* lane = johnson->SummonCreature(NPC_PICK_MARK, _lane, TEMPSUMMON_TIMED_DESPAWN, MARK_TIME))
++        {
++            _laneGUID = lane->GetGUID();
++            lane->CastSpell(lane, SPELL_LANE, true);
++        }
++        // already here for the wind-up, or the clients would not know who throws the pick back
++        Position wall = _end;
++        wall.m_positionZ += PICK_HEIGHT;
++        if (Creature* turn = johnson->SummonCreature(NPC_PICK_MARK, wall, TEMPSUMMON_TIMED_DESPAWN, MARK_TIME))
++            _turnGUID = turn->GetGUID();
++
++        johnson->AI()->Talk(EMOTE_AIM);
++        _phase = AIMING;
++        return true;
++    }
++
++    // The furthest point in the lane that the pick can reach in a straight line, and never before the player he aims at
++    void FindEnd(Creature* johnson, Unit* target)
++    {
++        Map* map = johnson->GetMap();
++        uint32 const phaseMask = johnson->GetPhaseMask();
++        float const dirX = std::cos(_start.GetOrientation());
++        float const dirY = std::sin(_start.GetOrientation());
++
++        auto isClear = [&](Position const& from, Position const& to)
++        {
++            return map->isInLineOfSight(from.GetPositionX(), from.GetPositionY(), from.GetPositionZ() + PICK_HEIGHT + 0.5f,
++                to.GetPositionX(), to.GetPositionY(), to.GetPositionZ() + PICK_HEIGHT + 0.5f,
++                phaseMask, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
++        };
++
++        _length = std::max(johnson->GetExactDist2d(target), 1.0f);
++        _end.Relocate(_start.GetPositionX() + _length * dirX, _start.GetPositionY() + _length * dirY, target->GetPositionZ(), _start.GetOrientation());
++
++        float lowest = std::min(_start.GetPositionZ(), _end.GetPositionZ());
++        float highest = std::max(_start.GetPositionZ(), _end.GetPositionZ());
++        Position previous = _start;
++        for (int32 i = 1; i <= int32(PICK_RANGE); ++i)
++        {
++            float const x = _start.GetPositionX() + i * dirX;
++            float const y = _start.GetPositionY() + i * dirY;
++            float const z = map->GetHeight(phaseMask, x, y, previous.GetPositionZ() + MAX_CLIMB);
++            if (z <= INVALID_HEIGHT)
++                break;
++
++            Position const point(x, y, z, _start.GetOrientation());
++            if (!isClear(previous, point))
++                break;
++
++            previous = point;
++            if (float(i) > _length && isClear(_start, point))
++            {
++                _length = float(i);
++                _end = point;
++                lowest = std::min(lowest, z);
++                highest = std::max(highest, z);
++            }
++        }
++
++        // the picture reaches 2 yd up and down: on a slope it belongs in the middle
++        _lane = _start;
++        _lane.m_positionZ = (lowest + highest) / 2.0f;
++    }
++
++    void ThrowPick(Creature* thrower, Position const& to, uint32 spellId)
++    {
++        thrower->CastSpell(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ() + PICK_HEIGHT, spellId, true);
++    }
++
++    // Returns true when the pick has arrived
++    bool Fly(Creature* johnson, uint32 diff)
++    {
++        float const before = _flown;
++        _flown = std::min(_flown + PICK_SPEED * diff / float(IN_MILLISECONDS), _length);
++        // both as distances from him
++        float const from = (_phase == FLYING_OUT ? before : _length - _flown) - PICK_REACH;
++        float const to = (_phase == FLYING_OUT ? _flown : _length - before) + PICK_REACH;
++
++        GuidVector passed;
++        for (auto const& [guid, ref] : johnson->GetCombatManager().GetPvECombatRefs())
++        {
++            Unit* enemy = ref->GetOther(johnson);
++            if (enemy->IsAlive() && !_hit.count(guid) && IsBetween(enemy, from, to)
++                && johnson->IsValidAttackTarget(enemy) && johnson->IsWithinLOSInMap(enemy))
++                passed.push_back(guid);
++        }
++        for (ObjectGuid const& guid : passed)
++        {
++            _hit.insert(guid);
++            if (Unit* enemy = ObjectAccessor::GetUnit(*me, guid))
++                johnson->CastSpell(enemy, SPELL_PICK_HIT, true);
++        }
++
++        return _flown >= _length;
++    }
++
++    bool IsBetween(Unit const* unit, float from, float to) const
++    {
++        float const x = unit->GetPositionX() - _start.GetPositionX();
++        float const y = unit->GetPositionY() - _start.GetPositionY();
++        float const dirX = std::cos(_start.GetOrientation());
++        float const dirY = std::sin(_start.GetOrientation());
++        float const ahead = x * dirX + y * dirY;
++        float const aside = std::fabs(y * dirX - x * dirY);
++        return ahead >= std::max(from, 0.0f) && ahead <= to && aside <= PICK_HALF_WIDTH
++            && std::fabs(unit->GetPositionZ() - _start.GetPositionZ()) <= 8.0f;
++    }
++
++    void Finish(Creature* johnson)
++    {
++        if (johnson)
++            johnson->RemoveAurasDueToSpell(SPELL_AIM);
++        RemoveMarks();
++        me->DespawnOrUnsummon();
++    }
++
++    void RemoveMarks()
++    {
++        for (ObjectGuid const& guid : { _laneGUID, _turnGUID })
++            if (Creature* mark = ObjectAccessor::GetCreature(*me, guid))
++                mark->DespawnOrUnsummon(guid == _turnGUID ? 500ms : 0ms);
++        _laneGUID.Clear();
++        _turnGUID.Clear();
++    }
++
++    Phase _phase = WAITING;
++    uint32 _timer = 0;
++    Position _start;
++    Position _end;
++    Position _lane;
++    float _length = 0.0f;
++    float _flown = 0.0f;
++    GuidSet _hit;
++    ObjectGuid _laneGUID;
++    ObjectGuid _turnGUID;
++};
++
+ void AddSC_zeppelin_deadmines()
+ {
+     RegisterSpellScript(spell_zep_sawblade_launch);
+     RegisterSpellScript(spell_zep_pour_crucible);
++    RegisterSpellScript(spell_zep_pickaxe_boomerang);
++    RegisterCreatureAI(npc_zep_pickaxe_boomerang);
+ }
+-- 
+2.34.1
+

@@ -1,0 +1,272 @@
+From 64d7b3f47ec16128ce0fb82421c7971cebe2f509 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 03:59:31 +0800
+Subject: [PATCH] WIP: ACI-569 - Edwin VanCleef: Fan of Knives, Heroic and
+ Mythic
+
+boss_edwin_vancleef replaces his SmartAI script (lines, VanCleef's Allies, Thrash) and adds the marked cone.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Deadmines/boss_edwin_vancleef.cpp         | 227 ++++++++++++++++++
+ .../eastern_kingdoms_script_loader.cpp        |   2 +
+ 2 files changed, 229 insertions(+)
+ create mode 100644 src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
+
+diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
+new file mode 100644
+index 000000000..3f263f9d1
+--- /dev/null
++++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
+@@ -0,0 +1,227 @@
++/*
++ * This file is part of the AzerothCore Project. See AUTHORS file for Copyright information
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
++ * more details.
++ *
++ * You should have received a copy of the GNU General Public License along
++ * with this program. If not, see <http://www.gnu.org/licenses/>.
++ */
++
++// Zeppelin (ACI-569): replaces Edwin VanCleef's stock SmartAI script (lines, VanCleef's Allies, Thrash).
++// Fan of Knives, Heroic and Mythic: he turns to the tank, marks a cone on the ground in front of him and winds up without
++// turning again. Whoever is still in the cone when the cast ends is hit.
++
++#include "CreatureScript.h"
++#include "Map.h"
++#include "ObjectAccessor.h"
++#include "ScriptedCreature.h"
++#include "SpellInfo.h"
++#include "deadmines.h"
++
++enum VanCleef
++{
++    SPELL_THRASH            = 3391,
++    SPELL_VANCLEEFS_ALLIES  = 5200,
++    SPELL_FAN_OF_KNIVES_H   = 901156, // 2.5 s cast on himself, shows the cone
++    SPELL_FAN_OF_KNIVES_M   = 901157,
++    SPELL_KNIFE             = 901158, // a knife in flight, harmless
++    SPELL_KNIFE_HIT_H       = 901159,
++    SPELL_KNIFE_HIT_M       = 901160,
++
++    EVENT_THRASH            = 1,
++    EVENT_FAN_OF_KNIVES     = 2,
++
++    SAY_AGGRO               = 0,
++    SAY_HEALTH_75           = 1,
++    EMOTE_ALLIES            = 2,
++    SAY_HEALTH_35           = 3,
++    SAY_KILL                = 4,
++    SAY_HEALTH_10           = 5,
++    EMOTE_FAN_OF_KNIVES     = 6
++};
++
++Milliseconds constexpr TIME_BETWEEN_FANS = 20s; // from cast to cast
++float constexpr FAN_RADIUS = 15.0f;             // both as in the picture on the ground (ZEP_KNIFECONE, ground_decals.json)
++float constexpr FAN_ANGLE = 2.0f * float(M_PI) / 3.0f;
++int32 constexpr KNIVES_PER_SIDE = 4;            // and one straight ahead
++
++struct boss_edwin_vancleef : public ScriptedAI
++{
++    boss_edwin_vancleef(Creature* creature) : ScriptedAI(creature) { }
++
++    void Reset() override
++    {
++        events.Reset();
++        me->SetCanDualWield(true);
++        said75 = false;
++        calledAllies = false;
++        said35 = false;
++        said10 = false;
++    }
++
++    void JustEngagedWith(Unit* /*who*/) override
++    {
++        Talk(SAY_AGGRO);
++        events.ScheduleEvent(EVENT_THRASH, 8s, 12s);
++        if (IsHeroic()) // and Mythic
++            events.ScheduleEvent(EVENT_FAN_OF_KNIVES, 10s);
++    }
++
++    void KilledUnit(Unit* /*victim*/) override
++    {
++        Talk(SAY_KILL);
++    }
++
++    void JustDied(Unit* /*killer*/) override
++    {
++        events.Reset();
++    }
++
++    void OnSpellCast(SpellInfo const* spell) override
++    {
++        if (IsFanSpell(spell->Id))
++            ThrowKnives();
++    }
++
++    void OnSpellFailed(SpellInfo const* spell) override
++    {
++        // stunned while winding up: he starts again
++        if (IsFanSpell(spell->Id) && me->IsInCombat())
++            events.RescheduleEvent(EVENT_FAN_OF_KNIVES, 3s);
++    }
++
++    void UpdateAI(uint32 diff) override
++    {
++        if (!UpdateVictim())
++            return;
++
++        if (!IsBusy())
++            CheckHealth();
++
++        events.Update(diff);
++        switch (events.ExecuteEvent())
++        {
++            case EVENT_THRASH:
++                if (IsBusy())
++                {
++                    events.ScheduleEvent(EVENT_THRASH, 1s);
++                    break;
++                }
++                me->CastSpell(me, SPELL_THRASH, false);
++                events.ScheduleEvent(EVENT_THRASH, 15s, 20s);
++                break;
++            case EVENT_FAN_OF_KNIVES:
++                events.ScheduleEvent(EVENT_FAN_OF_KNIVES, StartFan() ? TIME_BETWEEN_FANS : 500ms);
++                break;
++        }
++
++        DoMeleeAttackIfReady();
++    }
++
++private:
++    static bool IsFanSpell(uint32 spellId)
++    {
++        return spellId == SPELL_FAN_OF_KNIVES_H || spellId == SPELL_FAN_OF_KNIVES_M;
++    }
++
++    bool IsMythic() const
++    {
++        return GetDifficulty() == DUNGEON_DIFFICULTY_EPIC;
++    }
++
++    bool IsBusy() const
++    {
++        return me->HasUnitState(UNIT_STATE_CASTING | UNIT_STATE_LOST_CONTROL);
++    }
++
++    void CheckHealth()
++    {
++        if (!said75 && me->HealthBelowPct(75))
++        {
++            said75 = true;
++            if (!me->HealthBelowPct(50))
++                Talk(SAY_HEALTH_75);
++        }
++        if (!calledAllies && me->HealthBelowPct(50))
++        {
++            calledAllies = true;
++            me->CastSpell(me, SPELL_VANCLEEFS_ALLIES, false);
++            Talk(EMOTE_ALLIES);
++        }
++        if (!said35 && me->HealthBelowPct(35))
++        {
++            said35 = true;
++            Talk(SAY_HEALTH_35);
++        }
++        if (!said10 && me->HealthBelowPct(10))
++        {
++            said10 = true;
++            Talk(SAY_HEALTH_10);
++        }
++    }
++
++    bool StartFan()
++    {
++        Unit* tank = me->GetVictim();
++        // nobody can leave the cone while a Defias Blackguard's stun holds the tank
++        if (IsBusy() || !tank || tank->HasUnitState(UNIT_STATE_STUNNED) || me->GetExactDist2d(tank) > FAN_RADIUS - 3.0f)
++            return false;
++
++        // the cast clears his target, so he keeps this facing
++        me->SetOrientation(me->GetAngle(tank));
++        if (me->CastSpell(me, IsMythic() ? SPELL_FAN_OF_KNIVES_M : SPELL_FAN_OF_KNIVES_H, false) != SPELL_CAST_OK)
++            return false;
++
++        Talk(EMOTE_FAN_OF_KNIVES);
++        return true;
++    }
++
++    // Exactly the cone that is drawn on the ground; a cone target of the spell system would add the reach of both sides
++    bool IsInFan(Unit const* unit) const
++    {
++        return me->GetExactDist2d(unit) <= FAN_RADIUS && std::fabs(me->GetPositionZ() - unit->GetPositionZ()) <= 5.0f
++            && me->HasInArc(FAN_ANGLE, unit) && me->IsWithinLOSInMap(unit);
++    }
++
++    void ThrowKnives()
++    {
++        for (int32 i = -KNIVES_PER_SIDE; i <= KNIVES_PER_SIDE; ++i)
++        {
++            // the outermost knives stay a little inside the edges
++            float const angle = me->GetOrientation() + (FAN_ANGLE / 2.0f - 0.1f) * float(i) / float(KNIVES_PER_SIDE);
++            float const x = me->GetPositionX() + std::cos(angle) * (FAN_RADIUS - 0.5f);
++            float const y = me->GetPositionY() + std::sin(angle) * (FAN_RADIUS - 0.5f);
++            me->CastSpell(x, y, me->GetPositionZ() + 1.0f, SPELL_KNIFE, true);
++        }
++
++        GuidVector hit;
++        for (auto const& [guid, ref] : me->GetCombatManager().GetPvECombatRefs())
++        {
++            Unit* enemy = ref->GetOther(me);
++            if (enemy->IsAlive() && me->IsValidAttackTarget(enemy) && IsInFan(enemy))
++                hit.push_back(guid);
++        }
++        for (ObjectGuid const& guid : hit)
++            if (Unit* enemy = ObjectAccessor::GetUnit(*me, guid))
++                me->CastSpell(enemy, IsMythic() ? SPELL_KNIFE_HIT_M : SPELL_KNIFE_HIT_H, true);
++    }
++
++    EventMap events;
++    bool said75 = false;
++    bool calledAllies = false;
++    bool said35 = false;
++    bool said10 = false;
++};
++
++void AddSC_boss_edwin_vancleef()
++{
++    RegisterCreatureAIWithFactory(boss_edwin_vancleef, GetDeadminesAI);
++}
+diff --git a/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp b/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
+index 2331cb4f1..6d80e8b62 100644
+--- a/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
++++ b/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
+@@ -63,6 +63,7 @@ void AddSC_boss_nefarian();
+ void AddSC_instance_blackwing_lair();
+ void AddSC_boss_captain_greenskin();
+ void AddSC_boss_cookie();
++void AddSC_boss_edwin_vancleef();
+ void AddSC_boss_mr_smite();
+ void AddSC_instance_deadmines();             //Deadmines
+ void AddSC_instance_gnomeregan();            //Gnomeregan
+@@ -213,6 +214,7 @@ void AddEasternKingdomsScripts()
+     AddSC_instance_blackwing_lair();
+     AddSC_boss_captain_greenskin();
+     AddSC_boss_cookie();
++    AddSC_boss_edwin_vancleef();
+     AddSC_boss_mr_smite();
+     AddSC_instance_deadmines();             //Deadmines
+     AddSC_instance_gnomeregan();            //Gnomeregan
+-- 
+2.34.1
+

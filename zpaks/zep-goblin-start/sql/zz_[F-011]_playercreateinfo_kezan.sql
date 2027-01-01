@@ -38,4 +38,4 @@ UPDATE playercreateinfo SET
   position_y = @y,
   position_z = @z,
   orientation = @o
-WHERE race = 9 AND class <> 6;
+WHERE `raceMask` = 256 AND `classMask` <> 32;
