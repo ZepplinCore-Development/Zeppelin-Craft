@@ -17,7 +17,7 @@ DATA = Path(__file__).parent / 'data'
 LIST = DATA / 'orc_male_posture.tsv'
 IDS = DATA / 'orc_male_posture_displays.json'
 STOCK_MODEL, HUNCHED_MODEL = 51, 900262
-FIRST_COPY, LAST_COPY = 900700, 900799
+FIRST_COPY, LAST_COPY = 900700, 900789  # 900790-900796 are the Deadmines objects' displays (ACI-569)
 SPLIT = {'DisplayID', 'DisplayID_Other_Gender'}
 
 

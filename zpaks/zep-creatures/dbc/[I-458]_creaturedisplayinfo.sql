@@ -20,7 +20,7 @@ UPDATE creaturedisplayinfo SET model_id = 900262 WHERE model_id = 51 AND id IN (
   900625, 900626, 900627, 900628, 900629, 900630, 900631, 900632, 900633, 900634, 900635, 900636, 900637, 900638, 900639, 900643);
 
 -- 44 displays shared with upright NPCs: a copy for the hunched ones (females are copied as they are)
-DELETE FROM creaturedisplayinfo WHERE id BETWEEN 900700 AND 900799;
+DELETE FROM creaturedisplayinfo WHERE id BETWEEN 900700 AND 900789;
 INSERT INTO creaturedisplayinfo (id, model_id, sound_id, extended_display_info_id, creature_model_scale, creature_model_alpha, texture_variation_1, texture_variation_2, texture_variation_3, portrait_texture_name, blood_level, blood_id, npc_sound_id, praticle_color_id, creature_geoset_data, obj_effect_package_id)
 SELECT CASE id
     WHEN 1139 THEN 900700
