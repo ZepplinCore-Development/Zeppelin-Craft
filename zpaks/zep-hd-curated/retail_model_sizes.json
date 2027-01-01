@@ -7,5 +7,9 @@
  "creature/skunk2/skunk2.m2": {
   "scale": 0.26,
   "note": "ACI-681: 3.89 yd in Stand against 1.02 yd for the stock skunk of displays 16633, 19437, 22447."
+ },
+ "creature/phoenix2/phoenix2.m2": {
+  "scale": 1.4,
+  "note": "ACI-681: matched with open wings, not by height in Stand: the stock phoenix always hovers with its wings out (9.16 to 9.43 yd span), this one perches with them folded and opens them to 6.57 yd in FlyStand. By height (4.12 against 2.04 yd) it would be 2.0 and 43 % too wide in flight. Displays 17765, 17784, 18945 (Al'ar), 19682."
  }
 }
