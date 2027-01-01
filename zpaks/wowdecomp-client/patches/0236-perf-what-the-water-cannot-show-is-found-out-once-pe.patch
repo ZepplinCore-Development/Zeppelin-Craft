@@ -1,0 +1,851 @@
+From 839b61340ca37c6ce64ec61dc08baf6079d297d2 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 00:35:57 +0800
+Subject: [PATCH] perf: what the water cannot show is found out once per
+ creature, and the mirror's records are written off the game's thread
+ (ACI-480)
+
+- A creature (and what it carries) is asked for once with all its bones before its sections are listed; not shown by the water: not captured, and off the screen not drawn at all. The device no longer bounds each of its sections
+- Scenery off the screen whose exact bound the water cannot show is dropped before its textures, slice and bones are prepared
+- A captured draw's record is filled where the draw is recorded (the record thread when it runs); the list's readers wait for it
+- Alpha to coverage: the mirror's copy of a slice is written once, not twice; a building group's bound is kept for its batches
+- The waves' half floats are made on the waves' own thread
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Gx/CGxDeviceVulkan/hd/CataRipples.cpp     |  13 +-
+ .../wxl/src/capture/Capture.cpp               |  13 +-
+ .../wxl/src/capture/Capture.hpp               |  12 +-
+ .../wxl/src/native/render/WmoGroups.cpp       |  12 ++
+ .../wxl/src/vulkan/pipelines/Emit.cpp         |  42 +++++-
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |  11 +-
+ .../wxl/src/vulkan/pipelines/Record.cpp       | 139 +++++++++---------
+ Engine/Source/Gx/GxSeam.cpp                   |   2 +
+ Engine/Source/Gx/GxSeam.h                     |  11 +-
+ Engine/Source/Model2/CM2SceneRender.cpp       |   4 +-
+ Engine/Source/Model2/M2Model.cpp              |   1 +
+ Engine/Source/Model2/M2Model.h                |   6 +
+ Engine/Source/Model2/M2Scene.cpp              |  74 +++++++++-
+ Engine/Source/Model2/M2Shared.cpp             |  10 ++
+ Engine/Source/Model2/M2Shared.h               |   2 +
+ WoW/Source/WorldClient/HD/HdCataMirror.cpp    |  11 ++
+ WoW/Source/WorldClient/HD/HdCataRipples.cpp   |   2 +-
+ WoW/Source/WorldClient/HD/HdWaterWaves.cpp    |  17 ++-
+ WoW/Source/WorldClient/HD/HdWaterWaves.h      |   2 +-
+ 19 files changed, 274 insertions(+), 110 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataRipples.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataRipples.cpp
+index 601f9a2d..c1bc8cca 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataRipples.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataRipples.cpp
+@@ -39,17 +39,6 @@ constexpr float kNearFull = 40.0f, kNearZero = 58.0f;        // yards from the p
+ constexpr float kFarFull = 205.0f, kFarZero = 246.0f;        // output 1's fade out (its window's half is 256)
+ constexpr float kFarMinTile = 32.0f;                         // output 1 skips the cascades finer than its texels show
+ 
+-uint16_t Half(float v) {
+-    uint32_t x;
+-    memcpy(&x, &v, 4);
+-    const uint32_t sign = (x >> 16) & 0x8000u;
+-    const int32_t e = static_cast<int32_t>((x >> 23) & 0xFF) - 127 + 15;
+-    const uint32_t mant = x & 0x7FFFFFu;
+-    if (e <= 0) return static_cast<uint16_t>(sign);
+-    if (e >= 31) return static_cast<uint16_t>(sign | 0x7BFFu);
+-    return static_cast<uint16_t>(sign | (static_cast<uint32_t>(e) << 10) | (mant >> 13));
+-}
+-
+ struct Op {
+     enum Kind { Perturb, Propagate } kind;
+     uint32_t map, image, source;
+@@ -673,7 +662,7 @@ bool Ripples::Waves(VkCommandBuffer cmd, const WXL_VkStageContext& ctx) {
+     }
+     uint16_t* out = static_cast<uint16_t*>(staging.info.mapped);
+     const size_t count = static_cast<size_t>(in.m_waveCount) * layerTexels * 4;
+-    for (size_t i = 0; i < count; ++i) out[i] = Half(in.m_waves[i]);
++    memcpy(out, in.m_waves, count * sizeof(uint16_t));   // Zeppelin ACI-480: half floats already, made on the waves' thread
+     api_->FlushBuffer(staging.handle);
+     staging.lastSerial = ctx.serial;
+     barrier.oldLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;   // the composites before read it
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
+index cd27b53e..6dbe2fef 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
+@@ -17,6 +17,7 @@
+ #include "capture/Capture.hpp"
+ 
+ #include "native/Present.hpp"
++#include "vulkan/Pipelines.hpp"   // Zeppelin ACI-480: DrainRecordThread
+ 
+ namespace
+ {
+@@ -85,19 +86,19 @@ namespace wxlvk::capture
+         return false;
+     }
+ 
+-    Draw& Next() { return g.draws[g.count]; }
+-
+-    void Note()
++    Draw* Take(uint32_t entry, bool mover)
+     {
+-        const Draw& d = g.draws[g.count++];
+-        if (!g.entryCount || g.entries[g.entryCount - 1] != d.entry) g.entries[g.entryCount++] = d.entry;
++        Draw* d = &g.draws[g.count++];
++        if (!g.entryCount || g.entries[g.entryCount - 1] != entry) g.entries[g.entryCount++] = entry;
+         g.stats.lastFrame = g.count;
+         ++g.stats.taken;
+-        if (d.live) ++g.stats.movers;
++        if (mover) ++g.stats.movers;
++        return d;
+     }
+ 
+     const Draw* Draws(uint32_t& count)
+     {
++        vk::pipelines::DrainRecordThread();   // Zeppelin ACI-480: it fills the records
+         count = g.serial == native::present::Serial() ? g.count : 0;
+         return g.draws;
+     }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
+index eaf94f3d..8f3c0122 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
+@@ -82,14 +82,12 @@ namespace wxlvk::capture
+      */
+     bool Open();
+ 
+-    /// The record the next Note() appends, to be filled in place (its old contents are stale: every field is the
+-    /// caller's to write; windPush only for a wind draw). Only after Open() said yes for this draw.
+-    Draw& Next();
++    /// Zeppelin ACI-480: appends a record and gives it to be filled, by the thread that records the draw and before it
++    /// takes the next one (pipelines::FillCapture). Its old contents are stale: every field is the caller's to write,
++    /// windPush only for a wind draw. Only after Open() said yes for this draw.
++    Draw* Take(uint32_t entry, bool mover);
+ 
+-    /// Appends the record Next() gave.
+-    void Note();
+-
+-    /// The frame's records; valid until the next frame opens.
++    /// The frame's records, all filled (it waits for the record thread); valid until the next frame opens.
+     const Draw* Draws(uint32_t& count);
+ 
+     /// Zeppelin ACI-480: every pipeline entry among those records, in their order, an entry again at each change.
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/render/WmoGroups.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/render/WmoGroups.cpp
+index 08f8775c..f2befb0f 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/render/WmoGroups.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/render/WmoGroups.cpp
+@@ -264,7 +264,15 @@ namespace wxlvk::native::render::wmogroups
+         if (!g.now.group || !rows) return false;
+         float m[3][4];
+         std::memcpy(m, rows[kXformRow], sizeof m);
++        // Zeppelin ACI-480: a group's batches share it.
++        static const void* lastGroup = nullptr;
++        static float lastRows[3][4], lastBound[4], lastBox[6];
+         const float* box = &wxl::game::At<const float>(g.now.group, off::kOffGroupBbox);   // min xyz, max xyz
++        if (lastGroup == g.now.group && !std::memcmp(lastRows, m, sizeof m) && !std::memcmp(lastBox, box, sizeof lastBox))
++        {
++            std::memcpy(out, lastBound, sizeof lastBound);
++            return true;
++        }
+         float c[3], h[3];
+         for (int k = 0; k < 3; ++k)
+         {
+@@ -290,6 +298,10 @@ namespace wxlvk::native::render::wmogroups
+         o[3] = std::sqrt(r2) + 0.5f;   // half a yard: the batch's own vertices may sit on the box's faces
+         if (!std::isfinite(o[0]) || !std::isfinite(o[1]) || !std::isfinite(o[2]) || !(o[3] > 0.0f) || !(o[3] < 5000.0f)) return false;
+         std::memcpy(out, o, sizeof o);
++        lastGroup = g.now.group;
++        std::memcpy(lastRows, m, sizeof m);
++        std::memcpy(lastBox, box, sizeof lastBox);
++        std::memcpy(lastBound, o, sizeof o);
+         return true;
+     }
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
+index f31a730d..583379c4 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
+@@ -30,6 +30,8 @@
+ 
+ #include "vulkan/pipelines/Internal.hpp"
+ 
++#include <cstddef>
++#include <type_traits>
+ #include <windows.h>
+ #include <intrin.h>
+ 
+@@ -96,7 +98,9 @@ namespace
+             {
+                 while (next != avail)   // the batch, without touching the engine thread's line again
+                 {
+-                    EmitDraw(g_raw, s.bound, g_threadStats, g_ring[next & (kRingEntries - 1)]);
++                    const Emit& e = g_ring[next & (kRingEntries - 1)];
++                    if (e.record) FillCapture(e);   // Zeppelin ACI-480
++                    if (!e.recordOnly) EmitDraw(g_raw, s.bound, g_threadStats, e);
+                     g_consumed.store(++next, std::memory_order_release);
+                 }
+                 continue;
+@@ -373,10 +377,42 @@ namespace wxlvk::vk::pipelines::detail
+         }
+     }
+ 
++    void FillCapture(const Emit& e)
++    {
++        wxlvk::capture::Draw& cd = *e.record;
++        cd.entry       = e.recEntry;
++        cd.set0        = e.set0;
++        cd.ring        = e.ringSet;
++        cd.ringOffset  = e.recOffset;
++        cd.bones       = (e.flags & kEmitBones) ? e.boneSet : VK_NULL_HANDLE;
++        cd.bonesOffset = e.paletteOffset;
++        constexpr uint32_t kStreams = sizeof cd.vbs / sizeof cd.vbs[0];
++        static_assert(kStreams >= Cmd::kMaxStreams, "every stream of a draw");
++        for (uint32_t i = 0; i < e.vbCount && i < kStreams; ++i) cd.vbs[i] = e.vbs[i];
++        cd.vbCount      = e.vbCount;
++        cd.ib           = e.ib;
++        cd.firstIndex   = e.firstIndex;
++        cd.count        = e.indexCount;
++        cd.vertexOffset = e.vertexOffset;
++        cd.indexed      = (e.flags & kEmitIndexed) ? 1u : 0u;
++        cd.alphaTest    = e.recAlphaTest;
++        cd.live         = e.recLive;
++        cd.terrain      = e.recTerrain;
++        cd.doodad       = e.recDoodad;
++        cd.mapobj       = e.recMapobj;
++        std::memcpy(cd.bound, e.recBound, sizeof cd.bound);
++        cd.wind    = (e.flags & kEmitWind) ? 1u : 0u;
++        cd.windSet = cd.wind ? e.windSet : VK_NULL_HANDLE;   // a swaying tree's shadow sways with it
++        static_assert(sizeof cd.windPush == sizeof e.windDraw, "the wind's push values");
++        if (cd.wind) std::memcpy(cd.windPush, &e.windDraw, sizeof cd.windPush);
++    }
++
+     void SubmitEmit(const Emit& e)
+     {
+         if (!g_on)
+         {
++            if (e.record) FillCapture(e);   // Zeppelin ACI-480
++            if (e.recordOnly) return;
+             EmitDraw(g_raw.CmdDraw ? g_raw : *s.dapi, s.bound, s.stats, e);   // the driver's own: no drain to test
+             return;
+         }
+@@ -390,7 +426,9 @@ namespace wxlvk::vk::pipelines::detail
+                 _mm_pause();   // full: the record thread is behind by a whole ring
+             }
+         }
+-        g_ring[n & (kRingEntries - 1)] = e;
++        // Zeppelin ACI-480: without the pushed registers, which a ring draw has not (Emit's last member).
++        static_assert(std::is_trivially_copyable_v<Emit>, "copied as bytes");
++        std::memcpy(static_cast<void*>(&g_ring[n & (kRingEntries - 1)]), &e, (e.flags & kEmitUsesRing) ? offsetof(Emit, push) : sizeof(Emit));
+         g_written = n + 1;
+         if (g_written - g_produced.load(std::memory_order_relaxed) >= kPublishEvery) Publish();
+     }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index 10b080bf..1b9af120 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -1043,16 +1043,25 @@ namespace wxlvk::vk::pipelines::detail
+         uint32_t         dynamicOffset = 0, paletteOffset = 0, prevOffset = 0, prevPalOffset = 0;
+         uint32_t         indexCount = 0, firstIndex = 0;
+         int32_t          vertexOffset = 0;
+-        float            push[kPushBytes / 16][4] = {};   ///< the UI path's pushed registers (usesRing false)
+         wxlvk::vk::wind::Draw windDraw = {};
+         uint8_t          vbCount = 0;
+         uint8_t          flags   = 0;   ///< kEmit*
++        // Zeppelin ACI-480: the draw's record in the capture (FillCapture), null when it is not taken.
++        wxlvk::capture::Draw* record = nullptr;
++        uint32_t         recEntry = 0, recOffset = 0;   ///< its pipeline entry and its slice (alpha to coverage: its own)
++        uint8_t          recAlphaTest = 0, recLive = 0, recTerrain = 0, recDoodad = 0, recMapobj = 0;
++        bool             recordOnly = false;            ///< off the screen: for the capture's reader alone, never drawn here
++        float            recBound[4];
++        float            push[kPushBytes / 16][4] = {};   ///< the UI path's pushed registers (usesRing false); last: SubmitEmit leaves it out otherwise
+     };
+     constexpr uint8_t kEmitDynamicBias = 1, kEmitDynamicBlend = 2, kEmitUsesRing = 4, kEmitBones = 8, kEmitWind = 16,
+                       kEmitMotion = 32, kEmitIndexed = 64;
+ 
+     /// Records one planned draw into e.cmd through `d`, with the bind cache `b`; the cache's counters go to `st`.
+     void EmitDraw(const loader::Device& d, State::Bound& b, Stats& st, const Emit& e);
++    /// Zeppelin ACI-480: writes e.record from the draw, on the thread that records it: five cache lines and more a draw that
++    /// the engine's thread need not touch. The list's readers drain the record thread first (capture::Draws).
++    void FillCapture(const Emit& e);
+     /// Hands the draw to the record thread when it runs (Record() below), else records it here.
+     void SubmitEmit(const Emit& e);
+     // --- per-draw helpers, inline: Record() calls them for every draw -----------------------------
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+index 2317f2db..24cdfcf3 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+@@ -397,9 +397,45 @@ namespace
+         if (radius < kMaxRadius) out[3] = radius;
+     }
+ 
++    /// ModelBound, kept for the next draw of the same bones.
++    void BoundOf(const Cmd& c, const PipelineEntry* entry, float out[4])
++    {
++        // A bone-palette draw's bound is a function of its palette (the serial moves whenever a row from c31 up
++        // changes, WritePalette's own test): a model's batches share it, so it is computed once for the run.
++        // Zeppelin ACI-480: a tree's trunk and its swaying crown share a palette, not a bound (kWindReach).
++        const bool palette = c.paletteRows && c.paletteBones >= 3 && Skinned(entry);
++        if (palette && s.boundValid && s.boundSerial == c.paletteSerial && s.boundCount == c.paletteBones && s.boundReach == g_gxModelReach
++            && s.boundWind == entry->wind)
++        {
++            std::memcpy(out, s.boundValue, sizeof s.boundValue);
++            return;
++        }
++        ModelBound(c, entry, out);
++        s.boundValid = palette;
++        if (!palette) return;
++        s.boundSerial = c.paletteSerial;
++        s.boundCount  = c.paletteBones;
++        s.boundReach  = g_gxModelReach;
++        s.boundWind   = entry->wind;
++        std::memcpy(s.boundValue, out, sizeof s.boundValue);
++    }
++
++    /// Zeppelin ACI-480: scenery off the screen whose exact bound the water cannot show either: the mirror's thread would
++    /// leave it out, so its textures, slice and bones are not even prepared. The engine kept it by a rougher sphere.
++    bool Nowhere(const Cmd& c, const PipelineEntry* entry)
++    {
++        if (g_gxMirrorUse != GxMirrorUse_MirrorOnly || !g_gxMirrorShows || g_gxMirrorTested || !(g_gxModelReach > 0.0f)
++            || !wxlvk::capture::Open())
++            return false;
++        float bound[4];
++        BoundOf(c, entry, bound);
++        return bound[3] > 0.0f && !g_gxMirrorShows(bound);
++    }
++
+     /// The shadow replay's capture (src/capture/): an opaque world draw, as bound.
+     /// Zeppelin ACI-480: false when nothing is captured now (no consumer, not the opaque world, no room).
+-    bool Capture(const Cmd& c, const Draft& dr, const VkBuffer* vbs, uint32_t vbCount)
++    /// What the record holds beyond the draw itself goes into `e`; FillCapture writes it where the draw is recorded.
++    bool Capture(const Cmd& c, const Draft& dr, Emit& e)
+     {
+         const PipelineEntry* entry = dr.entry;
+         const Key&           key   = dr.key;
+@@ -409,22 +445,9 @@ namespace
+                                          : (entry->bones ? entry->vrec->shadowBones : entry->vrec->shadow);
+         if (!variant || !key.depthWrite || !key.depthTest || key.blend > 1u || key.colorWrite == 0u || entry->pointList)
+             return true;
+-        wxlvk::capture::Draw& cd = wxlvk::capture::Next();   // filled in place, every field the replay reads; Note() keeps it
+-        cd.entry       = static_cast<uint32_t>(entry - s.pipelines);
+-        cd.set0        = dr.set;
+-        cd.ring        = RingSet(dr.ringSlot);
+-        cd.ringOffset  = dr.dynamicOffset;
+-        cd.bones       = entry->bones ? s.bonesSets[dr.ringSlot] : VK_NULL_HANDLE;
+-        cd.bonesOffset = dr.paletteOffset;
+-        static_assert(sizeof cd.vbs / sizeof cd.vbs[0] >= Cmd::kMaxStreams, "every stream of a draw");
+-        for (uint32_t i = 0; i < vbCount && i < sizeof cd.vbs / sizeof cd.vbs[0]; ++i) cd.vbs[i] = vbs[i];
+-        cd.vbCount      = vbCount;
+-        cd.ib           = c.indexBuffer;
+-        cd.firstIndex   = c.firstIndex;
+-        cd.count        = c.indexCount;
+-        cd.vertexOffset = c.vertexOffset;
+-        cd.indexed      = c.indexed ? 1u : 0u;
+-        cd.alphaTest    = (key.blend == 1u || c.alphaRef != 0u) ? 1u : 0u;
++        e.recEntry     = static_cast<uint32_t>(entry - s.pipelines);
++        e.recOffset    = dr.dynamicOffset;
++        e.recAlphaTest = (key.blend == 1u || c.alphaRef != 0u) ? 1u : 0u;
+         if (key.bones & kKeyAlphaCoverage)
+         {
+             // Zeppelin I-442: the draw's own slice has misc.x zeroed for alpha to coverage, but the replays
+@@ -432,16 +455,19 @@ namespace
+             // test back: they get a copy of the slice with the reference restored, or not this draw at all.
+             const uint32_t fs = dr.ringSlot;
+             if (s.ringCursor[fs] + kRingRange > kRingBytes) return true;
+-            float rows[kRingRange / 16][4];
++            // Zeppelin ACI-480: straight from the CPU copy, its two values changed for the copy's length.
++            float (*rows)[4] = s.lastSliceData[fs];
++            const float    misc = rows[Cmd::kPixelRegs][0], test = rows[2][3];
+             const uint32_t count = Cmd::kPixelRegs + 1u + entry->vertexRows + dr.highRows;
+-            std::memcpy(rows, s.lastSliceData[fs], static_cast<size_t>(count) * 16u);
+             rows[Cmd::kPixelRegs][0] = c.alphaRef >= 1u ? static_cast<float>(c.alphaRef) / 255.0f : 0.0f;
+             rows[2][3] = c.pixelConst[2][3];   // Zeppelin ACI-442: the shader's own test, lifted by PlanSlice
+             const uint32_t at = s.ringCursor[fs];
+             s.ringCursor[fs] += dr.padded;
+-            std::memcpy(static_cast<char*>(RingBuffer(fs).block.mapped) + at, rows, static_cast<size_t>(count) * 16u);
++            wxlvk::simd::CopyRows(static_cast<char*>(RingBuffer(fs).block.mapped) + at, rows, count);
+             memory::FlushHost(RingBuffer(fs).block);
+-            cd.ringOffset = at;
++            rows[Cmd::kPixelRegs][0] = misc;
++            rows[2][3] = test;
++            e.recOffset = at;
+         }
+         // A mover: a model draw (its vertex layout carries bone weights, which the terrain and the map
+         // objects have not) of a UNIT -- a model one of whose draws wears a character's, a creature's or
+@@ -454,57 +480,28 @@ namespace
+         // draws come before its hair's in the frame and were taken for the world's (a snow cap on the
+         // player's head).
+         // The reader decided it (draw/Reader.cpp WriteMoverRow, the row the G-buffer variants read too).
+-        cd.live = c.pixelConst[Cmd::kMoverRow][0] > 0.5f && !entry->wind ? 1u : 0u;
++        e.recLive = c.pixelConst[Cmd::kMoverRow][0] > 0.5f && !entry->wind ? 1u : 0u;
+         // The terrain's draws, for a replay that wants the ground alone (WXL_VK_REPLAY_TERRAIN_ONLY).
+-        cd.terrain = entry->family == kFamilyTerrain ? 1u : 0u;
++        e.recTerrain = entry->family == kFamilyTerrain ? 1u : 0u;
+         // A static M2 doodad (the engine's M2 draws go through the Diffuse_ vertex family; vulkan/Wind.cpp reads them
+         // the same way): what a DYNAMIC_ONLY replay adds with WXL_VK_REPLAY_WITH_DOODADS (a units' shadow
+         // map: the small doodads the light bake leaves out cast their own silhouette round the player).
+-        cd.doodad = cd.live == 0u && !entry->wind && entry->family == kFamilyDiffuse ? 1u : 0u;
++        e.recDoodad = e.recLive == 0u && !entry->wind && entry->family == kFamilyDiffuse ? 1u : 0u;
+         // A map object's draw (every MapObj vertex family, exterior and interior groups): what a DYNAMIC_ONLY replay adds
+         // with WXL_VK_REPLAY_WITH_MAPOBJECTS (the units' map round the player: the roofs' real shadow).
+-        cd.mapobj = cd.live == 0u && !entry->wind && entry->family == kFamilyMapObj ? 1u : 0u;
++        e.recMapobj = e.recLive == 0u && !entry->wind && entry->family == kFamilyMapObj ? 1u : 0u;
+         // Its bound for the replay's culling: the units' and the M2 doodads' (and the swaying trees'); a map object's its
+         // group's box (the engine's group renderer runs round this draw: native/render/WmoGroups.cpp); none for the terrain.
+-        cd.bound[0] = cd.bound[1] = cd.bound[2] = 0.0f;
+-        cd.bound[3] = -1.0f;
+-        if (cd.live || cd.doodad || entry->wind)
+-        {
+-            // A bone-palette draw's bound is a function of its palette (the serial moves whenever a row from c31 up
+-            // changes, WritePalette's own test): a model's batches share it, so it is computed once for the run.
+-            // Zeppelin ACI-480: a tree's trunk and its swaying crown share a palette, not a bound (kWindReach).
+-            const bool palette = c.paletteRows && c.paletteBones >= 3 && Skinned(entry);
+-            if (palette && s.boundValid && s.boundSerial == c.paletteSerial && s.boundCount == c.paletteBones && s.boundReach == g_gxModelReach
+-                && s.boundWind == entry->wind)
+-                std::memcpy(cd.bound, s.boundValue, sizeof cd.bound);
+-            else
+-            {
+-                ModelBound(c, entry, cd.bound);
+-                s.boundValid = palette;
+-                if (palette)
+-                {
+-                    s.boundSerial = c.paletteSerial;
+-                    s.boundCount  = c.paletteBones;
+-                    s.boundReach  = g_gxModelReach;
+-                    s.boundWind   = entry->wind;
+-                    std::memcpy(s.boundValue, cd.bound, sizeof cd.bound);
+-                }
+-            }
+-        }
+-        else if (cd.mapobj && c.vertexRows) wxlvk::native::render::wmogroups::DrawBound(c.vertexRows, cd.bound);
+-        else if (cd.terrain && g_gxDrawSphere[3] > 0.0f) std::memcpy(cd.bound, g_gxDrawSphere, sizeof cd.bound);   // Zeppelin ACI-480
+-        cd.wind = 0u;
+-        cd.windSet = VK_NULL_HANDLE;
+-        if (entry->wind)
++        e.recBound[0] = e.recBound[1] = e.recBound[2] = 0.0f;
++        e.recBound[3] = -1.0f;
++        if (g_gxMirrorTested && !entry->wind) {}   // Zeppelin ACI-480: the engine asked with the whole model's bones
++        else if (e.recLive || e.recDoodad || entry->wind)
+         {
+-            // A swaying tree's shadow sways with it: the same set 3 and the same model values.
+-            static_assert(sizeof cd.windPush == sizeof(wxlvk::vk::wind::Draw), "the wind's push values");
+-            const wxlvk::vk::wind::Draw still = {};
+-            cd.wind    = 1u;
+-            cd.windSet = wxlvk::vk::wind::Set(dr.frameSlot);
+-            std::memcpy(cd.windPush, dr.windDraw ? dr.windDraw : &still, sizeof cd.windPush);
++            BoundOf(c, entry, e.recBound);
+         }
+-        wxlvk::capture::Note();
++        else if (e.recMapobj && c.vertexRows) wxlvk::native::render::wmogroups::DrawBound(c.vertexRows, e.recBound);
++        else if (e.recTerrain && g_gxDrawSphere[3] > 0.0f) std::memcpy(e.recBound, g_gxDrawSphere, sizeof e.recBound);   // Zeppelin ACI-480
++        e.record = wxlvk::capture::Take(e.recEntry, e.recLive != 0u);
+         return true;
+     }
+ 
+@@ -598,16 +595,23 @@ namespace wxlvk::vk::pipelines
+             const bool bound = PlanBind(cmd, c, dr, e, vbs, vbCount);
+             mark(3);
+             if (!bound) return;
+-            const bool captures = Capture(c, dr, vbs, vbCount);
++            const bool captures = Capture(c, dr, e);
+             mark(4);
+             CountIssued(dr.entry);
+-            if (captures && g_gxMirrorUse == GxMirrorUse_MirrorOnly) { ++g_gxMirrorSkipped; return; }   // Zeppelin ACI-480
+             DrainRecordThread();   // the split times this thread's work: always inline
++            if (e.record) FillCapture(e);
++            if (captures && g_gxMirrorUse == GxMirrorUse_MirrorOnly) { ++g_gxMirrorSkipped; return; }   // Zeppelin ACI-480
+             EmitDraw(*s.dapi, s.bound, s.stats, e);
+             mark(5);
+             return;
+         }
+-        if (!Accept(pass, c, dr) || !Textures(c, dr) || !PlanSlice(c, dr) || !DescriptorSet(c, dr)) return;
++        if (!Accept(pass, c, dr)) return;
++        if (Nowhere(c, dr.entry))   // Zeppelin ACI-480
++        {
++            ++g_gxMirrorSkipped;
++            return;
++        }
++        if (!Textures(c, dr) || !PlanSlice(c, dr) || !DescriptorSet(c, dr)) return;
+         WriteSlice(dr);
+         WritePalette(c, dr);
+         MotionWrite(c, dr);   // Zeppelin I-442
+@@ -616,14 +620,15 @@ namespace wxlvk::vk::pipelines
+         uint32_t vbCount = 0;
+         Emit     e;
+         if (!PlanBind(cmd, c, dr, e, vbs, vbCount)) return;
+-        const bool captures = Capture(c, dr, vbs, vbCount);
++        const bool captures = Capture(c, dr, e);
+         CountIssued(dr.entry);
+         // Zeppelin ACI-480: off the screen, there for the water's reflection alone (GxSeam.h g_gxMirrorUse): the mirror has
+         // it now, the scene would not show it.
+         if (captures && g_gxMirrorUse == GxMirrorUse_MirrorOnly)
+         {
+             ++g_gxMirrorSkipped;
+-            return;
++            if (!e.record) return;
++            e.recordOnly = true;
+         }
+         SubmitEmit(e);   // Zeppelin ACI-475: recorded here, or on the record thread (Emit.cpp)
+         if (keep) Keep(pass, c, dr, e);
+diff --git a/Engine/Source/Gx/GxSeam.cpp b/Engine/Source/Gx/GxSeam.cpp
+index 1940ca0a..f15dfccf 100644
+--- a/Engine/Source/Gx/GxSeam.cpp
++++ b/Engine/Source/Gx/GxSeam.cpp
+@@ -18,6 +18,8 @@ float g_gxDrawSphere[4] = {0.0f, 0.0f, 0.0f, -1.0f};
+ uint32_t g_gxMirrorMark = 4;
+ uint32_t g_gxMirrorUse = GxMirrorUse_Both;
+ uint64_t g_gxMirrorSkipped = 0;
++bool (*g_gxMirrorShows)(const float* sphere) = nullptr;
++bool g_gxMirrorTested = false;
+ int32_t g_gxMirrorThread = 1;
+ 
+ // Zeppelin F-234: the GPU frame time for the perf log (GxSeam.h).
+diff --git a/Engine/Source/Gx/GxSeam.h b/Engine/Source/Gx/GxSeam.h
+index bd5f84cb..1ec516d9 100644
+--- a/Engine/Source/Gx/GxSeam.h
++++ b/Engine/Source/Gx/GxSeam.h
+@@ -91,12 +91,17 @@ enum GxMirrorUse : uint32_t { GxMirrorUse_Both = 0, GxMirrorUse_MirrorOnly = 1,
+ extern uint32_t g_gxMirrorMark;
+ extern uint32_t g_gxMirrorUse;
+ extern uint64_t g_gxMirrorSkipped;
++// g_gxMirrorShows: may the water on screen show what is inside this sphere (the frame's VIEW space, xyz and radius)? Null
++// while that is not known. g_gxMirrorTested: set around the draws of a model the engine has asked it for with its bones as
++// they are now (CM2Scene, creatures and what they carry): the device needs no bound of its own.
++extern bool (*g_gxMirrorShows)(const float* sphere);
++extern bool g_gxMirrorTested;
+ // Zeppelin ACI-480: the water's mirror is recorded on its own thread (hdCataMirrorThread, HdCataMirror.cpp).
+ extern int32_t g_gxMirrorThread;
+ 
+ struct GxMirrorUseScope {
+-    explicit GxMirrorUseScope(uint32_t use) { g_gxMirrorUse = use; }
+-    ~GxMirrorUseScope() { g_gxMirrorUse = GxMirrorUse_Both; }
++    explicit GxMirrorUseScope(uint32_t use, bool tested = false) { g_gxMirrorUse = use; g_gxMirrorTested = tested; }
++    ~GxMirrorUseScope() { g_gxMirrorUse = GxMirrorUse_Both; g_gxMirrorTested = false; }
+ };
+ 
+ struct GxModelReachScope {
+@@ -236,7 +241,7 @@ struct GxCataRipples {
+     // device folds the waves' heights into the maps it hands the water (CataRipples.cpp, Ripples::Composite).
+     int32_t m_ripples;                // hdWaterRipples: the units, the rain and the hulls perturb the maps
+     float m_rippleStrength;           // hdWaterRippleStrength (0 to 4), 1 = Cata's
+-    const float* m_waves;             // per cascade 64 x 64 x (dh/dx, dh/dy, height yd, Jacobian); nullptr: no waves
++    const uint16_t* m_waves;          // per cascade 64 x 64 x (dh/dx, dh/dy, height yd, Jacobian), half floats; nullptr: no waves
+     uint32_t m_waveCount;             // cascades (0 to 4)
+     uint32_t m_waveSerial;            // changes whenever m_waves holds new values
+     float m_waveTile[4];              // each cascade's tile size (yards)
+diff --git a/Engine/Source/Model2/CM2SceneRender.cpp b/Engine/Source/Model2/CM2SceneRender.cpp
+index 7b4c05a5..05b25533 100644
+--- a/Engine/Source/Model2/CM2SceneRender.cpp
++++ b/Engine/Source/Model2/CM2SceneRender.cpp
+@@ -474,7 +474,7 @@ void CM2SceneRender::DrawBatch() {
+     } motionScope(this->m_curModel, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(this->m_curBatch) >> 2));   // the batch: stable in the shared data
+     GxPaletteScope paletteScope(3 * this->m_curSkinSection->m_boneCount); // Zeppelin ACI-480 (GxSeam.h)
+     GxModelReachScope reachScope(this->m_curShared->ZepReach());          // Zeppelin ACI-480 (GxSeam.h)
+-    GxMirrorUseScope mirrorScope(this->m_pass == M2PASS_0 ? this->m_curModel->ZepMirrorUse() : GxMirrorUse_Both);
++    GxMirrorUseScope mirrorScope(this->m_pass == M2PASS_0 ? this->m_curModel->ZepMirrorDrawUse() : GxMirrorUse_Both, this->m_curModel->ZepMirrorTested());
+ 
+     CGxBatch batch;
+     batch.m_primType = GxPrim_Triangles;
+@@ -649,7 +649,7 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
+ 
+             for (uint32_t n = 0; n < instances; n++) {
+                 CM2Model* model = elements[indices[done + n]].m_model;
+-                const uint32_t use = model->ZepMirrorUse();
++                const uint32_t use = model->ZepMirrorDrawUse();
+                 mirrorUse = !n || use == mirrorUse ? use : GxMirrorUse_Both;
+ 
+                 for (uint32_t i = 0; i < this->m_curSkinSection->m_boneCount; i++) {
+diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
+index 35f3da11..86273895 100644
+--- a/Engine/Source/Model2/M2Model.cpp
++++ b/Engine/Source/Model2/M2Model.cpp
+@@ -3844,6 +3844,7 @@ M2BatchRange::M2BatchRange() {
+ // OFFSET: 0x0082BE60
+ CM2Model::CM2Model() {
+     this->m_hdMirrorMark = 0; // Zeppelin ACI-480
++    this->m_hdMirrorDraw = 0;
+     this->m_scaleSq = 0.0f;
+     this->m_refCount = 1;
+     this->m_fFlags = (this->m_fFlags & 0xFF800000) | 0x340;
+diff --git a/Engine/Source/Model2/M2Model.h b/Engine/Source/Model2/M2Model.h
+index fa75b57a..3667fd51 100644
+--- a/Engine/Source/Model2/M2Model.h
++++ b/Engine/Source/Model2/M2Model.h
+@@ -245,6 +245,7 @@ class CM2Model {
+     /* 02E4 */ uint32_t m_hitTestGroup;
+     /* 02E8 */ uint32_t m_handle;
+     /* 02EC */ uint32_t m_hdMirrorMark; // Zeppelin ACI-480 (stock: unused): GxSeam.h g_gxMirrorMark
++    uint32_t m_hdMirrorDraw; // Zeppelin ACI-480: the same for its own batches alone, asked with its bones (CM2Scene)
+ 
+     // Zeppelin ACI-480: what this frame's culling found (GxSeam.h g_gxMirrorMark). A model it did not ask about goes with
+     // what it is attached to; asked about by nothing: drawn and captured.
+@@ -257,6 +258,11 @@ class CM2Model {
+         return GxMirrorUse_Both;
+     }
+ 
++    // Zeppelin ACI-480: for this model's own batches: the exact answer where there is one.
++    bool ZepMirrorTested() const { return (this->m_hdMirrorDraw & ~3u) == g_gxMirrorMark; }
++    uint32_t ZepMirrorDrawUse() const { return this->ZepMirrorTested() ? this->m_hdMirrorDraw & 3 : this->ZepMirrorUse(); }
++    bool ZepViewSphere(float* sphere) const; // round its bones as they are now, in view space; false: not known
++
+     static void (*s_transformVertices[5])(CM2Model*, M2SkinSection*, uint8_t*, int32_t);
+     static TSGrowableArray<M2ModelCallback> s_sequenceCallbacks;
+     static TSGrowableArray<C3Vector> s_collisionPositions;
+diff --git a/Engine/Source/Model2/M2Scene.cpp b/Engine/Source/Model2/M2Scene.cpp
+index d0a5b167..26d08490 100644
+--- a/Engine/Source/Model2/M2Scene.cpp
++++ b/Engine/Source/Model2/M2Scene.cpp
+@@ -1642,6 +1642,58 @@ CM2Scene::~CM2Scene() {
+     delete[] this->m_hitVerts;
+ }
+ 
++// Zeppelin ACI-480: as the Vulkan device's ModelBound (vulkan/pipelines/Record.cpp), over the whole model: the box of the bones'
++// places, and the farthest vertex through the largest stretch of any bone (the products of its columns bound it).
++bool CM2Model::ZepViewSphere(float* sphere) const {
++    const float reach = this->m_shared->ZepReach();
++    const uint32_t count = this->m_shared->m_data->m_bones.m_count;
++
++    if (!(reach > 0.0f) || !this->m_boneMatrices || !count) {
++        return false;
++    }
++
++    const __m128 sign = _mm_set1_ps(-0.0f), zero = _mm_setzero_ps();
++    const __m128 xyz = _mm_castsi128_ps(_mm_set_epi32(0, -1, -1, -1));
++    __m128 low = _mm_set1_ps(3.0e38f), high = _mm_set1_ps(-3.0e38f), reach2 = zero;
++
++    for (uint32_t i = 0; i < count; i++) {
++        const C44Matrix& bone = this->m_boneMatrices[i];
++        const __m128 x = _mm_and_ps(_mm_loadu_ps(&bone.a0), xyz), y = _mm_and_ps(_mm_loadu_ps(&bone.b0), xyz);
++        const __m128 z = _mm_and_ps(_mm_loadu_ps(&bone.c0), xyz), t = _mm_and_ps(_mm_loadu_ps(&bone.d0), xyz);
++        const __m128 own = _mm_add_ps(_mm_add_ps(_mm_mul_ps(x, x), _mm_mul_ps(y, y)), _mm_mul_ps(z, z));
++
++        if (_mm_movemask_ps(_mm_cmpeq_ps(_mm_sub_ps(_mm_add_ps(t, own), _mm_add_ps(t, own)), zero)) != 15) {
++            return false; // not finite
++        }
++
++        if (!(_mm_movemask_ps(_mm_cmpgt_ps(own, _mm_set1_ps(4.0e-4f))))) {
++            continue; // scaled to nothing: hidden
++        }
++
++        const __m128 x1 = _mm_shuffle_ps(x, x, _MM_SHUFFLE(3, 0, 2, 1)), y1 = _mm_shuffle_ps(y, y, _MM_SHUFFLE(3, 0, 2, 1));
++        const __m128 z1 = _mm_shuffle_ps(z, z, _MM_SHUFFLE(3, 0, 2, 1));
++        const __m128 cross = _mm_andnot_ps(sign, _mm_add_ps(_mm_add_ps(_mm_mul_ps(x, x1), _mm_mul_ps(y, y1)), _mm_mul_ps(z, z1)));
++        reach2 = _mm_max_ps(reach2, _mm_add_ps(own, _mm_add_ps(cross, _mm_shuffle_ps(cross, cross, _MM_SHUFFLE(3, 1, 0, 2)))));
++        low = _mm_min_ps(low, t);
++        high = _mm_max_ps(high, t);
++    }
++
++    float lo[4], hi[4], most[4];
++    _mm_storeu_ps(lo, low);
++    _mm_storeu_ps(hi, high);
++    _mm_storeu_ps(most, reach2);
++    float half2 = 0.0f;
++
++    for (int k = 0; k < 3; k++) {
++        const float half = 0.5f * (hi[k] - lo[k]);
++        sphere[k] = 0.5f * (lo[k] + hi[k]);
++        half2 += half * half;
++    }
++
++    sphere[3] = sqrtf(half2) + reach * sqrtf(std::max(most[0], std::max(most[1], most[2]))) + 0.25f;
++    return sphere[3] < 250.0f; // nothing visible (the empty box) included: not known
++}
++
+ // VERIFY: 7bb79c57 manual
+ // OFFSET: 0x00821930
+ M2Element* CM2Scene::AddParticleElement(CParticleEmitter2* emitter, CM2Model* model, float depth, float alpha, int32_t split, uint32_t& index, uint32_t& additiveCount) {
+@@ -2017,6 +2069,24 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
+         int32_t depthSort = (this->m_cache->m_flags & 1) && !(model->m_flags & 1) && (model->m_fFlags & 0x40);
+         uint32_t batchCount = optGeo ? optGeo->m_batchCount : skinData->m_batches.m_count;
+ 
++        // Zeppelin ACI-480: a creature is a dozen sections and more, and the device bounded each one by its bones before the
++        // mirror's thread left most of them out. Asked here once, with all its bones: what the water cannot show is not
++        // captured, and off the screen not drawn at all. Creatures and what they carry only (ZepCreature): a tree sways
++        // beyond its bones, and the device knows which ones do.
++        if (g_gxMirrorShows && model->m_shared->ZepCreature()) {
++            const uint32_t use = model->ZepMirrorUse();
++            float sphere[4];
++
++            if (use != GxMirrorUse_SceneOnly && model->ZepViewSphere(sphere)) {
++                const bool shown = g_gxMirrorShows(sphere);
++                model->m_hdMirrorDraw = g_gxMirrorMark + (shown ? use : static_cast<uint32_t>(GxMirrorUse_SceneOnly));
++
++                if (!shown && mirrorOnly) {
++                    batchCount = 0;
++                }
++            }
++        }
++
+         for (uint32_t i = 0; i < batchCount; i++) {
+             M2Batch* batch;
+             M2SkinSection* section;
+@@ -2412,8 +2482,8 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
+             // Zeppelin ACI-480: first those only seen, then those seen and reflected, then those only reflected, so that
+             // few batches are both drawn and captured (the order within a group of equal doodads is free).
+             uint32_t* group = &this->m_doodadElements.m_data[out - (j - i)];
+-            auto seen = [this](uint32_t e) { return this->m_elements.m_data[e].m_model->ZepMirrorUse() != GxMirrorUse_MirrorOnly; };
+-            auto seenOnly = [this](uint32_t e) { return this->m_elements.m_data[e].m_model->ZepMirrorUse() == GxMirrorUse_SceneOnly; };
++            auto seen = [this](uint32_t e) { return this->m_elements.m_data[e].m_model->ZepMirrorDrawUse() != GxMirrorUse_MirrorOnly; };
++            auto seenOnly = [this](uint32_t e) { return this->m_elements.m_data[e].m_model->ZepMirrorDrawUse() == GxMirrorUse_SceneOnly; };
+             std::stable_partition(group, std::stable_partition(group, group + (j - i), seen), seenOnly);
+             index = group[0];
+             this->m_elements.m_data[index].m_count = j - i;
+diff --git a/Engine/Source/Model2/M2Shared.cpp b/Engine/Source/Model2/M2Shared.cpp
+index 1fd97c67..899fb4f1 100644
+--- a/Engine/Source/Model2/M2Shared.cpp
++++ b/Engine/Source/Model2/M2Shared.cpp
+@@ -1569,6 +1569,16 @@ float CM2Shared::ZepReach() {
+     return this->m_zepReach > 0.0f ? this->m_zepReach : 0.0f;
+ }
+ 
++bool CM2Shared::ZepCreature() {
++    if (!this->m_zepCreature) {
++        const char* name = this->m_fileName;
++        const bool creature = !SStrCmpI(name, "creature\\", 9) || !SStrCmpI(name, "character\\", 10) || !SStrCmpI(name, "item\\", 5);
++        this->m_zepCreature = creature ? 2 : 1;
++    }
++
++    return this->m_zepCreature == 2;
++}
++
+ // INLINED
+ int32_t M2Init(uint8_t* base, uint32_t size, M2Data& data) {
+     if (reinterpret_cast<uint8_t*>(&data) < base || reinterpret_cast<uint8_t*>(&data + 1) > base + size) {
+diff --git a/Engine/Source/Model2/M2Shared.h b/Engine/Source/Model2/M2Shared.h
+index 11e7de71..b99040ed 100644
+--- a/Engine/Source/Model2/M2Shared.h
++++ b/Engine/Source/Model2/M2Shared.h
+@@ -74,6 +74,8 @@ class CM2Shared {
+     /* 01A0 */ TSLink<CM2Shared> m_updateLink;
+     float m_zepReach = 0.0f; // Zeppelin ACI-480: the farthest vertex from the model's origin; 0 = not measured yet, < 0 = unknown
+     float ZepReach();        // > 0, or 0 when it is not known
++    uint8_t m_zepCreature = 0; // Zeppelin ACI-480: 0 = not looked up yet, 1 = no, 2 = yes
++    bool ZepCreature();      // a creature's, a character's or an item's model, by its folder
+     uint8_t m_zepRetailAlphaKey; // Zeppelin I-471: alpha key at 128 (retail), see M2AlphaKey.h
+ 
+     static void LoadFailedCallback(void* param);
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.cpp b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+index df6e2517..f7e6e927 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+@@ -309,6 +309,15 @@ namespace {
+         const float center[3] = {sphere.c.x - s_cullEye.x, sphere.c.y - s_cullEye.y, sphere.c.z - s_cullEye.z};
+         return s_cullView.ShowsSphere(center, sphere.r * 1.25f + 3.0f); // wind, animation and careless model bounds
+     }
++
++    // Zeppelin ACI-480: GxSeam.h g_gxMirrorShows: the same of an exact sphere in view space (the view's axes are its columns).
++    bool ShowsViewSphere(const float* sphere) {
++        const C44Matrix& view = CWorldScene::viewMatrix;
++        const float center[3] = {sphere[0] * view.a0 + sphere[1] * view.a1 + sphere[2] * view.a2,
++                                 sphere[0] * view.b0 + sphere[1] * view.b1 + sphere[2] * view.b2,
++                                 sphere[0] * view.c0 + sphere[1] * view.c1 + sphere[2] * view.c2};
++        return s_cullView.ShowsSphere(center, sphere[3]);
++    }
+ }
+ 
+ void HD::CataMirrorChoosePlane() {
+@@ -444,6 +453,7 @@ bool HD::CataMirrorShowsBox(const CAaBox& box) {
+ 
+ void HD::CataMirrorCullBegin() {
+     s_cullKnown = false;
++    g_gxMirrorShows = nullptr;
+     s_cullListed = false;
+     s_meshBoxes.clear();
+     g_gxMirrorMark += 4; // the marks of every frame before are void
+@@ -508,6 +518,7 @@ void HD::CataMirrorCullWater() {
+     for (const CAaBox& box : s_meshWater) add(box);
+     s_cullView.End();
+     s_cullKnown = known;
++    if (known && s_splitOn) g_gxMirrorShows = ShowsViewSphere;
+ }
+ 
+ bool HD::CataMirrorNeeds(const CAaBox& box, float hang) {
+diff --git a/WoW/Source/WorldClient/HD/HdCataRipples.cpp b/WoW/Source/WorldClient/HD/HdCataRipples.cpp
+index 59b14532..56a7961e 100644
+--- a/WoW/Source/WorldClient/HD/HdCataRipples.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataRipples.cpp
+@@ -361,7 +361,7 @@ void HD::CataRipplesBeginFrame(const C3Vector& camera) {
+     io.m_waves = nullptr;
+     io.m_waveCount = 0;
+     if (s_wanted && s_waveNow.seen) {
+-        const float* waves = nullptr;
++        const uint16_t* waves = nullptr;
+         float tile[4] = {};
+         uint32_t serial = 0;
+         const int32_t count = HD::WaterWavesSample(s_waveNow.pbr, &waves, tile, &serial);
+diff --git a/WoW/Source/WorldClient/HD/HdWaterWaves.cpp b/WoW/Source/WorldClient/HD/HdWaterWaves.cpp
+index a8ee0b58..2afa32af 100644
+--- a/WoW/Source/WorldClient/HD/HdWaterWaves.cpp
++++ b/WoW/Source/WorldClient/HD/HdWaterWaves.cpp
+@@ -405,6 +405,10 @@ namespace {
+     // FFTs a cascade cost 1.3 to 2.4 ms of the main thread every frame with water in view. The main thread posts a
+     // time, takes the finished waves on a later frame (one frame late: the sea's phase only), and never waits, except
+     // before a spectrum is freed. The state is never destroyed (the thread may outlive the statics at exit).
++    // Zeppelin ACI-480: the device wants half floats; converted here, not on the main thread.
++    void Halves(const std::vector<float>& in, uint16_t* out) {
++        for (size_t i = 0; i < in.size(); i++) out[i] = Half(in[i]);
++    }
+     struct Worker {
+         std::mutex m;
+         std::condition_variable cv;
+@@ -412,7 +416,7 @@ namespace {
+         const WaveType* type = nullptr;
+         double t = 0.0;
+         float scale = 1.0f;
+-        std::vector<float> result;
++        std::vector<uint16_t> result;
+     };
+     Worker& TheWorker() {
+         static Worker* w = new Worker;
+@@ -420,7 +424,8 @@ namespace {
+     }
+     void WorkerMain() {
+         Worker& k = TheWorker();
+-        std::vector<float> out, one;
++        std::vector<uint16_t> out;
++        std::vector<float> one;
+         for (;;) {
+             const WaveType* type;
+             double t;
+@@ -435,7 +440,7 @@ namespace {
+             out.resize(static_cast<size_t>(type->count) * kN * kN * 4);
+             for (int32_t i = 0; i < type->count; i++) {
+                 Evaluate(type->cascades[i], t, scale, one);
+-                memcpy(&out[static_cast<size_t>(i) * kN * kN * 4], one.data(), sizeof(float) * kN * kN * 4);
++                Halves(one, &out[static_cast<size_t>(i) * kN * kN * 4]);
+             }
+             {
+                 std::lock_guard<std::mutex> lock(k.m);
+@@ -531,8 +536,8 @@ bool HD::WaterWavesEnabled() {
+ 
+ // Zeppelin F-234: the Vulkan Cata water's waves (HdWaterWaves.h). The spectra are the D3D9 path's own (s_waves, so
+ // both renderers show the same sea); only the evaluated floats are kept, the device uploads them.
+-int32_t HD::WaterWavesSample(int32_t pbrType, const float** data, float* tile, uint32_t* serial) {
+-    static std::vector<float> s_data;
++int32_t HD::WaterWavesSample(int32_t pbrType, const uint16_t** data, float* tile, uint32_t* serial) {
++    static std::vector<uint16_t> s_data;
+     static uint32_t s_lastMs = 0, s_serial = 0;
+     static int32_t s_type = 0x7FFFFFFF, s_count = 0;
+     static float s_scale = -1.0f;
+@@ -586,7 +591,7 @@ int32_t HD::WaterWavesSample(int32_t pbrType, const float** data, float* tile, u
+         s_data.resize(static_cast<size_t>(s_count) * kN * kN * 4);
+         for (int32_t i = 0; i < s_count; i++) {
+             Evaluate(w->cascades[i], t, scale, one);
+-            memcpy(&s_data[static_cast<size_t>(i) * kN * kN * 4], one.data(), sizeof(float) * kN * kN * 4);
++            Halves(one, &s_data[static_cast<size_t>(i) * kN * kN * 4]);
+         }
+         s_serial++;
+     }
+diff --git a/WoW/Source/WorldClient/HD/HdWaterWaves.h b/WoW/Source/WorldClient/HD/HdWaterWaves.h
+index 1132d42d..85213e36 100644
+--- a/WoW/Source/WorldClient/HD/HdWaterWaves.h
++++ b/WoW/Source/WorldClient/HD/HdWaterWaves.h
+@@ -49,7 +49,7 @@ namespace HD {
+     // cascades one after another, valid until the next call; tile[i] = cascade i's tile size (yards); *serial changes
+     // whenever *data holds new values.
+     enum { WaterWaveTexels = 64 };
+-    int32_t WaterWavesSample(int32_t pbrType, const float** data, float* tile, uint32_t* serial);
++    int32_t WaterWavesSample(int32_t pbrType, const uint16_t** data, float* tile, uint32_t* serial);
+ }
+ 
+ #endif
+-- 
+2.34.1
+
