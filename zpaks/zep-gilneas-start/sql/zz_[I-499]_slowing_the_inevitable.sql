@@ -35,12 +35,16 @@
 -- 385402 return 36. The loop starts at its first node over the Forsaken; the donor's first node is its last.
 -- The braking leg starts from an actionlist, never directly from WAYPOINT_ENDED: SmartAI::PathEndReached clears
 -- the stored path id right after the event, and the new path would then end without a WAYPOINT_ENDED.
+-- Home from the loop = two paths (ACI-545): 385404, ONE node (the gate over the Cathedral Quarter), then 385405 from
+-- there to the roost. A smooth path puts the bat's own position before node 1, and from up to 600 yd out the curve
+-- shot past a node 2 that is only 29 yd further and came back (52 yd ahead, 24 yd back). A one-node path is a
+-- straight flight without that. Home from the climb stays on 385402: it starts close to node 1.
 
 UPDATE creature_template SET AIName = 'SmartAI' WHERE entry = 38540;
 
 DELETE FROM creature_template_addon WHERE entry = 38540;
 
-DELETE FROM waypoint_data WHERE id IN (385400, 385401, 385402, 385403);
+DELETE FROM waypoint_data WHERE id IN (385400, 385401, 385402, 385403, 385404, 385405);
 INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (385400, 1, -1672.2528, 1662.903, 23.74166, NULL, 42, 0, 1, 1, 0, 100, 0),
 (385400, 2, -1686.41149, 1656.935, 26.62966, NULL, 42, 0, 1, 1, 0, 100, 0),
@@ -88,7 +92,16 @@ INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_
 (385402, 9, -1671.37, 1653.86, 22.686, NULL, 36, 0, 1, 1, 0, 100, 0),
 (385403, 1, -1389.82, 1645.74, 54.72, NULL, 28, 0, 1, 1, 0, 100, 0),
 (385403, 2, -1364.20, 1660.73, 54.24, NULL, 28, 0, 1, 1, 0, 100, 0),
-(385403, 3, -1338.57, 1675.73, 53.77, NULL, 28, 0, 1, 1, 0, 100, 0);
+(385403, 3, -1338.57, 1675.73, 53.77, NULL, 28, 0, 1, 1, 0, 100, 0),
+(385404, 1, -1457.12, 1643.85, 106.63, NULL, 36, 0, 0, 1, 0, 100, 0),
+(385405, 1, -1491.44, 1650.64, 105.07, NULL, 36, 0, 1, 1, 0, 100, 0),
+(385405, 2, -1533.54, 1658.16, 107.66, NULL, 36, 0, 1, 1, 0, 100, 0),
+(385405, 3, -1594.63, 1667.45, 91.365, NULL, 36, 0, 1, 1, 0, 100, 0),
+(385405, 4, -1653.68, 1679.71, 70.252, NULL, 36, 0, 1, 1, 0, 100, 0),
+(385405, 5, -1711.71, 1685.06, 31.08, NULL, 36, 0, 1, 1, 0, 100, 0),
+(385405, 6, -1712.43, 1675.55, 28.789, NULL, 36, 0, 1, 1, 0, 100, 0),
+(385405, 7, -1693.55, 1659.78, 23.387, NULL, 36, 0, 1, 1, 0, 100, 0),
+(385405, 8, -1671.37, 1653.86, 22.686, NULL, 36, 0, 1, 1, 0, 100, 0);
 
 
 DELETE FROM smart_scripts WHERE entryorguid = 38540 AND source_type = 0;
@@ -211,8 +224,32 @@ INSERT INTO smart_scripts SET
   action_param2 = 2,
   target_type = 1,
   comment = 'Captured Riding Bat - (climb, phase 1) On Fly Back hit - Run actionlist (fly back, auras kept)';
+INSERT INTO smart_scripts SET
+  entryorguid = 38540,
+  source_type = 0,
+  id = 9,
+  link = 0,
+  event_type = 109,
+  event_flags = 512,
+  event_param2 = 385404,
+  action_type = 80,
+  action_param1 = 3854005,
+  action_param2 = 2,
+  target_type = 1,
+  comment = 'Captured Riding Bat - On gate leg 385404 ended - Run actionlist (home path 385405)';
+INSERT INTO smart_scripts SET
+  entryorguid = 38540,
+  source_type = 0,
+  id = 10,
+  link = 0,
+  event_type = 109,
+  event_flags = 512,
+  event_param2 = 385405,
+  action_type = 203,
+  target_type = 29,
+  comment = 'Captured Riding Bat - On home path 385405 ended (roost by Genn) - Rider exits vehicle';
 
-DELETE FROM smart_scripts WHERE entryorguid IN (3854000, 3854001, 3854002, 3854003, 3854004) AND source_type = 9;
+DELETE FROM smart_scripts WHERE entryorguid IN (3854000, 3854001, 3854002, 3854003, 3854004, 3854005) AND source_type = 9;
 INSERT INTO smart_scripts SET
   entryorguid = 3854000,
   source_type = 9,
@@ -301,9 +338,9 @@ INSERT INTO smart_scripts SET
   event_type = 0,
   event_flags = 512,
   action_type = 232,
-  action_param1 = 385402,
+  action_param1 = 385404,
   target_type = 1,
-  comment = 'Captured Riding Bat - Actionlist - Start return path 385402 to the roost';
+  comment = 'Captured Riding Bat - Actionlist - Start gate leg 385404 (home from the loop)';
 INSERT INTO smart_scripts SET
   entryorguid = 3854000,
   source_type = 9,
@@ -370,3 +407,14 @@ INSERT INTO smart_scripts SET
   action_param1 = 385403,
   target_type = 1,
   comment = 'Captured Riding Bat - Actionlist - Start braking leg 385403';
+INSERT INTO smart_scripts SET
+  entryorguid = 3854005,
+  source_type = 9,
+  id = 0,
+  link = 0,
+  event_type = 0,
+  event_flags = 512,
+  action_type = 232,
+  action_param1 = 385405,
+  target_type = 1,
+  comment = 'Captured Riding Bat - Actionlist - Start home path 385405 to the roost';
