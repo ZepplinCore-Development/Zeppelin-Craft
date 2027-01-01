@@ -60,6 +60,8 @@ INSERT INTO `spell` SET
     `spell_subtext_flags` = 16712190,
     `spell_desc_flags` = 16712190,
     `spell_tooltip_flags` = 16712190,
+    `spell_class_set` = 14,
+    `spell_class_mask_2` = 2, -- smelting bit, Dwarf racial (ACF-259)
     `effect_damage_multiplier_1` = 1.0,
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
@@ -124,6 +126,8 @@ INSERT INTO `spell` SET
     `spell_subtext_flags` = 16712190,
     `spell_desc_flags` = 16712190,
     `spell_tooltip_flags` = 16712190,
+    `spell_class_set` = 14,
+    `spell_class_mask_2` = 2, -- smelting bit, Dwarf racial (ACF-259)
     `effect_damage_multiplier_1` = 1.0,
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
@@ -188,6 +192,8 @@ INSERT INTO `spell` SET
     `spell_subtext_flags` = 16712190,
     `spell_desc_flags` = 16712190,
     `spell_tooltip_flags` = 16712190,
+    `spell_class_set` = 14,
+    `spell_class_mask_2` = 2, -- smelting bit, Dwarf racial (ACF-259)
     `effect_damage_multiplier_1` = 1.0,
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
@@ -252,6 +258,8 @@ INSERT INTO `spell` SET
     `spell_subtext_flags` = 16712190,
     `spell_desc_flags` = 16712190,
     `spell_tooltip_flags` = 16712190,
+    `spell_class_set` = 14,
+    `spell_class_mask_2` = 2, -- smelting bit, Dwarf racial (ACF-259)
     `effect_damage_multiplier_1` = 1.0,
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
