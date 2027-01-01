@@ -260,8 +260,7 @@ DELETE FROM `skilllineability` WHERE `id` = 31571;
 INSERT INTO `skilllineability` (`id`, `skill_line`, `spell_id`, `required_races`, `required_classes`, `excluded_races`, `excluded_classes`, `min_skill_value`, `spell_parent_id`, `acquire_method`, `skill_grey_level`, `skill_yellow_level`, `character_points_1`, `character_points_2`) VALUES (31571, 165, 80816, 0, 0, 0, 0, 1, 0, 0, 330, 310, 0, 0);
 DELETE FROM `skilllineability` WHERE `id` = 31572;
 INSERT INTO `skilllineability` (`id`, `skill_line`, `spell_id`, `required_races`, `required_classes`, `excluded_races`, `excluded_classes`, `min_skill_value`, `spell_parent_id`, `acquire_method`, `skill_grey_level`, `skill_yellow_level`, `character_points_1`, `character_points_2`) VALUES (31572, 165, 80817, 0, 0, 0, 0, 1, 0, 0, 330, 310, 0, 0);
-DELETE FROM `skilllineability` WHERE `id` = 31573;
-INSERT INTO `skilllineability` (`id`, `skill_line`, `spell_id`, `required_races`, `required_classes`, `excluded_races`, `excluded_classes`, `min_skill_value`, `spell_parent_id`, `acquire_method`, `skill_grey_level`, `skill_yellow_level`, `character_points_1`, `character_points_2`) VALUES (31573, 165, 69388, 0, 0, 0, 0, 1, 0, 0, 330, 310, 0, 0);
+-- [F-090] removed: 31573 was a second row for spell 69388, see zpaks/zep-professions/dbc/[F-090]_skilllineability.sql
 -- [F-090] removed: 31574 was a second row for spell 69386, see zpaks/zep-professions/dbc/[F-090]_skilllineability.sql
 DELETE FROM `skilllineability` WHERE `id` = 31575;
 INSERT INTO `skilllineability` (`id`, `skill_line`, `spell_id`, `required_races`, `required_classes`, `excluded_races`, `excluded_classes`, `min_skill_value`, `spell_parent_id`, `acquire_method`, `skill_grey_level`, `skill_yellow_level`, `character_points_1`, `character_points_2`) VALUES (31575, 165, 80818, 0, 0, 0, 0, 1, 0, 0, 330, 310, 0, 0);
