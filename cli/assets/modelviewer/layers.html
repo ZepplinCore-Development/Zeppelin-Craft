@@ -3809,7 +3809,7 @@ $('mode').onclick = () => { texMode = texMode === '3d' ? '2d' : '3d'; if (Array.
 // the layer's explanation line: hidden unless asked for (the title's tooltip carries it too)
 try { if (localStorage.getItem('mv.help') === '1') document.body.classList.add('showhelp'); } catch (e) {}
 $('helptog').onclick = () => { const on = document.body.classList.toggle('showhelp'); try { localStorage.setItem('mv.help', on ? '1' : '0'); } catch (e) {} fitPanes(); };
-$('resetcam').onclick = () => document.querySelectorAll('.pane iframe').forEach(f => f.contentWindow && f.contentWindow.postMessage({ type: 'resetcam' }, '*'));
+$('resetcam').onclick = () => document.querySelectorAll('.pane iframe, .spscene iframe').forEach(f => f.contentWindow && f.contentWindow.postMessage({ type: 'resetcam' }, '*'));
 // animation menu: the union of every open pane's animations, applied to all panes
 let animNames = {}, animSets = new Map();   // pane window -> its animation ids
 fetch('data/v2/anims.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(a => { animNames = a || {}; });
