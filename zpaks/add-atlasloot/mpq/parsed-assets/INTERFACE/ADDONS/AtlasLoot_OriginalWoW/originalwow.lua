@@ -5279,9 +5279,9 @@ local BabbleFaction = AtlasLoot_GetLocaleLibBabble("LibBabble-Faction-3.0")
 	};
 
 	AtlasLoot_Data["Naxx40FourHorsemen"] = {
-    { 1, 0, "INV_Box_01", "=q6=Guaranteed", "=q5=Always Drops" };
-    { 2, 22350, "", "=q4=Desecrated Tunic", "=ds=#e10#", "", "100%" };
-    { 4, 0, "INV_Box_01", "=q6=Variable", "=q5=Chance on Drop" };
+    { 1, 0, "AO_ChestWithTreasures", "=q6=Four Horsemen Chest", "=q5=ALL WILL DROP"};
+    { 2, 59323, "", "=q4=Naxxramas Armor Cache - Chest", "=ds=#e10#", "", "100%" };
+    { 4, 0, "RoM_stellar_dice", "=q6=Four Horsemen Chest", "=q5=CHANCE TO DROP"};
     { 5, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
     { 6, 22691, "", "=q4=Corrupted Ashbringer", "=ds=#w10#", "", "" };
     { 7, 22809, "", "=q4=Maul of the Redeemed Crusader", "=ds=#w6#", "", "" };
@@ -5336,28 +5336,26 @@ local BabbleFaction = AtlasLoot_GetLocaleLibBabble("LibBabble-Faction-3.0")
 
 	AtlasLoot_Data["Naxx40Thaddius"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Thaddius", "=q5=ALL WILL DROP"};
-    { 2, 30450, "", "=q4=Warp-Spring Coil", "=ds=#s14#", "", "100%" };
-    { 3, 59321, "", "=q4=Naxxramas Armor Cache - Helm", "=ds=#e10#", "", "100%" };
-    { 4, 59329, "", "=q4=Thaddius's Power Core", "=ds=#m3#", "", "100%" };
-    { 5, 22360, "", "=q4=Desecrated Headpiece", "=ds=#e10#", "", "100%" };
-    { 7, 0, "RoM_stellar_dice", "=q6=Thaddius", "=q5=CHANCE TO DROP"};
-    { 8, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 10, 0, "AO_Unknown", "=q6=Thaddius", "=q5=ONE WILL DROP"};
-    { 11, 22801, "", "=q4=Spire of Twilight", "=ds=#w9#", "", "20.0%" };
-    { 12, 22808, "", "=q4=The Castigator", "=ds=#w6#", "", "20.0%" };
-    { 13, 23000, "", "=q4=Plated Abomination Ribcage", "=ds=#a4#", "", "20.0%" };
-    { 14, 23001, "", "=q4=Eye of Diminution", "=ds=#s14#", "", "20.0%" };
-    { 15, 23070, "", "=q4=Leggings of Polarity", "=ds=#a1#", "", "20.0%" };
+    { 2, 59321, "", "=q4=Naxxramas Armor Cache - Helm", "=ds=#e10#", "", "100%" };
+    { 3, 59329, "", "=q4=Thaddius's Power Core", "=ds=#m3#", "", "100%" };
+    { 5, 0, "RoM_stellar_dice", "=q6=Thaddius", "=q5=CHANCE TO DROP"};
+    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 8, 0, "AO_Unknown", "=q6=Thaddius", "=q5=ONE WILL DROP"};
+    { 9, 22801, "", "=q4=Spire of Twilight", "=ds=#w9#", "", "20.0%" };
+    { 10, 22808, "", "=q4=The Castigator", "=ds=#w6#", "", "20.0%" };
+    { 11, 23000, "", "=q4=Plated Abomination Ribcage", "=ds=#a4#", "", "20.0%" };
+    { 12, 23001, "", "=q4=Eye of Diminution", "=ds=#s14#", "", "20.0%" };
+    { 13, 23070, "", "=q4=Leggings of Polarity", "=ds=#a1#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["Naxx40Gluth"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Gluth", "=q5=CHANCE TO DROP"};
     { 2, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
     { 4, 0, "AO_Unknown", "=q6=Gluth", "=q5=ONE WILL DROP"};
-    { 5, 22361, "", "=q4=Desecrated Spaulders", "=ds=#e10#", "", "25.0%" };
-    { 6, 22362, "", "=q4=Desecrated Wristguards", "=ds=#e10#", "", "25.0%" };
-    { 7, 22363, "", "=q4=Desecrated Girdle", "=ds=#e10#", "", "25.0%" };
-    { 8, 22365, "", "=q4=Desecrated Boots", "=ds=#e10#", "", "25.0%" };
+    { 5, 59322, "", "=q4=Naxxramas Armor Cache - Shoulder", "=ds=#e10#", "", "25.0%" };
+    { 6, 59325, "", "=q4=Naxxramas Armor Cache - Boots", "=ds=#e10#", "", "25.0%" };
+    { 7, 59326, "", "=q4=Naxxramas Armor Cache - Bracers", "=ds=#e10#", "", "25.0%" };
+    { 8, 59328, "", "=q4=Naxxramas Armor Cache - Belt", "=ds=#e10#", "", "25.0%" };
     { 10, 0, "AO_Unknown", "=q6=Gluth", "=q5=ONE WILL DROP"};
     { 11, 22813, "", "=q4=Claymore of Unholy Might", "=ds=#w10#", "", "20.0%" };
     { 12, 22981, "", "=q4=Gluth's Missing Collar", "=ds=#s2#", "", "20.0%" };
@@ -5370,152 +5368,140 @@ local BabbleFaction = AtlasLoot_GetLocaleLibBabble("LibBabble-Faction-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Grobbulus", "=q5=ALL WILL DROP"};
     { 2, 59322, "", "=q4=Naxxramas Armor Cache - Shoulder", "=ds=#e10#", "", "100%" };
     { 3, 59330, "", "=q4=Grobbulus's Injection Vial", "=ds=#m3#", "", "100%" };
-    { 4, 22361, "", "=q4=Desecrated Spaulders", "=ds=#e10#", "", "100%" };
-    { 6, 0, "RoM_stellar_dice", "=q6=Grobbulus", "=q5=CHANCE TO DROP"};
-    { 7, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 9, 0, "AO_Unknown", "=q6=Grobbulus", "=q5=ONE WILL DROP"};
-    { 10, 22803, "", "=q4=Midnight Haze", "=ds=#w4#", "", "20.0%" };
-    { 11, 22810, "", "=q4=Toxin Injector", "=ds=#w5#", "", "20.0%" };
-    { 12, 22967, "", "=q4=Icy Scale Spaulders", "=ds=#a3#", "", "20.0%" };
-    { 13, 22968, "", "=q4=Glacial Mantle", "=ds=#a1#", "", "20.0%" };
-    { 14, 22988, "", "=q4=The End of Dreams", "=ds=#w6#", "", "20.0%" };
+    { 5, 0, "RoM_stellar_dice", "=q6=Grobbulus", "=q5=CHANCE TO DROP"};
+    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 8, 0, "AO_Unknown", "=q6=Grobbulus", "=q5=ONE WILL DROP"};
+    { 9, 22803, "", "=q4=Midnight Haze", "=ds=#w4#", "", "20.0%" };
+    { 10, 22810, "", "=q4=Toxin Injector", "=ds=#w5#", "", "20.0%" };
+    { 11, 22967, "", "=q4=Icy Scale Spaulders", "=ds=#a3#", "", "20.0%" };
+    { 12, 22968, "", "=q4=Glacial Mantle", "=ds=#a1#", "", "20.0%" };
+    { 13, 22988, "", "=q4=The End of Dreams", "=ds=#w6#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["Naxx40Patchwerk"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Patchwerk", "=q5=ALL WILL DROP"};
     { 2, 59322, "", "=q4=Naxxramas Armor Cache - Shoulder", "=ds=#e10#", "", "100%" };
-    { 3, 22361, "", "=q4=Desecrated Spaulders", "=ds=#e10#", "", "100%" };
-    { 5, 0, "RoM_stellar_dice", "=q6=Patchwerk", "=q5=CHANCE TO DROP"};
-    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 8, 0, "AO_Unknown", "=q6=Patchwerk", "=q5=ONE WILL DROP"};
-    { 9, 22815, "", "=q4=Severance", "=ds=#w1#", "", "20.0%" };
-    { 10, 22818, "", "=q4=The Plague Bearer", "=ds=#w8#", "", "20.0%" };
-    { 11, 22820, "", "=q4=Wand of Fates", "=ds=#w12#", "", "20.0%" };
-    { 12, 22960, "", "=q4=Cloak of Suturing", "=ds=#a1#", "", "20.0%" };
-    { 13, 22961, "", "=q4=Band of Reanimation", "=ds=#s13#", "", "20.0%" };
+    { 4, 0, "RoM_stellar_dice", "=q6=Patchwerk", "=q5=CHANCE TO DROP"};
+    { 5, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 7, 0, "AO_Unknown", "=q6=Patchwerk", "=q5=ONE WILL DROP"};
+    { 8, 22815, "", "=q4=Severance", "=ds=#w1#", "", "20.0%" };
+    { 9, 22818, "", "=q4=The Plague Bearer", "=ds=#w8#", "", "20.0%" };
+    { 10, 22820, "", "=q4=Wand of Fates", "=ds=#w12#", "", "20.0%" };
+    { 11, 22960, "", "=q4=Cloak of Suturing", "=ds=#a1#", "", "20.0%" };
+    { 12, 22961, "", "=q4=Band of Reanimation", "=ds=#s13#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["Naxx40Gothik"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Gothik the Harvester", "=q5=ALL WILL DROP"};
     { 2, 59325, "", "=q4=Naxxramas Armor Cache - Boots", "=ds=#e10#", "", "100%" };
     { 3, 59333, "", "=q4=Gothik's Unholy Sigil", "=ds=#m3#", "", "100%" };
-    { 4, 22365, "", "=q4=Desecrated Boots", "=ds=#e10#", "", "100%" };
-    { 6, 0, "RoM_stellar_dice", "=q6=Gothik the Harvester", "=q5=CHANCE TO DROP"};
-    { 7, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 9, 0, "AO_Unknown", "=q6=Gothik the Harvester", "=q5=ONE WILL DROP"};
-    { 10, 23020, "", "=q4=Polar Helmet", "=ds=#a2#", "", "20.0%" };
-    { 11, 23021, "", "=q4=The Soul Harvester's Bindings", "=ds=#a1#", "", "20.0%" };
-    { 12, 23023, "", "=q4=Sadist's Collar", "=ds=#s2#", "", "20.0%" };
-    { 13, 23032, "", "=q4=Glacial Headdress", "=ds=#a1#", "", "20.0%" };
-    { 14, 23073, "", "=q4=Boots of Displacement", "=ds=#a2#", "", "20.0%" };
+    { 5, 0, "RoM_stellar_dice", "=q6=Gothik the Harvester", "=q5=CHANCE TO DROP"};
+    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 8, 0, "AO_Unknown", "=q6=Gothik the Harvester", "=q5=ONE WILL DROP"};
+    { 9, 23020, "", "=q4=Polar Helmet", "=ds=#a2#", "", "20.0%" };
+    { 10, 23021, "", "=q4=The Soul Harvester's Bindings", "=ds=#a1#", "", "20.0%" };
+    { 11, 23023, "", "=q4=Sadist's Collar", "=ds=#s2#", "", "20.0%" };
+    { 12, 23032, "", "=q4=Glacial Headdress", "=ds=#a1#", "", "20.0%" };
+    { 13, 23073, "", "=q4=Boots of Displacement", "=ds=#a2#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["Naxx40Razuvious"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Instructor Razuvious", "=q5=ALL WILL DROP"};
     { 2, 59325, "", "=q4=Naxxramas Armor Cache - Boots", "=ds=#e10#", "", "100%" };
-    { 3, 22365, "", "=q4=Desecrated Boots", "=ds=#e10#", "", "100%" };
-    { 5, 0, "RoM_stellar_dice", "=q6=Instructor Razuvious", "=q5=CHANCE TO DROP"};
-    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 8, 0, "AO_Unknown", "=q6=Instructor Razuvious", "=q5=ONE WILL DROP"};
-    { 9, 23004, "", "=q4=Idol of Longevity", "", "", "16.7%" };
-    { 10, 23009, "", "=q4=Wand of the Whispering Dead", "=ds=#w12#", "", "16.7%" };
-    { 11, 23014, "", "=q4=Iblis, Blade of the Fallen Seraph", "=ds=#w10#", "", "16.7%" };
-    { 12, 23017, "", "=q4=Veil of Eclipse", "=ds=#a1#", "", "16.7%" };
-    { 13, 23018, "", "=q4=Signet of the Fallen Defender", "=ds=#s13#", "", "16.7%" };
-    { 14, 23219, "", "=q4=Girdle of the Mentor", "=ds=#a4#", "", "16.7%" };
+    { 4, 0, "RoM_stellar_dice", "=q6=Instructor Razuvious", "=q5=CHANCE TO DROP"};
+    { 5, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 7, 0, "AO_Unknown", "=q6=Instructor Razuvious", "=q5=ONE WILL DROP"};
+    { 8, 23004, "", "=q4=Idol of Longevity", "", "", "16.7%" };
+    { 9, 23009, "", "=q4=Wand of the Whispering Dead", "=ds=#w12#", "", "16.7%" };
+    { 10, 23014, "", "=q4=Iblis, Blade of the Fallen Seraph", "=ds=#w10#", "", "16.7%" };
+    { 11, 23017, "", "=q4=Veil of Eclipse", "=ds=#a1#", "", "16.7%" };
+    { 12, 23018, "", "=q4=Signet of the Fallen Defender", "=ds=#s13#", "", "16.7%" };
+    { 13, 23219, "", "=q4=Girdle of the Mentor", "=ds=#a4#", "", "16.7%" };
 	};
 
 	AtlasLoot_Data["Naxx40Loatheb"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Loatheb", "=q5=ALL WILL DROP"};
-    { 2, 30474, "", "=q0=NPC Equip 30474", "=ds=#e2#", "", "100%" };
-    { 3, 59324, "", "=q4=Naxxramas Armor Cache - Legs", "=ds=#e10#", "", "100%" };
-    { 4, 59332, "", "=q4=Loatheb's Spore Essence", "=ds=#m3#", "", "100%" };
-    { 5, 22359, "", "=q4=Desecrated Legguards", "=ds=#e10#", "", "100%" };
-    { 7, 0, "RoM_stellar_dice", "=q6=Loatheb", "=q5=CHANCE TO DROP"};
-    { 8, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 10, 0, "AO_Unknown", "=q6=Loatheb", "=q5=ONE WILL DROP"};
-    { 11, 22800, "", "=q4=Brimstone Staff", "=ds=#w9#", "", "20.0%" };
-    { 12, 23037, "", "=q4=Ring of Spiritual Fervor", "=ds=#s13#", "", "20.0%" };
-    { 13, 23038, "", "=q4=Band of Unnatural Forces", "=ds=#s13#", "", "20.0%" };
-    { 14, 23039, "", "=q4=The Eye of Nerub", "=ds=#w7#", "", "20.0%" };
-    { 15, 23042, "", "=q4=Loatheb's Reflection", "=ds=#s14#", "", "20.0%" };
+    { 2, 59324, "", "=q4=Naxxramas Armor Cache - Legs", "=ds=#e10#", "", "100%" };
+    { 3, 59332, "", "=q4=Loatheb's Spore Essence", "=ds=#m3#", "", "100%" };
+    { 5, 0, "RoM_stellar_dice", "=q6=Loatheb", "=q5=CHANCE TO DROP"};
+    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 8, 0, "AO_Unknown", "=q6=Loatheb", "=q5=ONE WILL DROP"};
+    { 9, 22800, "", "=q4=Brimstone Staff", "=ds=#w9#", "", "20.0%" };
+    { 10, 23037, "", "=q4=Ring of Spiritual Fervor", "=ds=#s13#", "", "20.0%" };
+    { 11, 23038, "", "=q4=Band of Unnatural Forces", "=ds=#s13#", "", "20.0%" };
+    { 12, 23039, "", "=q4=The Eye of Nerub", "=ds=#w7#", "", "20.0%" };
+    { 13, 23042, "", "=q4=Loatheb's Reflection", "=ds=#s14#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["Naxx40Heigan"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Heigan the Unclean", "=q5=ALL WILL DROP"};
     { 2, 59328, "", "=q4=Naxxramas Armor Cache - Belt", "=ds=#e10#", "", "100%" };
     { 3, 59336, "", "=q4=Heigan's Plague Vial", "=ds=#m3#", "", "100%" };
-    { 4, 22363, "", "=q4=Desecrated Girdle", "=ds=#e10#", "", "100%" };
-    { 6, 0, "RoM_stellar_dice", "=q6=Heigan the Unclean", "=q5=CHANCE TO DROP"};
-    { 7, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 9, 0, "AO_Unknown", "=q6=Heigan the Unclean", "=q5=ONE WILL DROP"};
-    { 10, 23019, "", "=q4=Icebane Helmet", "=ds=#a4#", "", "20.0%" };
-    { 11, 23033, "", "=q4=Icy Scale Coif", "=ds=#a3#", "", "20.0%" };
-    { 12, 23035, "", "=q4=Preceptor's Hat", "=ds=#a1#", "", "20.0%" };
-    { 13, 23036, "", "=q4=Necklace of Necropsy", "=ds=#s2#", "", "20.0%" };
-    { 14, 23068, "", "=q4=Legplates of Carnage", "=ds=#a4#", "", "20.0%" };
+    { 5, 0, "RoM_stellar_dice", "=q6=Heigan the Unclean", "=q5=CHANCE TO DROP"};
+    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 8, 0, "AO_Unknown", "=q6=Heigan the Unclean", "=q5=ONE WILL DROP"};
+    { 9, 23019, "", "=q4=Icebane Helmet", "=ds=#a4#", "", "20.0%" };
+    { 10, 23033, "", "=q4=Icy Scale Coif", "=ds=#a3#", "", "20.0%" };
+    { 11, 23035, "", "=q4=Preceptor's Hat", "=ds=#a1#", "", "20.0%" };
+    { 12, 23036, "", "=q4=Necklace of Necropsy", "=ds=#s2#", "", "20.0%" };
+    { 13, 23068, "", "=q4=Legplates of Carnage", "=ds=#a4#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["Naxx40Noth"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Noth the Plaguebringer", "=q5=ALL WILL DROP"};
     { 2, 57401, "", "=q2=Technique: Scroll of Mind Control", "=ds=#e0#", "", "100%" };
     { 3, 59328, "", "=q4=Naxxramas Armor Cache - Belt", "=ds=#e10#", "", "100%" };
-    { 4, 22363, "", "=q4=Desecrated Girdle", "=ds=#e10#", "", "100%" };
-    { 6, 0, "RoM_stellar_dice", "=q6=Noth the Plaguebringer", "=q5=CHANCE TO DROP"};
-    { 7, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 9, 0, "AO_Unknown", "=q6=Noth the Plaguebringer", "=q5=ONE WILL DROP"};
-    { 10, 22816, "", "=q4=Hatchet of Sundered Bone", "=ds=#w1#", "", "14.3%" };
-    { 11, 23005, "", "=q4=Totem of Flowing Water", "", "", "14.3%" };
-    { 12, 23006, "", "=q4=Libram of Light", "", "", "14.3%" };
-    { 13, 23028, "", "=q4=Hailstone Band", "=ds=#s13#", "", "14.3%" };
-    { 14, 23029, "", "=q4=Noth's Frigid Heart", "=ds=#s15#", "", "14.3%" };
-    { 15, 23030, "", "=q4=Cloak of the Scourge", "=ds=#a1#", "", "14.3%" };
-    { 16, 23031, "", "=q4=Band of the Inevitable", "=ds=#s13#", "", "14.3%" };
+    { 5, 0, "RoM_stellar_dice", "=q6=Noth the Plaguebringer", "=q5=CHANCE TO DROP"};
+    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 8, 0, "AO_Unknown", "=q6=Noth the Plaguebringer", "=q5=ONE WILL DROP"};
+    { 9, 22816, "", "=q4=Hatchet of Sundered Bone", "=ds=#w1#", "", "14.3%" };
+    { 10, 23005, "", "=q4=Totem of Flowing Water", "", "", "14.3%" };
+    { 11, 23006, "", "=q4=Libram of Light", "", "", "14.3%" };
+    { 12, 23028, "", "=q4=Hailstone Band", "=ds=#s13#", "", "14.3%" };
+    { 13, 23029, "", "=q4=Noth's Frigid Heart", "=ds=#s15#", "", "14.3%" };
+    { 14, 23030, "", "=q4=Cloak of the Scourge", "=ds=#a1#", "", "14.3%" };
+    { 15, 23031, "", "=q4=Band of the Inevitable", "=ds=#s13#", "", "14.3%" };
 	};
 
 	AtlasLoot_Data["Naxx40Maexxna"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Maexxna", "=q5=ALL WILL DROP"};
-    { 2, 30459, "", "=q3=Netherflame Robe", "=ds=#a1#", "", "100%" };
-    { 3, 59327, "", "=q4=Naxxramas Armor Cache - Gloves", "=ds=#e10#", "", "100%" };
-    { 4, 59335, "", "=q4=Maexxna's Fang", "=ds=#m3#", "", "100%" };
-    { 5, 22364, "", "=q4=Desecrated Handguards", "=ds=#e10#", "", "100%" };
-    { 7, 0, "RoM_stellar_dice", "=q6=Maexxna", "=q5=CHANCE TO DROP"};
-    { 8, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 10, 0, "AO_Unknown", "=q6=Maexxna", "=q5=ONE WILL DROP"};
-    { 11, 22804, "", "=q4=Maexxna's Fang", "=ds=#w4#", "", "20.0%" };
-    { 12, 22807, "", "=q4=Wraith Blade", "=ds=#w10#", "", "20.0%" };
-    { 13, 22947, "", "=q4=Pendant of Forgotten Names", "=ds=#s2#", "", "20.0%" };
-    { 14, 22954, "", "=q4=Kiss of the Spider", "=ds=#s14#", "", "20.0%" };
-    { 15, 23220, "", "=q4=Crystal Webbed Robe", "=ds=#a1#", "", "20.0%" };
+    { 2, 59327, "", "=q4=Naxxramas Armor Cache - Gloves", "=ds=#e10#", "", "100%" };
+    { 3, 59335, "", "=q4=Maexxna's Fang", "=ds=#m3#", "", "100%" };
+    { 5, 0, "RoM_stellar_dice", "=q6=Maexxna", "=q5=CHANCE TO DROP"};
+    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 8, 0, "AO_Unknown", "=q6=Maexxna", "=q5=ONE WILL DROP"};
+    { 9, 22804, "", "=q4=Maexxna's Fang", "=ds=#w4#", "", "20.0%" };
+    { 10, 22807, "", "=q4=Wraith Blade", "=ds=#w10#", "", "20.0%" };
+    { 11, 22947, "", "=q4=Pendant of Forgotten Names", "=ds=#s2#", "", "20.0%" };
+    { 12, 22954, "", "=q4=Kiss of the Spider", "=ds=#s14#", "", "20.0%" };
+    { 13, 23220, "", "=q4=Crystal Webbed Robe", "=ds=#a1#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["Naxx40Faerlina"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Grand Widow Faerlina", "=q5=ALL WILL DROP"};
     { 2, 59326, "", "=q4=Naxxramas Armor Cache - Bracers", "=ds=#e10#", "", "100%" };
     { 3, 59334, "", "=q4=Faerlina's Webbing", "=ds=#m3#", "", "100%" };
-    { 4, 22362, "", "=q4=Desecrated Wristguards", "=ds=#e10#", "", "100%" };
-    { 6, 0, "RoM_stellar_dice", "=q6=Grand Widow Faerlina", "=q5=CHANCE TO DROP"};
-    { 7, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 9, 0, "AO_Unknown", "=q6=Grand Widow Faerlina", "=q5=ONE WILL DROP"};
-    { 10, 22806, "", "=q4=Widow's Remorse", "=ds=#w10#", "", "20.0%" };
-    { 11, 22940, "", "=q4=Icebane Pauldrons", "=ds=#a4#", "", "20.0%" };
-    { 12, 22941, "", "=q4=Polar Shoulder Pads", "=ds=#a2#", "", "20.0%" };
-    { 13, 22942, "", "=q4=The Widow's Embrace", "=ds=#w6#", "", "20.0%" };
-    { 14, 22943, "", "=q4=Malice Stone Pendant", "=ds=#s2#", "", "20.0%" };
+    { 5, 0, "RoM_stellar_dice", "=q6=Grand Widow Faerlina", "=q5=CHANCE TO DROP"};
+    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 8, 0, "AO_Unknown", "=q6=Grand Widow Faerlina", "=q5=ONE WILL DROP"};
+    { 9, 22806, "", "=q4=Widow's Remorse", "=ds=#w10#", "", "20.0%" };
+    { 10, 22940, "", "=q4=Icebane Pauldrons", "=ds=#a4#", "", "20.0%" };
+    { 11, 22941, "", "=q4=Polar Shoulder Pads", "=ds=#a2#", "", "20.0%" };
+    { 12, 22942, "", "=q4=The Widow's Embrace", "=ds=#w6#", "", "20.0%" };
+    { 13, 22943, "", "=q4=Malice Stone Pendant", "=ds=#s2#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["Naxx40AnubRekhan"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Anub'Rekhan", "=q5=ALL WILL DROP"};
     { 2, 59326, "", "=q4=Naxxramas Armor Cache - Bracers", "=ds=#e10#", "", "100%" };
-    { 3, 22362, "", "=q4=Desecrated Wristguards", "=ds=#e10#", "", "100%" };
-    { 5, 0, "RoM_stellar_dice", "=q6=Anub'Rekhan", "=q5=CHANCE TO DROP"};
-    { 6, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
-    { 8, 0, "AO_Unknown", "=q6=Anub'Rekhan", "=q5=ONE WILL DROP"};
-    { 9, 22935, "", "=q4=Touch of Frost", "=ds=#s2#", "", "20.0%" };
-    { 10, 22936, "", "=q4=Wristguards of Vengeance", "=ds=#a4#", "", "20.0%" };
-    { 11, 22937, "", "=q4=Gem of Nerubis", "=ds=#s15#", "", "20.0%" };
-    { 12, 22938, "", "=q4=Cryptfiend Silk Cloak", "=ds=#a1#", "", "20.0%" };
-    { 13, 22939, "", "=q4=Band of Unanswered Prayers", "=ds=#s13#", "", "20.0%" };
+    { 4, 0, "RoM_stellar_dice", "=q6=Anub'Rekhan", "=q5=CHANCE TO DROP"};
+    { 5, 22726, "", "=q5=Splinter of Atiesh", "=ds=#e10#", "", "30.0%" };
+    { 7, 0, "AO_Unknown", "=q6=Anub'Rekhan", "=q5=ONE WILL DROP"};
+    { 8, 22935, "", "=q4=Touch of Frost", "=ds=#s2#", "", "20.0%" };
+    { 9, 22936, "", "=q4=Wristguards of Vengeance", "=ds=#a4#", "", "20.0%" };
+    { 10, 22937, "", "=q4=Gem of Nerubis", "=ds=#s15#", "", "20.0%" };
+    { 11, 22938, "", "=q4=Cryptfiend Silk Cloak", "=ds=#a1#", "", "20.0%" };
+    { 12, 22939, "", "=q4=Band of Unanswered Prayers", "=ds=#s13#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["Naxx40Trash"] = {
