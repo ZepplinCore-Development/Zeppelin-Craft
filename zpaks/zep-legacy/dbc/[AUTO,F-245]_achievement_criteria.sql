@@ -494,8 +494,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5249,
   `type` = 11,
   `req_asset_id` = 148,
-  `req_asset_count` = 60,
-  `desc_enus` = 'Complete 60 quests in Darkshore',
+  `req_asset_count` = 68,
+  `desc_enus` = 'Complete 68 quests in Darkshore',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;
@@ -505,8 +505,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5251,
   `type` = 11,
   `req_asset_id` = 405,
-  `req_asset_count` = 39,
-  `desc_enus` = 'Complete 39 quests in Desolace',
+  `req_asset_count` = 43,
+  `desc_enus` = 'Complete 43 quests in Desolace',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;
@@ -516,8 +516,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5252,
   `type` = 11,
   `req_asset_id` = 405,
-  `req_asset_count` = 42,
-  `desc_enus` = 'Complete 42 quests in Desolace',
+  `req_asset_count` = 45,
+  `desc_enus` = 'Complete 45 quests in Desolace',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;

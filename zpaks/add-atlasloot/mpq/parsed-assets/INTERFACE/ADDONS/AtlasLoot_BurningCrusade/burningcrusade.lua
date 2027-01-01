@@ -3567,12 +3567,13 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Watchkeeper Gargolmar (1)", "=q5=ALL WILL DROP"};
     { 2, 23881, "", "=q1=Gargolmar's Hand", "=ds=#m3#", "", "100%" };
     { 3, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
-    { 5, 0, "AO_Unknown", "=q6=Watchkeeper Gargolmar (1)", "=q5=ONE WILL DROP"};
-    { 6, 27447, "", "=q3=Bracers of Just Rewards", "=ds=#a4#", "", "20.0%" };
-    { 7, 27448, "", "=q3=Cloak of the Everliving", "=ds=#a1#", "", "20.0%" };
-    { 8, 27449, "", "=q3=Blood Knight Defender", "=ds=#w8#", "", "20.0%" };
-    { 9, 27450, "", "=q3=Wild Stalker Boots", "=ds=#a3#", "", "20.0%" };
-    { 10, 27451, "", "=q3=Boots of the Darkwalker", "=ds=#a1#", "", "20.0%" };
+    { 4, 57207, "", "=q2=Schematic: Fel Iron Arrows", "=ds=#e2#", "", "100%" };
+    { 6, 0, "AO_Unknown", "=q6=Watchkeeper Gargolmar (1)", "=q5=ONE WILL DROP"};
+    { 7, 27447, "", "=q3=Bracers of Just Rewards", "=ds=#a4#", "", "20.0%" };
+    { 8, 27448, "", "=q3=Cloak of the Everliving", "=ds=#a1#", "", "20.0%" };
+    { 9, 27449, "", "=q3=Blood Knight Defender", "=ds=#w8#", "", "20.0%" };
+    { 10, 27450, "", "=q3=Wild Stalker Boots", "=ds=#a3#", "", "20.0%" };
+    { 11, 27451, "", "=q3=Boots of the Darkwalker", "=ds=#a1#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["HCRampVazruden"] = {
