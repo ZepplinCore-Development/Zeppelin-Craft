@@ -1116,6 +1116,7 @@ build.add_command(_dev_group)
 # -- model: M2 model tools ---------------------------------------------------
 from commands.model import model
 import commands.model_bake  # noqa: F401  (registers component-bake)
+import commands.model_mounts  # noqa: F401  (registers mounts)
 cli.add_command(model)
 
 from commands.wxl import wxl

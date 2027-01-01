@@ -1,0 +1,545 @@
+no	model	fdid	kind	mounts	name	display	source	status	mb	tris	bones	particles	missing	risks	grade	size_yd
+1	character/companiondrake/companiondrake.m2	4227968	flying	3	Highland Drake	106003	Achievement: Dragon Isles: Highland Drake	ok	28.1	54162	232	0		over 65,535 triangle indices: parts vanish; texture slot filled by customisation choices: must be fixed to one look; heavy mesh	C	10.7x5.0x3.9
+2	character/companionnetherwingdrake/companionnetherwingdrake.m2	5143343	flying	1	Grotto Netherwing Drake	112642	Quest: Dragon Keeping; Zone: Emerald Dream	ok	14.4	20623	242	2		texture slot filled by customisation choices: must be fixed to one look	C	10.7x5.6x3.8
+3	character/companionprotodragon/companionprotodragon.m2	4278602	flying	1	Renewed Proto-Drake	107058	Achievement: Dragon Isles: A New Friend	ok	11.8	41189	115	0		over 65,535 triangle indices: parts vanish; texture slot filled by customisation choices: must be fixed to one look; heavy mesh	C	10.3x7.2x4.8
+4	character/companionpterrodax/companionpterrodax.m2	4281540	flying	1	Windborne Velocidrake	105268	Achievement: Dragon Isles: Windborne Velocidrake	ok	10.9	37722	145	2		over 65,535 triangle indices: parts vanish; texture slot filled by customisation choices: must be fixed to one look	C	21.0x8.2x9.1
+5	character/companionserpent/companionserpent.m2	4252339	flying	1	Winding Slitherdrake	105540	Achievement: A Serpentine Discovery	ok	16.5	38241	182	0		over 65,535 triangle indices: parts vanish; texture slot filled by customisation choices: must be fixed to one look	C	16.8x3.1x4.7
+6	character/companionwyvern/companionwyvern.m2	4252337	flying	1	Cliffside Wylderdrake	107056	Achievement: Dragon Isles: Cliffside Wylderdrake	ok	9.3	34361	128	0		over 65,535 triangle indices: parts vanish; texture slot filled by customisation choices: must be fixed to one look	C	5.7x2.5x2.0
+7	character/rostrumairship/rostrumairship.m2	5486691	flying	3	Delver's Dirigible	118919	Quest: Ship It!; Zone: Isle of Dorn	ok	14.9	68953	210	40		over 65,535 triangle indices: parts vanish; texture slot filled by customisation choices: must be fixed to one look; heavy mesh; many particle emitters	C	6.4x5.1x6.0
+8	character/rostrumfaeriedragon/rostrumfaeriedragon.m2	5228774	flying	1	Flourishing Whimsydrake	114211	Quest: Emerald Welcome; Zone: Emerald Dream	ok	14.3	22734	234	0		over 65,535 triangle indices: parts vanish; texture slot filled by customisation choices: must be fixed to one look	C	7.9x5.8x3.8
+9	character/rostrumstormgryphon/rostrumstormgryphon.m2	5305977	flying	1	Algarian Stormrider	113958	Promotion: The War Within Heroic Edition	ok	25.3	33034	261	31		over 65,535 triangle indices: parts vanish; 261 bones, over 255: needs a split; texture slot filled by customisation choices: must be fixed to one look; display skin slot empty; many particle emitters	C	5.4x1.8x9.7
+10	creature/30thbatmount/30thbatmount.m2	5930363	flying	1	Chaos-Forged Dreadwing	123104	In-Game Shop	ok	7.3	10102	66	0			A	4.0x11.1x2.5
+11	creature/30thgryphonmount/30thgryphonmount.m2	5930367	flying	1	Chaos-Forged Gryphon	123098	In-Game Shop	ok	4.8	6952	89	0			A	4.2x1.9x2.4
+12	creature/30thhippogryphmount/30thhippogryphmount.m2	5930365	flying	1	Chaos-Forged Hippogryph	123099	In-Game Shop	ok	4.4	10169	92	0			A	3.9x2.2x3.0
+13	creature/30thwyvernmount/30thwyvernmount.m2	5930361	flying	1	Chaos-Forged Wind Rider	123105	In-Game Shop	ok	4.0	9636	98	0			A	5.9x1.9x2.1
+14	creature/aetherserpentmount/aetherserpentmount.m2	3040716	flying	1	Ensorcelled Everwyrm	93335	Promotion: Shadowlands Heroic Edition	ok	7.3	8910	94	0			A	10.4x3.1x4.1
+15	creature/alliancechopper/alliancechopper.m2	1016630	ground	1	Champion's Treadblade	60207	Vendor: Paulie; Zone: Stormwind, Old Town; Cost: 100000	ok	1.9	4649	32	4			A	5.2x1.4x1.8
+16	creature/alliancepvpmount/alliancepvpmount.m2	523189	ground	2	Vicious War Steed	38668	Achievement: Veteran of the Alliance II; Category: Rated Battleground	ok	1.7	4528	66	0			A	3.1x1.1x3.7
+17	creature/allianceshipmount/allianceshipmount.m2	1633240	flying	1	Stormwind Skychaser	77297	Blizzcon 2017	ok	3.5	10068	89	12			A	3.4x3.3x2.0
+18	creature/alliancewolfmount/alliancewolfmount.m2	2828388	ground	1	Ironclad Frostclaw	91389	Achievement: Two Sides to Every Tale	ok	1.7	3615	67	0			A	3.0x1.1x1.9
+19	creature/alliancewolfmount2/alliancewolfmount2.m2	5504995	ground	3	Sentinel War Wolf	119663	Trading Post	ok	2.5	7280	60	0			A	2.9x1.2x2.0
+20	creature/alpacamount/alpacamount.m2	2915792	ground	4	Mollie	91874	Drop: Dunegorger Kraulok; Zone: Vol'dun	ok	4.3	5898	100	0			A	2.8x1.0x2.9
+21	creature/amalgamofrage/amalgamofrage.m2	4395408	flying	1	Amalgam of Rage	105767	Promotion: Diablo IV	ok	10.3	10666	150	3			A	7.6x6.3x5.3
+22	creature/amanibearmount/amanibearmount.m2	6692394	ground	3	Amani Blessed Bear	125982	Vendor: Magovu; Zone: Zul'Aman; Cost: 6000	ok	3.7	11302	91	0			A	3.4x2.3x2.4
+23	creature/amanipangolinmount/amanipangolinmount.m2	6739498	ground	3	Blessed Amani Burrower	138066	Vendor: Chel the Chip; Feature: Abundance; Cost: 1600	ok	6.1	12502	158	0			A	5.1x2.0x2.3
+24	creature/ancientmount/ancientmount.m2	3939973	ground	1	Wandering Ancient	100465	Promotion	ok	6.7	10124	152	18			A	4.3x6.8x7.2
+25	creature/aqirflyingmount/aqirflyingmount.m2	2914861	flying	5	Malevolent Drone	94879	Drop: Corpse Eater; Zone: Uldum	ok	4.1	5880	112	0	WalkBackwards		B	0.9x0.6x0.7
+26	creature/arathilynxmount/arathilynxmount.m2	5689882	ground	4	Vermillion Imperial Lynx	119544	Vendor: Auralia Steelstrike; Zone: Hallowfall; Cost: 8125	ok	4.0	9842	82	0			A	2.8x1.2x1.7
+27	creature/arcanegolem2mount/arcanegolem2mount.m2	7118817	flying	3	Delver's Arcane Golem	138593	Treasure: Sturdy Chest; Zone: Gnarldor Isle	ok	5.0	8486	125	19			A	2.5x5.5x4.8
+28	creature/arcanegolem2voidmount/arcanegolem2voidmount.m2	7452038	flying	1	Arcanovoid Construct	139810	Achievement: Let Me Solo Him: Nullaeus	ok	9.1	10476	109	18			A	2.5x5.5x5.9
+29	creature/ardenwealdstagmount/ardenwealdstagmount.m2	3087294	ground	4	Dreamlight Runestag	94339	Covenant: Night Fae; Zone: Ardenweald	ok	3.0	4398	67	0			A	3.2x0.9x3.3
+30	creature/ardenwealdstagmount2/ardenwealdstagmount2.m2	3087296	ground	4	Enchanted Dreamlight Runestag	94362	Covenant: Night Fae; Zone: Ardenweald	ok	3.3	6994	71	2			A	3.2x2.7x3.4
+31	creature/argusfelstalkermount/argusfelstalkermount.m2	1616210	ground	4	Vile Fiend	76646	Drop: Houndmaster Kerrax Zone: Antoran Wastes	ok	4.8	7278	86	2			A	7.3x4.1x4.6
+32	creature/argustalbuk/argustalbuk.m2	1601374	ground	6	Maddened Chaosrunner	76311	Drop: Wrangler Kravos; Zone: Eredath	ok	1.7	4492	70	0			A	2.9x2.0x3.1
+33	creature/argustalbukmount/argustalbukmount.m2	1602282	ground	9	Sable Ruinstrider	76318	Vendor: Toraan the Revered; Zone: Argus; Faction: Argussian Reach - Exalted; Cost: 10000	ok	2.2	6415	62	0			A	2.9x1.9x3.1
+34	creature/armoredraptor/armoredraptor.m2	1719222	ground	2	Gilded Ravasaur	80358	Promotion: Battle for Azeroth Collector's Edition	ok	4.1	9146	108	0			A	5.4x2.1x3.5
+35	creature/automatonfliermount/automatonfliermount.m2	3760431	flying	5	Battle-Hardened Aquilon	99105	Covenant: Kyrian; Vendor: Duchess Mynx; Zone: Korthia; Cost: 1000; Achievement: On the Offensive	ok	4.8	6402	96	0			A	4.5x2.0x3.1
+36	creature/automatonlionmount/automatonlionmount.m2	3061417	ground	4	Phalynx of Loyalty	94333	Covenant: Kyrian; Zone: Bastion	ok	3.3	4502	76	0			A	3.6x1.1x1.5
+37	creature/automatonlionmount2/automatonlionmount2.m2	3061419	ground	4	Eternal Phalynx of Purity	94336	Covenant: Kyrian; Zone: Bastion	ok	3.5	5590	83	0			A	3.5x1.1x1.5
+38	creature/basiliskmount/basiliskmount.m2	1305801	ground	5	Brawler's Burly Basilisk	73248	Vendor: Quackenbush; Zone: Deeprun Tram; Cost: 4000; ; Vendor: Paul North; Zone: Brawl'gar Arena; Cost: 4000	ok	3.0	4826	93	0			A	8.7x3.1x3.0
+39	creature/bat/batmount.m2	804506	flying	2	Witherbark Direwing	86091	Drop: Nimar the Slayer; Zone: Arathi Highlands	ok	2.6	3346	63	3			A	4.4x11.7x2.6
+40	creature/bat/epicbatmount.m2	804508	flying	2	Armored Bloodwing	48020	In-Game Shop	ok	3.4	5272	85	11			A	4.2x11.3x2.7
+41	creature/bear2/bear2.m2	1266661	ground	1	Blackpaw	706	Drop: Agathe Wyrmwood; Zone: Darkshore; ; Drop: Blackpaw; Zone: Darkshore	ok	2.4	2128	93	0			A	3.3x1.8x1.9
+42	creature/bearmountalt/bearmountalt_darkmoonfaire.m2	532825	ground	1	Darkmoon Dancing Bear	39060	Vendor: Lhara; Zone: Darkmoon Island; Cost: 180	ok	1.7	1038	65	0			A	3.0x1.6x2.2
+43	creature/bearmountblizzard2/bearmountblizzard2.m2	5905028	ground	1	Harmonious Salutations Bear	122485	Promotion	ok	1.5	1492	62	0			A	3.0x1.6x2.1
+44	creature/bearmountutility/bearmountutility.m2	5900847	ground	1	Grizzly Hills Packmaster	121138	In-Game Shop	ok	5.2	9454	97	1			A	4.0x2.0x3.1
+45	creature/beemount/beemount.m2	1797852	flying	2	Honeyback Harvester	81967	Quest: Leaving the Hive: Harvester; Zone: Stormsong Valley	ok	5.8	4816	135	0	WalkBackwards		B	1.0x0.7x0.8
+46	creature/beetlemount/beetlemount.m2	4507201	flying	1	Telix the Stormhorn	108180	Promotion	ok	5.7	10728	125	0			A	4.3x2.4x3.3
+47	creature/blizzardphoenixmount/blizzardphoenixmount.m2	5930359	flying	1	Coldflame Tempest	122141	World Event: 20th WoW Anniversary	ok	28.8	14226	179	14			A	5.8x3.1x5.6
+48	creature/bloodelementalmount/bloodelementalmount.m2	6838756	flying	1	Lana'thel's Crimson Cascade	129135	In-Game Shop	ok	12.0	13130	99	26		many particle emitters	B	2.5x3.8x4.6
+49	creature/bloodknightcharger/bloodknightcharger.m2	6652727	ground	3	Charger	137711	Paladin	ok	5.5	13096	154	25		many particle emitters	B	3.5x1.1x2.7
+50	creature/bloodtickmount/bloodtickmount.m2	1617556	flying	2	Leaping Veinseeker	76706	Zone: Nazmir	ok	4.0	8126	120	1			A	4.0x4.5x2.3
+51	creature/bloodtrollfemalebeast_mount/bloodtrollbeast_mount.m2	1687352	ground	2	Bloodgorged Crawg	78858	Achievement: Glory of the Uldir Raider; Category: Dungeons & Raids	ok	3.3	4930	93	0			A	5.3x2.3x3.8
+52	creature/bookmount/bookmount.m2	4061989	flying	1	Soaring Spelltome	102040	Achievement: A Tour of Towers; Category: Timewalking	ok	6.4	5692	91	15			A	1.7x2.5x1.7
+53	creature/brewfestmount/brewfestmount.m2	7114483	flying	1	Brewfest Bomber	131765	Drop: Coren Direbrew; Holiday: Brewfest	ok	7.9	9610	93	20			A	9.0x5.0x3.8
+54	creature/brokermount/brokermount.m2	3801862	flying	4	Tazavesh Gearglider	100050	Achievement: Fake It 'Til You Make It; Category: Shadowlands Dungeon	ok	2.9	3542	49	18			A	2.1x2.1x0.6
+55	creature/brontosaurusmount/brontosaurusmount.m2	1881816	ground	1	Mighty Caravan Brutosaur	83632	Vendor: Talutu; Zone: Zuldazar; Cost: 5000000; ; Vendor: Tricky Nick; Zone: Tiragarde Sound; Cost: 5000000	ok	7.3	11414	135	0			A	16.1x6.1x11.9
+56	creature/brontosaurusmountspecial/brontosaurusmountspecial.m2	6024860	ground	1	Trader's Gilded Brutosaur	122769	In-Game Shop	ok	10.3	17353	125	0			A	17.0x6.1x11.9
+57	creature/bullmount/bullmount.m2	7083790	flying	1	Astral Aurochs	131463	In-Game Shop	ok	12.3	16672	236	29		many particle emitters	B	4.4x5.2x10.1
+58	creature/butterflymount/butterflymount.m2	6325560	flying	4	Pearlescent Butterfly	126167	Trading Post	ok	12.7	8030	115	1		fourth skin: write its name into the model file	B	2.6x2.6x1.0
+59	creature/camel/camelmount.m2	384457	ground	4	Brown Riding Camel	35136	Vendor: Blacksmith Abasi; Zone: Uldum; Faction: Ramkahen - Exalted; Cost: 100	ok	1.6	3374	87	0			A	2.7x0.8x2.4
+60	creature/camelmount2/camelmount2.m2	3009849	ground	1	Explorer's Dunetrekker	93203	Recruit-a-Friend	ok	2.9	9164	72	0			A	2.7x1.6x2.3
+61	creature/catmount/catmount.m2	3154192	flying	1	Sunwarmed Furline	95057	In-Game Shop	ok	4.4	10062	122	8			A	6.0x1.5x3.7
+62	creature/catmountslime/catmountslime.m2	4215863	ground	1	Jigglesworth Sr.	104787	Achievement: Fates of the Shadowlands Raids	ok	3.1	9670	79	0			A	6.3x1.9x2.6
+63	creature/caveborerwormmount/caveborerwormmount.m2	5503180	ground	1	Ferocious Jawcrawler	119475	Vendor: Lady Vinazian; Zone: Azj-Kahet; Cost: 2815; ; Vendor: Y'tekhi; Zone: Azj-Kahet; Cost: 2815	ok	5.8	10884	103	0			A	4.1x2.2x1.9
+64	creature/celestialcatmount/celestialcatmount.m2	5846316	flying	1	Startouched Furline	120475	In-Game Shop	ok	4.6	8908	131	6			A	6.5x2.1x3.3
+65	creature/celestialserpent/celestialserpentmount.m2	643241	flying	3	Astral Cloud Serpent	46087	Drop: Cache of Pure Energy	ok	8.4	10234	225	11		fourth skin: write its name into the model file	B	10.6x6.0x4.9
+66	creature/chessmount/chessmount.m2	6879962	flying	4	Grandmaster's Prophetic Board	129382	Trading Post	ok	2.8	4411	36	2			A	4.4x2.2x1.4
+67	creature/chimera2/chromaticchimera.m2	1005912	flying	2	Soaring Skyterror	65040	Achievement: Draenor Pathfinder	ok	7.1	7300	134	4			A	7.7x5.0x3.0
+68	creature/chimera2/ironchimera.m2	943575	flying	2	Iron Skyreaver	53038	In-Game Shop	ok	8.8	9804	146	10			A	7.4x4.6x2.8
+69	creature/chimera3mount/chimera3mount.m2	2406607	flying	1	Ashenvale Chimaera	89750	Drop: Alash'anir; Zone: Darkshore	ok	7.3	7091	129	4			A	7.6x4.9x2.8
+70	creature/chimerafiremount/chimerafiremount.m2	6699390	flying	4	Coldflame Cormaera	127842	Trading Post	ok	10.2	13969	136	6		fourth skin: write its name into the model file	B	8.1x5.1x3.0
+71	creature/clefthoofdraenor/clefthoofdraenormount.m2	940149	ground	5	Witherhide Cliffstomper	59321	Vendor: Trader Araanda; Zone: Lunarfall; Cost: 20000; ; Vendor: Trader Darakk; Zone: Frostwall; Cost: 20000	ok	2.0	5466	52	0			A	10.7x4.4x7.0
+72	creature/clockworkhorse/clockworkhorse.m2	985565	flying	1	Warforged Nightmare	55896	In-Game Shop	ok	3.9	4774	93	20		display skin slot empty	B	3.5x1.3x2.5
+73	creature/cloudmount/cloudmount.m2	648719	flying	4	Red Flying Cloud	44808	Vendor: Tan Shin Tiao; Zone: Vale of Eternal Blossoms; Faction: The Lorewalkers - Exalted; Cost: 600	ok	1.0	2886	40	6			A	1.8x1.9x0.2
+74	creature/corehound2/corehoundmount.m2	1021483	ground	3	Core Hound	58772	Achievement: Boldly, You Sought the Power of Ragnaros; Category: Feats of Strength	ok	2.7	4596	100	6			A	5.8x4.3x4.8
+75	creature/cosmicdragonmount/cosmicdragonmount.m2	6423196	flying	1	Unbound Star-Eater	129157	Drop: Dimensius, the All-Devouring; Zone: Manaforge Omega (Mythic)	ok	18.5	16536	237	7			A	10.4x5.7x4.3
+76	creature/crabmount/crabmount.m2	2395765	ground	2	Snapback Scuttler	91238	Achievement: Undersea Usurper; Category: Battle for Azeroth	ok	2.9	6683	78	2			A	4.4x4.0x2.8
+77	creature/crane/cranemount.m2	615490	ground	10	Azure Riding Crane	43704	Vendor: Jaluu the Generous; Zone: Vale of Eternal Blossoms; Faction: Golden Lotus - Exalted; Cost: 500	ok	1.1	4380	60	0			A	2.7x1.2x3.3
+78	creature/crocoliskmount/crocoliskmount.m2	2529806	ground	2	Bruce	90419	Quest: Complete the Brawler's Guild Questline	ok	3.4	3974	97	0			A	9.0x3.1x2.5
+79	creature/crocsunmount/crocsunmount.m2	6694720	flying	1	Herald of Sa'bak	127898	In-Game Shop	ok	11.5	13526	171	0			A	7.8x6.3x5.7
+80	creature/crystalmech/crystalmech.m2	5738444	flying	3	Diamond Mechsuit	121286	Achievement: The War Within Keystone Master: Season One; Category: Dungeons	ok	7.7	12440	99	4		fourth skin: write its name into the model file	B	4.4x5.4x6.5
+81	creature/darkhoundmount/darkhoundmount.m2	2016404	ground	1	Grimhowl	105428	Quest: Good Fiery Boy; Zone: Blackrock Depths	ok	2.9	7128	59	1			A	3.0x1.2x1.7
+82	creature/darkhoundmount_draka/darkhoundmount_draka.m2	3618571	ground	3	Warstitched Darkhound	98223	Adventures: Shadowlands	ok	2.2	4365	64	0			A	2.9x1.1x1.7
+83	creature/darkirondwarfcorehound/darkirondwarfcorehound.m2	1992849	ground	1	Dark Iron Core Hound	85691	Achievement: Allied Races: Dark Iron Dwarf	ok	4.0	4752	68	6			A	2.8x1.2x1.6
+84	creature/darkmoonhorsemount/darkmoonhorsemount.m2	6325773	ground	4	Lost Mare of the Maddening Faire	126058	Talebound	ok	2.9	9018	81	0			A	3.3x1.1x3.4
+85	creature/darkphoenix/darkphoenixmount.m2	402149	flying	1	Dark Phoenix	37145	Vendor: Guild Vendors; Cost: 3000	ok	3.4	3957	149	25		many particle emitters	B	3.8x7.6x3.4
+86	creature/darkwellphoenixmount/darkwellphoenixmount.m2	6993289	flying	1	Ashes of Belo'ren	130474	Drop: Midnight Falls; Location: March on Quel'Danas (Mythic)	ok	16.4	27789	189	30		over 65,535 triangle indices: parts vanish; many particle emitters	C	8.3x11.9x12.6
+87	creature/deathelementalmount/deathelementalmount.m2	3614329	flying	5	Restoration Deathwalker	107160	Achievement: Shadowlands Keystone Master: Season Four; Category: Dungeons	ok	4.0	11653	70	4			A	3.3x3.9x6.8
+88	creature/deathwargmount/deathwargmount.m2	3056112	ground	5	Hopecrusher Gargon	93822	Covenant: Venthyr; Zone: Revendreth	ok	3.4	4838	87	0			A	3.1x1.7x2.2
+89	creature/deathwargmount2/deathwargmount2.m2	3063197	ground	4	Battle Gargon Vrednic	94327	Covenant: Venthyr; Zone: Revendreth	ok	4.4	7913	106	10			A	3.5x1.7x3.2
+90	creature/decomposermount/decomposermount.m2	3084112	ground	5	Darkwarren Hardshell	94347	Adventures: Shadowlands	ok	2.7	5638	69	0			A	10.4x6.4x5.4
+91	creature/devourermediummount/devourermediummount.m2	3767408	ground	4	Loyal Gorger	97379	Quest: A New Pack	ok	4.8	5200	93	0			A	4.6x4.8x6.6
+92	creature/devourersmallmount/devourersmallmount.m2	3136476	flying	2	Chittering Animite	94355	Adventures: Shadowlands	ok	3.4	4912	90	4			A	3.9x4.4x2.5
+93	creature/devourerswarmermount/devourerswarmermount.m2	3923419	ground	3	Tamed Mauler	100367	Drop: Supplies of the Archivist's Codex; Zone: Korthia	ok	2.4	2460	71	0			A	7.1x2.1x4.0
+94	creature/dhmount/dhmount.m2	1307326	ground	1	Felsaber	67575	Class: Demon Hunter	ok	2.6	8705	84	5			A	3.5x0.9x1.4
+95	creature/dhmount2/dhmount2.m2	1499606	flying	2	Slayer's Felbroken Shrieker	73783	Quest: To Fel and Back	ok	10.6	8046	171	2		fourth skin: write its name into the model file	B	8.3x5.2x5.1
+96	creature/dkmount/dkmount.m2	1518274	flying	2	Deathlord's Vilebrood Vanquisher	73785	Quest: The Lost Glacier	ok	8.1	9150	156	2			A	9.4x3.6x3.4
+97	creature/dogmount/dogmount.m2	1795297	flying	1	Shu-Zen, the Divine Sentinel	81772	In-Game Shop	ok	4.5	9326	110	8			A	2.6x1.4x2.0
+98	creature/dogprimalmount/dogprimalmount.m2	4704229	ground	2	Black-Furred Bakar	111718	Vendor: Xydan; Zone: Valdrakken; Cost: 5000	ok	3.0	5358	94	0			A	3.1x1.2x2.1
+99	creature/dogprimalmount2/dogprimalmount2.m2	5850423	ground	1	Taivan	111720	Achievement: A World Awoken; Category: Expansion Features	ok	3.1	5422	92	0			A	6.2x2.1x3.7
+100	creature/dragonchromaticmount/dragonchromaticmount.m2	576063	flying	1	Heart of the Aspects	40029	In-Game Shop	ok	11.4	12200	181	11			A	15.2x3.0x4.6
+101	creature/dragonchromaticmount2/dragonchromaticmount2.m2	6422466	flying	1	Corruption of the Aspects	126360	Vendor: Torie; Zone: Dornogal; Cost: 40000	ok	10.7	12200	188	11			A	15.2x3.0x4.6
+102	creature/dragondeepholm/dragondeepholmmount.m2	400759	flying	4	Volcanic Stone Drake	35551	Achievement: Glory of the Cataclysm Hero; Category: Dungeons & Raids	ok	6.5	3424	171	2			A	9.9x4.3x3.5
+103	creature/dragonhawk2lightmount/dragonhawk2lightmount.m2	6375142	flying	2	Lightwing Dragonhawk	129155	Promotion	ok	22.2	24058	316	25		over 65,535 triangle indices: parts vanish; 316 bones, over 255: needs a split; many particle emitters	C	9.0x9.0x5.6
+104	creature/dragonhawk2mount/dragonhawk2mount.m2	6379347	flying	6	Swift Spectral Dragonhawk	144324	Legacy	ok	17.7	13054	300	6		300 bones, over 255: needs a split	C	8.8x8.0x4.9
+105	creature/dragonhawk2voidmount/dragonhawk2voidmount.m2	6375144	flying	2	Voidwing Dragonhawk	129156	Promotion	ok	23.0	20113	301	19		301 bones, over 255: needs a split	C	8.9x9.0x5.6
+106	creature/dragonhawkmountshadowlands/dragonhawkmountshadowlands.m2	4033723	flying	1	Vengeance	100912	Drop: Lady Sylvanas Windrunner; Zone: Sanctum of Domination; Difficulty: Mythic	ok	4.3	7252	79	8			A	3.3x6.6x4.1
+107	creature/dragonskywall/dragonskywallmount.m2	406462	flying	5	Drake of the East Wind	35757	Achievement: Glory of the Cataclysm Raider; Category: Dungeons & Raids	ok	6.6	4417	209	2			A	10.1x4.1x3.5
+108	creature/dragonturtle/ridingdragonturtle.m2	606385	ground	6	Green Dragon Turtle	42250	Vendor: Turtlemaster Odai; Zone: Orgrimmar; Cost: 1; ; Vendor: Old Whitenose; Zone: Stormwind City; Cost: 1	ok	1.6	2121	59	0			A	3.6x1.9x1.6
+109	creature/dragonturtle/ridingdragonturtleepic.m2	606557	ground	6	Great Red Dragon Turtle	42352	Vendor: Turtlemaster Odai; Zone: Orgrimmar; Cost: 10; ; Vendor: Old Whitenose; Zone: Stormwind City; Cost: 10	ok	2.4	4381	65	0			A	3.8x1.9x2.2
+110	creature/drake2mountgladiator/drake2mountgladiator.m2	4571488	flying	2	Crimson Gladiator's Drake	107712	Achievement: Gladiator: Dragonflight Season 1; Category: Player vs. Player	ok	16.6	22258	229	1		over 65,535 triangle indices: parts vanish	C	10.3x6.1x4.2
+111	creature/drakemount/armoredtwilightdrake.m2	519559	flying	3	Vicious Gladiator's Twilight Drake	38756	Legacy	ok	8.0	5015	159	0			A	10.5x3.6x3.4
+112	creature/drakemount/feldrakemount.m2	587735	flying	1	Feldrake	40568	Vendor: Landro Longshot; Location: Booty Bay	ok	7.0	2226	171	9			A	10.5x4.2x3.6
+113	creature/drakemountemerald/drakemountemerald.m2	4096364	flying	1	Tangled Dreamweaver	102300	Promotion: Dragonflight Heroic Edition	ok	11.9	14307	191	14			A	9.9x7.2x3.8
+114	creature/dreadravenwarbird/dreadravenwarbirdfelmount.m2	1097919	flying	1	Corrupted Dreadwing	63032	Vendor: Dawn-Seeker Krisek; Zone: Tanaan Jungle; Faction: Order of the Awakened - Friendly; Cost: 150,000	ok	7.9	5028	155	12			A	19.5x10.4x12.9
+115	creature/dreamowl_firemount/dreamowl_firemount.m2	5154325	flying	1	Anu'relos, Flame's Guidance	114378	Drop: Fyrakk; Zone: Amirdrassil, the Dream's Hope (Mythic)	ok	12.7	12722	210	0			A	5.6x2.9x4.5
+116	creature/dreamowl_purple_mount/dreamowl_purple_mount.m2	7483618	flying	1	Anu'shalla, Shadow's Guidance	140721	Achievement: Insurmountable Collection; Category: Mounts	ok	12.8	12428	210	0			A	5.6x2.0x4.1
+117	creature/dreamsabermount/dreamsabermount.m2	5100557	ground	4	Shadow Dusk Dreamsaber	114377	Achievement: Glory of the Dream Raider; Category: Dungeons & Raids	ok	5.8	6376	83	0			A	3.6x1.0x1.5
+118	creature/dressedhorse/dressedhorse.m2	1720603	ground	1	Seabraid Stallion	80357	Promotion: Battle for Azeroth Collector's Edition	ok	3.1	7785	86	3			A	3.4x1.0x3.2
+119	creature/dwarfgryphonmount/dwarfgryphonmount.m2	7117154	flying	4	Adorned Northeron Gryphon	131427	Trading Post	ok	10.6	10394	205	4		fourth skin: write its name into the model file	B	4.8x1.8x2.5
+120	creature/dwarfpaladinram/dwarfpaladinram.m2	1980592	ground	2	Darkforge Ram	85394	Paladin	ok	1.8	5553	67	0			A	3.0x1.7x2.3
+121	creature/dwarvenmechboss/dwarvenmechboss.m2	5489804	flying	3	Stonevault Mechsuit	118228	Quest: Repurposed, Restored; Zone: The Ringing Deeps	ok	7.3	11067	117	39		many particle emitters	B	3.5x5.5x4.3
+122	creature/eagle2/eagle2.m2	1100483	flying	2	Snowy Highmountain Eagle	137881	World Event: WoW Remix: Legion	ok	2.5	1510	58	0			A	1.8x6.3x1.5
+123	creature/eagle2wind/eagle2wind.m2	4077816	flying	1	Divine Kiss of Ohn'ahra	110505	Quest: A Whispering Breeze; Zone: Ohn'ahran Plains	ok	6.6	7294	153	0	MountSpecial		B	4.1x1.3x2.0
+124	creature/eagle2windmount/eagle2windmount.m2	4093740	flying	3	Bestowed Ohuna Spotter	108744	Achievement: Wake Me Up; Category: Exploration	ok	5.5	9631	154	0			A	6.4x1.9x3.1
+125	creature/earthenpaladinmount/earthenpaladinmount.m2	5344415	ground	1	Earthen Ordinant's Ramolith	116418	Paladin	ok	7.1	7162	107	0			A	3.0x1.9x2.9
+126	creature/electriceelviciousmount/electriceelviciousmount.m2	5903052	flying	1	Vicious Electro Eel	123006	PvP: The War Within: Season 2; Rated Arena and Rated Battleground Season Reward	ok	15.6	14991	205	66		many particle emitters	B	5.7x3.1x2.9
+127	creature/elekkfelmount/elekkfelmount.m2	7074601	ground	4	Thunder-Ridged Elekk	131302	Trading Post	ok	3.0	9436	90	0			A	5.8x2.6x3.7
+128	creature/elitehippogryph/elitehippogryph.m2	917903	flying	1	Emerald Hippogryph	51993	Recruit-a-Friend	ok	3.5	4484	92	3			A	3.9x2.2x3.1
+129	creature/emeralddreamstagmount/emeralddreamstagmount.m2	4995277	ground	5	Blossoming Dreamstag	114289	Vendor: Talisa Whisperbloom; Zone: Emerald Dream; Cost: 1	ok	3.7	12091	69	0		fourth skin: write its name into the model file	B	2.6x2.2x3.5
+130	creature/encrypted05/encrypted05.m2	2143631	ground	1	Meat Wagon	88646	Promotion	ok	2.9	6596	66	8			A	7.2x5.7x4.3
+131	creature/encrypted06/encrypted06.m2	2459473	flying	1	Hogrus, Swine of Good Fortune	90398	In-Game Shop	ok	4.5	9491	117	5			A	8.8x12.9x5.5
+132	creature/encrypted08/encrypted08.m2	2492654	flying	1	Sylverian Dreamer	90396	In-Game Shop	ok	8.5	8602	180	5			A	10.1x4.2x3.5
+133	creature/encrypted09/encrypted09.m2	2492591	flying	1	Vulpine Familiar	90397	In-Game Shop	ok	5.2	5518	116	10			A	3.8x1.0x1.9
+134	creature/encrypted13/encrypted13.m2	2712551	flying	3	Obsidian Worldbreaker	91272	Achievement: Memories of Fel, Frost and Fire; Category: Events	ok	8.2	11004	154	0			A	8.6x3.2x3.3
+135	creature/encrypted16/encrypted16.m2	2843110	flying	1	Steamscale Incinerator	96554	In-Game Shop	ok	12.7	19774	173	10			A	11.1x3.2x3.5
+136	creature/encrypted21/encrypted21.m2	2957406	flying	1	Alabaster Stormtalon	92345	Trading Post / Shop	ok	6.5	6630	93	8			A	4.1x2.0x2.5
+137	creature/encrypted22/encrypted22.m2	2957408	flying	1	Alabaster Thunderwing	92344	Trading Post / Shop	ok	6.0	6420	90	12			A	5.8x2.3x2.0
+138	creature/explorergyrocopter/explorergyrocopter.m2	3022473	flying	1	Explorer's Jungle Hopper	93202	Recruit-a-Friend	ok	3.2	9742	75	8			A	5.8x6.1x3.7
+139	creature/eyeballjellyfishmount/eyeballjellyfishmount.m2	3068023	flying	1	Ny'alotha Allseer	93512	Drop: N'Zoth the Corruptor; Zone: Ny'alotha, the Waking City; Difficulty: Mythic	ok	6.0	8732	135	0			A	5.1x5.2x8.4
+140	creature/facelessmount/facelessmount2.m2	1453180	water	3	Fathom Dweller	71939	Drop: Kosumoth the Hungering	ok	4.6	3216	69	0			A	5.5x5.4x7.6
+141	creature/falcosauros/falcosaurosmount.m2	1369426	ground	4	Predatory Bloodgazer	70060	Quest: Bloodgazer Reunion	ok	2.5	3290	67	0			A	4.6x1.9x3.6
+142	creature/felbat2/felbatmount.m2	1321517	flying	3	Bloodhunter Fel Bat	137896	World Event: WoW Remix: Legion	ok	10.3	7694	162	2			A	7.5x6.3x5.2
+143	creature/felbatgladiatormount/felbatgladiatormount.m2	5458014	flying	2	Forged Gladiator's Fel Bat	119719	Achievement: Gladiator: The War Within Season 1; Category: Player vs. Player	ok	10.9	10358	165	5			A	7.9x6.6x5.3
+144	creature/felbatgladiatormount_void/felbatgladiatormount_void.m2	7277638	flying	1	Astral Gladiator's Fel Bat	136759	Achievement: Gladiator: The War Within Season 3; Category: Player vs. Player	ok	12.4	11814	165	5			A	7.9x6.7x5.3
+145	creature/felbatmountforsaken/felbatmountforsaken.m2	2000586	flying	1	Undercity Plaguebat	85886	Quest: Killer Queen	ok	12.0	11598	155	2			A	7.4x5.7x5.9
+146	creature/felhippogryph/felhippogryphmount.m2	538457	flying	1	Corrupted Hippogryph	38972	Vendor: Landro Longshot; Location: Booty Bay	ok	3.6	960	85	2			A	4.3x2.1x3.2
+147	creature/felhound3_fire_mount/felhound3_fire_mount.m2	1672322	flying	1	Antoran Charhound	79479	Drop: Shatug; Zone: Antorus, the Burning Throne	ok	12.4	10572	144	3			A	8.2x6.0x5.2
+148	creature/felhound3_shadow_mount/felhound3_shadow_mount.m2	1662751	flying	1	Antoran Gloomhound	79480	Achievement: Glory of the Argus Raider; Category: Dungeons & Raids	ok	12.1	10572	144	3			A	8.2x5.9x5.2
+149	creature/fellessergronn/fellessergronnmount.m2	1095529	ground	3	Primal Gladiator's Felblood Gronnling	63956	Achievement: Gladiator: Warlords Season 1; Category: Feats of Strength	ok	3.0	6740	110	4			A	4.7x5.7x6.6
+150	creature/felreavermount/felreavermount.m2	1114454	flying	1	Felsteel Annihilator	62893	Drop: Archimonde; Location: Hellfire Citadel; Difficulty: Mythic	ok	4.1	8946	111	17			A	2.7x5.1x4.8
+151	creature/felstalkermount/felstalkermount.m2	1113500	ground	3	Illidari Felstalker	64582	Promotion: Legion Collector's Edition	ok	1.8	4840	62	0		texture slot filled by customisation choices: must be fixed to one look; display skin slot empty	C	3.2x1.1x1.8
+152	creature/firebeemount/firebeemount.m2	5424046	flying	4	Smoldering Cinderbee	119250	Vendor: Auditor Balwurz; Zone: Dornogal; Cost: 11375	ok	7.3	12756	129	2	WalkBackwards	fourth skin: write its name into the model file	B	1.1x0.7x0.6
+153	creature/firecatmount/firecatmount.m2	1530248	ground	1	Primal Flamesaber	74298	Promotion Heroes of the Storm	ok	3.2	5149	86	8			A	3.6x1.2x1.4
+154	creature/firefly2mount/firefly2mount.m2	5424036	flying	2	Elder Glowmite	119387	Quest: Elder Glowmite; Zone: Harandar	ok	6.1	6740	111	0			A	1.4x2.1x0.9
+155	creature/firehawk/firehawk_mount.m2	514089	flying	3	Pureblood Fire Hawk	38031	Drop: Ragnaros; Zone: Firelands	ok	3.0	5049	203	10			A	8.4x7.3x4.8
+156	creature/firehawkmount_cn/firehawkmount_cn.m2	6255029	flying	1	Blazing Royal Fire Hawk	125658	Promotion	ok	3.4	5065	207	10			A	8.4x7.3x4.8
+157	creature/fireravengodmount/fireravengodmount.m2	526575	ground	3	Flametalon of Alysrazor	38783	Drop: Alysrazor; Zone: Firelands	ok	1.1	2446	86	5			A	5.9x3.0x3.3
+158	creature/fishmount/fishmount.m2	1339235	water	1	Brinedeep Bottom-Feeder	68849	Vendor: Conjurer Margoss; Zone: Dalaran; Faction: Conjurer Margoss - Honored; Cost: 100	ok	2.3	4849	38	1	WalkBackwards, JumpStart, Jump, JumpEnd		B	10.2x4.3x4.1
+159	creature/flyingcarpetmount4/flyingcarpetmount4.m2	7320490	flying	4	Fluffy Comfy Flying Quilt	139896	Promotion	ok	2.7	1662	51	0			A	6.3x5.3x1.6
+160	creature/flyingnerubian2mount/flyingnerubian2mount.m2	5164852	flying	4	Aquamarine Swarmite	119488	Vendor: Lady Vinazian; Zone: Azj-Kahet; Cost: 3940; ; Vendor: Y'tekhi; Zone: Azj-Kahet; Cost: 3940	ok	3.9	8875	82	0			A	4.7x4.9x2.6
+161	creature/flyingpanther/flyingpanther.m2	611399	flying	1	Obsidian Nightwing	42498	Recruit-a-Friend	ok	3.0	2854	105	0			A	3.2x1.3x1.5
+162	creature/flymaldraxxus/flymaldraxxus.m2	3895256	flying	5	Lord of the Corpseflies	100238	Covenant: Necrolord; Drop: Fleshwing; Zone: Korthia	ok	5.1	6928	117	0	WalkBackwards		B	1.0x0.6x0.8
+163	creature/forsakenhorsemount/forsakenhorsemount.m2	6856876	ground	4	Banshee's Chilling Charger	129222	Trading Post	ok	5.6	12150	88	0			A	3.6x1.7x2.7
+164	creature/fox2/fox2.m2	3071370	ground	5	Wild Glimmerfur Prowler	97623	Drop: Valfir the Unrelenting; Covenant: Night Fae; Zone: Ardenweald	ok	3.4	3902	97	0			A	3.8x0.8x1.9
+165	creature/foxmount/foxmount.m2	1338875	ground	2	Llothien Prowler	68851	Quest: Volpin the Elusive; Zone: Suramar	ok	1.2	2816	79	0			A	3.6x0.8x1.3
+166	creature/foxwyvernmount/foxwyvernmount.m2	4218442	flying	2	Liberated Slyvern	102148	Drop: Breezebiter; Zone: The Azure Span	ok	5.8	9070	100	0			A	5.4x2.5x1.9
+167	creature/gallywixmechmount/gallywixmechmount.m2	6218182	flying	1	The Big G	126142	Drop: Chrome King Gallywix; Zone: Liberation of Undermine (Mythic)	ok	5.6	8646	100	32		many particle emitters	B	4.6x5.1x7.4
+168	creature/gardensnailmount/gardensnailmount.m2	7320484	ground	4	Arboreal Pseudoshell	139484	Trading Post	ok	3.9	10375	70	0			A	4.6x2.0x3.9
+169	creature/gardenvinemount/gardenvinemount.m2	7318892	flying	4	Vicious Snapvine	139690	Trading Post	ok	4.6	9494	102	0			A	10.2x3.4x4.4
+170	creature/gargoylebrute2mount/gargoylebrute2mount.m2	3852506	flying	5	Mastercraft Gravewing	100108	Covenant: Venthyr; Drop: Stygian Stonecrusher; Zone: Korthia	ok	10.5	11930	155	0			A	8.0x6.1x5.2
+171	creature/geargrindermount/geargrindermount.m2	7413756	ground	1	Geargrinder Mk. 11	138340	Achievement: Worldsoul-Searching; Category: Expansion Features	ok	6.8	20577	119	8			A	8.2x5.1x5.7
+172	creature/ghostlycharger/ghostlycharger.m2	796750	flying	1	Ghastly Charger	48014	Vendor: Landro Longshot; Location: Booty Bay	ok	1.9	1173	88	20			A	3.0x0.8x2.5
+173	creature/ghostlymoose/ghostlymoosemount.m2	1390598	flying	1	Spirit of Eche'ro	70874	Profession: Archaeology	ok	3.5	3708	83	0			A	3.7x2.1x3.7
+174	creature/giantbeastmount/giantbeastmount.m2	3209199	ground	4	War-Bred Tauralus	96465	Covenant: Necrolord; Zone: Maldraxxus	ok	3.5	7248	91	0			A	9.0x2.3x3.5
+175	creature/giantbeastmount2/giantbeastmount2.m2	3209201	ground	4	Armored War-Bred Tauralus	96469	Covenant: Necrolord; Zone: Maldraxxus	ok	2.1	9652	91	0	Walk, Run, WalkBackwards, JumpStart, Jump, JumpEnd, MountSpecial		C	8.7x2.3x3.5
+176	creature/giantboar/giantboararmoredmount.m2	937216	ground	7	Blacksteel Battleboar	59349	Achievement: Guild Glory of the Draenor Raider	ok	2.4	5612	79	0			A	12.3x5.7x7.2
+177	creature/giantboar/giantboarmount.m2	930449	ground	6	Wild Goretusk	59739	Vendor: Z'tenga the Walker; Zone: Tanaan Jungle; Faction: The Saberstalkers - Honored; Cost: 1000	ok	2.3	3916	79	0			A	11.8x5.0x7.4
+178	creature/gianteagle2/gianteagle2.m2	6163242	flying	2	Spirit of Tok'jara	144233	Quest: The Innocent Essence; Zone: Vaults of Atal'Utek	ok	6.0	9171	148	0			A	3.2x1.0x1.8
+179	creature/gianteagle2hexmount/gianteagle2hexmount.m2	6699371	flying	2	Hexed Vilefeather Eagle	131635	Treasure: Abandoned Ritual Skull; Zone: Zul'Aman	ok	8.2	12606	154	0			A	5.0x1.7x2.8
+180	creature/gianteagle2mount/gianteagle2mount.m2	6217601	flying	3	Amani Sunfeather	129971	Vendor: Chel the Chip; Feature: Abundance; Cost: 1600	ok	7.7	12041	159	0			A	5.0x1.7x3.2
+181	creature/gianteagle2sunwalkermount/gianteagle2sunwalkermount.m2	7506436	flying	5	Dusk-Painted Sun Roc	142479	Trading Post	ok	16.3	12898	160	0			A	5.0x1.9x3.0
+182	creature/giantvampirebatmount/giantvampirebatmount.m2	3087298	flying	4	Horrid Dredwing	94350	Drop: Harika the Horrid; Covenant: Venthyr; Zone: Revendreth	ok	4.3	7596	95	0			A	4.1x7.9x3.3
+183	creature/gilneashorsemount/gilneashorsemount.m2	7506438	ground	4	Gilnean Iron Charger	142116	Trading Post	ok	3.8	9959	113	0			A	3.3x1.9x2.4
+184	creature/goat/goatmount.m2	648080	ground	6	Brown Riding Goat	44807	Vendor: Gina Mudclaw; Zone: Valley of the Four Winds; Faction: The Tillers - Exalted; Cost: 500	ok	2.8	4478	101	0			A	3.1x2.0x3.2
+185	creature/goblinflyingmachine/goblinflyingmachine.m2	5882504	flying	5	Salvaged Goblin Gazillionaire's Flying Machine	122858	Drop: Gallagio Garbage; Zone: Undermine	ok	4.7	8546	104	11			A	3.7x6.2x3.7
+186	creature/goblinflyingmachineboss/goblinflyingmachineboss.m2	5889428	flying	1	Prototype A.S.M.R.	126568	Drop: Chrome King Gallywix; Zone: Liberation of Undermine	ok	3.6	12707	52	2			A	3.2x6.3x4.6
+187	creature/goblinheadmech/goblinheadmech.m2	1843293	flying	1	Mecha-Mogul Mk2	80864	Profession: Engineering	ok	4.5	11010	85	6			A	4.6x5.1x3.6
+188	creature/goblinshreddermech/goblinshreddermech.m2	5882574	ground	6	Blackwater Shredder Deluxe Mk 2	122852	Vendor: Boatswain Hardee Zone: Undermine Cost: 8125	ok	8.2	10580	160	45		fourth skin: write its name into the model file; many particle emitters	B	10.1x10.2x9.7
+189	creature/goblinshreddermechboss/goblinshreddermechboss.m2	5882586	flying	1	Junkmaestro's Magnetomech	123400	Achievement: Glory of the Liberation of Undermine Raider; Category: Dungeons & Raids	ok	8.9	17984	153	22		many particle emitters	B	4.3x5.3x8.0
+190	creature/goblinspidertank/goblinspidertank.m2	6211972	flying	6	Crimson Shreddertank	126003	Achievement: The War Within Keystone Master: Season Two; Category: Dungeons	ok	6.8	11154	122	15			A	4.9x4.6x3.4
+191	creature/goblinsurfboardmount/goblinsurfboardmount.m2	5661088	flying	5	Kickin' Kezan Waveshredder	119192	In-Game Shop	ok	1.2	3974	51	8			A	4.7x3.0x1.6
+192	creature/goblintrikemount/goblintrikemount.m2	7486944	ground	1	Hypo-Speed X6000	139761	Promotion	ok	4.1	6363	43	5			A	3.2x2.2x1.6
+193	creature/grovecrawlermount/grovecrawlermount.m2	6379878	ground	1	Untainted Grove Crawler	137944	Treasure: Sporespawned Cache; Zone: Harandar	ok	9.2	19406	149	13			A	3.1x1.1x1.8
+194	creature/gryphon_air_mount/gryphon_air_mount.m2	5478767	flying	1	Alunira	119480	Drop: Alunira; Zone: Isle of Dorn	ok	10.8	11760	194	0			A	5.5x2.3x2.5
+195	creature/guildcreatures/alliancelionmount/alliancelionmount.m2	458542	ground	1	Golden King	36213	Vendor: World Vendors; Cost: 1500	ok	1.6	1766	69	0			A	3.4x1.0x1.3
+196	creature/harronircatmount/harronircatmount.m2	6393127	ground	4	Dusk Grimlynx	128673	Quest: History Lesson; Zone: Harandar	ok	6.8	13632	187	0			A	7.8x1.9x2.1
+197	creature/hawkstridermount/hawkstridermount.m2	7051613	ground	6	Crimson Silvermoon Hawkstrider	131414	Vendor: Caeris Fairdawn; Zone: Eversong Woods; Cost: 6000	ok	2.8	8970	84	0			A	3.0x2.3x3.3
+198	creature/hearthstonemount/hearthstonemount.m2	5519020	flying	1	Compass Rose	116561	World Event: Hearthstone Anniversary	ok	1.0	1702	32	2			A	1.8x1.8x0.3
+199	creature/hedgehogmount/hedgehogmount.m2	6694201	ground	4	Spring Harvesthog	127822	Trading Post	ok	6.0	8731	105	0			A	3.4x3.1x2.1
+200	creature/hippocampus/hippocampus.m2	2127048	water	1	Fabious	88768	Drop: Fabious	ok	1.9	2848	80	0	JumpStart		B	3.6x1.7x4.9
+201	creature/hippocampusmount/hippocampusmount.m2	2741458	water	3	Silver Tidestallion	92255	Special Event: Plunderstorm	ok	2.9	5176	80	0			A	3.5x1.6x4.7
+202	creature/hippogryph2/hippogryph2mount.m2	1121183	flying	3	Swift Spectral Hippogryph	75637	Legacy	ok	3.5	4486	91	3			A	3.9x2.2x3.1
+203	creature/hippogryph_arcane/hippogryph_arcanemount.m2	1121151	flying	1	Leyfeather Hippogryph	63625	Achievement: Glory of the Legion Hero; Category: Dungeons & Raids	ok	4.3	6108	96	8			A	3.9x2.1x3.1
+204	creature/hippomount/hippomount.m2	953151	ground	4	Trained Riverwallow	59743	Quest: Garrison Stables	ok	2.4	6136	84	0			A	16.1x5.4x10.1
+205	creature/hivemind/hivemind.m2	2266780	flying	1	The Hivemind	88835	Drop: The Hivemind	ok	5.0	1350	74	3			A	5.3x4.3x6.8
+206	creature/hmmoosemount/hmmoosemount.m2	1757652	ground	1	Highmountain Thunderhoof	81113	Achievement: Allied Races: Highmountain Tauren	ok	2.5	4588	83	0			A	3.6x2.1x3.6
+207	creature/hordechopper/hordechopper.m2	1012932	ground	1	Warlord's Deathwheel	60208	Achievement: Warlord's Deathwheel; Category: Feats of Strength	ok	1.7	4526	33	4		display skin slot empty	B	4.1x1.9x1.7
+208	creature/hordehorsemount/hordehorsemount.m2	2831316	ground	1	Bloodflank Charger	91388	Achievement: Two Sides to Every Tale	ok	2.5	4919	69	0			A	3.1x1.3x2.6
+209	creature/hordepvpmount/hordepvpmount.m2	523497	ground	2	Vicious War Wolf	38607	Achievement: Veteran of the Horde II; Category: Rated Battleground	ok	1.6	5234	61	0			A	3.1x1.3x3.1
+210	creature/hordescorpionmount/hordescorpionmount.m2	463776	ground	3	Kor'kron Annihilator	37138	Vendor: Goram; Zone: Orgrimmar; Cost: 1500	ok	1.8	2956	77	0			A	2.1x2.0x1.4
+211	creature/hordezeppelinmount/hordezeppelinmount.m2	1634235	flying	1	Orgrimmar Interceptor	77298	Blizzcon 2017	ok	5.4	5518	104	16			A	9.8x3.8x7.4
+212	creature/horse2/horse2.m2	1349623	flying	9	Wild Dreamrunner	76424	Drop: Dreamweaver Cache	ok	3.8	3811	78	0			A	4.1x0.8x2.7
+213	creature/horse2ardenweald/horse2ardenweald.m2	3148995	flying	2	Maelie, the Wanderer	94296	Zone: Korthia	ok	4.0	3579	82	1			A	3.9x0.8x2.9
+214	creature/horse2ardenwealdmount/horse2ardenwealdmount.m2	3148997	flying	2	Swift Gloomhoof	94357	Drop: Night Mare; Zone: Ardenweald	ok	4.8	5052	80	1			A	3.8x0.9x2.8
+215	creature/horse2bastion/horse2bastion.m2	3149001	flying	1	Ascended Skymane	94293	Treasure: Cache of the Ascended; Zone: Bastion	ok	3.6	3061	79	0			A	4.0x0.8x2.7
+216	creature/horse2bastionmount/horse2bastionmount.m2	3148999	flying	2	Sundancer	94361	Drop: Sundancer; Zone: Bastion	ok	4.1	4534	80	0			A	3.9x0.9x2.7
+217	creature/horse2mountelite/horse2mountelite.m2	2159770	flying	1	Prestigious Bloodforged Courser	88359	Achievement: Honor Level 500; Category: Honor	ok	4.7	10384	88	10			A	3.6x1.2x2.6
+218	creature/horse3/horse3.m2	1519794	ground	2	Mountain Horse	39096	Vendor: Astrid Langstrump; Zone: Darnassus; Cost: 1	ok	1.8	4202	70	0			A	3.1x0.8x2.6
+219	creature/horsedragonmount/horsedragonmount.m2	7296010	flying	2	Thunderhoof Celestial	137802	In-Game Shop	ok	8.3	13116	116	7			A	4.0x1.2x3.1
+220	creature/horsekultiran/horsekultiran.m2	2238241	ground	1	Kul Tiran Charger	88974	Achievement: Allied Races: Kul Tiran Human	ok	3.4	5947	81	0			A	3.1x1.1x2.6
+221	creature/horsemultisaddle/horsemultisaddle.m2	1781898	flying	13	Admiralty Stallion	82148	Vendor: Provisioner Fray; Zone: Tiragarde Sound; Faction: Proudmoore Admiralty - Exalted; Cost: 10000	ok	4.1	18155	66	0		display skin slot empty	B	3.1x1.5x3.3
+222	creature/hovercraftmount/hovercraftmount.m2	1711979	flying	1	Xiwyllag ATV	80513	Profession: Blacksmithing & Engineering	ok	1.9	7384	63	6			A	4.6x4.6x3.3
+223	creature/hunterkillership/hunterkillership.m2	2565090	flying	4	Aerial Unit R-21/X	92730	Drop: King Mechagon	ok	3.9	12236	76	13			A	3.8x7.0x4.0
+224	creature/huntermount/huntermount.m2	1512566	flying	4	Huntmaster's Loyal Wolfhawk	73780	Quest: Night of the Wilds	ok	3.4	7778	93	0			A	5.4x1.9x2.0
+225	creature/hyena2goblinmount/hyena2goblinmount.m2	5882502	ground	4	Crimson Armored Growler	121723	Vendor: Rocco Razzboom; Zone: Undermine; Cost: 8125	ok	2.2	5070	61	0			A	2.9x1.0x2.2
+226	creature/hyena2mount/hyena2mount.m2	1519594	ground	2	Alabaster Hyena	75323	Vendor: Hoarder Jena; Zone: Vol'dun; Faction: Voldunai - Exalted; Cost: 10000	ok	2.1	4738	56	0			A	2.9x1.4x1.9
+227	creature/inariusmount/inariusmount.m2	6739911	flying	1	Inarius' Charger	130062	Drop: Greedy Emissaries	ok	3.0	13106	125	2			A	7.7x10.4x7.1
+228	creature/infernalmount/infernalmount.m2	1367053	ground	5	Hellfire Infernal	70051	Drop: Gul'dan (Mythic); Zone: The Nighthold	ok	3.6	9004	83	4			A	3.8x6.6x6.6
+229	creature/infinitedragonmount/infinitedragonmount.m2	1308432	flying	1	Infinite Timereaver	67594	World Event: Timewalking Dungeons	ok	7.2	4324	167	5			A	10.1x3.7x3.5
+230	creature/ironhordeclefthoof/ironhordeclefthoof.m2	1019648	ground	1	Ironhoof Destroyer	59837	Drop: Blackhand; Location: Blackrock Foundry (Mythic)	ok	4.1	8656	64	7			A	10.7x4.7x6.0
+231	creature/ironhordeelekk/ironhordeelekk.m2	1013083	ground	1	Armored Irontusk	59343	Vendor: ; Faction: Sha'tari Defense - Exalted; Location: Garrison Trading Post; Cost: 5,000 + 5,000	ok	2.5	8645	93	4			A	5.8x2.6x3.9
+232	creature/ironhordewolf/ironhordewolf.m2	1005177	ground	1	Beastlord's Warwolf	57466	Vendor: Kronnus; Zone: Warspear; Cost: 5000; ; Vendor: Tempra; Zone: Stormshield; Cost: 5000	ok	2.2	5819	70	3			A	3.5x1.6x1.7
+233	creature/ironjuggernaut/ironjuggernautmount.m2	897692	ground	4	Kor'kron Juggernaut	51485	Drop: Garrosh Hellscream; Location: Siege of Orgrimmar	ok	1.7	7337	79	4			A	2.5x2.1x1.4
+234	creature/kaijubatmount/kaijubatmount.m2	6659864	flying	3	Duskbrute Harrower	138076	Drop: Slayer's Duellum Trove; Zone: Masters' Perch	ok	10.1	11450	153	0			A	8.3x6.6x5.1
+235	creature/kaijubatvoidmount/kaijubatvoidmount.m2	7255101	flying	1	Tenebrous Harrower	139474	Achievement: Glory of the Midnight Raider; Category: Dungeons & Raids	ok	12.6	11420	144	0			A	8.3x6.7x5.1
+236	creature/kaijugladiatormount/kaijugladiatormount.m2	7344957	flying	2	Galactic Gladiator's Goredrake	139089	Achievement: Gladiator: Midnight Season 1; Category: Player vs. Player	ok	12.1	15622	124	6			A	9.4x8.8x4.0
+237	creature/kareshflyermount/kareshflyermount.m2	6254038	flying	4	Resplendent K'arroc	126540	World Quest: The Hope of K'aresh; Zone: K'aresh	ok	9.8	9314	125	0			A	19.2x8.6x12.0
+238	creature/kareshroamermount/kareshroamermount.m2	6254040	ground	3	Blue Barry	129099	Quest: A Blue for You; Zone: K'aresh	ok	5.5	8150	103	0			A	4.3x1.2x3.5
+239	creature/kezancrowdpummeler_gallywix/kezancrowdpummeler_gallywix.m2	2500382	flying	1	G.M.O.D.	90189	Drop: High Tinker Mekkatorque; Zone: Battle of Dazar'alor	ok	6.2	15029	136	26		many particle emitters	B	4.6x5.6x5.8
+240	creature/kirinmount/kirinmount.m2	4280679	ground	4	Guardian Vorquin	108729	Vendor: Treysh; Zone: The Forbidden Reach; Cost: 80; ; Vendor: Tethalash; Zone: Valdrakken; Cost: 80	ok	4.3	6914	88	0			A	4.5x1.1x3.2
+241	creature/kirinmountdracthyr/kirinmountdracthyr.m2	4721987	ground	4	Crimson Vorquin	110112	Vendor: Treysh; Zone: The Forbidden Reach; Cost: 40; ; Vendor: Tethalash; Zone: Valdrakken; Cost: 40	ok	3.8	6140	87	0			A	4.0x1.0x3.2
+242	creature/kodobeast/ridingkotobeastsunwalker.m2	326710	ground	1	Sunwalker Kodo	30366	Paladin	ok	1.1	892	56	0			A	8.7x4.6x4.4
+243	creature/kodobeast/ridingkotobeastsunwalkerelite.m2	329845	ground	1	Great Sunwalker Kodo	30501	Paladin	ok	1.5	1628	67	11			A	8.4x4.5x4.8
+244	creature/kodomount/kodomount.m2	4201463	ground	1	Armored Siege Kodo	104790	Trading Post / Shop	ok	2.9	9982	74	0			A	13.0x6.1x4.4
+245	creature/lavahorse/lavahorse.m2	1083721	flying	1	Cindermane Charger	61363	Recruit-a-Friend	ok	2.4	3072	107	13			A	4.4x2.2x3.0
+246	creature/lavaslugmount/lavaslugmount.m2	3996400	ground	2	Liquid Hot Magma Slug	108836	Vendor: Xydan; Zone: Valdrakken; Cost: 5000	ok	3.3	6776	56	0			A	5.0x1.6x2.0
+247	creature/lavasnailmount/lavasnailmount.m2	3996205	ground	5	Magmashell	100756	Item: Empty Magma Shell; Zone: The Waking Shores	ok	4.1	9904	62	0			A	4.8x3.0x3.6
+248	creature/lessergronn/lessergronnmount.m2	1012496	ground	3	Gorestrider Gronnling	59159	Achievement: Glory of the Draenor Raider	ok	3.0	6666	104	0			A	4.9x5.3x6.4
+249	creature/lightforgedelekk/lightforgedelekk.m2	1712132	ground	4	Glorious Felcrusher	79732	Drop: Gleaming Footlocker	ok	2.6	8627	114	6			A	5.2x2.9x4.2
+250	creature/lightforgedmechsuit/lightforgedmechsuit.m2	1582829	flying	1	Lightforged Warframe	75585	Vendor: Vindicator Jaelaana; Zone: Argus; Faction: Army of the Light - Exalted; Cost: 625000	ok	5.5	11453	138	15			A	3.3x5.4x5.9
+251	creature/lightforgedtalbuk/lightforgedtalbuk.m2	4069485	ground	1	Lightforged Ruinstrider	104864		ok	3.6	7849	81	1			A	2.8x1.8x3.0
+252	creature/lovebroom/lovebroom.m2	6214523	flying	4	Love Witch's Sweeper	124279	World Event: Love is in the Air; Drop: Apothecary Hummel	ok	1.7	3752	45	4			A	4.0x1.4x1.0
+253	creature/lovefoxmount/lovefoxmount.m2	5479346	flying	3	Fur-endship Fox	116385	Trading Post	ok	4.9	7376	110	6			A	3.5x1.0x1.8
+254	creature/lunardragonmount/lunardragonmount.m2	4788406	flying	1	Auspicious Arborwyrm	113692	In-Game Shop	ok	12.4	16378	214	16			A	16.7x3.8x5.7
+255	creature/lunarhorsemount/lunarhorsemount.m2	7111718	flying	1	Scorching Valor	131664	In-Game Shop	ok	9.2	18654	227	5			A	3.9x1.4x3.3
+256	creature/lunarrocketmount/lunarrocketmount.m2	6224390	flying	1	Lunar Launcher	124223	Vendor: Lunar Festival	ok	1.9	6372	33	3			A	4.4x1.3x2.0
+257	creature/lunarsnakemount/lunarsnakemount.m2	6050202	flying	1	Timbered Sky Snake	123445	In-Game Shop	ok	8.2	10825	179	38		many particle emitters	B	10.4x6.0x10.0
+258	creature/magemount_arcane/magemount_arcane.m2	1499599	flying	1	Archmage's Prismatic Disc	73770	Quest: Dispersion of the Discs	ok	2.0	5856	83	10			A	2.0x2.1x0.4
+259	creature/magemount_fel/magemount_fel.m2	7084178	flying	1	Archmage's Felscorned Disc	137378	World Event: WoW Remix: Legion	ok	2.5	5462	60	8			A	1.9x2.0x0.5
+260	creature/magemount_fire/magemount_fire.m2	1499600	flying	1	Archmage's Prismatic Disc	73768	Quest: Dispersion of the Discs	ok	2.4	5186	56	8			A	1.9x2.0x0.3
+261	creature/magemount_frost/magemount_frost.m2	1499601	flying	1	Archmage's Prismatic Disc	73769	Quest: Dispersion of the Discs	ok	1.8	6269	60	8			A	2.0x2.1x0.7
+262	creature/magicalfishmount/magicalfishmount.m2	4870441	flying	1	Wondrous Wavewhisker	110848	In-Game Shop	ok	8.4	10186	171	16			A	9.8x4.9x3.6
+263	creature/magicalowlbearmount/magicalowlbearmount.m2	4693904	flying	1	Gleaming Moonbeast	111517	Promotion	ok	6.6	14964	154	12			A	3.5x2.1x3.1
+264	creature/maldraxxusboarmount/maldraxxusboarmount.m2	3454064	ground	4	Blisterback Bloodtusk	98169	Drop: Warbringer Mal'korak; Zone: Maldraxxus	ok	2.3	5534	87	0			A	11.8x4.8x6.1
+265	creature/maldraxxusflyermount/maldraxxusflyermount.m2	3196565	flying	3	Marrowfang	98151	Drop: Nalthor the Rimebinder; Zone: The Necrotic Wake (Mythic); ; Drop: Challenger's Cache; Zone: The Necrotic Wake	ok	5.1	9508	113	0			A	7.1x4.9x3.2
+266	creature/mammoth2lavamount/mammoth2lavamount.m2	4034803	ground	5	Subterranean Magmammoth	100965	Vendor: Sacratros; Zone: Zaralek Cavern; Cost: 100	ok	6.1	19396	83	3			A	6.7x3.4x5.2
+267	creature/mammoth2mount/mammoth2mount.m2	4034801	ground	3	Bestowed Trawling Mammoth	100961	Achievement: Army of the Fed; Category: Exploration	ok	4.5	10682	79	0			A	5.7x2.8x4.7
+268	creature/manaraymount/manaraymount.m2	1570693	flying	13	Darkspore Mana Ray	74900	Drop: Fel-Spotted Egg	ok	2.2	5217	54	0			A	5.5x7.3x4.3
+269	creature/manawyrm2mount/manawyrm2mount.m2	6423198	flying	6	Preyseeker's Hubris	137182	Vendor: Construct E'nui; Zone: Silvermoon City; Cost: 2000	ok	11.5	19309	115	20		fourth skin: write its name into the model file	B	5.1x2.9x2.5
+270	creature/manawyrmmount/manawyrmmount.m2	4323764	flying	2	Nether-Gorged Greatwyrm	105404	In-Game Shop	ok	6.4	14057	109	0			A	10.9x6.2x6.0
+271	creature/mawexpansionbearmount/mawexpansionbearmount.m2	3921829	ground	4	Beryl Shardhide	100421	Drop: Death's Advance Supplies; Zone: Korthia	ok	3.3	5610	87	0			A	3.3x2.0x2.2
+272	creature/mawexpansionfliermount/mawexpansionfliermount.m2	3893517	flying	5	Soaring Razorwing	100251	Vendor: Archivist Roh-Suir; Zone: Korthia; Faction: The Archivists' Codex - Tier 6; Cost: 5000	ok	5.4	9266	74	0			A	5.6x2.0x2.0
+273	creature/mawguardhandmount/mawguardhandmount.m2	3730976	ground	5	Hand of Hrestimorak	98546	Achievement: Glory of the Dominant Raider; Zone: Sanctum of Domination	ok	1.6	6824	57	1			A	3.3x2.3x3.0
+274	creature/mawhorsespikes/mawhorsespikes.m2	3635064	ground	4	Mawsworn Charger	101947	Achievement: Flawless Master; Zone: Torghast, Tower of the Damned	ok	3.0	8805	96	0			A	3.2x1.2x2.6
+275	creature/mawratmount/mawratmount.m2	4287493	ground	5	Colossal Soulshredder Mawrat	104995	Achievement: Flawless Master (Layer 16); Category: Torghast	ok	2.4	5794	62	0			A	3.9x1.0x1.8
+276	creature/mechacycle/mechacycle.m2	2817037	ground	2	Mechacycle Model W	91633	Achievement: Mecha-Done; Category: Battle for Azeroth	ok	2.2	8178	45	14			A	4.0x1.7x2.8
+277	creature/mechadevilsaurmount/mechadevilsaurmount.m2	5913105	ground	1	Flarendo the Furious	122990	Vendor: Ando the Gat; Zone: Liberation of Undermine; Cost: 777	ok	11.4	10894	169	57		many particle emitters	B	10.7x2.9x5.1
+278	creature/mechagnomestrider/mechagnomestrider.m2	3041332	ground	1	Mechagon Mechanostrider	92759	Achievement: Allied Races: Mechagnome	ok	1.4	5488	51	1			A	1.7x1.3x2.2
+279	creature/mechagonspidertank/mechagonspidertank.m2	2618874	flying	3	Rusty Mechanocrawler	90711	Drop: Mechagon	ok	6.6	10604	96	8			A	4.2x4.5x3.0
+280	creature/mechanicalparrotmount/mechanicalparrotmount.m2	2490774	flying	1	Wonderwing 2.0	90421	Achievement: Battle for Azeroth Pathfinder, Part Two; Category: Battle for Azeroth	ok	3.5	3140	60	0			A	1.9x4.5x1.8
+281	creature/mechanicaltiger/mechanicaltiger.m2	1519099	ground	1	X-995 Mechanocat	92666	Vendor: Pascal-K1N6; Zone: Mechagon	ok	2.9	4104	83	0			A	3.4x1.0x1.4
+282	creature/molemount/molemount.m2	4742885	ground	2	Wick	119685	Drop: The Darkness; Zone: Darkflame Cleft (Mythic); ; Drop: Challenger's Cache; Zone: Darkflame Cleft	ok	6.8	16563	195	6			A	3.8x1.5x2.4
+283	creature/molemountbasic/molemountbasic.m2	4742887	ground	1	Crimson Mudnose	119691	Vendor: Waxmonger Squick; Zone: The Ringing Deeps; Cost: 8125	ok	6.0	9554	175	0			A	4.3x1.5x1.6
+284	creature/monkmount/monkmount.m2	1511549	flying	2	Ban-Lu, Grandmaster's Companion	73784	Quest: The Trial of Ban-Lu	ok	2.9	7352	124	0			A	2.8x1.0x1.6
+285	creature/moosebullmount/moosebullmount.m2	3952434	ground	2	Noble Bruffalon	100690	Vendor: Storykeeper Ashekh; Zone: The Forbidden Reach; Cost: 100000	ok	2.7	5274	65	0			A	6.3x3.3x4.5
+286	creature/moosemount/moosemount.m2	1129144	flying	1	Grove Warden	64583	Quest: Dark Waters; Zone: Moonglade	ok	5.7	12401	98	10			A	3.6x2.1x3.6
+287	creature/moosemount2/moosemount2.m2	1278395	ground	4	Great Northern Elderhorn	67042	Profession: Leatherworking	ok	2.4	3658	62	0			A	3.7x2.1x3.7
+288	creature/moosemount2nightmare/moosemount2nightmare.m2	1450147	flying	1	Grove Defiler	72700	Achievement: Glory of the Legion Raider; Category: Dungeons & Raids	ok	2.7	4428	80	0			A	3.7x2.1x3.6
+289	creature/mothardenwealdmount/mothardenwealdmount.m2	3240707	flying	4	Silky Shimmermoth	95205	Vendor: Master Clerk Salorn; Zone: Ardenweald; Cost: 5000	ok	7.6	5878	115	2			A	2.0x2.5x0.9
+290	creature/motorcyclefelreavermount/motorcyclefelreavermount.m2	5370365	ground	3	Incognitro, the Indecipherable Felcycle	114785	World Event: WoW's 20th Anniversary?	ok	3.3	6542	39	6	MountSpecial		B	4.2x1.4x1.9
+291	creature/motorcyclevehicle/motorcyclevehicle2.m2	1093427	ground	2	Chauffeured Mechano-Hog	61803	Achievement: Heirloom Hoarder	ok	1.9	4315	75	11	MountSpecial		B	4.2x1.4x2.0
+292	creature/mushanbeast/mushanbeastmount.m2	646374	ground	5	Son of Galleon	45264	Drop: Galleon; Location: Valley of the Four Winds	ok	3.4	6386	71	0			A	9.7x3.8x4.8
+293	creature/mythichexeaglemount/mythichexeaglemount.m2	7136769	flying	2	Calamitous Carrion	137607	Achievement: Midnight Keystone Master: Season One; Category: Dungeons	ok	9.8	17457	144	0			A	18.2x11.7x11.0
+294	creature/nbsabermount/nbsabermount.m2	1780556	ground	1	Nightborne Manasaber	74032	Achievement: Allied Races: Nightborne	ok	3.2	7152	73	0			A	3.7x1.0x1.5
+295	creature/nerubianbeetlelargemount/nerubianbeetlelargemount.m2	5520349	flying	1	Ivory Goliathus	120168	Achievement: Glory of the War Within Delver	ok	5.3	10274	112	0			A	4.2x2.5x2.5
+296	creature/nerubianwarbeastmount/nerubianwarbeastmount.m2	5738446	flying	4	Sureki Skyrazor	119980	Drop: Queen Ansurek; Zone: Nerub-ar Palace	ok	11.1	11040	142	0		fourth skin: write its name into the model file	B	10.2x5.3x5.7
+297	creature/netherwingmount/netherwingmount.m2	7275517	flying	1	Starspark Netherdrake	137348	Promotion: Burning Crusade Classic	ok	17.4	19184	229	2			A	10.3x5.8x4.0
+298	creature/nightsaber2mount/nightsaber2mount.m2	2343656	ground	4	Umber Nightsaber	89246	Drop: Moxo the Beheader; Zone: Darkshore; ; Drop: Athil Dewfire; Zone: Darkshore	ok	2.9	4838	75	0			A	3.3x1.0x1.3
+299	creature/nightsaber2mountsunmoon/nightsaber2mountsunmoon.m2	4218965	flying	1	Ash'adar, Harbinger of Dawn	104779	Trading Post / Shop	ok	5.1	14394	85	0			A	3.3x1.3x2.2
+300	creature/nightsaberhordemount/nightsaberhordemount.m2	5504975	ground	3	Kor'kron Warsaber	119656	Trading Post	ok	3.9	10062	77	0			A	3.8x1.1x1.5
+301	creature/nzothserpent/nzothserpent.m2	2998403	flying	1	Slime Serpent	97160	Drop: Slime Serpent; Zone: Plaguefall	ok	6.3	4809	107	0			A	10.4x6.9x4.2
+302	creature/nzothserpentmount/nzothserpentmount.m2	2998405	flying	4	Black Serpent of N'Zoth	92708	Achievement: Through the Depths of Visions	ok	5.2	7249	99	0			A	10.2x6.3x4.3
+303	creature/oldgodfishmount/oldgodfishmount.m2	5736934	flying	4	Blue Old God Fish Mount	119505	Trading Post	ok	7.4	10849	124	0			A	9.4x4.2x3.4
+304	creature/oldgodraymount/oldgodraymount.m2	7323861	flying	2	Zothwing Darkseeker	142462	In-Game Shop	ok	8.2	12542	106	11			A	5.5x4.5x2.4
+305	creature/onyxpanther/onyxpanther.m2	603356	flying	6	Jeweled Onyx Panther	42185	Profession: Jewelcrafting	ok	3.5	2626	90	0			A	3.0x0.9x1.4
+306	creature/orcclanworg/orcclanworg.m2	1937233	ground	1	Mag'har Direwolf	84468	Achievement: Allied Races: Mag'har Orc	ok	2.1	6592	60	0			A	2.9x1.1x2.2
+307	creature/overchargedmech/overchargedmech.m2	6731039	flying	1	OC91 Chariot	130005	Vendor: Sir Finley Mrrgglton; Zone: Dornogal; Cost: 15000	ok	8.8	16956	113	16			A	4.2x5.5x6.3
+308	creature/owldragonmount/owldragonmount.m2	5633991	flying	1	Charming Courier	118601	In-Game Shop	ok	21.4	16264	223	11			A	5.6x1.9x2.9
+309	creature/oxmount/oxmount.m2	3054070	flying	1	Lucky Yun	93352	In-Game Shop	ok	3.4	8058	86	7			A	3.3x3.9x1.9
+310	creature/paladinmount/paladinmount.m2	1519686	flying	9	Highlord's Golden Charger	74148	Quest: Stirring in the Shadows	ok	3.9	7530	88	1			A	3.0x1.2x2.5
+311	creature/palanquinmount/palanquinmount.m2	7476985	flying	1	The Sire's Palanquin	139480	Promotion	ok	4.8	8094	29	3			A	5.9x4.1x5.3
+312	creature/pandarenkitemount/pandarenkitemount.m2	604250	flying	3	Pandaren Kite	41903	Achievement: Pandaren Ambassador; Category: Pandaria	ok	1.6	3824	45	0			A	26.5x16.9x6.0
+313	creature/pandarenphoenixmount/pandarenphoenixmount.m2	647853	flying	5	Crimson Pandaren Phoenix	44633	Vendor: Kai Featherfall; Location: Vale of Eternal Blossoms; Cost: 1	ok	2.9	3657	74	2			A	5.5x5.9x3.1
+314	creature/pandarenserpent/pandarenserpentmount.m2	587703	flying	8	Jade Cloud Serpent	40590	Quest: Riding the Skies; Zone: The Jade Forest	ok	8.8	10070	164	10			A	10.6x5.7x4.9
+315	creature/pandarenserpent/pandarenserpentmount_lightning.m2	651718	flying	6	Thundering Jade Cloud Serpent	43562	Vendor: Shay Pressler (Alliance); Zone: Stormwind City; Cost: 3000; ; Vendor: Goram (Horde); Zone: Orgrimmar; Cost: 3000	ok	9.2	10362	164	10			A	10.6x5.7x4.9
+316	creature/pandarenserpent/pvppandarenserpentmount.m2	796509	flying	4	Malevolent Gladiator's Cloud Serpent	47976	Legacy	ok	8.6	12722	156	10			A	10.7x5.4x5.5
+317	creature/pandarenserpentgod/pandarenserpentgodmount.m2	610662	flying	5	Heavenly Onyx Cloud Serpent	43689	Drop: Sha of Anger; Location: Kun-Lai Summit	ok	9.1	11708	173	18			A	10.6x5.6x4.8
+318	creature/pandarenyetimount/pandarenyetimount.m2	1004012	ground	3	Challenger's War Yeti	60577	Achievement: Challenge Warlord: Silver	ok	2.5	4740	78	0			A	4.4x5.8x6.1
+319	creature/pantheramount/pantheramount.m2	6996898	flying	1	Mechanical Prototype Panther MK-0	137225	In-Game Shop	ok	9.8	42482	212	85		over 65,535 triangle indices: parts vanish; texture slot filled by customisation choices: must be fixed to one look; heavy mesh; many particle emitters	C	3.1x1.7x2.3
+320	creature/pantheramountironhorde/pantheramountironhorde.m2	7259723	flying	1	Steel Prototype Panther MK-0	137311	In-Game Shop	ok	5.0	15833	121	21		texture slot filled by customisation choices: must be fixed to one look; many particle emitters	C	2.8x1.4x1.7
+321	creature/parrotmount/parrotmount.m2	1716207	flying	4	Squawks	79916	Drop: Island Expeditions	ok	3.4	5534	59	0			A	1.7x2.5x1.8
+322	creature/parrotpiratemount/parrotpiratemount.m2	5568566	flying	2	Polly Roger	117262	Special Event: Plunderstorm	ok	3.5	5970	59	0			A	1.9x1.6x1.7
+323	creature/peacockmount/peacockmount.m2	5500629	flying	2	Majestic Azure Peafowl	116553	Trading Post	ok	5.5	8456	143	8			A	5.8x1.7x3.4
+324	creature/pegasusmount/pegasusmount.m2	853207	flying	2	Hearthsteed	48931	Promotion: Hearthstone	ok	2.4	2550	102	22		many particle emitters	B	4.4x2.1x3.2
+325	creature/phoenix2mount/phoenix2mount.m2	3851424	flying	1	Sapphire Skyblazer	100427	Promotion	ok	6.3	14981	164	13			A	6.5x4.4x6.7
+326	creature/piratedragonmount/piratedragonmount.m2	6706690	flying	1	Chrono Corsair	128170	Vendor: Any Timewalking Vendor; Cost: 5000	ok	9.1	10045	162	0			A	10.7x3.4x3.5
+327	creature/priestmount/priestmount.m2	1509812	flying	2	High Priest's Lightsworn Seeker	73774	Quest: The Sunken Vault	ok	3.5	3954	80	7			A	4.4x1.9x2.7
+328	creature/primaldragonflymount/primaldragonflymount.m2	3995377	flying	5	Amber Skitterfly	100693	Trading Post	ok	4.7	8432	114	0			A	4.8x5.8x3.1
+329	creature/progenitorbotminemount/progenitorbotminemount.m2	4216846	flying	1	Carcinized Zerethsteed	102135	Quest: Leading Motives	ok	4.2	7037	66	1			A	3.4x4.5x2.6
+330	creature/progenitorbotmount/progenitorbotmount.m2	4323014	flying	1	Zereth Overseer	105484	Drop: The Jailer; Zone: Sepulcher of the First Ones; Difficulty: Mythic	ok	5.9	11376	84	5			A	6.1x6.1x4.0
+331	creature/progenitorbotmount_void/progenitorbotmount_void.m2	7036277	flying	1	Void-Forged Overseer	130706	Promotion	ok	5.3	11376	80	5			A	6.1x6.1x4.0
+332	creature/progenitorhawkmount/progenitorhawkmount.m2	3669331	flying	3	Desertwing Hunter	98876	Profession: Protoform Synthesis	ok	4.9	8690	147	0			A	5.5x1.6x2.8
+333	creature/progenitorjellyfishmount/progenitorjellyfishmount.m2	3747331	flying	4	Deepstar Aurelid	98891	Drop: Hirukon; Zone: Zereth Mortis	ok	6.2	6130	72	2			A	5.6x5.6x8.4
+334	creature/progenitorsnailmount/progenitorsnailmount.m2	3763325	ground	4	Serenade	100124	Profession: Protoform Synthesis	ok	4.3	6226	62	1			A	4.9x2.9x3.8
+335	creature/progenitorspidermount/progenitorspidermount.m2	3684777	ground	3	Genesis Crawler	98883	Profession: Protoform Synthesis	ok	3.5	4354	104	0			A	4.8x4.3x1.5
+336	creature/progenitorstagmount/progenitorstagmount.m2	3747333	ground	4	Pale Regal Cervid	98879	Profession: Protoform Synthesis	ok	3.1	7044	69	0			A	2.6x1.5x3.6
+337	creature/progenitortoadmount/progenitortoadmount.m2	3778550	ground	4	Goldplate Bufonid	102084	Profession: Protoform Synthesis	ok	5.0	5235	99	1			A	3.6x2.9x3.3
+338	creature/progenitorwaspmount/progenitorwaspmount.m2	3740322	flying	4	Vespoid Flutterer	98887	Profession: Protoform Synthesis	ok	4.7	4527	107	4			A	1.6x0.6x0.7
+339	creature/progenitorwolf/progenitorwolf.m2	3931416	flying	2	Heartbond Lupine	104801	Profession: Protoform Synthesis	ok	4.1	5622	92	7			A	3.6x0.8x2.0
+340	creature/progenitorwombatmount/progenitorwombatmount.m2	3747902	ground	4	Heartlight Vombata	98895	Vendor: Vilo; Zone: Zereth Mortis; Faction: The Enlightened - Exalted; Cost: 5000	ok	3.7	1664	70	0			A	3.0x1.9x2.4
+341	creature/protodragonfrostwyrm/protodragonfrostwyrm.m2	4672491	flying	1	Frostbrood Proto-Wyrm	108952	Promotion: Wrath of the Lich King Classic	ok	11.5	8568	120	6			A	8.6x8.5x4.2
+342	creature/protodragonicemount/protodragonicemount.m2	7506528	flying	1	Spawn of Vyranoth	144876	Vendor: Any Timewalking Vendor; Cost: 5000	ok	9.2	10114	117	3			A	9.3x9.8x4.2
+343	creature/protoramearthenmount/protoramearthenmount.m2	5368704	ground	2	Shale Ramolith	117967	Vendor: Auditor Balwurz; Zone: Dornogal; Cost: 8125	ok	4.8	8264	97	0			A	3.1x3.1x3.0
+344	creature/pterrordax2mount/pterrordax2mount.m2	1624348	flying	9	Spectral Pterrorwing	92078	Vendor: Natal'hakata; Zone: Zuldazar; Faction: Zandalari Empire - Exalted; Cost: 90000	ok	7.4	10523	137	0			A	16.3x7.6x11.3
+345	creature/pyrogryph/pyrogryph.m2	511879	flying	1	Flameward Hippogryph	38018	Achievement: The Molten Front Offensive; Category: Cataclysm	ok	3.8	2502	125	35		many particle emitters	B	4.0x1.8x2.9
+346	creature/quilin/quilinflyingmount.m2	645139	flying	2	Imperial Quilen	43254	Promotion: Mists of Pandaria Collector's Edition	ok	4.2	6289	174	19			A	3.1x1.7x2.0
+347	creature/quilin/quilinmount.m2	645789	ground	5	Qinsho's Eternal Hound	45836	Drop: Island Expeditions	ok	2.3	5294	106	9			A	2.7x1.2x2.0
+348	creature/rabbitmount/rabbitmount.m2	4381907	flying	1	Jade, Bright Foreseer	105757	In-Game Shop	ok	6.5	9768	182	40		many particle emitters	B	1.7x1.0x1.6
+349	creature/ragnarosmount/ragnarosmount.m2	5199457	flying	1	Runebound Firelord	114309	Promotion: Cataclysm Classic	ok	9.3	8822	97	14			A	4.7x4.0x3.9
+350	creature/raptor2/viciouswarraptor.m2	1043670	ground	1	Vicious War Raptor	60575	Vendor: Deathguard Netharian; Zone: Orgrimmar; Cost: 1	ok	4.6	5528	93	0			A	6.4x1.8x3.6
+351	creature/ratmount/ratmount.m2	1338876	ground	1	Ratstallion	70619	Achievement: Underbelly Tycoon; Category: Broken Isles	ok	1.8	5004	78	0			A	4.6x1.5x1.6
+352	creature/ratmount2/ratmount2.m2	3016206	flying	1	Squeakers, the Trickster	93351	In-Game Shop	ok	5.5	13296	116	8			A	8.2x7.8x15.8
+353	creature/ratmounthearthstone/ratmounthearthstone.m2	4178365	ground	1	Sarge's Tale	101536	Promotion	ok	3.1	7356	97	4			A	4.8x2.8x2.5
+354	creature/ravager2/ravager2mount.m2	986208	flying	1	Grinning Reaver	55907	In-Game Shop	ok	5.4	10474	106	3			A	3.4x3.4x3.1
+355	creature/ravenlord/ravenlordmount.m2	949922	flying	1	Dread Raven	53774	Promotion: Warlords of Draenor Collector's Edition	ok	7.3	4468	147	4			A	18.2x10.2x13.0
+356	creature/ravenmount/ravenmount.m2	6386604	flying	2	Prophet's Great Raven	127847	In-Game Shop	ok	6.0	9840	207	0			A	5.2x1.4x2.7
+357	creature/reddrakemount/reddrakemount.m2	528687	flying	3	Blazing Drake	39561	Drop: Elementium Fragment; Location: Dragon Soul	ok	5.8	2930	156	0			A	10.5x3.9x4.2
+358	creature/redpandamount/redpandamount.m2	6238631	flying	5	Meeksi Rufflefur	124509	In-Game Shop	ok	9.0	15235	146	12		fourth skin: write its name into the model file	B	5.7x1.9x3.2
+359	creature/resinrhinomount/resinrhinomount.m2	6653923	ground	2	Vivacious Chloroceros	139923	Achievement: Treasures of Harandar; Category: Midnight	ok	5.7	11926	85	1		fourth skin: write its name into the model file	B	11.3x4.7x4.8
+360	creature/rhinoprimalmountdream/rhinoprimalmountdream.m2	5223176	ground	1	Verdant Armoredon	114135	Achievement: Dragonflight Keystone Master: Season Three; Category: Dungeons	ok	3.9	9640	86	0			A	12.3x4.6x5.1
+361	creature/rhinoprimalmountfire/rhinoprimalmountfire.m2	4681794	ground	1	Inferno Armoredon	112630	Achievement: Dragonflight Keystone Master: Season Two; Category: Dungeons	ok	5.0	11380	113	5			A	12.4x4.7x4.7
+362	creature/rhinoprimalmountice/rhinoprimalmountice.m2	4546270	ground	1	Hailstorm Armoredon	107077	Achievement: Dragonflight Keystone Master: Season One; Category: Dungeons	ok	3.4	9372	86	4			A	12.5x4.7x4.6
+363	creature/rhinoprimalmountinfinite/rhinoprimalmountinfinite.m2	5280626	ground	1	Infinite Armoredon	117076	Achievement: Dragonflight Keystone Master: Season Four; Category: Dungeons	ok	5.3	11882	86	0			A	12.3x4.5x4.9
+364	creature/ridingdirewolfspectral/ridingdirewolfspectral.m2	464116	ground	1	Spectral Wolf	37159	Vendor: Pogg; Zone: Tol Barad Peninsula; Faction: Hellscream's Reach - Exalted; Cost: 165	ok	0.9	1363	70	6		display skin slot empty	B	3.0x1.0x1.9
+365	creature/ridingelekk/draeneipaladinelekk.m2	355809	ground	1	Exarch's Elekk	31367	Legacy	ok	1.5	1530	73	0			A	5.0x2.0x4.0
+366	creature/ridingelekk/paladinelekkelite.m2	359117	ground	1	Great Exarch's Elekk	31368	Quest	ok	1.4	1937	95	7			A	5.2x2.9x4.3
+367	creature/ridinghorse/ridinghorsespectral.m2	464001	ground	1	Spectral Steed	37160	Vendor: Quartermaster Brazie; Zone: Tol Barad Peninsula; Faction: Baradin's Wardens - Exalted; Cost: 165	ok	1.0	1147	72	6			A	3.1x0.8x2.6
+368	creature/ridingphoenix2/ridingphoenix2.m2	5905188	flying	1	Golden Ashes of Al'ar	121490	Promotion	ok	3.1	2769	149	25		many particle emitters	B	3.9x8.4x3.8
+369	creature/ridingsilithid2/ridingsilithid2.m2	1581429	ground	3	Blue Qiraji War Tank	75706	World Event: Call of the Scarab	ok	1.9	2719	51	0			A	3.0x2.6x2.9
+370	creature/ridingyak/ridingyak.m2	537008	ground	5	Kafa Yak	41089	World Event: WoW Remix: Mists of Pandaria	ok	1.8	2484	56	0			A	2.6x1.7x2.1
+371	creature/riverotterlargemount01/riverotterlargemount01.m2	4093643	water	6	Iskaara Trader's Ottuk	102073	Vendor: Tattukiaka; Zone: The Azure Span; Cost: 1 1	ok	4.9	10006	144	0			A	2.8x0.7x1.3
+372	creature/riverotterlargemount02/riverotterlargemount02.m2	4093645	water	4	Bestowed Ottuk Vanguard	102078	Achievement: Flight Club; Category: Exploration	ok	5.0	10310	145	0			A	3.5x0.7x1.1
+373	creature/rocketmount3/rocketmount3.m2	646321	flying	2	Depleted-Kyparium Rocket	43637	Profession: Engineering	ok	1.1	1817	35	8			A	3.1x1.5x1.7
+374	creature/rocketmount4/rocketmount4.m2	646574	flying	1	Geosynchronous World Spinner	43638	Profession: Engineering	ok	0.7	1330	38	12			A	6.7x2.4x2.2
+375	creature/rocketmount6/rocketmount6.m2	7566990	flying	4	Blackwater X-TREME Firework Rocket	144151	Trading Post	ok	3.0	7016	55	19			A	5.6x1.7x1.7
+376	creature/rocketshredder9001/rocketshredder9001.m2	4696155	flying	1	Rocket Shredder 9001	111429	Recruit-a-Friend	ok	4.9	12971	108	6	WalkBackwards		B	3.9x3.5x3.9
+377	creature/rocmaldraxxusmount/rocmaldraxxusmount.m2	3534399	flying	4	Colossal Slaughterclaw	98147	Drop: Supplies of the Undying Army; Zone: Maldraxxus	ok	6.5	7248	130	0			A	18.6x11.1x11.7
+378	creature/roguemount/roguemount.m2	1519494	flying	5	Shadowblade's Murderous Omen	74133	Quest: Hiding In Plain Sight	ok	2.0	2686	56	4			A	2.2x3.4x1.5
+379	creature/rutaanibirdmount/rutaanibirdmount.m2	6379358	flying	2	Brilliant Petalwing	129738	Achievement: Light Up the Night; Category: Midnight	ok	7.6	9204	182	2		fourth skin: write its name into the model file	B	5.7x1.8x3.2
+380	creature/saber2/saber2.m2	1093609	ground	1	Arcberry Manasaber	137891	World Event: WoW Remix: Legion	ok	1.8	4968	73	2			A	3.8x1.0x1.1
+381	creature/saber2/saber2mount.m2	1095755	flying	1	Mystic Runesaber	62148	In-Game Shop	ok	4.5	7329	115	9			A	3.8x1.2x1.6
+382	creature/saber3mount/saber3mount.m2	2470818	flying	1	Priestess' Moonsaber	90159	Vendor: Provisioner Stoutforge; Zone: Tiragarde Sound; Cost: 750	ok	6.0	10772	106	8			A	3.2x6.3x1.8
+383	creature/sabretoothraptormount/sabretoothraptormount.m2	4884014	ground	4	Springtide Dreamtalon	114893	Vendor: Talisa Whisperbloom; Zone: Emerald Dream; Cost: 1	ok	4.2	9130	94	0		fourth skin: write its name into the model file	B	5.6x1.9x3.6
+384	creature/salamanderwatermount/salamanderwatermount.m2	4043985	ground	4	Ancient Salamanther	101165	Drop: The Forbidden Reach	ok	6.2	9567	150	0			A	8.8x2.6x2.3
+385	creature/sandbeemount/sandbeemount.m2	6220319	flying	1	Timely Buzzbee	124145	Vendor: Any Timewalking Vendor; Cost: 5000	ok	6.4	6904	145	2	WalkBackwards		B	1.0x0.7x0.8
+386	creature/scaleddrakemount/scaleddrakemount.m2	520915	flying	1	Tarecgosa's Visage	112094	Quest: Rhapsody in Blue	ok	6.5	3581	168	3			A	10.3x3.7x3.4
+387	creature/scarabmount/scarabmount.m2	5370988	flying	4	Jeweled Copper Scarab	114739	Trading Post	ok	5.8	8084	122	2		fourth skin: write its name into the model file	B	3.5x2.6x3.1
+388	creature/seahorse/seahorsemount.m2	395776	water	3	Vashj'ir Seahorse	34956	Quest: The Abyssal Ride; Zone: Kelp'thar Forest	ok	1.8	4553	41	0			A	3.9x1.4x5.3
+389	creature/serpentmount/serpentmount.m2	1519569	flying	4	Abyss Worm	74315	Drop: Mistress Sassz'ine; Location: Tomb of Sargeras	ok	4.5	8330	96	6			A	10.6x2.8x4.2
+390	creature/serpentmountgladiator/serpentmountgladiator.m2	4995347	flying	2	Obsidian Gladiator's Slitherdrake	112230	Achievement: Gladiator: Dragonflight Season 2; Category: Player vs. Player	ok	12.6	17764	187	1			A	15.6x3.7x5.5
+391	creature/shadebeastflying/shadebeastflying.m2	3593395	flying	1	Zovaal's Soul Eater	97313	Achievement: Back from the Beyond; Category: Expansion Features	ok	7.8	7052	177	10			A	9.0x4.1x3.4
+392	creature/shadowelementalmount/shadowelementalmount.m2	5424040	flying	3	Shadow of Doubt	119534	Achievement: You Xal Not Pass; Category: Exploration	ok	5.3	10169	70	4			A	2.8x3.7x4.2
+393	creature/shadowstalkerpanthermount/shadowstalkerpanthermount.m2	1612576	flying	1	Luminous Starseeker	76586	In-Game Shop	ok	8.2	7588	139	12			A	3.7x1.7x1.6
+394	creature/shamanmount/shamanmount.m2	1518073	flying	1	Farseer's Raging Tempest	74144	Quest: Gathering of the Storms	ok	3.7	7889	106	18			A	4.9x3.8x4.0
+395	creature/shamanmount_fel/shamanmount_fel.m2	6983731	flying	1	Farseer's Felscorned Tempest	137383	World Event: WoW Remix: Legion	ok	3.0	5487	96	11			A	2.7x3.8x4.0
+396	creature/shamanmount_fire/shamanmount_fire.m2	2735678	flying	1	Farseer's Raging Tempest	76024	Quest: Gathering of the Storms	ok	3.4	5487	94	11			A	2.7x3.8x4.0
+397	creature/shamanmount_water/shamanmount_water.m2	2735676	flying	1	Farseer's Raging Tempest	76025	Quest: Gathering of the Storms	ok	4.4	5489	101	17			A	2.7x3.8x4.0
+398	creature/shaowlmount/shaowlmount.m2	7539818	flying	1	Sha-Warped Owl	142816	Promotion	ok	10.6	16456	218	5			A	5.6x2.1x2.9
+399	creature/sharkraymount/sharkraymount.m2	2620670	flying	6	Unshackled Waveray	90727	Vendor: Finder Pruc; Zone: Nazjatar; Faction: Unshackled - Exalted; Cost: 250	ok	2.8	5472	46	0			A	5.6x4.3x2.2
+400	creature/shaserpentmount/shaserpentmount.m2	6236845	flying	1	Sha-Warped Cloud Serpent	125466	Promotion: Mists of Pandaria Classic	ok	16.3	14282	158	5			A	11.0x6.6x5.4
+401	creature/shatigermount/shatigermount.m2	6236843	ground	1	Sha-Warped Riding Tiger	125468	Promotion: Mists of Pandaria Classic	ok	7.6	9110	77	2			A	3.0x1.2x2.0
+402	creature/shawolfmount/shawolfmount.m2	7539816	flying	1	Sha-Warped Riding Wolf	142700	Promotion	ok	5.3	6686	88	3			A	3.6x1.0x2.2
+403	creature/shipmount/shipmount.m2	6156379	flying	1	The Breaker's Song	123415	Zone: Siren Isle; Achievement: Isle Remember You	ok	8.5	15056	105	18			A	4.4x5.0x3.2
+404	creature/shredder/shreddermount.m2	893080	flying	2	Sky Golem	46686	Profession: Engineering	ok	5.1	8142	232	23		many particle emitters	B	4.2x4.7x4.8
+405	creature/siberiantiger/siberiantigermount.m2	632248	ground	4	Green Shado-Pan Riding Tiger	44759	Vendor: Rushi the Fox; Zone: Townlong Steppes; Faction: Shado-Pan - Exalted; Cost: 1500	ok	1.5	3477	66	0			A	3.5x1.0x1.4
+406	creature/skeletalraptor/skeletalraptormount.m2	405425	ground	2	Fossilized Raptor	34410	Profession: Archaeology	ok	2.3	2204	70	0			A	4.5x1.5x3.0
+407	creature/skeletalwarhorse/skeletalwarhorse.m2	877343	ground	3	Vicious Skeletal Warhorse	51048	Vendor: Deathguard Netharian; Zone: Orgrimmar; Cost: 1	ok	2.0	5660	75	9			A	3.3x1.3x3.7
+408	creature/skeletalwarhorse2/skeletalwarhorse2.m2	1380821	ground	5	Midnight	73808	Drop: Attumen the Huntsman; Location: Return to Karazhan	ok	1.6	5264	66	0			A	3.2x1.3x2.7
+409	creature/skiff/skiff.m2	1998296	flying	1	The Dreadwake	85970	In-Game Shop	ok	5.8	12880	107	18			A	4.6x5.0x3.2
+410	creature/sleigh/sleigh.m2	2202417	flying	1	[DND] Test Mount JZB	88719	Vendor: Uncle Bigpocket Zone: Kun-Lai Summit Cost: 120000	ok	4.4	8542	89	15			A	13.4x3.2x3.0
+411	creature/snailrockmount/snailrockmount.m2	4954743	ground	2	Big Slick in the City	112194	Quest: Snailed It; Zone: Zaralek Cavern	ok	3.9	5389	66	0			A	4.8x2.1x3.1
+412	creature/snapdragon/snapdragon.m2	2620870	ground	2	Prismatic Snapdragon	126133	Quest: A Loyal Friend; Zone: Siren Isle	ok	2.8	5118	83	0			A	4.6x1.2x1.8
+413	creature/snapdragonmount/snapdragonmount.m2	2763592	ground	3	Royal Snapdragon	91104	Drop: Ankoan Supplies; Drop: Unshackled Supplies	ok	3.2	8396	84	0			A	4.5x1.1x1.6
+414	creature/snowelementalmount/snowelementalmount.m2	4052270	flying	1	Bound Blizzard	101774	Promotion:	ok	3.5	6386	63	3			A	2.3x4.5x3.5
+415	creature/soulhoundmount/soulhoundmount.m2	1581446	flying	4	Shackled Ur'zul	79436	Drop: Argus the Unmaker (Mythic)	ok	3.3	8569	132	1			A	2.4x1.8x2.0
+416	creature/spectralgryphon/spectralgryphon.m2	537287	flying	1	Spectral Gryphon	39546	Promotion: Scroll of Resurrection	ok	3.3	1364	97	4			A	4.2x1.8x2.4
+417	creature/spectralwyvern/spectralwyvern.m2	537523	flying	1	Spectral Wind Rider	39547	Promotion: Scroll of Resurrection	ok	2.5	966	108	4			A	5.8x1.5x2.1
+418	creature/spidermount/spidermount.m2	1349631	ground	1	Bloodfang Widow	69276	Vendor: The Mad Merchant	ok	1.9	4928	99	0			A	5.1x4.3x1.8
+419	creature/spiderundergroundmount/spiderundergroundmount.m2	5424042	ground	3	Widow's Undercrawler	119461	Vendors: Yamas the Provider, Bobbin; Zone: Azj-Kahet; Cost: 2020	ok	4.9	9438	139	0			A	4.3x5.0x1.9
+420	creature/sporebat3mount/sporebat3mount.m2	5884327	flying	2	Cerulean Sporeglider	125195	Vendor: Naynar; Zone: Harandar; Cost: 8000	ok	12.4	8634	200	2		fourth skin: write its name into the model file	B	8.8x8.4x5.1
+421	creature/sporebat3mountglowing/sporebat3mountglowing.m2	7547992	flying	1	Luminous Sporeglider	142717	Drop: Rotmire; Location: Sporefall	ok	13.3	12072	200	2		fourth skin: write its name into the model file	B	8.9x9.1x5.2
+422	creature/sporebatrockmount/sporebatrockmount.m2	4914613	flying	9	Igneous Shalewing	112242	Vendor: Saccratros; Zone: Zaralek Cavern; Cost: 400	ok	2.2	7704	48	0			A	5.7x3.8x2.4
+423	creature/springmonkeymount/springmonkeymount.m2	7323863	flying	2	Blossomback Arboon	142146	In-Game Shop	ok	24.3	12520	180	12		fourth skin: write its name into the model file	B	7.6x6.0x5.8
+424	creature/squirrelflyingmount/squirrelflyingmount.m2	6984000	flying	4	Frostfall Groveglider	136389	In-Game Shop	ok	9.8	11017	249	32		fourth skin: write its name into the model file; many particle emitters	B	5.3x2.2x2.9
+425	creature/stalkermount/stalkermount.m2	6379880	ground	4	Ravenous Shredclaw	138126	Vendor: Void Researcher Anomander; Zone: Voidstorm; Cost: 6000	ok	5.8	9656	137	0			A	7.5x1.3x2.2
+426	creature/steelwarhorse/steelwarhorse.m2	852887	flying	1	Ironbound Wraithcharger	48946	Vendor: Auzin; Zone: Dalaran; Cost: 5000	ok	2.5	3138	68	8			A	3.7x1.2x2.5
+427	creature/stingray2/stingray2mount.m2	1418613	water	2	Darkwater Skate	73254	Vendor: Galissa Sundew; Zone: Darkmoon Island	ok	1.0	2758	39	0	WalkBackwards, JumpStart, Jump, JumpEnd, MountSpecial		B	6.3x2.5x1.1
+428	creature/stormcrowmount/stormcrowmount.m2	901138	flying	1	Thrayir, Eyes of the Siren	79033	Zone: Siren Isle	ok	3.9	2967	104	15			A	1.9x4.9x1.9
+429	creature/stormcrowmount_fel/stormcrowmount_fel.m2	7487444	flying	1	Fel Spirehawk	140095	Promotion	ok	3.2	2051	66	6			A	2.0x5.0x1.9
+430	creature/stormcrowmount_ink/stormcrowmount_ink.m2	7757693	flying	1	Shadow Spirehawk	145167	Promotion	ok	4.0	2687	64	0		fourth skin: write its name into the model file	B	2.2x8.3x2.5
+431	creature/stormcrowmount_solar/stormcrowmount_arcane.m2	1513015	flying	1	Violet Spellwing	79583	Quest: Blood of a Titan; Zone: Dalaran	ok	7.7	2391	60	0			A	2.0x5.0x1.9
+432	creature/stormcrowmount_solar/stormcrowmount_solar.m2	1022708	flying	1	Solar Spirehawk	59751	Drop: Rukhmar	ok	3.7	2051	66	6			A	2.0x5.0x1.9
+433	creature/stormdragon/stormdragonmount.m2	1313657	flying	3	Valarjar Stormwing	68053	Drop: Valarjar Strongbox	ok	7.2	8280	167	0			A	8.7x3.8x3.4
+434	creature/stormdragonmount2/stormdragonmount2.m2	1501024	flying	6	Vindictive Gladiator's Storm Dragon	73315	Achievement: Gladiator: Legion Season 1; Category: Player vs. Player	ok	7.5	7350	171	2			A	9.5x3.8x3.5
+435	creature/stormdragonmount2_fel/stormdragonmount2_fel.m2	1610615	flying	1	Demonic Gladiator's Storm Dragon	76533	Achievement: Gladiator: Legion Season 7; Category: Player vs. Player	ok	6.7	7350	171	2			A	9.5x3.8x3.5
+436	creature/stormpikebattlecharger/stormpikebattlecharger.m2	3061845	ground	1	Stormpike Battle Ram	93396	Achievement: Alterac Valley of Olde; Category: Alterac Valley	ok	2.8	7106	66	0			A	3.3x1.6x2.5
+437	creature/suramarmount/suramarmount.m2	1525338	flying	1	Arcanist's Manasaber	81468	Quest: Fate of the Nightborne; Zone: Suramar	ok	4.4	8282	99	5			A	3.7x1.2x2.0
+438	creature/swiftwindsteed/swiftwindsteed_mount.m2	768634	flying	4	Swift Windsteed	46729	In-Game Shop	ok	3.8	4534	98	9			A	3.3x1.0x2.9
+439	creature/talbukdraenor/talbukdraenormount.m2	1032685	ground	5	Shadowmane Charger	59363	Vendor: Ravenspeaker Skeega / Shadow-Sage Brakoss; Faction: Arakkoa Outcasts - Exalted; Location: Stormshield / Warspear; Cost: 5,000 + 5,000	ok	1.9	4704	73	0			A	3.7x1.9x3.5
+440	creature/tallstrider2/tallstrider2.m2	2323979	ground	4	Swift Shorestrider	17011	Vendor: Landro Longshot; Location: Booty Bay	ok	1.4	2330	87	0			A	2.7x1.4x3.2
+441	creature/tallstriderprimalmount/tallstriderprimalmount.m2	4037529	ground	2	Skyskin Hornstrider	101160	Vendor: Brendormi; Cost: 150 3000	ok	1.4	6622	65	0			A	3.4x1.5x3.1
+442	creature/thunderislebird/thunderislebirdbossmount.m2	794783	flying	2	Clutch of Ji-Kun	47983	Drop: Ji-Kun; Zone: Throne of Thunder	ok	3.4	5383	57	0			A	4.5x6.2x3.3
+443	creature/thunderlizardprimalmount/thunderlizardprimalmount.m2	4008386	ground	3	Bestowed Thunderspine Packleader	100966	Achievement: Centaur of Attention; Category: Exploration	ok	1.9	5950	69	0			A	11.6x4.8x4.5
+444	creature/thunderpterodactyl/thunderpterodactylmount.m2	668111	flying	5	Armored Skyscreamer	47256	Achievement: Glory of the Thundering Raider; Category: Dungeons & Raids	ok	7.4	5014	148	0			A	18.5x8.5x10.8
+445	creature/tigermount/tigermount.m2	4179101	flying	1	Wen Lo, the River's Edge	102038	In-Game Shop	ok	8.1	10166	120	15			A	6.8x3.6x3.0
+446	creature/toadardenwealdmount/toadardenwealdmount.m2	3731000	ground	2	Arboreal Gulper	98498	Drop: Humon'gozz; Zone: Ardenweald	ok	3.9	8320	110	0			A	3.6x3.1x3.6
+447	creature/toadloamount/toadloamount.m2	1802786	ground	4	Green Marsh Hopper	81952	Vendor: Gottum; Zone: Nazmir; Cost: 333333	ok	3.6	7704	122	0			A	3.5x3.0x3.1
+448	creature/travelersyak/travelersyak.m2	614186	ground	1	Grand Expedition Yak	42703	Vendor: Uncle Bigpocket; Zone: Kun-Lai Summit; Cost: 120000	ok	2.7	6520	65	0			A	2.7x1.6x3.0
+449	creature/treasurebasiliskmount/treasurebasiliskmount.m2	5852183	ground	4	Plunderlord's Golden Crocolisk	121168	Trading Post	ok	3.3	9336	110	11			A	8.4x3.0x2.9
+450	creature/triceratops/triceratopsmount.m2	791572	ground	10	Spawn of Horridon	47238	Drop: Horridon; Zone: Throne of Thunder	ok	2.7	3402	89	0			A	15.1x5.1x8.6
+451	creature/trilobitemount1/trilobitemount1.m2	1573476	ground	5	Obsidian Krolusk	75600	Achievement: Glory of the Wartorn Hero; Category: Dungeons & Raids	ok	3.6	8204	88	0			A	8.9x4.5x2.7
+452	creature/turkeymount/turkeymount.m2	7208233	ground	4	Highlands Gobbler	136360	Trading Post	ok	12.9	9890	70	0			A	3.3x2.8x3.2
+453	creature/turtlemount/turtlemount.m2	1339042	ground	2	Arcadian War Turtle	68848	Vendor: Xur'ios	ok	2.8	4050	71	1			A	4.0x1.9x1.8
+454	creature/turtlemount2/turtlemount2.m2	4329582	water	5	Savage Green Battle Turtle	105432	Trading Post	ok	2.6	8132	80	8			A	2.8x2.0x1.9
+455	creature/tuskarrglider/tuskarrglider.m2	4500203	flying	1	Tuskarr Shoreglider	106300	Promotion	ok	2.7	6448	58	1			A	20.9x21.3x10.2
+456	creature/tuskarrmoosemount/tuskarrmoosemount.m2	7208224	ground	4	Kalu'ak Crest-Horn	131998	Trading Post	ok	14.4	10243	77	0			A	3.7x2.1x3.5
+457	creature/tyraelmount/tyraelmount.m2	576471	flying	1	Tyrael's Charger	39530	Trading Post	ok	2.7	11570	120	2			A	7.7x10.5x6.4
+458	creature/viciousalliancehippo/viciousalliancehippo.m2	2027017	ground	1	Vicious War Riverbeast	85888	Vendor: Necrolord Sipe; Zone: Stormwind City; Cost: 1	ok	3.2	9784	77	0			A	10.8x6.5x8.5
+459	creature/viciousalliancespider/viciousalliancespider.m2	3536814	ground	1	Vicious War Spider	96782	PvP: Shadowlands: Season 1; Rated Arena and Rated Battleground Season Reward	ok	3.5	7330	99	0			A	4.9x4.4x1.9
+460	creature/viciousalliancetoad/viciousalliancetoad.m2	3894491	ground	1	Vicious War Croaker	100261	PvP: Shadowlands: Season 3; Rated Arena and Rated Battleground Season Reward	ok	4.0	8630	113	0			A	3.7x3.1x3.5
+461	creature/viciousalliancewolf/viciousalliancewolf.m2	3948049	ground	1	Vicious Warstalker	100678	PvP: Shadowlands: Season 4; Rated Arena and Rated Battleground Season Reward	ok	4.8	8622	92	7			A	3.5x0.9x1.9
+462	creature/viciousdragonturtlemount/viciousdragonturtlemount.m2	1537109	ground	1	Vicious War Turtle	74320	Vendor: Necrolord Sipe; Zone: Stormwind City; Cost: 1	ok	2.8	7546	64	0			A	3.9x2.1x2.1
+463	creature/viciousflyingnerubian2/viciousflyingnerubian2_alliance.m2	5665230	flying	1	Vicious Skyflayer	119716	PvP: The War Within: Season 1; Rated Arena and Rated Battleground Season Reward	ok	4.3	10610	86	5			A	4.7x4.9x3.8
+464	creature/viciousflyingnerubian2/viciousflyingnerubian2_horde.m2	5665228	flying	1	Vicious Skyflayer	119274	PvP: The War Within: Season 1; Rated Arena and Rated Battleground Season Reward	ok	4.3	10416	87	5			A	4.8x4.9x3.8
+465	creature/viciousgoblintrike/viciousgoblintrike.m2	1408986	ground	1	Vicious War Trike	71816	Vendor: Deathguard Netharian; Zone: Orgrimmar; Cost: 1	ok	5.2	11786	64	12			A	3.6x2.6x2.2
+466	creature/viciousgoldenking/viciousgoldenking.m2	1517167	ground	1	Vicious War Lion	73817	Vendor: Necrolord Sipe; Zone: Stormwind City; Cost: 1	ok	4.8	7412	68	0			A	2.9x1.2x2.6
+467	creature/viciousgorm/viciousgorm.m2	3949841	ground	1	Vicious War Gorm	100580	PvP: Shadowlands: Season 2; Rated Arena and Rated Battleground Season Reward	ok	3.4	8862	74	0			A	10.3x7.0x5.3
+468	creature/vicioushawkstrider/vicioushawkstrider.m2	1417715	ground	1	Vicious Warstrider	71975	Vendor: Deathguard Netharian; Zone: Orgrimmar; Cost: 1	ok	2.5	5722	58	0			A	3.2x3.5x4.4
+469	creature/vicioushordeclefthoof/vicioushordeclefthoof.m2	1954431	ground	1	Vicious War Clefthoof	85393	Vendor: Deathguard Netharian; Zone: Orgrimmar; Cost: 1	ok	4.7	9500	70	0			A	11.8x4.8x7.4
+470	creature/vicioushordespider/vicioushordespider.m2	3536816	ground	1	Vicious War Spider	96783	PvP: Shadowlands: Season 1; Rated Arena and Rated Battleground Season Reward	ok	2.7	7370	99	0			A	4.9x4.4x1.9
+471	creature/vicioushordetoad/vicioushordetoad.m2	3894489	ground	1	Vicious War Croaker	100260	PvP: Shadowlands: Season 3; Rated Arena and Rated Battleground Season Reward	ok	4.0	8630	113	0			A	3.7x3.1x3.5
+472	creature/vicioushordewolf/vicioushordewolf.m2	3948051	ground	1	Vicious Warstalker	100679	PvP: Shadowlands: Season 4; Rated Arena and Rated Battleground Season Reward	ok	4.8	8622	92	7			A	3.5x0.9x1.9
+473	creature/viciouskorkronannihilator/viciouskorkronannihilator.m2	1522901	ground	1	Vicious War Scorpion	74034	Vendor: Deathguard Netharian; Zone: Orgrimmar; Cost: 1	ok	1.6	4082	72	0			A	2.3x1.9x1.5
+474	creature/viciousowlbearmount/viciousowlbearmount.m2	4899629	ground	1	Vicious Moonbeast	114381	PvP: Dragonflight: Season 3; Rated Arena and Rated Battleground Season Reward	ok	4.5	10010	110	5			A	4.0x2.1x3.1
+475	creature/vicioussabertooth/vicioussabertooth.m2	4525371	ground	1	Vicious Sabertooth	106798	PvP: Dragonflight: Season 1; Rated Arena and Rated Battleground Season Reward	ok	4.2	9723	100	4			A	6.6x1.8x4.6
+476	creature/vicioussabretoothraptor/vicioussabretoothraptor.m2	5199787	ground	1	Vicious Dreamtalon	117077	PvP: Dragonflight: Season 4; Rated Arena and Rated Battleground Season Reward	ok	4.0	10038	90	0			A	5.7x2.2x3.3
+477	creature/vicioussnail/vicioussnail.m2	4616453	ground	1	Vicious War Snail	112358	PvP: Dragonflight: Season 2; Rated Arena and Rated Battleground Season Reward	ok	4.1	9922	63	0			A	5.7x2.2x4.4
+478	creature/vicioussnaplizardmount/vicioussnaplizardmount.m2	6405083	ground	1	Vicious Snaplizard	138128	PvP: Midnight: Season 1; Rated Arena and Rated Battleground Season Reward	ok	7.3	10804	117	4			A	5.7x1.5x1.8
+479	creature/viciousvoidcreepermount/viciousvoidcreepermount.m2	6376668	ground	1	Vicious Void Creeper	129220	PvP: The War Within: Season 3; Rated Arena and Rated Battleground Season Reward	ok	5.6	13025	88	0			A	10.4x4.7x3.9
+480	creature/viciouswarbasiliskalliance/viciouswarbasiliskalliance.m2	1827449	ground	1	Vicious War Basilisk	82527	Vendor: Necrolord Sipe; Zone: Stormwind City; Cost: 1	ok	3.6	7962	94	0			A	8.6x2.9x5.2
+481	creature/viciouswarbasiliskhorde/viciouswarbasiliskhorde.m2	1827448	ground	1	Vicious War Basilisk	82528	Vendor: Deathguard Netharian; Zone: Orgrimmar; Cost: 1	ok	3.7	7836	94	0			A	8.6x3.0x4.5
+482	creature/viciouswarelekk/viciouswarelekk.m2	1444266	ground	1	Vicious War Elekk	72020	Vendor: Necrolord Sipe; Zone: Stormwind City; Cost: 1	ok	2.1	3631	84	0			A	6.1x3.6x5.2
+483	creature/viciouswarfoxalliance/viciouswarfoxalliance.m2	1608497	ground	1	Vicious War Fox	76427	Vendor: Necrolord Sipe; Zone: Stormwind City; Cost: 1	ok	1.9	5635	82	0			A	3.5x1.0x1.5
+484	creature/viciouswarfoxhorde/viciouswarfoxhorde.m2	1608498	ground	1	Vicious War Fox	76426	Vendor: Deathguard Netharian; Zone: Orgrimmar; Cost: 1	ok	2.1	5866	81	0			A	3.4x0.9x1.4
+485	creature/viciouswarmechanostrider/viciouswarmechanostrider.m2	1112619	ground	1	Vicious War Mechanostrider	63249	Vendor: Necrolord Sipe; Zone: Stormwind City; Cost: 1	ok	2.4	4064	67	6			A	2.6x1.2x3.2
+486	creature/viciouswarram/viciouswarram.m2	1052657	ground	1	Vicious War Ram	60574	Vendor: Necrolord Sipe; Zone: Stormwind City; Cost: 1	ok	2.3	5108	70	2			A	3.2x1.8x2.6
+487	creature/voidcreepermount/voidcreepermount.m2	6254034	ground	3	The Bone Freezer	127489	Faction: Manaforge Vandals; Renown: 14; Location: Shadow Point	ok	4.0	8891	88	0		fourth skin: write its name into the model file	B	9.8x3.9x3.8
+488	creature/voiddragonmount/voiddragonmount.m2	2991970	flying	1	Uncorrupted Voidwing	92319	Quest: Lost Flight	ok	7.7	6983	179	2			A	9.7x3.6x3.9
+489	creature/voiddragonmount2ethereal_king/voiddragonmount2ethereal_king.m2	6104542	flying	1	Royal Voidwing	127493	Quest: A Twilight Oath's End	ok	10.5	12708	182	2			A	9.4x3.6x4.1
+490	creature/voidelfhawkstridermount/voidelfhawkstridermount.m2	1786347	ground	1	Starcursed Voidstrider	81648	Achievement: Allied Races: Void Elf	ok	2.0	3972	58	0			A	2.7x2.5x3.2
+491	creature/voidflyermount/voidflyermount.m2	6052871	flying	2	Terror of the Wastes	126902	Vendor: Om'sirik; Zone: K'aresh; Cost: 11375	ok	11.5	14826	202	12		fourth skin: write its name into the model file	B	9.3x5.7x5.5
+492	creature/voidflyermountmythic/voidflyermountmythic.m2	6352114	flying	2	Scarlet Void Flyer	131455	Achievement: The War Within Keystone Legend: Season Three; Category: Dungeons	ok	13.7	17962	209	13		fourth skin: write its name into the model file	B	8.8x5.5x4.4
+493	creature/voidforgedmechsuit/voidforgedmechsuit.m2	7510906	flying	1	Netherforged Nullframe	144483	Achievement: A Trip Through the Stars; Zone: Naigtal; Vendor: Kifaan; Cost: 15	ok	6.0	11453	150	15			A	3.3x5.4x5.9
+494	creature/voidsurfboardmount/voidsurfboardmount.m2	7510724	flying	1	Voidmancer's Starcarver	144476	Achievement: A Trip Around the Stars; Zone: Val; Vendor: Kifaan; Cost: 15	ok	2.8	2606	42	2			A	4.0x2.2x1.7
+495	creature/vulperamount/vulperamount.m2	3044946	ground	1	Caravan Hyena	92902	Achievement: Allied Races: Vulpera	ok	3.3	5688	66	0			A	3.2x1.8x3.2
+496	creature/vulperamount2/vulperamount2.m2	3193212	ground	1	Caravan Hyena	94762	Achievement: Allied Races: Vulpera	ok	2.5	4509	59	0			A	2.9x1.0x1.9
+497	creature/vulturemount/vulturemount.m2	1926505	flying	5	Siltwing Albatross	84359	Vendor: Captain Klarisa; Zone: Tiragarde Sound; Cost: 1000; ; Vendor: Captain Zen'taga; Zone: Zuldazar; Cost: 1000	ok	3.4	4974	96	0			A	2.1x4.3x2.1
+498	creature/warlockmount/warlockmount.m2	1536684	flying	3	Netherlord's Chaotic Wrathsteed	74303	Quest: The Wrathsteed of Xoroth	ok	4.2	6452	74	4			A	3.0x1.1x2.9
+499	creature/warlockmountshadow/warlockmountshadow.m2	1582834	flying	1	Netherlord's Accursed Wrathsteed	75533	Drop: Lord Hel'Nurath; Zone: Broken Shore	ok	4.4	6020	82	2			A	3.0x1.3x3.0
+500	creature/warnightsabermount/warnightsabermount.m2	879876	ground	3	Vicious Kaldorei Warsaber	51037	Vendor: Necrolord Sipe; Zone: Stormwind City; Cost: 1	ok	2.0	5705	71	0			A	3.9x1.1x2.7
+501	creature/warpstalkermount/warpstalkermount.m2	3883720	ground	2	Viridian Phase-Hunter	100010	Promotion	ok	4.7	9280	146	0			A	7.7x2.7x2.1
+502	creature/warriormount/warriormount.m2	1518300	flying	2	Battlelord's Bloodthirsty War Wyrm	73778	Quest: The Trial of Rage	ok	7.3	7618	103	1			A	9.5x10.0x4.2
+503	creature/waterelementalmount/waterelementalmount.m2	2530400	flying	1	Glacial Tidestorm	90414	Drop: Jaina Proudmoore (Mythic); Zone: Battle of Dazar'alor	ok	3.9	4950	88	17			A	3.1x3.8x3.4
+504	creature/waterstrider/waterstridermount.m2	593209	ground	2	Azure Water Strider	41711	Vendor: Nat Pagle; Zone: Krasarang Wilds; Faction: The Anglers - Exalted; Cost: 1000	ok	2.0	3129	102	1			A	3.2x5.6x2.9
+505	creature/wingedlion2mount/wingedlion2mount.m2	3045242	flying	3	Silverwind Larion	93770	Treasure: Gift of the Silver Wind; Zone: Bastion	ok	4.3	5536	108	0			A	4.0x1.3x1.7
+506	creature/wingedlionmount/wingedlionmount.m2	514863	flying	1	Winged Guardian	38260	In-Game Shop	ok	3.9	5520	140	12			A	3.4x1.2x1.6
+507	creature/wolfdraenor/wolfdraenor_felmount.m2	1122428	ground	1	Infernal Direwolf	63873	Achievement: Glory of the Hellfire Raider	ok	1.6	3914	62	0			A	2.9x1.2x1.9
+508	creature/wolfdraenor/wolfdraenormount.m2	960116	ground	6	Trained Snarler	59757	Quest: Garrison Stables	ok	1.7	3928	59	0			A	2.9x1.2x1.9
+509	creature/wolfdraenor/wolfdraenormountarmored.m2	936994	ground	4	Garn Steelmaw	59756	Drop: Invader's Forgotten Treasure	ok	1.6	4791	63	0			A	3.0x1.2x2.0
+510	creature/wolfserpentmount/wolfserpentmount.m2	3808460	flying	5	Ardenweald Wilderling	100105	Covenant: Night Fae; Zone: Ardenweald	ok	7.1	9084	126	0			A	10.3x5.6x5.3
+511	creature/wolfserpentmount2/wolfserpentmount2.m2	5607607	flying	1	Voyaging Wilderling	117829	Achievement: Awakening the Dragonflight Raids	ok	9.5	13236	126	0			A	10.3x5.9x6.1
+512	creature/zandalaripaladinmount/zandalaripaladinmount.m2	2564344	ground	1	Crusader's Direhorn	90501	Paladin	ok	4.5	7099	89	0			A	14.6x6.4x7.6
+513	creature/zeppelinmount/zeppelinmount.m2	1519490	flying	1	Darkmoon Dirigible	78105	Vendor: Lhara; Zone: Darkmoon Island; Cost: 1000	ok	0.9	2932	38	2			A	6.6x4.4x5.4
+514	models/creature/unk_exp11_7320486/7320486.m2	7320486	flying	1	Stoneforged Sentinel	140847	In-Game Shop	ok	10.9	39477	156	0		over 65,535 triangle indices: parts vanish; texture slot filled by customisation choices: must be fixed to one look	C	20.2x13.1x12.7
+515	models/creature/unk_exp11_7348903/7348903.m2	7348903	flying	1	Spring Panda	143944	In-Game Shop	ok	6.9	20026	144	9			A	4.4x2.8x3.1
+516	models/creature/unk_exp11_7536799/7536799.m2	7536799	flying	1	Sunflare Driftmoth	144163	In-Game Shop	ok	36.9	12406	201	17			A	4.5x3.5x3.1
+517	models/creature/unk_exp11_7864524/7864524.m2	7864524	flying	1	Rabbit'ath	144314	Promotion: BlizzCon 2026	ok	6.2	10354	112	16			A	1.6x0.7x1.7
+518	unnamed/7545083.m2	7545083	flying	4	Sea-Dwelling Isle Serpent	144841	Vendor: Second Mate Sluggs; Zone: The Coiled Isle	ok	14.7	11302	181	5			A	14.4x4.8x5.6
+519	unnamed/7551444.m2	7551444	ground	4	The Writhing Brood	145412	Drop: Zul'jan; Zone: Altar of Fangs	ok	10.2	10755	119	4			A	3.2x1.0x2.0
+520	unnamed/7552164.m2	7552164	flying	1	Corroded Soul Crusher	145095	Vendor: Telemancer Astrandis; Zone: Silvermoon City; Cost: 10	ok	5.6	8296	99	2			A	2.4x5.6x5.0
+521	unnamed/7553115.m2	7553115	flying	1	Primeval Skyfriend	144856	Drop: The Venomous Abyss; Location: Ula'tek (Mythic)	ok	9.5	12012	147	9			A	8.0x4.4x3.0
+522	unnamed/7568258.m2	7568258	flying	3	Topaz Skyfang	143960	Drop: The Coiled Isle Rare Creatures	ok	12.1	15136	210	0			A	20.8x4.2x7.3
+523	unnamed/7568261.m2	7568261	flying	2	Breath of Blight	145433	Achievement: Midnight Keystone Master: Season Two; Category: Dungeons	ok	12.0	12633	194	7		fourth skin: write its name into the model file	B	6.8x4.4x4.3
+524	unnamed/7645861.m2	7645861	flying	1	Apophic Soul Crusher	144855	Achievement: Let Me Solo Him: Azta'rec	ok	5.7	9648	103	2			A	2.4x5.6x5.9
+525	unnamed/7739381.m2	7739381	ground	1	Hearthkeeper's Wandering Caravan	146660	In-Game Shop	ok	9.6	12240	70	2			A	2.8x1.8x3.8
+526	unnamed/7749371.m2	7749371	flying	4	Cerulean Prideclaw	146747	Promotion	ok	4.3	6958	85	0			A	4.0x1.0x1.6
+527	unnamed/7767020.m2	7767020	flying	1	Whoofle Bramblewing	145516	In-Game Shop	ok	12.5	10920	238	26		many particle emitters	B	3.8x3.6x2.0
+528	unnamed/7815446.m2	7815446	flying	1	Shadowbound Storybook	144705	Talebound	ok	7.0	12176	75	14			A	1.7x2.5x4.1
+529	unnamed/7844897.m2	7844897	water	1	Tuskarr Hermit Crab	144265	In-Game Shop	ok	8.8	17237	163	24		many particle emitters	B	6.9x6.1x3.7
+530	unnamed/7844899.m2	7844899	flying	1	Living Heartsbane Cauldron	144923	In-Game Shop	ok	9.9	10320	146	42		many particle emitters	B	3.9x6.2x4.7
+531	unnamed/7849700.m2	7849700	flying	1	Ashen Dreadglider	147639	In-Game Shop	ok	7.0	13302	107	0			A	5.7x2.7x1.9
+532	unnamed/7851645.m2	7851645	flying	7	Autumnal Witchwick's Rider	144745	In-Game Shop	ok	1.7	3420	49	4			A	3.5x0.5x0.8
+533	unnamed/7851766.m2	7851766	ground	4	Crested Ember Leafmimic	146137	Trading Post	ok	17.8	7986	136	0			A	4.2x1.5x1.8
+534	unnamed/7864260.m2	7864260	ground	1	Veteran Adventurer's Loyal Companion	146834	Promotion	ok	3.5	6692	103	0			A	3.3x2.0x2.2
+535	unnamed/7868973.m2	7868973	ground	4	Hot Motocross Bunmover 4000	147632	Trading Post	ok	10.8	5635	55	4			A	3.9x2.1x2.6
+536	unnamed/7869409.m2	7869409	ground	4	Attuned Ancient Stegodon	148609	Trading Post	ok	9.6	9670	92	11			A	12.6x5.2x5.4
+537	unnamed/7939217.m2	7939217	ground	1	Vicious Lightbloom Boar	144739	PvP: Midnight: Season 2; Rated Arena and Rated Battleground Season Reward	ok	5.9	10812	142	1		fourth skin: write its name into the model file	B	6.8x3.3x2.4
+538	unnamed/7949126.m2	7949126	flying	1	Umbral Ashes	145510	Achievement: Umbral Champion: Midnight Season One; Category: Dungeons & Raids	ok	12.7	25085	187	29		over 65,535 triangle indices: parts vanish; many particle emitters	C	8.5x11.9x12.7
+539	unnamed/8061616.m2	8061616	ground	1	Sporebearer Fungal Strider	147570	Vendor: Showena; Zone: Harandar; Cost: 5,000,000	ok	15.7	21445	176	44		many particle emitters	B	17.4x6.4x13.2
+540	unnamed/8197345.m2	8197345	flying	1	Black Malice	147163	Promotion	ok	16.2	13110	225	3			A	10.1x6.1x3.8
+541	unnamed/8262430.m2	8262430	flying	1	Loa-Blessed Wayfarer	147674	Achievement: Let Me Solo Him: Kindo'Jan	ok	5.7	8570	100	2			A	2.7x5.6x5.0
+542	unnamed/8424674.m2	8424674	flying	1	Markeet of the Infinite	148834	Achievement: Master of the Turbulent Timeways VI; Category: Timewalking	ok	23.2	6082	71	0			A	3.0x6.1x3.0
+543	unnamed/8475793.m2	8475793	flying	1	Winterrrgl's Pine-Powered Candy Cane Contraption	148727	World Event: Feast of Winter Veil; Drop: Greench	ok	2.6	7446	48	2			A	4.8x0.9x1.1
+544	world/expansion08/doodads/fae/9fa_fae_soulpod_cart02.m2	3747869	flying	1	Wildseed Cradle	98594	Treasure: Cache of the Moon; Zone: Ardenweald	ok	0.5	2740	12	0			A	5.7x3.5x3.6
