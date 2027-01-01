@@ -1,0 +1,476 @@
+{
+  "zone": 148,
+  "map": 1,
+  "zone_name": "Darkshore",
+  "slot": 10,
+  "items_first": 86400,
+  "world_map_area": 42,
+  "sides": "A",
+  "hubs": {
+    "A": {
+      "terenthis": {
+        "npc": 3693,
+        "name": "Terenthis",
+        "place": "Auberdine in Darkshore",
+        "x": 6434.6,
+        "y": 362.8
+      },
+      "thundris": {
+        "npc": 3649,
+        "name": "Thundris Windweaver",
+        "place": "Auberdine in Darkshore",
+        "x": 6581.0,
+        "y": 492.3
+      },
+      "glynda": {
+        "npc": 2930,
+        "name": "Sentinel Glynda Nal'Shea",
+        "place": "Auberdine in Darkshore",
+        "x": 6438.6,
+        "y": 471.9
+      },
+      "elissa": {
+        "npc": 3657,
+        "name": "Sentinel Elissa Starbreeze",
+        "place": "Auberdine in Darkshore",
+        "x": 6431.5,
+        "y": 384.2
+      },
+      "gubber": {
+        "npc": 10216,
+        "name": "Gubber Blump",
+        "place": "Auberdine in Darkshore",
+        "x": 6371.3,
+        "y": 577.4
+      },
+      "cerellean": {
+        "npc": 3644,
+        "name": "Cerellean Whiteclaw",
+        "place": "Auberdine in Darkshore",
+        "x": 6424.8,
+        "y": 600.5
+      },
+      "gershala": {
+        "npc": 8997,
+        "name": "Gershala Nightwhisper",
+        "place": "Auberdine in Darkshore",
+        "x": 6454.0,
+        "y": 431.3
+      },
+      "alanndarian": {
+        "npc": 3702,
+        "name": "Alanndarian Nightsong",
+        "place": "Auberdine in Darkshore",
+        "x": 6557.9,
+        "y": 473.0
+      },
+      "hollee": {
+        "npc": 2913,
+        "name": "Archaeologist Hollee",
+        "place": "Auberdine in Darkshore",
+        "x": 6506.4,
+        "y": 489.3
+      }
+    },
+    "H": {}
+  },
+  "rep": {
+    "A": 69
+  },
+  "reward": {
+    "xp_difficulty": 5,
+    "money": 1200,
+    "rep_value": 5
+  },
+  "demote": [],
+  "rares": [],
+  "stock": [
+    2175,
+    2191,
+    7017,
+    2186,
+    7015,
+    2184,
+    2192,
+    2172,
+    7016
+  ],
+  "stock_areas": {
+    "2175": "Auberdine",
+    "2191": "Bashal'Aran",
+    "7017": "Darkshore",
+    "2186": "Darkshore",
+    "7015": "Twilight Shore",
+    "2184": "Ameth'Aran",
+    "2192": "The Master's Glaive",
+    "2172": "Remtravel's Excavation",
+    "7016": "Ruins of Mathystra"
+  },
+  "stock_trophies": [
+    {
+      "key": "shadowclaw",
+      "entry": 2175,
+      "rare_stats": {
+        "health": 2.0,
+        "damage": 1.6
+      },
+      "keep_casts": true,
+      "abilities": [
+        {
+          "spell": 50518,
+          "note": "Ravage",
+          "first": [
+            3000,
+            5000
+          ],
+          "repeat": [
+            42000,
+            48000
+          ]
+        },
+        {
+          "spell": 36332,
+          "note": "Rake",
+          "first": [
+            6000,
+            8000
+          ],
+          "repeat": [
+            13000,
+            16000
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Shadowclaw's Paw",
+        "display": 148419,
+        "description": "The claws are as black as the fur."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "terenthis",
+          "title": "Bad Luck in the Dark",
+          "details": "This paw belonged to Shadowclaw, the black nightsaber that stalked the woods around Auberdine. The night elves say that bad luck follows everyone who meets it, and its curse made strong arms weak.$B$BTerenthis in Auberdine watches over the wild cats of Darkshore. Take the paw there.",
+          "objectives": "Bring Shadowclaw's Paw to Terenthis in Auberdine.",
+          "request": "You walk as if a weight has been lifted from you, $N. What have you brought?",
+          "offer": "Shadowclaw! No natural cat carries a curse. Something in these woods changed it, and it was past saving.$B$BYou have given it rest, $N, and the road to Auberdine is safer tonight."
+        }
+      },
+      "green": {
+        "base": 2312,
+        "name": "Shadowpelt Gloves",
+        "ilvl": 15,
+        "req": 10,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 5112,
+        "name": "Shadowclaw's Talon",
+        "ilvl": 15,
+        "req": 10,
+        "class": "rogue",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "licillin",
+      "entry": 2191,
+      "rare_stats": {
+        "health": 2.0,
+        "damage": 2.15
+      },
+      "trophy": {
+        "name": "Licillin's Stolen Pouch",
+        "display": 148300,
+        "description": "Full of buttons, rings and one very old coin."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "thundris",
+          "title": "The Little Thief",
+          "details": "This pouch hung from the belt of Licillin, a grell who hid in the ruins of Bashal'Aran. It is stuffed with small things taken from travelers, and some of them look much older than that.$B$BThundris Windweaver in Auberdine studies the old ruins. Let Thundris see what the grell dug up.",
+          "objectives": "Bring Licillin's Stolen Pouch to Thundris Windweaver in Auberdine.",
+          "request": "Is that pouch moving, $N? No? Good. Open it, please.",
+          "offer": "Buttons, rings, a spoon... and this coin. It was struck in Bashal'Aran before the Sundering!$B$BA grell with a taste for history. I will see that the rest finds its owners. Thank you, $N."
+        }
+      },
+      "green": {
+        "base": 4312,
+        "name": "Mischief-Maker Slippers",
+        "ilvl": 16,
+        "req": 11,
+        "class": "mage",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 5611,
+        "name": "Licillin's Favorite Bauble",
+        "ilvl": 16,
+        "req": 11,
+        "class": "priest",
+        "role": "healer"
+      }
+    },
+    {
+      "key": "sinslayer",
+      "entry": 7017,
+      "rare_stats": {
+        "health": 2.0,
+        "damage": 1.7
+      },
+      "trophy": {
+        "name": "Lord Sinslayer's Scales",
+        "display": 153487,
+        "description": "Cold and wet, however long you carry them."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "glynda",
+          "title": "The Naga Lord",
+          "details": "These scales were cut from Lord Sinslayer, who led the naga on the northern beaches of Darkshore. He kept the night elves from their own coast.$B$BSentinel Glynda Nal'Shea in Auberdine keeps watch for the naga. Bring her the scales as proof that their lord is dead.",
+          "objectives": "Bring Lord Sinslayer's Scales to Sentinel Glynda Nal'Shea in Auberdine.",
+          "request": "You smell of salt and blood, $N. Is there news from the north?",
+          "offer": "Lord Sinslayer is dead? The naga will quarrel over who takes his place, and we will use every day of it.$B$BThe Sentinels are in your debt, $N."
+        }
+      },
+      "green": {
+        "base": 2857,
+        "name": "Girdle of the Northern Tide",
+        "ilvl": 18,
+        "req": 13,
+        "class": "warrior",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 13245,
+        "name": "Sinslayer's Shellguard",
+        "ilvl": 18,
+        "req": 13,
+        "class": "warrior",
+        "role": "tank"
+      }
+    },
+    {
+      "key": "carnivous",
+      "entry": 2186,
+      "rare_stats": {
+        "health": 2.0,
+        "damage": 1.5
+      },
+      "trophy": {
+        "name": "Carnivous' Fang Necklace",
+        "display": 148504,
+        "description": "One fang for every chief he defeated."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "elissa",
+          "title": "The Breaker",
+          "details": "Carnivous the Breaker wore this necklace. The corruption drove the furbolgs of Darkshore mad, and it made him the strongest of them. He broke shields and armor with his bare paws.$B$BSentinel Elissa Starbreeze in Auberdine has followed the trouble with the furbolgs. Bring her the necklace.",
+          "objectives": "Bring Carnivous' Fang Necklace to Sentinel Elissa Starbreeze in Auberdine.",
+          "request": "I know that necklace. Tell me how you came by it, $N.",
+          "offer": "So the Breaker has fallen. We once called his people our friends, and I take no joy in his death.$B$BStill, he would have led them against Auberdine. You did what had to be done, $N."
+        }
+      },
+      "green": {
+        "base": 4243,
+        "name": "Breaker-Hide Tunic",
+        "ilvl": 18,
+        "req": 13,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 5187,
+        "name": "Carnivous' Shieldbreaker",
+        "ilvl": 18,
+        "req": 13,
+        "class": "warrior",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "flagglemurk",
+      "entry": 7015,
+      "rare_stats": {
+        "health": 2.0,
+        "damage": 1.9
+      },
+      "trophy": {
+        "name": "Flagglemurk's Webbed Foot",
+        "display": 148417,
+        "description": "It still slaps the ground when you drop it."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "gubber",
+          "title": "One Less Murloc",
+          "details": "This foot belonged to Flagglemurk the Cruel, the worst of the Greymist murlocs. He took whatever the sea threw on the beach, sailors included.$B$BGubber Blump fishes from the docks of Auberdine and knows every murloc on this coast. Show the foot to Gubber.",
+          "objectives": "Bring Flagglemurk's Webbed Foot to Gubber Blump in Auberdine.",
+          "request": "Whatever that is, it isn't bait. Is it, $N?",
+          "offer": "That's Flagglemurk's foot! I'd know those toes anywhere. They chased me down the beach more than once.$B$BThe fishing will be better now, and a good deal quieter. Here, you've earned this."
+        }
+      },
+      "green": {
+        "base": 4699,
+        "name": "Tidepool Sash",
+        "ilvl": 18,
+        "req": 13,
+        "class": "priest",
+        "role": "healer"
+      },
+      "blue": {
+        "base": 6448,
+        "name": "Flagglemurk's Gutting Knife",
+        "ilvl": 18,
+        "req": 13,
+        "class": "rogue",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "moongazer",
+      "entry": 2184,
+      "rare_stats": {
+        "health": 2.0,
+        "damage": 1.5
+      },
+      "trophy": {
+        "name": "Lady Moongazer's Pendant",
+        "display": 148507,
+        "description": "A name is engraved on the back, almost worn away."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "cerellean",
+          "title": "What the Dead Remember",
+          "details": "Lady Moongazer wore this pendant when the ruins of Ameth'Aran were still a city. Her ghost walked there for thousands of years and caught the living in her nets.$B$BCerellean Whiteclaw in Auberdine knows what it is to mourn one of the Highborne. Take the pendant to him.",
+          "objectives": "Bring Lady Moongazer's Pendant to Cerellean Whiteclaw in Auberdine.",
+          "request": "That silver... it is Highborne work. Where did you find it, $N?",
+          "offer": "Moongazer. Someone loved her enough to engrave her name, and now nobody is left who remembers.$B$BI will give it to the sea at moonrise. You have done a kindness, $N, even if it did not feel like one."
+        }
+      },
+      "green": {
+        "base": 3310,
+        "name": "Moongazer's Faded Vestments",
+        "ilvl": 19,
+        "req": 14,
+        "class": "mage",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 3021,
+        "name": "Longbow of Ameth'Aran",
+        "ilvl": 19,
+        "req": 14,
+        "class": "hunter",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "radison",
+      "entry": 2192,
+      "rare_stats": true,
+      "trophy": {
+        "name": "Firecaller Radison's Orders",
+        "display": 148477,
+        "description": "The edges are burned, but the words can still be read."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "gershala",
+          "title": "Fire at the Master's Glaive",
+          "details": "These orders were carried by Firecaller Radison, who called fire for the Twilight's Hammer at the Master's Glaive. They speak of an old power that sleeps under the sands, and of more cultists on the way.$B$BGershala Nightwhisper in Auberdine studies the corruption in Darkshore. These orders should be read there first.",
+          "objectives": "Bring Firecaller Radison's Orders to Gershala Nightwhisper in Auberdine.",
+          "request": "I smell smoke. What are you holding, $N?",
+          "offer": "The Twilight's Hammer again. They believe that the thing beneath the Master's Glaive is only sleeping, and they want to wake it.$B$BWithout their firecaller they will have to wait. You have bought us time, $N."
+        }
+      },
+      "green": {
+        "base": 892,
+        "name": "Firecaller's Gloves",
+        "ilvl": 21,
+        "req": 16,
+        "class": "warlock",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 5201,
+        "name": "Radison's Smoldering Staff",
+        "ilvl": 21,
+        "req": 16,
+        "class": "mage",
+        "role": "caster"
+      }
+    },
+    {
+      "key": "clutchmother",
+      "entry": 2172,
+      "rare_stats": {
+        "health": 2.0,
+        "damage": 1.5
+      },
+      "trophy": {
+        "name": "Clutchmother's Plume",
+        "display": 148454,
+        "description": "Longer than your arm."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "alanndarian",
+          "title": "Mother of Striders",
+          "details": "This plume came from the Strider Clutchmother, the largest moonstrider in the south of Darkshore. She ran down anyone who came near her nests, and kicked up so much dust that few saw her coming.$B$BAlanndarian Nightsong in Auberdine knows the striders well. Show her the plume.",
+          "objectives": "Bring Clutchmother's Plume to Alanndarian Nightsong in Auberdine.",
+          "request": "I have never seen a strider feather of that size, $N.",
+          "offer": "The Clutchmother! She had grown too bold, and the road south was no longer safe.$B$BHer young are old enough to fend for themselves. I will keep this plume to remember her by. Take this in return, $N."
+        }
+      },
+      "green": {
+        "base": 4710,
+        "name": "Cloak of Strider Plumes",
+        "ilvl": 22,
+        "req": 17,
+        "class": "hunter",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 5404,
+        "name": "Clutchmother Mantle",
+        "ilvl": 22,
+        "req": 17,
+        "class": "rogue",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "vespira",
+      "entry": 7016,
+      "rare_stats": {
+        "health": 1.8,
+        "damage": 1.4
+      },
+      "trophy": {
+        "name": "Lady Vespira's Runed Cube",
+        "display": 148559,
+        "description": "The runes change when nobody is looking."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "hollee",
+          "title": "Secrets of Mathystra",
+          "details": "Lady Vespira ruled the naga in the Ruins of Mathystra, and she never let this cube out of her sight. Its runes are older than the naga themselves.$B$BArchaeologist Hollee of the Explorers' League is in Auberdine. She will want to see it.",
+          "objectives": "Bring Lady Vespira's Runed Cube to Archaeologist Hollee in Auberdine.",
+          "request": "Oh! Please, $N, hold it by the edges!",
+          "offer": "This is Highborne work, made in Mathystra before the sea took it! And the naga kept it all this time, because they still remember what they were.$B$BThe League will talk about this for years. Thank you, $N!"
+        }
+      },
+      "green": {
+        "own": 6333
+      },
+      "blue": {
+        "own": 6332
+      }
+    }
+  ]
+}

@@ -912,15 +912,17 @@ STOCK_SAI_MARK = ' (ACF-244)'   # comment suffix of the script rows build gives 
 def _stock_ability_sql(st, r):
     """Plan key `abilities` on a stock rare (ACI-607): it keeps its template, so build owns only its AIName and script.
     Rows without STOCK_SAI_MARK are the stock script's. They are kept, and ours follow them, as long as none of them
-    casts anything (Gravis Slipknot only flees at low health, ACI-652). A stock script that casts, or a ScriptName, is
-    refused: that rare has its abilities already."""
+    casts anything (Gravis Slipknot only flees at low health, ACI-652). A stock script that casts is refused, because that
+    rare has its abilities already, unless the row says `"keep_casts": true`: then ours are added to the stock casts
+    (Shadowclaw only curses, ACI-719). A ScriptName is always refused."""
     e = st['entry']
     stock = [x for x in _rows('smart_scripts', f'source_type = 0 AND entryorguid = {e}')
              if not (x['comment'] or '').endswith(STOCK_SAI_MARK)]
     casts = [x['comment'] for x in stock if int(x['action_type']) in SAI_CASTS]
     script = _rows('creature_template', f'entry = {e}')[0]['ScriptName']
-    if casts or script:
-        raise ValueError(f"stock rare {e} {r['name']} already has a script ({script or casts}): leave out plan `abilities`")
+    if script or (casts and not st.get('keep_casts')):
+        raise ValueError(f"stock rare {e} {r['name']} already has a script ({script or casts}): leave out plan `abilities`"
+                         f"{'' if script else ', or set `keep_casts` to add to it'}")
     rows = _ability_rows(e, r, stock)
     for x in rows:
         x['comment'] += STOCK_SAI_MARK
@@ -947,10 +949,13 @@ def build(plan):
     a("-- Stock rare elites in the zone -> rank 4 rare (Zeppelin has no open-world elites), named_solo_fight multipliers\n")
     smart = [st['entry'] for st in plan.get('stock_trophies', []) if st.get('abilities')]
     # plan key `rare_stats` on a stock rare: same multipliers for one whose stock health / damage is a normal mob's (ACI-607)
-    boosted = plan['demote'] + [st['entry'] for st in plan.get('stock_trophies', [])
-                                if st.get('rare_stats') and st['entry'] not in plan['demote']]
+    # or {"health": x, "damage": y} where a level-appropriate solo player loses to the standard ones (Darkshore, ACI-719)
+    own = {st['entry']: st['rare_stats'] for st in plan.get('stock_trophies', []) if st.get('rare_stats')}
+    boosted = plan['demote'] + [e for e in own if e not in plan['demote']]
     for e in boosted:
-        a(f"UPDATE `creature_template` SET `rank` = 4, `HealthModifier` = {RARE_HEALTH}, `DamageModifier` = {RARE_DAMAGE}"
+        mult = own[e] if isinstance(own.get(e), dict) else {}
+        a(f"UPDATE `creature_template` SET `rank` = 4, `HealthModifier` = {mult.get('health', RARE_HEALTH)}, "
+          f"`DamageModifier` = {mult.get('damage', RARE_DAMAGE)}"
           f"{', `AIName` = ' + repr('SmartAI') if e in smart else ''} WHERE `entry` = {e};\n")
     for e in smart:
         if e not in boosted:

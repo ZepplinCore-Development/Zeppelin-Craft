@@ -35,10 +35,10 @@ def rare():
       - Stock rares (plan "stock_trophies": entry, key, trophy, quests, green, blue; null trophy / {"own": id}
         = keeps its stock starter / unique item) keep their template and
         spawns; plan "abilities" works on them too (sets AIName + the script, after the stock rows; refused if the stock script
-        casts already); build adds trophies + gear to their own loot table (refused if the lootid is unset or
+        casts already, unless the row has "keep_casts": true: ours are then added to them); build adds trophies + gear to their own loot table (refused if the lootid is unset or
         shared) and the same deliver quests. Leave out a stock rare that already drops its own starter.
         Plan "rare_stats": true on one = the generated rares' health and damage (2.25x / 2.15x), for a stock rare as weak
-        as a normal mob (Crusty, ACI-607); without it a stock rare keeps its stock multipliers.
+        as a normal mob (Crusty, ACI-607), or {"health": 2.0, "damage": 1.6} for own values (Darkshore, ACI-719); without it a stock rare keeps its stock multipliers.
       - IDs per zone slot: entries 9440000+100*slot, guids 14400000+100*slot, pools 244000+20*slot,
         quests 244000+40*slot (generated +2i, stock +20+2j), items items_first..+79 (generated +4i,
         stock +40+4j; new zones items_first = 85600+80*slot; Item Reservations CSV row 85600-87599).
