@@ -1,14 +1,15 @@
 """F-074 Phase 1 — Class-conditional armor + weapon caches.
 
-Generates the 4 Azeroth cache items + their loot references + class conditions
+Generates the cache items (Azeroth Heroic + Mythic, Outland Mythic; one output
+file per tier) + their loot references + class conditions
 and the creature_loot_template entries that bosses and trash mobs point at via
 creature_template.lootid. Pulls per-class item pools from F-013's matrix.
 
 Architecture follows F-025's tier-satchel pattern:
   creature_template.lootid -> creature_loot_template entry
     -> drops the cache item(s)
-  cache item -> item_loot_template entry (9 rows, one per class)
-    -> Reference=class_ref_id, GroupId=N (1..9 mapped to a class)
+  cache item -> item_loot_template entry (one row per class)
+    -> Reference=class_ref_id, GroupId=N (the class's place in spec.classes)
   class_ref_id -> reference_loot_template entries (many rows)
     -> each row Item=<f013 item>, GroupId=N (must match parent)
     -> chances normalized to sum to 100 within the group
@@ -27,6 +28,7 @@ from ..item.matrix import WEAPON_TOKEN_CONFIG, iter_cells
 from ..item.reservations import entry_id as f013_entry_id
 
 OUTPUT_FILENAME = "zz_[AUTO,F-074]_dungeon_caches.sql"
+OUTLAND_OUTPUT_FILENAME = "zz_[AUTO,F-074]_outland_caches.sql"
 
 # Cache routing: any item wielded in main-hand / off-hand / ranged slot goes
 # to the Weapon Cache regardless of item_class. This covers true weapons
@@ -67,6 +69,10 @@ CACHE_CLASSES: Tuple[Tuple[int, str], ...] = (
     (11, "Druid"),
 )
 
+# Outland caches are for level 70 characters, so Death Knights are in. Appended
+# last: GroupId and ref ID are the position in the tuple.
+OUTLAND_CACHE_CLASSES: Tuple[Tuple[int, str], ...] = CACHE_CLASSES + ((6, "Death Knight"),)
+
 
 @dataclass(frozen=True)
 class CacheItem:
@@ -84,10 +90,11 @@ class CacheSpec:
     difficulty: str
     armor_cache: CacheItem
     weapon_cache: CacheItem
-    boss_loot_id: int          # creature_loot_template entry for bosses
-    trash_loot_id: int         # creature_loot_template entry for trash
     armor_ref_base: int        # class refs at armor_ref_base + (group_id - 1)
     weapon_ref_base: int       # class refs at weapon_ref_base + (group_id - 1)
+    boss_loot_id: int = 0      # creature_loot_template entry for bosses (unused, reserved)
+    trash_loot_id: int = 0     # creature_loot_template entry for trash (unused, reserved)
+    classes: Tuple[Tuple[int, str], ...] = CACHE_CLASSES
 
 
 # Final ref ID layout (custom 91xx range, no conflict with stock content).
@@ -95,6 +102,7 @@ class CacheSpec:
 #   9100400 boss loot table, 9100401-9100409 armor class refs (1-9),
 #   9100410-9100418 weapon class refs (1-9), 9100419 trash loot table
 # Mythic block: 9100500-9100519 (same layout)
+# Outland Mythic block: 9100620-9100639 (armor 620-629, weapon 630-639)
 # Difficulty IDs used by CONDITION_DIFFICULTY_ID (type 49) for our 5-man
 # dungeons. Stock AC uses 0 = Normal / 1 = Heroic for 5-mans; Zeppelin
 # extends with 2 = Mythic.
@@ -155,6 +163,29 @@ CACHE_SPECS: Tuple[CacheSpec, ...] = (
         trash_loot_id=9100519,
         armor_ref_base=9100501,
         weapon_ref_base=9100510,
+    ),
+    CacheSpec(
+        tier="outland",
+        difficulty="mythic",
+        armor_cache=CacheItem(
+            entry=66204,
+            name="Outland Mythic Armor Cache",
+            quality=4,
+            display_id=134788,
+            item_level=146,
+            required_level=70,
+        ),
+        weapon_cache=CacheItem(
+            entry=66205,
+            name="Outland Mythic Weapon Cache",
+            quality=4,
+            display_id=134455,
+            item_level=146,
+            required_level=70,
+        ),
+        armor_ref_base=9100620,
+        weapon_ref_base=9100630,
+        classes=OUTLAND_CACHE_CLASSES,
     ),
 )
 
@@ -264,7 +295,7 @@ def _reference_loot_sql(
 
 
 def _item_loot_sql(spec: CacheSpec, cache_kind: str) -> List[str]:
-    """Emit the 9 item_loot_template reference rows for one cache, one per class.
+    """Emit the item_loot_template reference rows for one cache, one per class.
 
     The cache item carries ITEM_FLAG_HAS_LOOT, so AC fills its loot from
     `item_loot_template` keyed by the item entry. Each of the 9 rows references
@@ -283,16 +314,19 @@ def _item_loot_sql(spec: CacheSpec, cache_kind: str) -> List[str]:
     from the abandoned clam pattern.
     """
     cache = spec.armor_cache if cache_kind == CACHE_KIND_ARMOR else spec.weapon_cache
-    spell_id = CACHE_OPEN_SPELLS[(spec.tier, spec.difficulty, cache_kind)]
+    spell_id = CACHE_OPEN_SPELLS.get((spec.tier, spec.difficulty, cache_kind))
     lines = [
-        f"-- {cache.name} loot pool (item_loot_template {cache.entry}, 9 class refs)",
+        f"-- {cache.name} loot pool (item_loot_template {cache.entry}, {len(spec.classes)} class refs)",
         f"DELETE FROM `item_loot_template` WHERE `Entry` = {cache.entry};",
-        # cleanup of the abandoned spell-loot clam pattern (dead data)
-        f"DELETE FROM `spell_loot_template` WHERE `Entry` = {spell_id};",
-        f"DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 12 "
-        f"AND `SourceGroup` = {spell_id};",
     ]
-    for group_id, (class_id, class_name) in enumerate(CACHE_CLASSES, start=1):
+    if spell_id:
+        # cleanup of the abandoned spell-loot clam pattern (dead data)
+        lines += [
+            f"DELETE FROM `spell_loot_template` WHERE `Entry` = {spell_id};",
+            f"DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 12 "
+            f"AND `SourceGroup` = {spell_id};",
+        ]
+    for group_id, (class_id, class_name) in enumerate(spec.classes, start=1):
         ref_id = _ref_id_for(spec, cache_kind, group_id)
         lines.append(
             f"INSERT INTO `item_loot_template` SET "
@@ -461,7 +495,7 @@ def _spec_block(spec: CacheSpec, pool: Dict[Tuple[str, str, int, int], List[int]
 
     for cache_kind in (CACHE_KIND_ARMOR, CACHE_KIND_WEAPON):
         lines.append(f"-- --- {cache_kind.capitalize()} class refs + conditions ---")
-        for group_id, (class_id, class_name) in enumerate(CACHE_CLASSES, start=1):
+        for group_id, (class_id, class_name) in enumerate(spec.classes, start=1):
             item_entries = pool[(spec.tier, spec.difficulty, class_id, cache_kind)]
             if not item_entries:
                 lines.append(
@@ -488,34 +522,36 @@ def _spec_block(spec: CacheSpec, pool: Dict[Tuple[str, str, int, int], List[int]
     return lines
 
 
-def generate(output_path: Path) -> Tuple[int, int]:
-    """Write the dungeon caches SQL file. Returns (num_caches, num_items_total)."""
+def generate(output_path: Path, tier: str = "azeroth") -> Tuple[int, int]:
+    """Write one tier's caches SQL file. Returns (num_caches, num_items_total)."""
     pool = _build_pool()
+    specs = [spec for spec in CACHE_SPECS if spec.tier == tier]
+    command = "heroic" if tier == "azeroth" else f"mythic-{tier}"
     lines = [
         "-- F-074 Phase 1: Class-conditional dungeon caches",
-        "-- AUTO-generated by `zep world creature heroic` (F-074). DO NOT EDIT.",
+        f"-- AUTO-generated by `zep world creature {command}` (F-074). DO NOT EDIT.",
         "",
         "-- Pulls F-013-generated tier-specific items into class-conditional caches.",
         "-- See F-074 Joplin note 'Phase 1 - Cache Loot Distribution' for spec.",
         "",
     ]
     items_total = 0
-    for spec in CACHE_SPECS:
+    for spec in specs:
         lines.extend(_spec_block(spec, pool))
         for cache_kind in (CACHE_KIND_ARMOR, CACHE_KIND_WEAPON):
-            for class_id, _ in CACHE_CLASSES:
+            for class_id, _ in spec.classes:
                 items_total += len(pool[(spec.tier, spec.difficulty, class_id, cache_kind)])
 
     # Phase 1.5: GO chest cache integration for encounters whose creature
     # kills have empty creature_loot_template (heroic.py skips cache emission
     # there). Chests come from the shared encounter_chests registry.
-    for tier in encounter_chests.f074_tiers():
+    if tier in encounter_chests.f074_tiers():
         lines.extend(_go_chest_block(tier))
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    return len(CACHE_SPECS) * 2, items_total
+    return len(specs) * 2, items_total
 
 
 def cache_items_for_tier(tier: str, is_mythic: bool):

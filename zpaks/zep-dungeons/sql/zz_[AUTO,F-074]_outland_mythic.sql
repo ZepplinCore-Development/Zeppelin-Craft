@@ -59,6 +59,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103000;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103000;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103000;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := 0;
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103000, c.`item`, 0, 25, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic boss armor cache (25%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic boss weapon cache (25%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103000;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103000;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103000, 0) WHERE `entry` = 9103000;
 
 -- Vazruden the Herald (17307 -> 9103001)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17307);
@@ -108,6 +126,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103001;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103001;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103001;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := 0;
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103001, c.`item`, 0, 25, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic boss armor cache (25%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic boss weapon cache (25%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103001;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103001;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103001, 0) WHERE `entry` = 9103001;
 
 -- Omor the Unscarred (17308 -> 9103002)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17308);
@@ -157,6 +193,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103002;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103002;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103002;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := 0;
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103002, c.`item`, 0, 25, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic boss armor cache (25%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic boss weapon cache (25%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103002;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103002;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103002, 0) WHERE `entry` = 9103002;
 
 -- Nazan (17536 -> 9103003)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17536);
@@ -206,6 +260,18 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103003;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103003;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103003;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103003;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103003;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103003, 0) WHERE `entry` = 9103003;
 
 -- Vazruden (17537 -> 9103004)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17537);
@@ -255,6 +321,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103004;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103004;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103004;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := 0;
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103004, c.`item`, 0, 25, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic boss armor cache (25%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic boss weapon cache (25%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103004;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103004;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103004, 0) WHERE `entry` = 9103004;
 
 -- Bonechewer Hungerer (17259 -> 9103005)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17259);
@@ -304,6 +388,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103005;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103005;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103005;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103005, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103005;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103005;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103005, 0) WHERE `entry` = 9103005;
 
 -- Bonechewer Ravener (17264 -> 9103006)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17264);
@@ -353,6 +455,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103006;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103006;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103006;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103006, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103006;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103006;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103006, 0) WHERE `entry` = 9103006;
 
 -- Bleeding Hollow Darkcaster (17269 -> 9103007)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17269);
@@ -402,6 +522,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103007;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103007;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103007;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103007, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103007;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103007;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103007, 0) WHERE `entry` = 9103007;
 
 -- Bleeding Hollow Archer (17270 -> 9103008)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17270);
@@ -451,6 +589,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103008;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103008;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103008;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103008, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103008;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103008;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103008, 0) WHERE `entry` = 9103008;
 
 -- Bonechewer Destroyer (17271 -> 9103009)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17271);
@@ -500,6 +656,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103009;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103009;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103009;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103009, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103009;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103009;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103009, 0) WHERE `entry` = 9103009;
 
 -- Shattered Hand Warhound (17280 -> 9103010)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17280);
@@ -549,6 +723,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103010;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103010;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103010;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103010, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103010;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103010;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103010, 0) WHERE `entry` = 9103010;
 
 -- Bonechewer Ripper (17281 -> 9103011)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17281);
@@ -598,6 +790,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103011;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103011;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103011;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103011, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103011;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103011;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103011, 0) WHERE `entry` = 9103011;
 
 -- Hellfire Watcher (17309 -> 9103012)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17309);
@@ -647,6 +857,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103012;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103012;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103012;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103012, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103012;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103012;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103012, 0) WHERE `entry` = 9103012;
 
 -- Bonechewer Beastmaster (17455 -> 9103013)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17455);
@@ -696,6 +924,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103013;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103013;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103013;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103013, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103013;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103013;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103013, 0) WHERE `entry` = 9103013;
 
 -- Bleeding Hollow Scryer (17478 -> 9103014)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17478);
@@ -745,6 +991,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103014;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103014;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103014;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103014, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103014;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103014;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103014, 0) WHERE `entry` = 9103014;
 
 -- Hellfire Sentry (17517 -> 9103015)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17517);
@@ -794,6 +1058,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103015;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103015;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103015;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103015, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103015;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103015;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103015, 0) WHERE `entry` = 9103015;
 
 -- Fiendish Hound (17540 -> 9103016)
 SET @heroic := (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = 17540);
@@ -843,6 +1125,24 @@ CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_questitem` WHERE `Cr
 UPDATE `tmp_mythic` SET `CreatureEntry` = 9103016;
 INSERT INTO `creature_questitem` SELECT * FROM `tmp_mythic`;
 DROP TEMPORARY TABLE `tmp_mythic`;
+SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);
+DELETE FROM `creature_loot_template` WHERE `Entry` = 9103016;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `creature_loot_template` WHERE `Entry` = @lootid;
+UPDATE `tmp_mythic` SET `Entry` = 9103016;
+INSERT INTO `creature_loot_template` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+SET @cache_group := (SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid);
+INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)
+SELECT 9103016, c.`item`, 0, 0.5, @cache_group, 1, c.`comment` FROM (
+    SELECT 66204 AS `item`, 'outland mythic trash armor cache (0.5%)' AS `comment`
+    UNION ALL SELECT 66205, 'outland mythic trash weapon cache (0.5%)') c
+WHERE @lootid > 0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = 9103016;
+CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;
+UPDATE `tmp_mythic` SET `SourceGroup` = 9103016;
+INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;
+DROP TEMPORARY TABLE `tmp_mythic`;
+UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, 9103016, 0) WHERE `entry` = 9103016;
 
 -- Heroic SmartAI rows also run on Mythic
 UPDATE `smart_scripts` SET `event_flags` = `event_flags` | 8 WHERE `source_type` = 0 AND `event_flags` & 4 AND `entryorguid` IN (17306, 17307, 17308, 17536, 17537, 17259, 17264, 17269, 17270, 17271, 17280, 17281, 17309, 17455, 17478, 17517, 17540);

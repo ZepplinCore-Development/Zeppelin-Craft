@@ -200,16 +200,26 @@ def creature_mythic_outland(ctx, output):
       - reputation, addon, resistance and spell rows are keyed by the
         difficulty's own entry and must be copied
 
+    Loot: each Mythic creature has its own table, a copy of the Heroic one made
+    when the file is applied, plus the Outland Mythic caches 66204 / 66205 (boss
+    25% each, trash 0.5% each). Re-apply the file after a change to a Heroic loot
+    table. The caches themselves go to zz_[AUTO,F-074]_outland_caches.sql.
+
     Example:
       zep world creature mythic-outland
+      zep world sql modify -f "zpaks/zep-dungeons/sql/zz_[AUTO,F-074]_outland_caches.sql"
       zep world sql modify -f "zpaks/zep-dungeons/sql/zz_[AUTO,F-074]_outland_mythic.sql"
     """
     from lib.creature.mythic_outland import OUTPUT_FILENAME, run
+    from lib.loot.satchel import OUTLAND_OUTPUT_FILENAME, generate
     output_path = (Path(output) if output else
                    ctx.obj['craft_root'] / 'zpaks' / 'zep-dungeons' / 'sql' / OUTPUT_FILENAME)
     try:
         for name, count in run(output_path).items():
             click.echo(f"{name}: {count} creatures")
+        cache_path = output_path.parent / OUTLAND_OUTPUT_FILENAME
+        caches, items = generate(cache_path, tier="outland")
+        click.echo(f"Caches: {caches}, items in pools: {items} -> {cache_path.name}")
     except Exception as e:
         raise click.ClickException(f"Failed: {e}")
     click.echo(click.style(f"Output written: {output_path}", fg='green'))

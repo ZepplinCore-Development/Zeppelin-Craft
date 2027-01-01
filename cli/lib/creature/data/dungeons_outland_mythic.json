@@ -1,5 +1,5 @@
 {
-  "_comment": "Outland Mythic dungeons (ACF-074). One block per map. creatures = every creature_template entry (Normal) that has a Heroic version, spawned or script-summoned. The Mythic entry is entry_start + position in the list, so only ever APPEND to a list. entry_start: 9103000 + 100 per dungeon. access_id: dungeon_access_template id (tinyint, 255 max). encounters = [dungeonencounter id (DBC, difficulty 2), credit entry, LFGDungeons id if it is the last boss, name]. spell_difficulty = spelldifficulty_dbc rows whose empty Mythic slot gets the Heroic spell. sai_casts = casts whose spelldifficulty row is shared with Azeroth dungeons: the row is kept off Mythic and a Mythic-only copy casts `spell` instead.",
+  "_comment": "Outland Mythic dungeons (ACF-074). One block per map. creatures = every creature_template entry (Normal) that has a Heroic version, spawned or script-summoned. The Mythic entry is entry_start + position in the list, so only ever APPEND to a list. entry_start: 9103000 + 100 per dungeon. access_id: dungeon_access_template id (tinyint, 255 max). encounters = [dungeonencounter id (DBC, difficulty 2), credit entry, LFGDungeons id if it is the last boss, name]. spell_difficulty = spelldifficulty_dbc rows whose empty Mythic slot gets the Heroic spell. sai_casts = casts whose spelldifficulty row is shared with Azeroth dungeons: the row is kept off Mythic and a Mythic-only copy casts `spell` instead. no_caches = second body of an encounter: it copies its Heroic loot but rolls no caches, so one encounter gives one roll per cache.",
   "Hellfire_Ramparts": {
     "map_id": 543,
     "entry_start": 9103000,
@@ -10,6 +10,7 @@
       17259, 17264, 17269, 17270, 17271, 17280, 17281, 17309, 17455, 17478,
       17517, 17540
     ],
+    "no_caches": [17536],
     "encounters": [
       [1351, 17306, 0, "Watchkeeper Gargolmar"],
       [1352, 17308, 0, "Omor the Unscarred"],

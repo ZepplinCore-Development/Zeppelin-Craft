@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 from typing import Dict, List
 
+from ..loot.satchel import cache_items_for_tier
 from .common import DATA_DIR, get_db_connection, write_sql_file
 
 OUTPUT_FILENAME = "zz_[AUTO,F-074]_outland_mythic.sql"
@@ -60,7 +61,7 @@ def _clone_rows(table: str, key: str, source: str, new_entry: int) -> List[str]:
     ]
 
 
-def creature_sql(entry: int, new_entry: int, name: str, is_boss: bool) -> List[str]:
+def creature_sql(entry: int, new_entry: int, name: str, is_boss: bool, caches: bool) -> List[str]:
     health = BOSS_HEALTH if is_boss else TRASH_HEALTH
     damage = BOSS_DAMAGE if is_boss else TRASH_DAMAGE
     lines = [
@@ -78,7 +79,47 @@ def creature_sql(entry: int, new_entry: int, name: str, is_boss: bool) -> List[s
     ]
     for table, key in CLONE_TABLES:
         lines += _clone_rows(table, key, "@heroic", new_entry)
+    lines += loot_sql(new_entry, is_boss, caches)
     lines.append("")
+    return lines
+
+
+def loot_sql(new_entry: int, is_boss: bool, caches: bool) -> List[str]:
+    """The Mythic creature's own loot table: a copy of the Heroic one plus the two caches.
+
+    Boss 25% per cache, trash 0.5% per cache in one group of their own, like the
+    Azeroth clones. A creature without Heroic loot (@lootid 0) keeps lootid 0 and
+    gets no rows: a boss like that is rewarded by a chest, which gives the caches.
+    caches=False (no_caches in the JSON): the copy only.
+    The copy is made when the file is applied. Files that edit Outland Heroic loot
+    (zep-professions, zep-items) come earlier in the apply order.
+    """
+    armor, weapon = cache_items_for_tier("outland", is_mythic=True)
+    label = "boss" if is_boss else "trash"
+    chance = 25 if is_boss else 0.5
+    group = ("0" if is_boss else
+             "(SELECT COALESCE(MAX(l.`GroupId`), 0) + 1 FROM `creature_loot_template` l WHERE l.`Entry` = @lootid)")
+    lines = ["SET @lootid := (SELECT `lootid` FROM `creature_template` WHERE `entry` = @heroic);"]
+    lines += _clone_rows("creature_loot_template", "Entry", "@lootid", new_entry)
+    if caches:
+        lines += [
+            f"SET @cache_group := {group};",
+            "INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `GroupId`, `MaxCount`, `Comment`)",
+            f"SELECT {new_entry}, c.`item`, 0, {chance}, @cache_group, 1, c.`comment` FROM (",
+            f"    SELECT {armor} AS `item`, 'outland mythic {label} armor cache ({chance}%)' AS `comment`",
+            f"    UNION ALL SELECT {weapon}, 'outland mythic {label} weapon cache ({chance}%)') c",
+            "WHERE @lootid > 0;",
+        ]
+    lines += [
+        # Conditions are keyed by the loot entry, so the copy needs its own.
+        f"DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = {new_entry};",
+        "CREATE TEMPORARY TABLE `tmp_mythic` SELECT * FROM `conditions` "
+        "WHERE `SourceTypeOrReferenceId` = 1 AND `SourceGroup` = @lootid AND @lootid > 0;",
+        f"UPDATE `tmp_mythic` SET `SourceGroup` = {new_entry};",
+        "INSERT INTO `conditions` SELECT * FROM `tmp_mythic`;",
+        "DROP TEMPORARY TABLE `tmp_mythic`;",
+        f"UPDATE `creature_template` SET `lootid` = IF(@lootid > 0, {new_entry}, 0) WHERE `entry` = {new_entry};",
+    ]
     return lines
 
 
@@ -125,7 +166,8 @@ def dungeon_sql(key: str, d: Dict, names: Dict[int, str], sai_columns: List[str]
     lines.append("")
 
     for i, entry in enumerate(d["creatures"]):
-        lines += creature_sql(entry, d["entry_start"] + i, names[entry], entry in d["bosses"])
+        lines += creature_sql(entry, d["entry_start"] + i, names[entry], entry in d["bosses"],
+                              entry not in d.get("no_caches", []))
 
     lines.append("-- Heroic SmartAI rows also run on Mythic")
     lines.append(f"UPDATE `smart_scripts` SET `event_flags` = `event_flags` | {SAI_MYTHIC} "
