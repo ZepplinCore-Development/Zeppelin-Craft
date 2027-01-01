@@ -15,6 +15,7 @@
     209,
     229,
     230,
+    249,
     269,
     289,
     309,
@@ -61,18 +62,19 @@
     602,
     604,
     608,
+    615,
     619,
     632,
     650,
     658,
     668,
-    249,
     "533/0",
     "533/2"
   ],
   "own_words": [
     564,
     568,
+    615,
     "533/0",
     "533/2"
   ],
@@ -396,6 +398,17 @@
         "Unstoppable Abomination": 16428,
         "Soul Weaver": 16429,
         "Guardian of Icecrown": 16441
+      }
+    },
+    "615": {
+      "Sartharion": {
+        "Sartharion": 28860,
+        "Fire Cyclone": 30648,
+        "Lava Blaze": 30643
+      },
+      "Tenebron": {
+        "Tenebron": 30452,
+        "Twilight Whelp": 30890
       }
     }
   },
@@ -733,6 +746,32 @@
       "57376": "all the time",
       "28883": "15 sec after he reaches his corner, then every 15 sec",
       "57377": "when no player is within 45 yards"
+    },
+    "28860": {
+      "57491": "20 sec after the pull, then every 25 sec",
+      "61248": "on the pull; she is called after 20 sec",
+      "58105": "on the pull; he is called after 60 sec",
+      "61251": "on the pull; he is called after 2 min",
+      "57874": "15 sec after Tenebron or Shadron lands, 30 sec after Vesperon lands",
+      "58766": "17 sec after Shadron lands, then 32 sec after each Acolyte dies",
+      "58835": "32 sec after Vesperon lands, then 32 sec after each Acolyte dies"
+    },
+    "30648": {
+      "57562": "every sec",
+      "57591": "15 sec after the pull, then one cyclone every 25 sec; below 10% health all five, again and again"
+    },
+    "30643": {
+      "60430": ""
+    },
+    "30452": {
+      "57874": "15 sec after the pull, then every 60 sec",
+      "58035": "17 sec after the pull, then every 60 sec"
+    },
+    "30451": {
+      "57874": "15 sec after the pull, then 30 sec after each Disciple dies"
+    },
+    "30449": {
+      "57874": "30 sec after the pull, then 30 sec after each Disciple dies"
     }
   },
   "timing": {
@@ -1684,6 +1723,37 @@
     },
     "16063": {
       "26662": "after 10 min"
+    },
+    "28860": {
+      "56909": "7 sec after the pull, then every 10 sec",
+      "56908": "6 sec after the pull, then every 10 sec",
+      "56910": "11 sec after the pull, then every 18 sec",
+      "56916": "every 8 sec",
+      "61254": "on the pull",
+      "60639": "when a drake dies",
+      "61632": "at 30% health"
+    },
+    "30648": {
+      "57560": null
+    },
+    "30452": {
+      "57570": "10 sec after the pull, then every 17.5 sec",
+      "57579": "20 sec after the pull, then every 22.5 sec"
+    },
+    "30451": {
+      "57570": "10 sec after the pull, then every 17.5 sec, until the first Disciple dies",
+      "57579": "20 sec after the pull, then every 22.5 sec, until the first Disciple dies",
+      "58766": null,
+      "57835": "17 sec after the pull, then 32 sec after each Disciple dies"
+    },
+    "30449": {
+      "57570": "10 sec after the pull, then every 17.5 sec, until the first Disciple dies",
+      "57579": "20 sec after the pull, then every 22.5 sec, until the first Disciple dies",
+      "58835": null,
+      "57935": "32 sec after the pull, then 32 sec after each Disciple dies"
+    },
+    "30890": {
+      "60708": "within the first 15 sec, then every 15 sec"
     }
   },
   "page_texts": {
@@ -2893,6 +2963,110 @@
             "like": 54891
           }
         }
+      }
+    },
+    "615": {
+      "56916": {
+        "text": "Players who stray from the middle of the island (about 40 yards to the north or south, 60 to the east or west) take $57557s1 Fire damage, and every further Fire hit on them deals 1000 more for $57557d. Stacks. Players in the Twilight Realm are safe."
+      },
+      "56909": {
+        "text": "Hits the player he is fighting and up to nine others next to them for $56909s1% weapon damage."
+      },
+      "56908": {
+        "text": "After a 2 sec cast, everyone in front of him within 60 yards takes $56908s1 Fire damage.",
+        "by": {
+          "1": {
+            "text": "After a 2 sec cast, everyone in front of him within 60 yards takes $58956s1 Fire damage.",
+            "like": 58956
+          }
+        }
+      },
+      "56910": {
+        "text": "Everyone behind him within 30 yards takes $56910s2 damage and is stunned for $56910d.",
+        "by": {
+          "1": {
+            "text": "Everyone behind him within 30 yards takes $58957s2 damage and is stunned for $58957d.",
+            "like": 58957
+          }
+        }
+      },
+      "57491": {
+        "text": "Walls of fire cross the island: three from the south or two from the north, with gaps between them. Players they touch take $57491s1 Fire damage, are thrown along with the wave, then take $57491s2 more every sec and move 50% slower for $57491d."
+      },
+      "61254": {
+        "text": "If a drake is still alive, Sartharion and every living drake have $61254s1% more health."
+      },
+      "61248": {
+        "text": "Only if Tenebron is still alive: all players take $61248s1% more Shadow damage until she dies. When called, she lands and fights with the abilities of her own page."
+      },
+      "58105": {
+        "text": "Only if Shadron is still alive: all players take $58105s1% more Fire damage until he dies. When called, he lands and fights with his Shadow Breath and Shadow Fissure."
+      },
+      "61251": {
+        "text": "Only if Vesperon is still alive: all players have 25% less maximum health until he dies. When called, he lands and fights with his Shadow Breath and Shadow Fissure."
+      },
+      "57874": {
+        "text": "A Twilight Portal opens. Players who use it enter the Twilight Realm, where they deal 25% less damage and take $57874s2 Shadow damage every sec."
+      },
+      "58766": {
+        "text": "While an Acolyte of Shadron lives in the Twilight Realm, Sartharion takes no damage and deals $58766s1% more Fire damage. It also ends when Shadron dies."
+      },
+      "58835": {
+        "text": "While an Acolyte of Vesperon lives in the Twilight Realm, every player outside it takes 75% more Fire and Shadow damage. Those who attack also take $57988s1 Shadow damage (before this increase), at most once every 2 sec."
+      },
+      "60639": {
+        "text": "Sartharion deals $60639s1% more Physical damage and attacks $60639s2% faster for each drake who dies in this fight."
+      },
+      "61632": {
+        "text": "Every drake still alive deals $61632s1% more damage and attacks $61632s2% faster for $61632d. Sartharion himself does not."
+      },
+      "57562": {
+        "text": "Each of the five cyclones deals $57562s1 Fire damage to players within 5 yards and throws them back."
+      },
+      "57591": {
+        "text": "A cyclone grows and hurls lava for 10 sec, one ball every sec, each to a spot within 15 yards of a player. It deals $57591s1 Fire damage to everyone within 4 yards. Each ball that hits a player brings a Lava Blaze into the fight.",
+        "by": {
+          "1": {
+            "text": "A cyclone grows and hurls lava for 15 sec, one ball every sec, each to a spot within 15 yards of a player. It deals $57591s1 Fire damage to everyone within 4 yards. Each ball that hits a player brings a Lava Blaze into the fight."
+          }
+        }
+      },
+      "60430": {
+        "text": "A Lava Blaze that a Flame Tsunami touches has $60430s1% more health and deals $60430s2% more damage for $60430d."
+      },
+      "57570": {
+        "text": "Everyone in front of the drake within 15 yards takes $57570s1 Shadow damage.",
+        "by": {
+          "1": {
+            "text": "Everyone in front of the drake within 15 yards takes $59126s1 Shadow damage."
+          }
+        },
+        "like": 0,
+        "icon": 57570
+      },
+      "57579": {
+        "text": "A rift opens under a random player. After 5 sec it deals $57581s1 Shadow damage to everyone within 4 yards.",
+        "by": {
+          "1": {
+            "text": "A rift opens under a random player. After 5 sec it deals $59128s1 Shadow damage to everyone within 4 yards.",
+            "like": 59127
+          }
+        }
+      },
+      "58035": {
+        "name": "Twilight Eggs",
+        "text": "Six eggs appear in the Twilight Realm. Each egg that is not destroyed within 25 sec hatches a Twilight Whelp, which attacks outside the realm. Then the portal closes, everyone in the realm is sent back, and whelps left from the eggs before vanish.",
+        "like": 0,
+        "icon": 26560
+      },
+      "57835": {
+        "text": "While a Disciple of Shadron lives in the Twilight Realm, Shadron takes no damage and deals $57835s1% more Shadow damage."
+      },
+      "57935": {
+        "text": "While a Disciple of Vesperon lives in the Twilight Realm, every player outside it takes 75% more Shadow damage. Those who attack also take $57988s1 Shadow damage (before this increase), at most once every 2 sec. Entering the Twilight Realm ends it."
+      },
+      "60708": {
+        "text": "Reduces the armor of the player it is fighting by 1500 for $60708d. Stacks up to 10 times."
       }
     }
   },
