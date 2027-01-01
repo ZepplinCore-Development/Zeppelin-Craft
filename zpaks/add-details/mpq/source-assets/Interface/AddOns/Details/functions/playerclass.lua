@@ -88,8 +88,15 @@ do
 		end
 	end
 
+	-- returns the spec only if it has an icon, nil for ids this client does not know (0, retail specs, bad cache data)
+	function _detalhes:GetKnownSpec(spec)
+		if spec and _detalhes.class_specs_coords[spec] then
+			return spec
+		end
+	end
+
 	function _detalhes:GetSpecIcon(spec, useAlpha)
-		if spec then
+		if _detalhes:GetKnownSpec(spec) then
 			if useAlpha then
 				return [[Interface\AddOns\Details\images\spec_icons_normal_alpha]], _unpack(_detalhes.class_specs_coords[spec])
 			else
@@ -123,7 +130,7 @@ do
 		end
 
 		if playerObject then
-			local spec = playerObject.spec
+			local spec = _detalhes:GetKnownSpec(playerObject.spec)
 			if spec then
 				texture = [[Interface\AddOns\Details\images\spec_icons_normal]]
 				L, R, T, B = _unpack(_detalhes.class_specs_coords[spec])
@@ -208,14 +215,14 @@ do
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 	function _detalhes:GetSpecByGUID(unitSerial)
-		return _detalhes.cached_specs[unitSerial]
+		return _detalhes:GetKnownSpec(_detalhes.cached_specs[unitSerial])
 	end
 
 	-- try get the spec from actor name
 	function _detalhes:GetSpec(name)
 		local guid = _UnitGUID(name)
 		if guid then
-			local spec = _detalhes.cached_specs[guid]
+			local spec = _detalhes:GetKnownSpec(_detalhes.cached_specs[guid])
 			if spec then
 				return spec
 			end
@@ -225,7 +232,7 @@ do
 			local index = container._NameIndexTable[name]
 			if index then
 				local actor = container._ActorTable[index]
-				return actor and actor.spec
+				return actor and _detalhes:GetKnownSpec(actor.spec)
 			end
 		end
 	end
@@ -338,7 +345,10 @@ do
 		--spell_cast
 
 		--> get from the spec cache
-		local spec = _detalhes.cached_specs[Actor.serial]
+		local spec = _detalhes:GetKnownSpec(_detalhes.cached_specs[Actor.serial])
+		if not spec and Actor.serial then
+			_detalhes.cached_specs[Actor.serial] = nil
+		end
 		if spec then
 			Actor.spec = spec
 			Actor.classe = _detalhes.SpecIDToClass[spec] or Actor.classe
@@ -538,7 +548,7 @@ end
 function _detalhes:AddClassOrSpecIcon(playerName, class, spec, iconSize, useAlphaIcons)
 	local size = iconSize or 16
 
-	if spec then
+	if _detalhes:GetKnownSpec(spec) then
 		local specString = ""
 		local L, R, T, B = _unpack(_detalhes.class_specs_coords[spec])
 		if L then

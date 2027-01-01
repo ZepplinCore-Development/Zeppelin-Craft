@@ -714,9 +714,10 @@ function atributo_custom:RefreshBarra(esta_barra, instancia, from_resize)
 			esta_barra.icone_classe:SetTexture(self.icon)
 		else
 			if instancia.row_info.use_spec_icons then
-				if self.spec or self.my_actor.spec then
+				local spec = _detalhes:GetKnownSpec(self.spec) or (self.my_actor and _detalhes:GetKnownSpec(self.my_actor.spec))
+				if spec then
 					esta_barra.icone_classe:SetTexture(instancia.row_info.spec_file)
-					esta_barra.icone_classe:SetTexCoord(_unpack(_detalhes.class_specs_coords[self.spec or self.my_actor.spec]))
+					esta_barra.icone_classe:SetTexCoord(_unpack(_detalhes.class_specs_coords[spec]))
 				else
 					esta_barra.icone_classe:SetTexture([[Interface\AddOns\Details\images\classes_small]])
 					esta_barra.icone_classe:SetTexCoord(_unpack(CLASS_ICON_TCOORDS[self.classe]))

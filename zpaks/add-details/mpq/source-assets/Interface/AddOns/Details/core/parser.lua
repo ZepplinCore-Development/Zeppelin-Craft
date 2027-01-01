@@ -4240,7 +4240,7 @@ function _detalhes.parser_functions:ACTIVE_TALENT_GROUP_CHANGED()
 	local specIndex = DetailsFramework.GetSpecialization()
 	if specIndex then
 		local specID = DetailsFramework.GetSpecializationInfo(specIndex)
-		if specID and specID ~= 0 then
+		if _detalhes:GetKnownSpec(specID) then
 			local guid = UnitGUID("player")
 			if guid then
 				_detalhes.cached_specs[guid] = specID

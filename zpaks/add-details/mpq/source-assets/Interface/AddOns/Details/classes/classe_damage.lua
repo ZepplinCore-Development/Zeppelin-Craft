@@ -2802,7 +2802,7 @@ end
 		texture:SetVertexColor (actor_class_color_r, actor_class_color_g, actor_class_color_b)
 	else
 		if (instance and instance.row_info.use_spec_icons) then
-			if (self.spec and self.spec > 0) then
+			if (_detalhes:GetKnownSpec (self.spec)) then
 				texture:SetTexture (instance.row_info.spec_file)
 				texture:SetTexCoord (_unpack (_detalhes.class_specs_coords [self.spec]))
 				texture:SetVertexColor (1, 1, 1)
@@ -3312,7 +3312,7 @@ function atributo_damage:ToolTip_Enemies (instancia, numero, barra, keydown)
 		if (classe == "UNKNOW") then
 			GameCooltip:AddIcon ("Interface\\LFGFRAME\\LFGROLE_BW", nil, nil, lineHeight, lineHeight, .25, .5, 0, 1)
 		else
-			local specID = player.spec
+			local specID = _detalhes:GetKnownSpec (player.spec)
 			if (specID) then
 				local texture, l, r, t, b = _detalhes:GetSpecIcon (specID, false)
 				GameCooltip:AddIcon (texture, 1, 1, lineHeight, lineHeight, l, r, t, b)

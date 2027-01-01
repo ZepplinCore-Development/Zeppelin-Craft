@@ -1727,7 +1727,7 @@ function _detalhes:IlvlFromNetwork (player, realm, core, serialNumber, itemLevel
 	end
 
 	--store the spec the player is playing
-	if (type (currentSpec) == "number") then
+	if (type (currentSpec) == "number" and _detalhes:GetKnownSpec (currentSpec)) then
 		_detalhes.cached_specs [serialNumber] = currentSpec
 	end
 end
@@ -2147,7 +2147,7 @@ function _detalhes:GetTalents (guid)
 end
 
 function _detalhes:GetSpecFromSerial (guid)
-	return _detalhes.cached_specs [guid]
+	return _detalhes:GetKnownSpec (_detalhes.cached_specs [guid])
 end
 
 function _detalhes:LibGroupTalents_Update(event, guid, unit, dominant_tree_id, n1, n2, n3)
