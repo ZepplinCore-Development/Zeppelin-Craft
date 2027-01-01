@@ -66,27 +66,24 @@ class ClientFiles:
         key = (i, rel_dir)
         if key in self._dirs:
             return self._dirs[key]
-        cur = self.roots[i]
-        out: Dict[str, Path] = {}
-        ok = True
+        # an extracted archive can hold both World/ and world/: search every folder that matches, not the first one
+        dirs = [self.roots[i]]
         for part in [p for p in rel_dir.split('/') if p]:
-            nxt = None
+            nxt = []
+            for cur in dirs:
+                try:
+                    nxt += [c for c in cur.iterdir() if c.name.upper() == part and c.is_dir()]
+                except OSError:
+                    pass
+            dirs = nxt
+        out: Dict[str, Path] = {}
+        for cur in dirs:
             try:
                 for c in cur.iterdir():
-                    if c.name.upper() == part and c.is_dir():
-                        nxt = c
-                        break
+                    if c.is_file():
+                        out.setdefault(c.name.upper(), c)
             except OSError:
                 pass
-            if nxt is None:
-                ok = False
-                break
-            cur = nxt
-        if ok:
-            try:
-                out = {c.name.upper(): c for c in cur.iterdir() if c.is_file()}
-            except OSError:
-                out = {}
         self._dirs[key] = out
         return out
 

@@ -1,0 +1,30 @@
+{
+ "key": "solo_battlegrounds",
+ "kicker": "New feature",
+ "title": "Battlegrounds From 1 vs 1",
+ "opener": "Every battleground now starts as soon as one Alliance and one Horde player are in the queue.",
+ "blurb": "No more waiting for two full teams. Every battleground now starts as soon as one Alliance and one Horde player of a similar level are in the queue.",
+ "points": [
+  "Queue as usual; the match keeps going with one player on each side",
+  "More players can join a running match until the teams are full",
+  "Both sides are needed: if one side is empty, the match closes after 5 minutes",
+  "Random Battleground at level 80 works the same way and can pick any of the six"
+ ],
+ "panels": [
+  {
+   "columns": [
+    {"image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/ws8.png", "title": "Warsong Gulch", "text": "From level 10"},
+    {"image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/ab4.png", "title": "Arathi Basin", "text": "From level 20"},
+    {"image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/av2.png", "title": "Alterac Valley", "text": "From level 51"}
+   ]
+  },
+  {
+   "columns": [
+    {"image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/ey3.png", "title": "Eye of the Storm", "text": "From level 61"},
+    {"image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/sa.png", "title": "Strand of the Ancients", "text": "From level 71"},
+    {"image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/ic.png", "title": "Isle of Conquest", "text": "From level 71"}
+   ]
+  }
+ ],
+ "issue": "ACF-077"
+}
