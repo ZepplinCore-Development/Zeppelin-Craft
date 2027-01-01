@@ -1,0 +1,310 @@
+From d0241e4089271859b3f733f24726403a41242137 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 18:32:05 +0800
+Subject: [PATCH] WIP: ACI-618 - next rare of a zone is picked by need, level
+ and distance
+
+Each player in the zone who can see a rare has one vote, split over the rares
+still needed. Those that fit the player's level come first, the nearer ones are
+likelier. Nobody needs any: the same weights over all rares. Level range and
+weights are Zeppelin.RareHunt.* in worldserver.conf.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSgYLeaeB7jyRWPUCE
+---
+ .../apps/worldserver/worldserver.conf.dist    |  27 ++++
+ src/server/game/Pools/PoolMgr.cpp             |   8 +-
+ src/server/game/Pools/ZepRares.cpp            | 152 ++++++++++++++----
+ src/server/game/Pools/ZepRares.h              |  16 +-
+ 4 files changed, 164 insertions(+), 39 deletions(-)
+
+diff --git a/src/server/apps/worldserver/worldserver.conf.dist b/src/server/apps/worldserver/worldserver.conf.dist
+index b3ff0dafe..c1562cdda 100644
+--- a/src/server/apps/worldserver/worldserver.conf.dist
++++ b/src/server/apps/worldserver/worldserver.conf.dist
+@@ -196,6 +196,33 @@ DataDir = "."
+ 
+ Zeppelin.DbcGuard.Enable = 1
+ 
++#
++#    Zeppelin.RareHunt.LevelBelow
++#    Zeppelin.RareHunt.LevelAbove
++#        Description: Zeppelin (ACF-244, ACI-618). Which rares of a Rare Hunt zone fit a player's level:
++#                     from LevelBelow levels below the player to LevelAbove levels above. A player's needed
++#                     rares that fit come before the needed ones that do not. Read at every roll.
++#        Default:     3, 2
++
++Zeppelin.RareHunt.LevelBelow = 3
++Zeppelin.RareHunt.LevelAbove = 2
++
++#
++#    Zeppelin.RareHunt.LevelFalloff
++#        Description: When no rare fits a player: weight factor per level outside the range (0.01 - 1).
++#                     Also how much that player counts beside players for whom a rare does fit.
++#        Default:     0.2
++
++Zeppelin.RareHunt.LevelFalloff = 0.2
++
++#
++#    Zeppelin.RareHunt.NearDistance
++#        Description: Distance in yards from the player to a rare's spawn at which its weight is halved;
++#                     beyond, it falls with the square of the distance. Smaller = the nearest wins more often.
++#        Default:     300
++
++Zeppelin.RareHunt.NearDistance = 300
++
+ #
+ #    LogsDir
+ #        Description: Logs directory setting.
+diff --git a/src/server/game/Pools/PoolMgr.cpp b/src/server/game/Pools/PoolMgr.cpp
+index 59ce29a04..bf0c20f5a 100644
+--- a/src/server/game/Pools/PoolMgr.cpp
++++ b/src/server/game/Pools/PoolMgr.cpp
+@@ -373,16 +373,16 @@ void PoolGroup<T>::SpawnObject(SpawnedPoolData& spawns, uint32 limit, uint32 tri
+                  return object.guid == triggerFrom || (!spawns.IsSpawnedObject<T>(object.guid) && IsSpawnableOnMap(object.guid, spawns.GetMap()));
+             });
+ 
+-            // ACF-244: a rare zone pool rolls the rares its players still need first (ACI-618); when none is needed it
+-            // rolls evenly, but never the rare that just died while another rare can spawn
++            // ACF-244: a rare zone pool rolls by what its players need, their level and distance (ACI-618); with nobody
++            // there it rolls evenly, but never the rare that just died while another rare can spawn
+             if (rolledObjects.size() > 1 && ZepRares::ZoneOfPool(poolId))
+             {
+                 std::vector<uint32> candidates;
+                 for (PoolObject const& object : rolledObjects)
+                     candidates.push_back(object.guid);
+-                uint32 needed = ZepRares::PickNeeded(spawns.GetMap(), poolId, candidates, triggerFrom);
++                uint32 picked = ZepRares::PickNeeded(spawns.GetMap(), poolId, candidates, triggerFrom);
+                 rolledObjects.erase(std::remove_if(rolledObjects.begin(), rolledObjects.end(),
+-                    [needed, triggerFrom](PoolObject const& object) { return needed ? object.guid != needed : object.guid == triggerFrom; }), rolledObjects.end());
++                    [picked, triggerFrom](PoolObject const& object) { return picked ? object.guid != picked : object.guid == triggerFrom; }), rolledObjects.end());
+             }
+ 
+             Acore::Containers::RandomResize(rolledObjects, count);
+diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
+index 119b75f68..15ee7e722 100644
+--- a/src/server/game/Pools/ZepRares.cpp
++++ b/src/server/game/Pools/ZepRares.cpp
+@@ -5,6 +5,7 @@
+ #include "ZepRares.h"
+ #include "Chat.h"
+ #include "ConditionMgr.h"
++#include "Config.h"
+ #include "Containers.h"
+ #include "Creature.h"
+ #include "DBCStores.h"
+@@ -23,6 +24,7 @@
+ #include "WorldSession.h"
+ 
+ #include <algorithm>
++#include <cmath>
+ #include <cstdlib>
+ #include <unordered_map>
+ #include <vector>
+@@ -151,6 +153,91 @@ namespace
+         return sConditionMgr->IsObjectMeetToConditions(player, starter.conditions);
+     }
+ 
++    // How the next rare is picked (worldserver.conf, Zeppelin.RareHunt.*; read at every roll, so .reload config works).
++    struct PickRules
++    {
++        int32 levelBelow;       // a rare fits a player from this many levels below him ...
++        int32 levelAbove;       // ... to this many above
++        double levelFalloff;    // outside that, the weight is multiplied by this for every further level
++        double nearDistance;    // yards: the weight is halved here, and falls with the square of the distance beyond
++    };
++
++    PickRules ReadPickRules()
++    {
++        PickRules rules;
++        rules.levelBelow = std::max(0, sConfigMgr->GetOption<int32>("Zeppelin.RareHunt.LevelBelow", 3, false));
++        rules.levelAbove = std::max(0, sConfigMgr->GetOption<int32>("Zeppelin.RareHunt.LevelAbove", 2, false));
++        rules.levelFalloff = std::clamp(double(sConfigMgr->GetOption<float>("Zeppelin.RareHunt.LevelFalloff", 0.2f, false)), 0.01, 1.0);
++        rules.nearDistance = std::max(1.0, double(sConfigMgr->GetOption<float>("Zeppelin.RareHunt.NearDistance", 300.0f, false)));
++        return rules;
++    }
++
++    // One candidate rare as one player sees it.
++    struct Offer
++    {
++        std::size_t index;      // in the candidate list
++        int32 levelsOff;        // levels outside the player's range, 0 = it fits
++        double distanceWeight;  // 1 on the spot, towards 0 far away
++    };
++
++    // A rare this many levels too low is trivial: lower still is no worse, so for a level 80 in a level 30 zone
++    // the distance decides. A rare that is too high gets worse with every level.
++    constexpr int32 TRIVIAL_LEVELS = 5;
++
++    // False when the player's phase sees none of the rare's spawns. A camp rare has several, and its own pool rolls
++    // one of them afterwards: the mean of their distance weights.
++    bool MakeOffer(Player* player, std::vector<ObjectGuid::LowType> const& spawnIds, PickRules const& rules, Offer& offer)
++    {
++        uint32 seen = 0;
++        double sum = 0.0;
++        for (ObjectGuid::LowType spawnId : spawnIds)
++        {
++            if (!Sees(player, spawnId))
++                continue;
++            CreatureData const* data = sObjectMgr->GetCreatureData(spawnId);
++            CreatureTemplate const* tmpl = sObjectMgr->GetCreatureTemplate(data->id);
++            if (!tmpl)
++                continue;
++            if (!seen)
++            {
++                int32 level = player->GetLevel();
++                int32 tooLow = level - rules.levelBelow - int32(tmpl->maxlevel);
++                int32 tooHigh = int32(tmpl->minlevel) - level - rules.levelAbove;
++                offer.levelsOff = std::max({ 0, std::min(tooLow, TRIVIAL_LEVELS), tooHigh });
++            }
++            double ratio = player->GetExactDist2d(data->posX, data->posY) / rules.nearDistance;
++            sum += 1.0 / (1.0 + ratio * ratio);
++            ++seen;
++        }
++        if (!seen)
++            return false;
++        offer.distanceWeight = sum / seen;
++        return true;
++    }
++
++    // Add one player's vote to the candidates' scores. Rares that fit his level shut out his others. His weights add up
++    // to 1 whatever the distances, so a player far from everything counts as much as one beside a spawn; a player for
++    // whom nothing fits counts for less, by how far off his best rare is.
++    void AddVote(std::vector<Offer> const& offers, PickRules const& rules, std::vector<double>& scores)
++    {
++        if (offers.empty())
++            return;
++        int32 best = std::min_element(offers.begin(), offers.end(),
++            [](Offer const& a, Offer const& b) { return a.levelsOff < b.levelsOff; })->levelsOff;
++        auto weight = [&](Offer const& offer)
++        {
++            if (!best && offer.levelsOff)
++                return 0.0;
++            return offer.distanceWeight * std::pow(rules.levelFalloff, offer.levelsOff - best);
++        };
++        double sum = 0.0;
++        for (Offer const& offer : offers)
++            sum += weight(offer);
++        double vote = std::pow(rules.levelFalloff, best);
++        for (Offer const& offer : offers)
++            scores[offer.index] += vote * weight(offer) / sum;
++    }
++
+     void PushToZone(Map* map, uint32 zoneId, ObjectGuid::LowType spawnId, std::string const& body)
+     {
+         map->DoForAllPlayers([&](Player* player)
+@@ -242,41 +329,48 @@ uint32 ZepRares::PickNeeded(Map* map, uint32 zonePool, std::vector<uint32> const
+     if (!map || !zoneId)
+         return 0;
+ 
+-    // how many players in the zone need each candidate
+-    std::vector<uint32> pools;
+-    std::vector<double> weights;
++    PickRules const rules = ReadPickRules();
++    std::vector<double> needed(candidates.size(), 0.0);     // score among the rares somebody still needs
++    std::vector<double> any(candidates.size(), 0.0);        // score among all rares, for when nobody needs one
+     bool diedNeeded = false;
+-    for (uint32 pool : candidates)
++
++    map->DoForAllPlayers([&](Player* player)
+     {
+-        auto trophies = sTrophies.find(pool);
+-        auto spawns = sRareSpawns.find(pool);
+-        if (trophies == sTrophies.end() || spawns == sRareSpawns.end())
+-            continue;
+-        uint32 players = 0;
+-        map->DoForAllPlayers([&](Player* player)
+-        {
+-            if (player->GetZoneId() != zoneId)
+-                return;
+-            if (std::none_of(spawns->second.begin(), spawns->second.end(), [player](ObjectGuid::LowType id) { return Sees(player, id); }))
+-                return;
+-            if (std::any_of(trophies->second.begin(), trophies->second.end(), [player](Trophy const& t) { return NeedsTrophy(player, t); }))
+-                ++players;
+-        });
+-        if (!players)
+-            continue;
+-        if (pool == diedPool)
++        if (player->GetZoneId() != zoneId)
++            return;
++        std::vector<Offer> needs, all;
++        for (std::size_t i = 0; i < candidates.size(); ++i)
+         {
+-            diedNeeded = true;
+-            continue;
++            auto spawns = sRareSpawns.find(candidates[i]);
++            if (spawns == sRareSpawns.end())
++                continue;
++            Offer offer{ i, 0, 0.0 };
++            if (!MakeOffer(player, spawns->second, rules, offer))
++                continue;
++            auto trophies = sTrophies.find(candidates[i]);
++            bool needsIt = trophies != sTrophies.end()
++                && std::any_of(trophies->second.begin(), trophies->second.end(), [player](Trophy const& t) { return NeedsTrophy(player, t); });
++            if (candidates[i] == diedPool)
++            {
++                diedNeeded = diedNeeded || needsIt;
++                continue;
++            }
++            all.push_back(offer);
++            if (needsIt)
++                needs.push_back(offer);
+         }
+-        pools.push_back(pool);
+-        weights.push_back(double(players));
+-    }
++        AddVote(needs, rules, needed);
++        AddVote(all, rules, any);
++    });
+ 
+-    if (!pools.empty())
+-        return *Acore::Containers::SelectRandomWeightedContainerElement(pools, weights);
++    auto hasVotes = [](std::vector<double> const& scores)
++    {
++        return std::any_of(scores.begin(), scores.end(), [](double score) { return score > 0.0; });
++    };
++    if (hasVotes(needed))
++        return *Acore::Containers::SelectRandomWeightedContainerElement(candidates, needed);
+     if (!diedNeeded)
+-        return 0;
++        return hasVotes(any) ? *Acore::Containers::SelectRandomWeightedContainerElement(candidates, any) : 0;
+ 
+     // The rare that just died is the only one needed: it comes back. Its respawn time is still stored at this point
+     // (Map::ProcessCreatureRespawn clears it after the roll) and would load the new creature dead.
+diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
+index 15ac94bbe..544199942 100644
+--- a/src/server/game/Pools/ZepRares.h
++++ b/src/server/game/Pools/ZepRares.h
+@@ -5,10 +5,14 @@
+  * pool_pool children are one pool per rare: a generated rare's camp pool, or a single-spawn pool
+  * for a stock rare. When the live rare dies, its respawn timer runs out (spawntimesecs, 60 s,
+  * counted from the moment it is looted; an unlooted one waits out its corpse first, ACI-618),
+- * the zone pool re-rolls (PoolGroup::SpawnObject). NEEDED FIRST (ACI-618): the roll is among the rares
+- * whose trophy quest at least one player in the zone still needs, weighted by how many need each. When
+- * nobody needs any (or the zone is empty) it is an even roll. Either way the rare that just died is
+- * skipped while another candidate can spawn; it comes straight back only when it is the one rare needed.
++ * the zone pool re-rolls (PoolGroup::SpawnObject). The roll (ACI-618) is weighted by the players in the zone who
++ * can see the rare, each with one vote:
++ *   1. among the rares whose trophy quest somebody still needs: first those that fit that player's level, the
++ *      nearer to him the likelier; for a player none of whose needed rares fit, those closest to his level;
++ *   2. nobody needs any: the same level and distance weights over all rares;
++ *   3. nobody in the zone sees any: an even roll.
++ * The rare that just died is skipped while another candidate can spawn; it comes straight back only when it is the
++ * one rare needed. Level range and weights: Zeppelin.RareHunt.* in worldserver.conf.
+  *
+  * Players see it as:
+  *   - a raid-boss style emote to everyone in the zone when a rare spawns;
+@@ -42,8 +46,8 @@ namespace ZepRares
+     // Zone id of a ZEPRARE zone pool, else 0.
+     uint32 ZoneOfPool(uint32 poolId);
+ 
+-    // Needed-first roll of a zone pool: which of `candidates` (child pools, one per rare) spawns next, 0 = nobody in
+-    // the zone needs any of them. `diedPool` = child pool of the rare that just died (0 = none).
++    // Roll of a zone pool by need, level and distance (see above): which of `candidates` (child pools, one per rare)
++    // spawns next, 0 = no player in the zone to choose for. `diedPool` = child pool of the rare that just died (0 = none).
+     uint32 PickNeeded(Map* map, uint32 zonePool, std::vector<uint32> const& candidates, uint32 diedPool);
+ 
+     // A rare spawn was just placed by its pool: announce it to the zone, push the map state.
+-- 
+2.34.1
+

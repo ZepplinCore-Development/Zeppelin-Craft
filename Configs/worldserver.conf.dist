@@ -197,6 +197,33 @@ DataDir = "."
 Zeppelin.DbcGuard.Enable = 1
 
 #
+#    Zeppelin.RareHunt.LevelBelow
+#    Zeppelin.RareHunt.LevelAbove
+#        Description: Zeppelin (ACF-244, ACI-618). Which rares of a Rare Hunt zone fit a player's level:
+#                     from LevelBelow levels below the player to LevelAbove levels above. A player's needed
+#                     rares that fit come before the needed ones that do not. Read at every roll.
+#        Default:     3, 2
+
+Zeppelin.RareHunt.LevelBelow = 3
+Zeppelin.RareHunt.LevelAbove = 2
+
+#
+#    Zeppelin.RareHunt.LevelFalloff
+#        Description: When no rare fits a player: weight factor per level outside the range (0.01 - 1).
+#                     Also how much that player counts beside players for whom a rare does fit.
+#        Default:     0.2
+
+Zeppelin.RareHunt.LevelFalloff = 0.2
+
+#
+#    Zeppelin.RareHunt.NearDistance
+#        Description: Distance in yards from the player to a rare's spawn at which its weight is halved;
+#                     beyond, it falls with the square of the distance. Smaller = the nearest wins more often.
+#        Default:     300
+
+Zeppelin.RareHunt.NearDistance = 300
+
+#
 #    LogsDir
 #        Description: Logs directory setting.
 #        Important:   LogsDir needs to be quoted, as the string might contain space characters.
