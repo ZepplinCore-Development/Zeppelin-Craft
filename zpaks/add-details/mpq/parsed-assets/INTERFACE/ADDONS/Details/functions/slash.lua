@@ -788,8 +788,8 @@ function SlashCmdList.DETAILS (msg, editbox)
 			end
 
 		else
-			print (pass_guid.. " -> " .. tonumber (pass_guid:sub(6, 10), 16))
-			_detalhes.id_frame.texto:SetText (""..tonumber (pass_guid:sub(6, 10), 16))
+			print (pass_guid.. " -> " .. tonumber (pass_guid:sub(7, 12), 16))
+			_detalhes.id_frame.texto:SetText (""..tonumber (pass_guid:sub(7, 12), 16))
 			_detalhes.id_frame.texto:HighlightText()
 		end
 
@@ -924,10 +924,10 @@ function SlashCmdList.DETAILS (msg, editbox)
 	elseif (msg == "id") then
 		local one, two = rest:match("^(%S*)%s*(.-)$")
 		if (one ~= "") then
-			print("NPC ID:", one:sub(-12, -9), 16)
-			print("NPC ID:", tonumber((one):sub(-12, -9), 16))
+			print("NPC ID:", one:sub(-12, -7), 16)
+			print("NPC ID:", tonumber((one):sub(-12, -7), 16))
 		else
-			print("NPC ID:", tonumber((UnitGUID("target")):sub(-12, -9), 16) )
+			print("NPC ID:", tonumber((UnitGUID("target")):sub(-12, -7), 16) )
 		end
 
 	--> debug
