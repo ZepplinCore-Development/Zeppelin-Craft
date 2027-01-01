@@ -31,6 +31,10 @@ A converted creature is no longer on an immunity set, so the live DB alone
 cannot name it. The generated file is therefore also the roster: every
 (creature, school) already in it is kept and recomputed, and creatures still on
 a pure-school set are added. Never delete the file before a run.
+
+Late comers: mod-individual-progression's vanilla_creature_immunities.sql puts
+vanilla pure-school sets on creatures too. Run this again after any change or
+upstream update of such files and look for creatures on a pure-school set.
 """
 
 import re

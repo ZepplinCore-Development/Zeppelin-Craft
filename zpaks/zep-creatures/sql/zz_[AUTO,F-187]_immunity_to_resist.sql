@@ -3,6 +3,11 @@
 
 -- Target mitigation: 35%  for a caster of the creature's level (R = round(0.538 * core resistance constant))
 
+-- Infernal (89) lvl 50: immune -> 35% resist (Fire = 67)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 89;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 89 AND `School` = 2;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (89, 2, 67);
+
 -- Water Elemental (510) lvl 65: immune -> 35% resist (Frost = 74)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 510;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 510 AND `School` = 4;
@@ -138,6 +143,11 @@ UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 5462;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 5462 AND `School` = 4;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (5462, 4, 65);
 
+-- Weaver (5720) lvl 51: immune -> 35% resist (Nature = 69)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 5720;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 5720 AND `School` = 3;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (5720, 3, 69);
+
 -- Corrupt Minor Manifestation of Water (5894) lvl 22: immune -> 35% resist (Frost = 30)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 5894;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 5894 AND `School` = 4;
@@ -197,6 +207,11 @@ INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 6748;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 6748 AND `School` = 4;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (6748, 4, 27);
+
+-- Scalding Drake (7045) lvl 54: immune -> 35% resist (Fire = 73)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 7045;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 7045 AND `School` = 2;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (7045, 2, 73);
 
 -- Toxic Horror (7132) lvl 54: immune -> 35% resist (Frost = 73)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 7132;
@@ -289,6 +304,11 @@ INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 8837;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 8837 AND `School` = 4;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (8837, 4, 65);
+
+-- Hematos (8976) lvl 60: immune -> 35% resist (Fire = 81)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 8976;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 8976 AND `School` = 2;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (8976, 2, 81);
 
 -- Swirling Vortex (9377) lvl 34: immune -> 35% resist (Nature = 46)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 9377;
@@ -385,6 +405,11 @@ UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 12759;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 12759 AND `School` = 4;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (12759, 4, 36);
 
+-- Whip Lasher (13022) lvl 54: immune -> 35% resist (Nature = 73)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 13022;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 13022 AND `School` = 3;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (13022, 3, 73);
+
 -- Duke Hydraxis (13278) lvl 60: immune -> 35% resist (Frost = 81)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 13278;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 13278 AND `School` = 4;
@@ -424,6 +449,11 @@ INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 14350;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 14350 AND `School` = 4;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (14350, 4, 77);
+
+-- Rogue Black Drake (14388) lvl 51: immune -> 35% resist (Fire = 69)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 14388;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 14388 AND `School` = 2;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (14388, 2, 69);
 
 -- Mana Burst (14397) lvl 60: immune -> 35% resist (Arcane = 81)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 14397;
@@ -480,6 +510,11 @@ UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 16043;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 16043 AND `School` = 3;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (16043, 3, 81);
 
+-- Plague Slime (16243) lvl 81: immune -> 35% resist (Shadow = 233)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 16243;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 16243 AND `School` = 5;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (16243, 5, 233);
+
 -- Mana Feeder (16491) lvl 70: immune -> 35% resist (Holy/Fire/Nature/Frost/Shadow/Arcane = 94)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 16491;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 16491 AND `School` = 1;
@@ -504,6 +539,21 @@ INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 16570;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 16570 AND `School` = 4;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (16570, 4, 154);
+
+-- Plague Slime (Blue) (16783) lvl 81: immune -> 35% resist (Frost = 233)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 16783;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 16783 AND `School` = 4;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (16783, 4, 233);
+
+-- Plague Slime (Red) (16784) lvl 81: immune -> 35% resist (Fire = 233)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 16784;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 16784 AND `School` = 2;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (16784, 2, 233);
+
+-- Plague Slime (Green) (16785) lvl 81: immune -> 35% resist (Nature = 233)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 16785;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 16785 AND `School` = 3;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (16785, 3, 233);
 
 -- Eldinarcus (16854) lvl 11: immune -> 35% resist (Arcane = 27)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 16854;
@@ -782,10 +832,10 @@ UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 26215;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 26215 AND `School` = 4;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (26215, 4, 81);
 
--- Glacial Templar (26216) lvl 69: immune -> 35% resist (Frost = 88)
+-- Glacial Templar (26216) lvl 67: immune -> 35% resist (Frost = 79)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 26216;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 26216 AND `School` = 4;
-INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (26216, 4, 88);
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (26216, 4, 79);
 
 -- Crystalline Ice Elemental (26316) lvl 74: immune -> 35% resist (Frost = 130)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 26316;
@@ -892,20 +942,20 @@ UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 30983;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 30983 AND `School` = 2;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (30983, 2, 215);
 
--- Bound Air Elemental (1) (31452) lvl 81: immune -> 35% resist (Nature = 233)
+-- Bound Air Elemental (1) (31452) lvl 80: immune -> 35% resist (Nature = 215)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 31452;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 31452 AND `School` = 3;
-INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (31452, 3, 233);
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (31452, 3, 215);
 
--- Bound Fire Elemental (1) (31453) lvl 81: immune -> 35% resist (Fire = 233)
+-- Bound Fire Elemental (1) (31453) lvl 80: immune -> 35% resist (Fire = 215)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 31453;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 31453 AND `School` = 2;
-INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (31453, 2, 233);
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (31453, 2, 215);
 
--- Bound Water Elemental (1) (31454) lvl 81: immune -> 35% resist (Frost = 233)
+-- Bound Water Elemental (1) (31454) lvl 80: immune -> 35% resist (Frost = 215)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 31454;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 31454 AND `School` = 4;
-INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (31454, 4, 233);
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (31454, 4, 215);
 
 -- Water Elemental (37994) lvl 63: immune -> 35% resist (Frost = 74)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 37994;
@@ -992,6 +1042,16 @@ UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 910127
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 9101277 AND `School` = 4;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (9101277, 4, 81);
 
+-- Heroic Weaver (9101327) lvl 63: immune -> 35% resist (Nature = 74)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 9101327;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 9101327 AND `School` = 3;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (9101327, 3, 74);
+
+-- Mythic Weaver (9101372) lvl 63: immune -> 35% resist (Nature = 74)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 9101372;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 9101372 AND `School` = 3;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (9101372, 3, 74);
+
 -- Heroic Greater Fire Elemental (9102000) lvl 60: immune -> 35% resist (Fire = 81)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 9102000;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 9102000 AND `School` = 2;
@@ -1032,6 +1092,11 @@ UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 910242
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 9102428 AND `School` = 6;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (9102428, 6, 81);
 
+-- Heroic Whip Lasher (9102457) lvl 60: immune -> 35% resist (Nature = 81)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 9102457;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 9102457 AND `School` = 3;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (9102457, 3, 81);
+
 -- Heroic Arcane Feedback (9102489) lvl 60: immune -> 35% resist (Nature = 81)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 9102489;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 9102489 AND `School` = 3;
@@ -1066,6 +1131,11 @@ INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 9102525;
 DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 9102525 AND `School` = 6;
 INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (9102525, 6, 81);
+
+-- Mythic Whip Lasher (9102554) lvl 60: immune -> 35% resist (Nature = 81)
+UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 9102554;
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` = 9102554 AND `School` = 3;
+INSERT INTO `creature_template_resistance` (`CreatureID`, `School`, `Resistance`) VALUES (9102554, 3, 81);
 
 -- Mythic Arcane Feedback (9102586) lvl 60: immune -> 35% resist (Nature = 81)
 UPDATE `creature_template` SET `CreatureImmunitiesId` = 0 WHERE `entry` = 9102586;
