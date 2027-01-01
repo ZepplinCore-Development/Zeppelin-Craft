@@ -1,0 +1,63 @@
+{
+ "key": "qiraji_battle_tanks",
+ "kicker": "New feature",
+ "title": "Qiraji Battle Tanks",
+ "opener": "Collect crystal fragments in the Temple of Ahn'Qiraj to earn all four Qiraji battle tanks, and ride them anywhere in the world.",
+ "blurb": "The battle tanks now ride outside the Temple of Ahn'Qiraj too. Their crystals no longer drop whole: you gather fragments in the raid and bring them to Anachronos.",
+ "panels": [
+  {
+   "columns": [
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf091/card/00.png",
+     "title": "Blue",
+     "text": "Common fragments"
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf091/card/01.png",
+     "title": "Green",
+     "text": "Common fragments"
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf091/card/02.png",
+     "title": "Yellow",
+     "text": "Common fragments"
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf091/card/03.png",
+     "title": "Red",
+     "text": "Rare fragments"
+    }
+   ]
+  },
+  {
+   "tiers": [
+    {
+     "entry": 58305,
+     "name": "10 Crystal Fragments",
+     "points": [
+      "Dropped by the temple's Qiraji, Anubisath and Obsidian elites"
+     ]
+    },
+    {
+     "entry": 21218,
+     "name": "Resonating Crystal",
+     "points": [
+      "Anachronos trades 10 of one colour for it",
+      "Use it to learn the mount"
+     ]
+    }
+   ],
+   "caption": "From fragments to mount"
+  },
+  {
+   "heading": "Good to know",
+   "points": [
+    "Anachronos stands in the temple, just past The Prophet Skeram",
+    "The mounts need level 60 and apprentice riding, and run at +100% speed",
+    "Each trade also gives 500 reputation with the Brood of Nozdormu",
+    "Once you have a colour's crystal, more of its fragments still trade for reputation"
+   ]
+  }
+ ],
+ "issue": "ACF-091"
+}

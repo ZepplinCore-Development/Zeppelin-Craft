@@ -48,7 +48,7 @@ def announce():
     icons     {"icons": [21562, 27681], "caption": "..."}: large spell icons with the name only, no tooltips
     heading   {"heading": "How to earn it", "points": ["..."]}: a text section with its own title, in place of the
               one 'How it works' list; without points it titles the panel under it (example azerite_shards)
-    columns   {"columns": [{"image": "/abs/x.png", "title": "Mining", "text": "...", "items": [2770]}, ...]}: 2 or 3
+    columns   {"columns": [{"image": "/abs/x.png", "title": "Mining", "text": "...", "items": [2770]}, ...]}: 2 to 4
               pictures side by side (`zep model render` PNGs), each with a title, a line of text and items as
               icon + name (example creature_gathering)
     pairs     {"pairs": [[{"spell": 458, "race": "Human", "image": "/abs/a.png"}, {"spell": 6654, "race": "Orc",

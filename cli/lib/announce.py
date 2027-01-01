@@ -32,7 +32,7 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             in a row). {heading, points} = a text section with its own heading, for a card whose bullets need more than
             the one 'How it works' list (leave the spec's points out then);
             without points it is only the title of the panel under it. Example azerite_shards.
-            {columns: [{image, title, text, items: [entry, ...]}, ...], caption} = 2 or 3 pictures side by side: each a
+            {columns: [{image, title, text, items: [entry, ...]}, ...], caption} = 2 to 4 pictures side by side: each a
             picture file (`zep model render` PNG; flat background), a gold title, one grey line of text and the items it gives as icons
             with their names. Example creature_gathering.
             {pairs: [[{spell, race, image}, {spell, race, image}], ...], caption} = faction swaps: Alliance picture,
@@ -294,12 +294,14 @@ def icons_panel(pn: dict, width: int):
 
 
 def columns_panel(pn: dict, width: int):
-    """2 or 3 columns: a picture, a title, a line of text, then items as icon + name."""
+    """2 to 4 columns: a picture, a title, a line of text, then items as icon + name (4 columns are too narrow for items)."""
     from PIL import Image, ImageDraw, ImageFont
     from lib import quest_render as qr
     S, cols = qr.SCALE, pn['columns']
-    if len(cols) not in (2, 3):
-        raise ValueError('columns panel: give 2 or 3 columns')
+    if len(cols) not in (2, 3, 4):
+        raise ValueError('columns panel: give 2 to 4 columns')
+    if len(cols) == 4 and any(c.get('items') for c in cols):
+        raise ValueError('columns panel: 4 columns are too narrow for items')
     ids = {int(e) for c in cols for e in c.get('items', [])}
     rows = {int(r['entry']): r for r in qr._dicts(
         f'SELECT entry, name, Quality, displayid FROM item_template WHERE entry IN ({qr._ids_sql(ids)})')} if ids else {}
