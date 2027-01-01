@@ -1511,7 +1511,7 @@ def build_journal_check(instance, against, save_live):
     \b
     Reported: bosses and instances added or gone; loot per difficulty (+ item, - item, drop chance, pool); abilities
     and texts; level; spawn points and patrol routes of zone rares; changed item names, quality or icons (one line
-    per item, under Items, naming its bosses).
+    per item, under Items, naming its bosses); what is inside the Azeroth caches, per class (under Caches).
 
     \b
     Traps:

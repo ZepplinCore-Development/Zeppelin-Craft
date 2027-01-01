@@ -4,6 +4,7 @@ databases now. Read-only: nothing is written into a zpak or a patch.
 Both sides are the Lua text of ZepJournalData.lua, parsed here and compared by meaning, not by line:
   * encounters are found through their instance (enc = indices), so one new boss does not shift every later one;
   * loot pool numbers are matched by the items they hold before they are compared;
+  * what is inside a cache item is compared per class, like a boss's loot per difficulty;
   * item names / quality / icons live in one shared table, so a changed item is one line that names its bosses.
 Anything that differs but fits no rule still gets an "other difference" line: silence means the data is the same.
 """
@@ -14,6 +15,8 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 from typing import Dict, List, Tuple
+
+from lib.journal_caches import CLASSES
 
 MPQ_FILE = 'INTERFACE\\FRAMEXML\\ZEPJOURNALDATA.LUA'
 ITEM_FIELDS = ('name', 'quality', 'icon', 'slot', 'class', 'subclass', 'allowed classes', 'item level')
@@ -267,6 +270,18 @@ def compare(shipped: str, live: str, only: str = '') -> List[Tuple[str, str, str
             e = db_['encounters'][n - 1]
             for i in {r[0] for rows in _map(e.get('loot')).values() for r in _rows(rows)}:
                 drops[i].append(f"{e['name']} ({inst['name']})")
+    ca, cb = _map(a.get('ZepJournalCaches')), _map(b.get('ZepJournalCaches'))
+    here = {c for c in set(ca) | set(cb) if not only or any(only.lower() in w.rsplit(' (', 1)[1].lower() for w in drops.get(c, []))}
+    for c in sorted(here):
+        who = f'{(ib.get(c) or ia.get(c) or ["?"])[0]} ({c})'
+        if c not in ca or c not in cb:
+            out.append(('Caches', who, 'contents new in the live data (not in the shipped journal)' if c in cb else
+                        'contents in the shipped journal, gone from the live data'))
+        elif ca[c] != cb[c]:
+            out += [('Caches', who, l.replace('loot ', 'inside, ', 1)) for l in _loot(ca[c], cb[c], ia, ib, CLASSES)]
+    for c in cb:                                  # a changed item that only a cache holds still names where it is
+        for i in {r[0] for rows in _map(cb[c].get('loot')).values() for r in _rows(rows)}:
+            drops[i] += [w for w in drops.get(c, []) if w not in drops[i]]
     for i in sorted(set(ia) & set(ib)):
         if ia[i] != ib[i]:
             who = drops.get(i, [])
@@ -278,4 +293,4 @@ def compare(shipped: str, live: str, only: str = '') -> List[Tuple[str, str, str
     if da.get('fold') != db_.get('fold') or da.get('tiers') != db_.get('tiers'):
         out.append(('Journal', '', 'tier or city list changed'))
     out = out or [('Journal', '', 'instance order or another difference')]
-    return [r for r in out if r[0] == 'Items' or only.lower() in r[0].lower()] if only else out
+    return [r for r in out if r[0] in ('Items', 'Caches') or only.lower() in r[0].lower()] if only else out
