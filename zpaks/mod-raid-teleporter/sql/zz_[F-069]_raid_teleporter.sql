@@ -26,15 +26,16 @@ INSERT INTO `gossip_menu` (`MenuID`, `TextID`) VALUES
 (62000, 20000);
 
 -- Raid Teleporter - Gossip Menu Options
+-- BoxText must not be empty: without it the client shows no confirm box and the 20 gold goes on the first click (I-680)
 DELETE FROM `gossip_menu_option` WHERE (`MenuID` = 62000);
 INSERT INTO `gossip_menu_option` (`MenuID`, `OptionID`, `OptionIcon`, `OptionText`, `OptionBroadcastTextID`, `OptionType`, `OptionNpcFlag`, `ActionMenuID`, `ActionPoiID`, `BoxCoded`, `BoxMoney`, `BoxText`, `BoxBroadcastTextID`, `VerifiedBuild`) VALUES
-(62000, 0, 0, 'Teleport me to MC', 0, 1, 0, 0, 0, 0, 200000, '', 0, 0),
-(62000, 1, 0, 'Teleport me to BWL and UBRS', 0, 1, 0, 0, 0, 0, 200000, '', 0, 0),
-(62000, 2, 0, 'Teleport me to Onyxias Lair', 0, 1, 0, 0, 0, 0, 200000, '', 0, 0),
-(62000, 3, 0, 'Teleport me to Zul Gurub', 0, 1, 0, 0, 0, 0, 200000, '', 0, 0),
-(62000, 4, 0, 'Teleport me to AQ20', 0, 1, 0, 0, 0, 0, 200000, '', 0, 0),
-(62000, 5, 0, 'Teleport me to AQ40', 0, 1, 0, 0, 0, 0, 200000, '', 0, 0),
-(62000, 6, 0, 'Teleport me to Naxx', 0, 1, 0, 0, 0, 0, 200000, '', 0, 0);
+(62000, 0, 0, 'Teleport me to MC', 0, 1, 0, 0, 0, 0, 200000, 'Teleport to Molten Core?', 0, 0),
+(62000, 1, 0, 'Teleport me to BWL and UBRS', 0, 1, 0, 0, 0, 0, 200000, 'Teleport to Blackwing Lair and Upper Blackrock Spire?', 0, 0),
+(62000, 2, 0, 'Teleport me to Onyxias Lair', 0, 1, 0, 0, 0, 0, 200000, 'Teleport to Onyxia''s Lair?', 0, 0),
+(62000, 3, 0, 'Teleport me to Zul Gurub', 0, 1, 0, 0, 0, 0, 200000, 'Teleport to Zul''Gurub?', 0, 0),
+(62000, 4, 0, 'Teleport me to AQ20', 0, 1, 0, 0, 0, 0, 200000, 'Teleport to the Ruins of Ahn''Qiraj?', 0, 0),
+(62000, 5, 0, 'Teleport me to AQ40', 0, 1, 0, 0, 0, 0, 200000, 'Teleport to the Temple of Ahn''Qiraj?', 0, 0),
+(62000, 6, 0, 'Teleport me to Naxx', 0, 1, 0, 0, 0, 0, 200000, 'Teleport to Naxxramas?', 0, 0);
 
 -- Raid Teleporter - Smart Script
 DELETE FROM `smart_scripts` WHERE (`source_type` = 1 AND `entryorguid` = 900000);
