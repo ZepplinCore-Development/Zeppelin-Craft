@@ -451,7 +451,9 @@ def item_purge_whites(ctx, dry_run):
     each gets a 'Disenchantable.' description as the signal and no stats, so
     whites never compete with greens. Materials follow item level: each item
     uses the disenchant table of a stock green of its class and level. Items with stock flavor text keep it.
-    Vendor-sold items are excluded and reverted to stock.
+    Vendor-sold items are excluded and reverted to stock. Those that also drop
+    from creatures or objects get a disenchantable copy (87600-87699) that the
+    loot rows give instead; vendors keep the original.
     Re-run after adding white gear or changing vendor stock.
     """
     from lib.item.whites import run
@@ -465,6 +467,7 @@ def item_purge_whites(ctx, dry_run):
         click.echo(f"  Vendor-sold reverted to stock: {len(summary['_vendor_reverted'])}")
     click.echo(f"  Total items covered:   {summary['_total']}")
     click.echo(f"    with stock flavor text (no marker): {summary['_flavored']}")
+    click.echo(f"  Drop copies of vendor-sold whites: {summary['_drop_copies']}")
     for path in written:
         click.echo(click.style(f"  {'would write' if dry_run else '✓'} {path}", fg='green'))
     for entry, name in summary['_skipped_unmapped']:

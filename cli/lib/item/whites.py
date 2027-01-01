@@ -23,6 +23,15 @@ Discovery is a live query for white statless armor/weapons (Blizzard
 test/dev items name-filtered). Claimed entries persist in
 data/f081_whites_roster.json and are re-emitted every run.
 
+Vendor-sold whites that ALSO drop from creatures or objects are split: the
+drop side gets a copy under a new ID (COPY_RANGE, mapped in
+data/f081_drop_copies.json, IDs never renumber), flagged like any other white,
+and the loot rows point to it. Vendors keep the unflagged original, so a
+dropped one can be disenchanted and a bought one cannot. Output:
+zpaks/zep-items/sql/zz_[F-081]_white_drop_copies.sql. The heroic / mythic
+creature loot (zep-dungeons, applied later) is copied from the live stock rows,
+so a rebuild inherits the copies.
+
 Output is split per owning zpak so the I-244 apply-cascade keeps the flags
 live when a zpak regenerates its item INSERTs:
   - stock entries           -> zpaks/zep-items/sql/zz_[F-081]_purge_whites.sql
@@ -57,6 +66,13 @@ CUSTOM_ZPAK_RANGES = {
     "zep-gilneas-start": [(85100, 85499)],
 }
 
+# Drop-side copies of vendor-sold whites (Item Reservations.csv: 87600-87699).
+COPY_RANGE = (87600, 87699)
+COPY_MAP_PATH = DATA_DIR / "f081_drop_copies.json"
+COPY_OUTPUT = ("zep-items", "zz_[F-081]_white_drop_copies.sql")
+COPY_LOOT_TABLES = ("creature_loot_template", "gameobject_loot_template",
+                    "reference_loot_template")
+
 ZPAK_OUTPUT_FILES = {
     "zep-items": "zz_[F-081]_purge_whites.sql",
     "zep-goblin-start": "zz_[I-243]_purge_whites.sql",
@@ -77,9 +93,7 @@ DISENCHANT_BANDS = [
 NO_STATS_SET = ", ".join(
     f"`stat_type{i}` = 0, `stat_value{i}` = 0" for i in range(1, 11))
 
-DISCOVERY_SQL = """
-SELECT entry, name, class, subclass, InventoryType FROM item_template
-WHERE Quality = 1
+WHITE_GEAR_WHERE = """Quality = 1
   AND ((class = 2 AND subclass NOT IN (14, 20))
        OR (class = 4 AND subclass IN (1, 2, 3, 4, 6)))
   AND InventoryType NOT IN (0, 4, 18, 19)
@@ -87,12 +101,29 @@ WHERE Quality = 1
   AND stat_value4 = 0 AND stat_value5 = 0 AND stat_value6 = 0
   AND stat_value7 = 0 AND stat_value8 = 0 AND stat_value9 = 0
   AND stat_value10 = 0
-  AND entry NOT IN (SELECT DISTINCT item FROM npc_vendor)
   AND name NOT LIKE '[PH]%' AND name NOT LIKE 'Test %'
   AND name NOT LIKE '%(test)%' AND name NOT LIKE 'Monster %'
   AND name NOT LIKE '%Deprecated%' AND name NOT LIKE 'OLD%'
   AND name NOT LIKE '%QA %' AND name NOT LIKE '90 Epic%'
   AND name NOT LIKE 'PVP %' AND name NOT LIKE 'CRobinson%'
+"""
+
+DISCOVERY_SQL = f"""
+SELECT entry, name, class, subclass, InventoryType FROM item_template
+WHERE {WHITE_GEAR_WHERE}
+  AND entry NOT IN (SELECT DISTINCT item FROM npc_vendor)
+  AND entry NOT BETWEEN {COPY_RANGE[0]} AND {COPY_RANGE[1]}
+"""
+
+# Vendor-sold whites that a creature or object still drops.
+DROPPED_VENDOR_SQL = f"""
+SELECT entry FROM item_template
+JOIN (SELECT DISTINCT item AS sold FROM npc_vendor) v ON v.sold = entry
+JOIN ({" UNION ".join(
+      f"SELECT Item AS dropped FROM {t} WHERE Reference = 0"
+      for t in COPY_LOOT_TABLES)}) d ON d.dropped = entry
+WHERE {WHITE_GEAR_WHERE}
+ORDER BY entry
 """
 
 # Restores the columns this generator sets; stock base is already clean so
@@ -134,6 +165,100 @@ def save_roster(roster: Dict[str, List[int]]):
         json.dump({k: sorted(set(v)) for k, v in sorted(roster.items())},
                   f, indent=1)
         f.write("\n")
+
+
+def _sql_value(value) -> str:
+    if value is None:
+        return "NULL"
+    if isinstance(value, str):
+        return "'" + value.replace("\\", "\\\\").replace("'", "''") + "'"
+    return repr(value) if isinstance(value, float) else str(value)
+
+
+def build_drop_copies(cur) -> tuple[Dict[int, int], List[str]]:
+    """Return ({original: copy}, SQL lines) for the vendor-sold whites that drop.
+
+    The copy's row is the original's live row with the disenchant columns set;
+    columns at their table default are left out of the INSERT.
+    """
+    mapping: Dict[int, int] = {}
+    if COPY_MAP_PATH.exists():
+        mapping = {int(k): v for k, v in
+                   json.loads(COPY_MAP_PATH.read_text()).items()}
+    cur.execute(DROPPED_VENDOR_SQL)
+    next_id = max(mapping.values(), default=COPY_RANGE[0] - 1) + 1
+    for (entry,) in cur.fetchall():
+        if entry not in mapping:
+            if next_id > COPY_RANGE[1]:
+                raise RuntimeError(f"COPY_RANGE {COPY_RANGE} is full")
+            mapping[entry] = next_id
+            next_id += 1
+    if not mapping:
+        return mapping, []
+
+    cur.execute("SHOW COLUMNS FROM item_template")
+    defaults = {row[0]: row[4] for row in cur.fetchall()}
+    cur.execute("SELECT * FROM item_template WHERE entry IN "
+                f"({','.join(map(str, mapping))})")
+    columns = [d[0] for d in cur.description]
+    rows = {row[0]: dict(zip(columns, row)) for row in cur.fetchall()}
+    gone = sorted(set(mapping) - set(rows))
+    if gone:
+        raise RuntimeError(f"originals missing from item_template: {gone}")
+
+    def is_default(col, value):
+        default = defaults[col]
+        if value is None or default is None:
+            return value is None and default is None
+        if isinstance(value, str):
+            return value == default
+        return float(value) == float(default)
+
+    copies = ", ".join(str(c) for c in sorted(mapping.values()))
+    lines = [
+        "-- F-081 Expanded Disenchanting: drop-side copies of white armor/weapons",
+        "-- that are both sold by a vendor and dropped. Vendors keep the original,",
+        "-- which cannot be disenchanted; loot gives the copy, which can.",
+        "-- AUTO-GENERATED by `zep world item purge-whites` — do NOT hand-edit.",
+        "",
+        f"DELETE FROM `item_template` WHERE `entry` IN ({copies});",
+        "",
+    ]
+    for original, copy in sorted(mapping.items(), key=lambda kv: kv[1]):
+        row = rows[original]
+        row.update(
+            entry=copy, RequiredDisenchantSkill=1, VerifiedBuild=0,
+            DisenchantID=disenchant_id(row["class"], row["ItemLevel"]),
+            description=row["description"] or DESCRIPTION)
+        sets = [f"  `{c}` = {_sql_value(v)}" for c, v in row.items()
+                if c == "entry" or not is_default(c, v)]
+        lines += [f"-- {row['name'].strip()} (vendor original {original})",
+                  "INSERT INTO `item_template` SET", ",\n".join(sets) + ";", ""]
+
+    pairs = " UNION ALL ".join(
+        f"SELECT {o} AS `old`, {c} AS `new`" if i == 0 else f"SELECT {o}, {c}"
+        for i, (o, c) in enumerate(sorted(mapping.items())))
+    lines += [
+        "-- Translated names",
+        f"DELETE FROM `item_template_locale` WHERE `ID` IN ({copies});",
+        "INSERT INTO `item_template_locale`"
+        " (`ID`, `locale`, `Name`, `Description`, `VerifiedBuild`)",
+        "SELECT m.`new`, l.`locale`, l.`Name`, l.`Description`, l.`VerifiedBuild`",
+        f"FROM `item_template_locale` l JOIN ({pairs}) m ON m.`old` = l.`ID`;",
+        "",
+        "-- Loot gives the copy (the first statement clears a leftover copy row",
+        "-- where a re-applied loot file brought the original back)",
+    ]
+    for table in COPY_LOOT_TABLES:
+        lines += [
+            f"DELETE n FROM `{table}` n JOIN ({pairs}) m ON m.`new` = n.`Item`",
+            f"  JOIN `{table}` o ON o.`Entry` = n.`Entry` AND o.`Item` = m.`old`"
+            " AND o.`Reference` = 0;",
+            f"UPDATE `{table}` l JOIN ({pairs}) m ON m.`old` = l.`Item`",
+            "  SET l.`Item` = m.`new` WHERE l.`Reference` = 0;",
+            "",
+        ]
+    return mapping, lines
 
 
 def run(craft_root: Path, dry_run: bool = False):
@@ -193,6 +318,8 @@ def run(craft_root: Path, dry_run: bool = False):
                 de_ids[entry] = disenchant_id(item_class, item_level)
                 if desc and desc != DESCRIPTION:
                     flavored.add(entry)  # keep stock flavor text
+
+        copies, copy_lines = build_drop_copies(cur)
     finally:
         conn.close()
 
@@ -237,12 +364,21 @@ def run(craft_root: Path, dry_run: bool = False):
             out_path.write_text("\n".join(lines), encoding="utf-8")
         written.append(out_path)
 
+    if copies:
+        out_path = craft_root / "zpaks" / COPY_OUTPUT[0] / "sql" / COPY_OUTPUT[1]
+        if not dry_run:
+            out_path.write_text("\n".join(copy_lines), encoding="utf-8")
+            COPY_MAP_PATH.write_text(json.dumps(
+                {str(k): v for k, v in sorted(copies.items())}, indent=1) + "\n")
+        written.append(out_path)
+
     if not dry_run:
         save_roster(roster)
 
     summary = {
         "_discovered_new": new_count,
         "_total": total,
+        "_drop_copies": len(copies),
         "_flavored": len(flavored),
         "_skipped_unmapped": skipped_unmapped,
         "_missing_from_db": missing,
