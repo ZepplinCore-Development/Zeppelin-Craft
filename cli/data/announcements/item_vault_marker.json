@@ -1,0 +1,19 @@
+{
+ "key": "item_vault_marker",
+ "kicker": "New feature",
+ "title": "See What Fits Your Item Vault",
+ "opener": "Item tooltips now tell you what can go into your Item Vault.",
+ "blurb": "Not sure what to keep in your bags and what to store? Everything your account's Item Vault accepts now says so in light blue on its tooltip.",
+ "points": [
+  "The line shows on every item the vault takes, over 750 in all, whether or not it is used for crafting",
+  "It is there in your bags, at vendors, in the loot window and on chat links",
+  "To store what you carry, open your bags and click Deposit"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/Zeppelin-Tools/f219-runs/acf235-exe/card/marked_tooltips.png",
+   "caption": "A cooking ingredient, a feather and a Jewelcrafting part"
+  }
+ ],
+ "issue": "ACF-235"
+}
