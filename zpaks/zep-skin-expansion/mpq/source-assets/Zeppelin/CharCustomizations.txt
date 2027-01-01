@@ -337,6 +337,16 @@ imply 9 0 213 1406
 imply 9 0 309 1602
 imply 9 0 310 1603
 imply 9 0 311 1604
+exclude 9 0 202 1402
+exclude 9 0 213 1402
+exclude 9 0 203 1406
+exclude 9 0 209 1406
+exclude 9 0 205 1402,1405,1406
+exclude 9 0 211 1402,1405,1406
+exclude 9 0 206 1406
+exclude 9 0 207 1406
+exclude 9 0 208 1402,1406
+exclude 9 0 210 1402,1406
 facial 9 1 texture 21 0,11
 slot 9 1 0 4 1 1
 choice 9 1 0 102
@@ -348,21 +358,17 @@ slot 9 1 1 6 2 2
 choice 9 1 1 202
 choice 9 1 1 203
 choice 9 1 1 204
-choice 9 1 1 205
-choice 9 1 1 208
-choice 9 1 1 209
-choice 9 1 1 210
 slot 9 1 2 7 14 2
 choice 9 1 2 0
-choice 9 1 2 1402 host=205
-choice 9 1 2 1403 host=205
-choice 9 1 2 1404 host=205
-choice 9 1 2 1405 host=208
-choice 9 1 2 1406 host=209
-choice 9 1 2 1407 host=210
-choice 9 1 2 1408 host=209
-choice 9 1 2 1409 host=205
-choice 9 1 2 1410 host=209
+choice 9 1 2 1402 host=202
+choice 9 1 2 1403 host=202
+choice 9 1 2 1404 host=202
+choice 9 1 2 1405 host=203
+choice 9 1 2 1406 host=203
+choice 9 1 2 1407 host=204
+choice 9 1 2 1408 host=203
+choice 9 1 2 1409 host=202
+choice 9 1 2 1410 host=203
 slot 9 1 3 8 3 3
 choice 9 1 3 302
 choice 9 1 3 303
@@ -390,6 +396,13 @@ imply 9 1 308 1603
 imply 9 1 309 1604
 imply 9 1 310 1605
 imply 9 1 311 1606
+exclude 9 1 202 1407
+exclude 9 1 203 1402,1409
+exclude 9 1 204 1402,1409
+exclude 9 1 302 1604,1605,1606
+exclude 9 1 303 1604,1605,1606
+exclude 9 1 305 1604,1605,1606
+exclude 9 1 306 1602,1603,1604,1605,1606
 facial 10 0 hidden 0
 slot 10 0 0 1 1 1
 choice 10 0 0 0

@@ -135,15 +135,25 @@ SLOTS = {
                        (3, 'NOSE', 3, 3, C(*range(302, 309))),
                        (4, 'NOSERING', 16, 3, [(0, None, None, None), (1602, 303, None, None), (1603, 302, None, None),
                                                (1604, 306, None, None)])],
-                imply=[(209, 1402), (210, 1403), (211, 1404), (212, 1405), (213, 1406), (309, 1602), (310, 1603), (311, 1604)]),
+                imply=[(209, 1402), (210, 1403), (211, 1404), (212, 1405), (213, 1406), (309, 1602), (310, 1603), (311, 1604)],
+                # jewellery that hangs beside an ear it was not made for (a piece over 5 mm off, or not through the
+                # edge; ACF-230J). Each ear is listed under its plain and its pierced mesh: the creator checks what shows
+                exclude=[(202, [1402]), (213, [1402]), (203, [1406]), (209, [1406]), (205, [1402, 1405, 1406]),
+                         (211, [1402, 1405, 1406]), (206, [1406]), (207, [1406]), (208, [1402, 1406]), (210, [1402, 1406])]),
+    # three ear shapes: 205-213 are copies of 202 / 203 / 204 (208 and 210 but for a few triangles at the tip / lobe),
+    # kept in the model for NPCs (ACF-230J)
     '9_1': dict(facial=('texture', None, 'SCALPTEX'),
-                slots=[(0, 'CHIN', 1, 1, C(*range(102, 107))), (1, 'EARS', 2, 2, C(202, 203, 204, 205, 208, 209, 210)),
+                slots=[(0, 'CHIN', 1, 1, C(*range(102, 107))), (1, 'EARS', 2, 2, C(202, 203, 204)),
                        (2, 'EARRINGS', 14, 2, [(0, None, None, None)] + [(1402 + i, h, None, None) for i, h in
-                                                                         enumerate([205, 205, 205, 208, 209, 210, 209, 205, 209])]),
+                                                                         enumerate([202, 202, 202, 203, 203, 204, 203, 202, 203])]),
                        (3, 'NOSE', 3, 3, C(*range(302, 307))),
                        (4, 'NOSERING', 16, 3, [(0, None, None, None)] + [(1602 + i, h, None, None) for i, h in
                                                                          enumerate([302, 303, 304, 304, 304])])],
-                imply=[(205 + i, 1402 + i) for i in range(9)] + [(307 + i, 1602 + i) for i in range(5)]),
+                imply=[(205 + i, 1402 + i) for i in range(9)] + [(307 + i, 1602 + i) for i in range(5)],
+                # earrings that float beside the ear; nose studs 1604-1606 sink into every nose but 304, and the bone
+                # through nose 306 cuts every ring
+                exclude=[(202, [1407]), (203, [1402, 1409]), (204, [1402, 1409]), (302, [1604, 1605, 1606]),
+                         (303, [1604, 1605, 1606]), (305, [1604, 1605, 1606]), (306, [1602, 1603, 1604, 1605, 1606])]),
     '10_0': dict(facial=('legacy', None, 'BEARD'), slots=[]),
     '10_1': dict(facial=('legacy', None, 'EARRINGS'), slots=[]),
     # the 2xx whiskers were sideburns + moustache + goatee: moustache cut out to 3xx, goatee to 16xx
@@ -317,7 +327,7 @@ RETIRED = {'2_0': [0], '3_0': [2], '5_0': [0]}     # 5_0 0: the 2026-10-30 jaw s
 ALIAS = {
     '2_1': {304: 0, 305: 302, 306: 303},
     '9_0': {209: 203, 210: 208, 211: 205, 212: 204, 213: 202, 309: 303, 310: 302, 311: 306},
-    '9_1': {206: 205, 207: 205, 212: 205, 211: 209, 213: 209, 307: 302, 308: 303, 309: 304, 310: 304, 311: 304},
+    '9_1': {205: 202, 206: 202, 207: 202, 212: 202, 208: 203, 209: 203, 211: 203, 213: 203, 210: 204, 307: 302, 308: 303, 309: 304, 310: 304, 311: 304},
     '6_0': {107: 108, 307: 303, 309: 302},
 }
 
