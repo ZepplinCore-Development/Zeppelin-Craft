@@ -36,7 +36,7 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             picture file (`zep model render` PNG; flat background), a gold title, one grey line of text and the items it gives as icons
             with their names. Example creature_gathering.
             {pairs: [[{spell, race, image}, {spell, race, image}], ...], caption} = faction swaps: Alliance picture,
-            two-headed arrow, Horde picture, the race names underneath, two pairs in a row. Every pair must be a row of
+            two-headed arrow, Horde picture, the race names underneath, two pairs in a row (an odd last pair is centred). Every pair must be a row of
             account_bound_factionchange_spells (auth DB). Pictures: `zep model render` PNGs. Example shared_mounts_pets.
   card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
@@ -370,7 +370,8 @@ def pairs_panel(pn: dict, width: int):
     pic = ((width - 2 * pad - gap * (PAIRS_PER_ROW - 1)) // PAIRS_PER_ROW - arrow) // 2
     top, side_h, row_h = (46 if pn.get('caption') else 14) * S, 24 * S, pic + 40 * S
     n_rows = -(-len(pairs) // PAIRS_PER_ROW)
-    out = Image.new('RGB', (width, top + side_h + n_rows * row_h + 4 * S), qr.BOX)
+    short = len(pairs) % PAIRS_PER_ROW if n_rows > 1 else 0         # pairs in a last row that is not full: centred, own side names
+    out = Image.new('RGB', (width, top + side_h * (2 if short else 1) + n_rows * row_h + 4 * S), qr.BOX)
     d = ImageDraw.Draw(out)
     if pn.get('caption'):
         d.text((pad, 12 * S), pn['caption'], font=font(16), fill=qr.GOLD)
@@ -378,10 +379,14 @@ def pairs_panel(pn: dict, width: int):
     for n, pair in enumerate(pairs):
         x0 = pad + (n % PAIRS_PER_ROW) * (2 * pic + arrow + gap)
         y = top + side_h + (n // PAIRS_PER_ROW) * row_h
+        last = short and n >= len(pairs) - short
+        if last:
+            x0 += (PAIRS_PER_ROW - short) * (2 * pic + arrow + gap) // 2
+            y += side_h
         for k, (m, (side, colour)) in enumerate(zip(pair, SIDES)):
             x = x0 + k * (pic + arrow)
-            if n < PAIRS_PER_ROW:                                      # the side names head the first row's columns
-                d.text((x + pic // 2, top), side, font=f_side, fill=colour, anchor='ma')
+            if n < PAIRS_PER_ROW or last:                              # the side names head the first row's columns
+                d.text((x + pic // 2, y - side_h), side, font=f_side, fill=colour, anchor='ma')
             im = Image.open(m['image']).convert('RGB')
             bg = im.getpixel((0, 0))
             im.thumbnail((pic - 2 * S, pic - 2 * S), Image.LANCZOS)

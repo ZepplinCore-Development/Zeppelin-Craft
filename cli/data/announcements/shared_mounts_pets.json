@@ -71,18 +71,6 @@
       "race": "Blood Elf",
       "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/h/04.png"
      }
-    ],
-    [
-     {
-      "spell": 103195,
-      "race": "Worgen",
-      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/a/05.png"
-     },
-     {
-      "spell": 87090,
-      "race": "Goblin",
-      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/h/05.png"
-     }
     ]
    ],
    "caption": "Faction mounts and pets swap to the other side's version, in both directions"
