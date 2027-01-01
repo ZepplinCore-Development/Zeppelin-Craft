@@ -5,6 +5,8 @@ WoW/Source/UIUtil/Tooltip.cpp): same order, same wording (GlobalStrings.lua), sa
 level 80 character without the item sees it. On top of the client's lines the page shows the
 durability (the client prints it only for an item you own) and the item level of every equippable item.
 
+The tables below the tooltip (where the item comes from, what it is for) are built in zepdb_sources.py.
+
 Sources, all live:
     acore_world.item_template          every value of the item
     the DBC database                   spells, sets, enchants, icons, skills, factions, races, classes
@@ -196,6 +198,8 @@ class Items:
         self.ssv = {v[1]: v for v in (struct.unpack('<24i', r) for r in read_wdbc('ScalingStatValues')[0].values())}
         self.conditions = {i: r for i, r in read_wdbc('SpellItemEnchantmentCondition')[0].items()}
         self._load_spells()
+        from lib.zepdb_sources import ItemSources
+        self.sources = ItemSources(self)
 
     def _load_spells(self):
         ids = {r[f'spellid_{k}'] for r in self.items.values() for k in range(1, 6) if r[f'spellid_{k}'] > 0}
@@ -626,7 +630,7 @@ class Items:
                 f'<article class="card"><h1 class="q{r["Quality"]}">{esc(r["name"])}</h1>{tag}'
                 f'<div class="item"><img class="ico l" src="{SITE_PATH}icons/{esc(icon)}.png" alt="">'
                 f'{self.tooltip_html(entry)}<table class="facts">{facts}</table></div>'
-                f'<p class="id">Item #{entry}</p></article>')
+                f'{self.sources.html(entry)}<p class="id">Item #{entry}</p></article>')
         text = [plain(f'{a} {b}') for a, b, cls in self.tooltip(entry)[1:] if a]
         desc = ('Custom item. ' if entry in self.custom else '') + ' · '.join(t for t in text if t)
         url = f'{PUBLIC_BASE_URL}{SITE_PATH}item/{entry}.html'

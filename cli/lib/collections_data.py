@@ -78,7 +78,7 @@ SCRIPT_ZONES = {('creature', 32273): 'The Culling of Stratholme', ('creature', 3
 CITIES = ((571, 4395, (5560, 6080), (230, 1000), (560, 800)),
           (0, 1497, (1238, 1878), (-86, 873), (-200, 45)),
           (0, 1537, (-5097, -4569), (-1504, -713), (440, 700)),
-          (1, 3557, (-4400, -3600), (-12100, -11300), (-200, 60)))
+          (1, 3557, (5300, 6100), (6200, 6900), (-400, -50)))
 EVENT_NAMES = {'Darkmoon Faire': 'Darkmoon Faire', 'Brewfest': 'Brewfest', 'Winter Veil': 'Winter Veil',
                'Stranglethorn Fishing Extravaganza': 'Stranglethorn Fishing Extravaganza',
                "Kalu'ak Fishing Derby": "Kalu'ak Fishing Derby", 'Edge of Madness': 'Edge of Madness'}

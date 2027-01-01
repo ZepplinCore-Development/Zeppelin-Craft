@@ -41,3 +41,8 @@ table{border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:400
 table.facts{flex:1 1 260px}table.counts td,table.counts th{padding:4px 10px;border-bottom:1px solid var(--line)}table.counts td{text-align:right}
 table.counts th.q0{color:#9d9d9d}table.counts th.q1{color:#fff}table.counts th.q2{color:#1eff00}table.counts th.q3{color:#2f8dff}table.counts th.q4{color:#b55cff}table.counts th.q5{color:#ff8000}table.counts th.q6,table.counts th.q7{color:#e6cc80}
 .scroll{overflow-x:auto}
+/* item sources */
+.jump{margin-top:18px;font-size:13px}.jump a{display:inline-block;margin:0 14px 4px 0}
+.src{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+.src table{width:100%}.src th{position:sticky;top:0;background:#23272e;padding:5px 10px;white-space:nowrap}.src td{vertical-align:top}
+p.n{font-size:12px;margin:4px 0 0}
