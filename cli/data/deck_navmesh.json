@@ -1,0 +1,16 @@
+{
+  "_doc": [
+    "Moored gameobject decks that are walkable in the BASE navmesh of a map (ACI-588), built by `zep world terrain deck-navmesh KEY`. Only for objects that are always there, in every phase players see: the deck is baked into data/mmaps/<map><YY><XX>.mmtile. Objects of one phase, or raised by a script, belong in terrain_swaps.json (server_swaps / swap_gameobjects).",
+    "gameobjects: spawn guids, position read live. Rebuild when one of them moves.",
+    "server_models: {display id: shipped M2 (path inside Zeppelin-Craft)} for displays the vmap extractor never saw (custom models). The M2's collision mesh is written as data/vmaps/<Name>.m2.vmo and listed in GameObjectModels.dtree, which also gives the spawned object server collision.",
+    "A full vmap / mmap re-extraction overwrites both: run the command again afterwards."
+  ],
+  "rutheran-ship": {
+    "label": "Gilnean refugee ship at the Rut'theran pier and its gangplank (ACF-242, ACI-588)",
+    "map": 1,
+    "gameobjects": [7590020, 7590021],
+    "server_models": {
+      "10520": "zpaks/zep-gilneas-start/mpq/parsed-assets/WORLD/GENERIC/PASSIVEDOODADS/SHIPS/SHIPRAMPS/SHIPRAMP01_LEVEL.M2"
+    }
+  }
+}

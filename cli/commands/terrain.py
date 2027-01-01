@@ -2852,6 +2852,39 @@ def terrain_swap_deck_check(zone, stage):
         raise SystemExit(1)
 
 
+@terrain.command('deck-navmesh')
+@click.argument('key')
+@click.option('--stage', type=click.Path(file_okay=False), default=None,
+              help='Work folder on the same share as data/ (default data/deck-KEY, removed after an install)')
+@click.option('--no-install', is_flag=True, help='Build in the stage only, leave data/ alone')
+@click.option('--bare', is_flag=True, help='Control: build without the objects (equals a tile that never had them)')
+def terrain_deck_navmesh(key, stage, no_install, bare):
+    """Make a moored ship's deck walkable for pets and creatures in the base navmesh (ACI-588).
+
+    KEY names an entry of cli/data/deck_navmesh.json: spawned gameobjects that are always there. Their
+    models are injected into a copy of the vmaps, the map tiles they touch are rebuilt (seconds) and put in
+    data/mmaps. server_models there also gives a custom M2 (a gangplank) server collision: without it a
+    unit on it is pulled down to the water, whatever the navmesh says. Base vmtiles are never changed.
+
+    Needs a worldserver restart. Run again after the object moved or after a vmap / mmap re-extraction
+    (both overwrite the result). Objects of one phase only, or summoned ones: `swap-server-maps`.
+    Check the legs offline first: --no-install, then cli/lib/navmesh_checker/mmap_query SMOOTH on a folder
+    of links to data/mmaps with the new tile put over it.
+
+    Example: zep world terrain deck-navmesh rutheran-ship
+    """
+    import shutil
+    from lib.deck_navmesh import build
+    from lib.terrain_swap_build import DATA
+    work = stage or f"{DATA}/deck-{key}"
+    install = not (no_install or bare)
+    build(key, work, install=install, bare=bare, log=click.echo)
+    if install:
+        shutil.rmtree(work)
+    else:
+        click.echo(f"built in {work}/mmaps")
+
+
 @terrain.command('swap-worldmap')
 @click.argument('zones', type=int, nargs=-1)
 @click.option('--check', is_flag=True, help='Only report whether the art and ZepTerrainMapData.lua are current')
