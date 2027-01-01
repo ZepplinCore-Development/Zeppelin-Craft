@@ -14,13 +14,13 @@
  "shots": [
   {
    "file": "/workspace/project/quest-renders/announcements/models/acf030/goblin_create.png",
-   "crop": [314, 270, 967, 690],
+   "crop": [632, 560, 1930, 1395],
    "caption": "Goblin at character creation"
   },
   {
    "file": "/workspace/project/quest-renders/announcements/models/acf030/goblin_kezan_hq.png",
-   "crop": [215, 75, 1125, 661],
-   "caption": "A new goblin on Kezan"
+   "crop": [420, 250, 2260, 1435],
+   "caption": "KTC Headquarters on Kezan"
   }
  ],
  "issue": "ACF-030A"
