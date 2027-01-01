@@ -9,7 +9,7 @@ WHERE `entry` BETWEEN 22488 AND 22495;
 
 UPDATE `item_template` 
 SET `AllowableClass` = 4 -- Hunter
-WHERE `entry` BETWEEN 22438 AND 22443;
+WHERE `entry` BETWEEN 22436 AND 22443;
 
 UPDATE `item_template` 
 SET `AllowableClass` = 8 -- Rogue
