@@ -4,6 +4,7 @@
     SET `entry` = 57204,
         `class` = 9, -- Recipe
         `name` = 'Schematic: Elementium Targeting Matrix',
+        `description` = 'Teaches you how to make an Elementium Targeting Matrix.',
         `displayid` = 1301,
         `SellPrice` = 1000000, -- 100G 
         `Quality` = 4, -- Epic

@@ -4,6 +4,7 @@
     SET `entry` = 57500,
         `class` = 9, -- Recipe
         `name` = 'Design: Elementium Talisman',
+        `description` = 'Teaches you how to make an Elementium Talisman.',
         `displayid` = 1102,
         `SellPrice` = 1000000, -- 100G 
         `Quality` = 4, -- Epic

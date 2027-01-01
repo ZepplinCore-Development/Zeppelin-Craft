@@ -4,6 +4,7 @@
     SET `entry` = 57001,
         `class` = 9, -- Recipe
         `name` = 'Plans: Elementium Aegis',
+        `description` = 'Teaches you how to make an Elementium Aegis.',
         `displayid` = 1301,
         `SellPrice` = 1000000, -- 100G 
         `Quality` = 4, -- Epic
