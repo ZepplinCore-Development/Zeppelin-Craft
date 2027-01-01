@@ -3,5 +3,9 @@
  "creature/moltengiant/moltengiant.m2": {
   "scale": 0.465,
   "note": "ACI-395: 16.02 yd in Stand against 7.45 yd for the stock mountaingiant its displays wore; retail shows it at 0.5 to 1.5 where 3.3.5 has 0.5 to 2.5."
+ },
+ "creature/skunk2/skunk2.m2": {
+  "scale": 0.26,
+  "note": "ACI-681: 3.89 yd in Stand against 1.02 yd for the stock skunk of displays 16633, 19437, 22447."
  }
 }
