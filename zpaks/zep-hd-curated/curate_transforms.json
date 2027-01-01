@@ -5957,7 +5957,7 @@
  },
  "character/gnome/male/gnomemale00.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: gnome male facial hair split by mesh island into beard (1xx, jaw islands), moustache (3xx, head islands) and eyebrows (2xx, islands above z 0.875); 103 and 108 have no beard part left. NPC looks kept by imply lines in Zeppelin\\\\CharCustomizations.txt. F-230: retail gnomemale_hd facial hair grafted (our rig = retail x 20/23, same hair atlas): beards 109-111 (retail 102/107/108), moustaches 309-313 (retail 301/307-310), eyebrows 207-209 (retail 3406-3408). NPC rows name none of them.",
+  "note": "F-230: gnome male facial hair split by mesh island into beard (1xx, jaw islands), moustache (3xx, head islands) and eyebrows (2xx, islands above z 0.875); 103 and 108 have no beard part left. NPC looks kept by imply lines in Zeppelin\\\\CharCustomizations.txt. F-230: retail gnomemale_hd facial hair grafted (our rig = retail x 20/23, same hair atlas): beards 109-111 (retail 102/107/108), moustaches 309-313 (retail 301/307-310), eyebrows 207-209 (retail 3406-3408). NPC rows name none of them. ACF-230G: mechagnome parts grafted as hidden geosets (limbs, ears, eyewear, torso 19xx, hair 20-27, beards 112-116; metal = texture type 20) and geoset 0 cut into head 0, torso 2101, arms 2102, feet 2103 (zep build mechagnome-models).",
   "base_sha256": "cad1c154a64d5958884793eb2244c98281b9fa926d51151a8ebd035f69f51703",
   "ops": [
    {
@@ -5993,7 +5993,7 @@
    {
     "op": "skin.graft",
     "donor_fdid": 900914,
-    "donor_sha256": "01b0b32cbef9f99391d68bde4eb6f14dc0d9c7741e53054736d67fb7c134558f",
+    "donor_sha256": "d7c9c0c976da14d26b48ad2555da4aac0cdab088d7b4dee0773ba52e4be0e440",
     "donor_skin_fdid": 900966,
     "donor_skin_sha256": "cfb39d0c14f79a30e1dd077381d1b4c724e6bceb486ee07267fa8d8fe9c61cd3",
     "geosets": [
@@ -6052,14 +6052,241 @@
     "expect_vertices": 13422,
     "expect_bone_lookup": 855,
     "skel_fdid": 2184855,
-    "skel_sha256": "8c24a57554cc82e4b56676097ce6083e4109d0a0436ebf61b6edf6a4f0735844"
+    "skel_sha256": "dfea9a61417246ea53da0a4dd04e4e2ebc9816383402468f1bd68c9c31daf924"
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2628212,
+    "donor_sha256": "ed38ec70894882cc374bbaea5f959f3264e50c1b73af067b31c735421d0e1f23",
+    "donor_skin_fdid": 2628217,
+    "donor_skin_sha256": "9e054927ff854a4a3ce892f42f64ad7a72bda259698213fc3c621df6811b07c0",
+    "geosets": [
+     [
+      2901,
+      1911
+     ],
+     [
+      2902,
+      1912
+     ],
+     [
+      2903,
+      1913
+     ],
+     [
+      2904,
+      1914
+     ],
+     [
+      3001,
+      1921
+     ],
+     [
+      3002,
+      1922
+     ],
+     [
+      3101,
+      1923
+     ],
+     [
+      3102,
+      1924
+     ],
+     [
+      703,
+      1931
+     ],
+     [
+      704,
+      1932
+     ],
+     [
+      705,
+      1933
+     ],
+     [
+      2402,
+      1941
+     ],
+     [
+      2403,
+      1942
+     ],
+     [
+      2404,
+      1943
+     ],
+     [
+      1603,
+      1944
+     ]
+    ],
+    "template": {
+     "blend1": 1502,
+     "default": 401
+    },
+    "batch": {
+     "blend1": {
+      "texcombo": 10,
+      "material": 7
+     },
+     "default": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 15875,
+    "expect_bone_lookup": 986
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2622502,
+    "donor_sha256": "63b86eb4ce00328539a9036ec45d1194a530e8f30138495ed6ec66f36e5adfc3",
+    "donor_skin_fdid": 2622511,
+    "donor_skin_sha256": "cf8d0ee9aaa4d77a40262967c6eb3720fe8c8704b118cb43eefa1cc74113cf60",
+    "skel_fdid": 2756692,
+    "skel_sha256": "520f9ae42327aeee01ad517a23a7e17762c16e2fb7f4fb5caf76ecb90bbcdc82",
+    "geosets": [
+     [
+      2201,
+      1951
+     ],
+     [
+      1801,
+      1952
+     ]
+    ],
+    "template": 401,
+    "batch": {},
+    "uv": {
+     "u_scale": 2.0
+    },
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42208,
+    "expect_bone_lookup": 1096
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2622502,
+    "donor_sha256": "63b86eb4ce00328539a9036ec45d1194a530e8f30138495ed6ec66f36e5adfc3",
+    "donor_skin_fdid": 2622511,
+    "donor_skin_sha256": "cf8d0ee9aaa4d77a40262967c6eb3720fe8c8704b118cb43eefa1cc74113cf60",
+    "skel_fdid": 2756692,
+    "skel_sha256": "520f9ae42327aeee01ad517a23a7e17762c16e2fb7f4fb5caf76ecb90bbcdc82",
+    "geosets": [
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      25
+     ],
+     [
+      102,
+      112
+     ],
+     [
+      103,
+      113
+     ],
+     [
+      104,
+      114
+     ],
+     [
+      105,
+      115
+     ],
+     [
+      106,
+      116
+     ]
+    ],
+    "template": {
+     "tex8": 401,
+     "default": 2
+    },
+    "batch": {
+     "tex8": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42574,
+    "expect_bone_lookup": 1110
+   },
+   {
+    "op": "skin.geoset.cut",
+    "tag": "mechagnome",
+    "from": 0,
+    "tex_type": 1,
+    "rules": [
+     {
+      "to": 0,
+      "plane": [
+       0.54958,
+       -0.36773,
+       1.0,
+       0.70981
+      ]
+     },
+     {
+      "to": 2103,
+      "plane": [
+       0,
+       0,
+       -1,
+       -0.1
+      ]
+     },
+     {
+      "to": 2102,
+      "plane": [
+       0,
+       1,
+       0,
+       0.17
+      ]
+     },
+     {
+      "to": 2101
+     }
+    ]
    }
   ],
-  "result_sha256": "cb7dafcf1aebe0add254377fa01fbfc89b62ab689c8b50a94ac33b48037f7925"
+  "result_sha256": "e39c41ee4204057ee40946aa4cbc83c06c8efda576dbfe09e3f3d4263cb93026"
  },
  "character/gnome/male/gnomemale01.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: gnome male facial hair split by mesh island into beard (1xx, jaw islands), moustache (3xx, head islands) and eyebrows (2xx, islands above z 0.875); 103 and 108 have no beard part left. NPC looks kept by imply lines in Zeppelin\\\\CharCustomizations.txt. F-230: retail gnomemale_hd facial hair grafted (our rig = retail x 20/23, same hair atlas): beards 109-111 (retail 102/107/108), moustaches 309-313 (retail 301/307-310), eyebrows 207-209 (retail 3406-3408). NPC rows name none of them.",
+  "note": "F-230: gnome male facial hair split by mesh island into beard (1xx, jaw islands), moustache (3xx, head islands) and eyebrows (2xx, islands above z 0.875); 103 and 108 have no beard part left. NPC looks kept by imply lines in Zeppelin\\\\CharCustomizations.txt. F-230: retail gnomemale_hd facial hair grafted (our rig = retail x 20/23, same hair atlas): beards 109-111 (retail 102/107/108), moustaches 309-313 (retail 301/307-310), eyebrows 207-209 (retail 3406-3408). NPC rows name none of them. ACF-230G: mechagnome parts grafted as hidden geosets (limbs, ears, eyewear, torso 19xx, hair 20-27, beards 112-116; metal = texture type 20) and geoset 0 cut into head 0, torso 2101, arms 2102, feet 2103 (zep build mechagnome-models).",
   "base_sha256": "5ed1f4b11794ab45a8f24f79572fc668bf8449b17e89b27c2c0da9496fc8e080",
   "ops": [
    {
@@ -6095,7 +6322,7 @@
    {
     "op": "skin.graft",
     "donor_fdid": 900914,
-    "donor_sha256": "01b0b32cbef9f99391d68bde4eb6f14dc0d9c7741e53054736d67fb7c134558f",
+    "donor_sha256": "d7c9c0c976da14d26b48ad2555da4aac0cdab088d7b4dee0773ba52e4be0e440",
     "donor_skin_fdid": 900966,
     "donor_skin_sha256": "cfb39d0c14f79a30e1dd077381d1b4c724e6bceb486ee07267fa8d8fe9c61cd3",
     "geosets": [
@@ -6154,14 +6381,241 @@
     "expect_vertices": 13422,
     "expect_bone_lookup": 855,
     "skel_fdid": 2184855,
-    "skel_sha256": "8c24a57554cc82e4b56676097ce6083e4109d0a0436ebf61b6edf6a4f0735844"
+    "skel_sha256": "dfea9a61417246ea53da0a4dd04e4e2ebc9816383402468f1bd68c9c31daf924"
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2628212,
+    "donor_sha256": "ed38ec70894882cc374bbaea5f959f3264e50c1b73af067b31c735421d0e1f23",
+    "donor_skin_fdid": 2628217,
+    "donor_skin_sha256": "9e054927ff854a4a3ce892f42f64ad7a72bda259698213fc3c621df6811b07c0",
+    "geosets": [
+     [
+      2901,
+      1911
+     ],
+     [
+      2902,
+      1912
+     ],
+     [
+      2903,
+      1913
+     ],
+     [
+      2904,
+      1914
+     ],
+     [
+      3001,
+      1921
+     ],
+     [
+      3002,
+      1922
+     ],
+     [
+      3101,
+      1923
+     ],
+     [
+      3102,
+      1924
+     ],
+     [
+      703,
+      1931
+     ],
+     [
+      704,
+      1932
+     ],
+     [
+      705,
+      1933
+     ],
+     [
+      2402,
+      1941
+     ],
+     [
+      2403,
+      1942
+     ],
+     [
+      2404,
+      1943
+     ],
+     [
+      1603,
+      1944
+     ]
+    ],
+    "template": {
+     "blend1": 1502,
+     "default": 401
+    },
+    "batch": {
+     "blend1": {
+      "texcombo": 10,
+      "material": 7
+     },
+     "default": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 15875,
+    "expect_bone_lookup": 986
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2622502,
+    "donor_sha256": "63b86eb4ce00328539a9036ec45d1194a530e8f30138495ed6ec66f36e5adfc3",
+    "donor_skin_fdid": 2622511,
+    "donor_skin_sha256": "cf8d0ee9aaa4d77a40262967c6eb3720fe8c8704b118cb43eefa1cc74113cf60",
+    "skel_fdid": 2756692,
+    "skel_sha256": "520f9ae42327aeee01ad517a23a7e17762c16e2fb7f4fb5caf76ecb90bbcdc82",
+    "geosets": [
+     [
+      2201,
+      1951
+     ],
+     [
+      1801,
+      1952
+     ]
+    ],
+    "template": 401,
+    "batch": {},
+    "uv": {
+     "u_scale": 2.0
+    },
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42208,
+    "expect_bone_lookup": 1096
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2622502,
+    "donor_sha256": "63b86eb4ce00328539a9036ec45d1194a530e8f30138495ed6ec66f36e5adfc3",
+    "donor_skin_fdid": 2622511,
+    "donor_skin_sha256": "cf8d0ee9aaa4d77a40262967c6eb3720fe8c8704b118cb43eefa1cc74113cf60",
+    "skel_fdid": 2756692,
+    "skel_sha256": "520f9ae42327aeee01ad517a23a7e17762c16e2fb7f4fb5caf76ecb90bbcdc82",
+    "geosets": [
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      25
+     ],
+     [
+      102,
+      112
+     ],
+     [
+      103,
+      113
+     ],
+     [
+      104,
+      114
+     ],
+     [
+      105,
+      115
+     ],
+     [
+      106,
+      116
+     ]
+    ],
+    "template": {
+     "tex8": 401,
+     "default": 2
+    },
+    "batch": {
+     "tex8": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42574,
+    "expect_bone_lookup": 1110
+   },
+   {
+    "op": "skin.geoset.cut",
+    "tag": "mechagnome",
+    "from": 0,
+    "tex_type": 1,
+    "rules": [
+     {
+      "to": 0,
+      "plane": [
+       0.54958,
+       -0.36773,
+       1.0,
+       0.70981
+      ]
+     },
+     {
+      "to": 2103,
+      "plane": [
+       0,
+       0,
+       -1,
+       -0.1
+      ]
+     },
+     {
+      "to": 2102,
+      "plane": [
+       0,
+       1,
+       0,
+       0.17
+      ]
+     },
+     {
+      "to": 2101
+     }
+    ]
    }
   ],
-  "result_sha256": "ff4a4708eeeda5d0b99674816fedbe98b80b41136a7b5c1023215e9689978fb3"
+  "result_sha256": "0c39abc7db21d3494d6032766b6e15a118077f3289943a7b4d7c76ea7c8edb45"
  },
  "character/gnome/male/gnomemale02.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: gnome male facial hair split by mesh island into beard (1xx, jaw islands), moustache (3xx, head islands) and eyebrows (2xx, islands above z 0.875); 103 and 108 have no beard part left. NPC looks kept by imply lines in Zeppelin\\\\CharCustomizations.txt. F-230: retail gnomemale_hd facial hair grafted (our rig = retail x 20/23, same hair atlas): beards 109-111 (retail 102/107/108), moustaches 309-313 (retail 301/307-310), eyebrows 207-209 (retail 3406-3408). NPC rows name none of them.",
+  "note": "F-230: gnome male facial hair split by mesh island into beard (1xx, jaw islands), moustache (3xx, head islands) and eyebrows (2xx, islands above z 0.875); 103 and 108 have no beard part left. NPC looks kept by imply lines in Zeppelin\\\\CharCustomizations.txt. F-230: retail gnomemale_hd facial hair grafted (our rig = retail x 20/23, same hair atlas): beards 109-111 (retail 102/107/108), moustaches 309-313 (retail 301/307-310), eyebrows 207-209 (retail 3406-3408). NPC rows name none of them. ACF-230G: mechagnome parts grafted as hidden geosets (limbs, ears, eyewear, torso 19xx, hair 20-27, beards 112-116; metal = texture type 20) and geoset 0 cut into head 0, torso 2101, arms 2102, feet 2103 (zep build mechagnome-models).",
   "base_sha256": "420168f78be89a07494d1c914c34200357fc6633980d2357acdbb3ccae48e25f",
   "ops": [
    {
@@ -6197,7 +6651,7 @@
    {
     "op": "skin.graft",
     "donor_fdid": 900914,
-    "donor_sha256": "01b0b32cbef9f99391d68bde4eb6f14dc0d9c7741e53054736d67fb7c134558f",
+    "donor_sha256": "d7c9c0c976da14d26b48ad2555da4aac0cdab088d7b4dee0773ba52e4be0e440",
     "donor_skin_fdid": 900966,
     "donor_skin_sha256": "cfb39d0c14f79a30e1dd077381d1b4c724e6bceb486ee07267fa8d8fe9c61cd3",
     "geosets": [
@@ -6256,14 +6710,241 @@
     "expect_vertices": 13422,
     "expect_bone_lookup": 855,
     "skel_fdid": 2184855,
-    "skel_sha256": "8c24a57554cc82e4b56676097ce6083e4109d0a0436ebf61b6edf6a4f0735844"
+    "skel_sha256": "dfea9a61417246ea53da0a4dd04e4e2ebc9816383402468f1bd68c9c31daf924"
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2628212,
+    "donor_sha256": "ed38ec70894882cc374bbaea5f959f3264e50c1b73af067b31c735421d0e1f23",
+    "donor_skin_fdid": 2628217,
+    "donor_skin_sha256": "9e054927ff854a4a3ce892f42f64ad7a72bda259698213fc3c621df6811b07c0",
+    "geosets": [
+     [
+      2901,
+      1911
+     ],
+     [
+      2902,
+      1912
+     ],
+     [
+      2903,
+      1913
+     ],
+     [
+      2904,
+      1914
+     ],
+     [
+      3001,
+      1921
+     ],
+     [
+      3002,
+      1922
+     ],
+     [
+      3101,
+      1923
+     ],
+     [
+      3102,
+      1924
+     ],
+     [
+      703,
+      1931
+     ],
+     [
+      704,
+      1932
+     ],
+     [
+      705,
+      1933
+     ],
+     [
+      2402,
+      1941
+     ],
+     [
+      2403,
+      1942
+     ],
+     [
+      2404,
+      1943
+     ],
+     [
+      1603,
+      1944
+     ]
+    ],
+    "template": {
+     "blend1": 1502,
+     "default": 401
+    },
+    "batch": {
+     "blend1": {
+      "texcombo": 10,
+      "material": 7
+     },
+     "default": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 15875,
+    "expect_bone_lookup": 986
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2622502,
+    "donor_sha256": "63b86eb4ce00328539a9036ec45d1194a530e8f30138495ed6ec66f36e5adfc3",
+    "donor_skin_fdid": 2622511,
+    "donor_skin_sha256": "cf8d0ee9aaa4d77a40262967c6eb3720fe8c8704b118cb43eefa1cc74113cf60",
+    "skel_fdid": 2756692,
+    "skel_sha256": "520f9ae42327aeee01ad517a23a7e17762c16e2fb7f4fb5caf76ecb90bbcdc82",
+    "geosets": [
+     [
+      2201,
+      1951
+     ],
+     [
+      1801,
+      1952
+     ]
+    ],
+    "template": 401,
+    "batch": {},
+    "uv": {
+     "u_scale": 2.0
+    },
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42208,
+    "expect_bone_lookup": 1096
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2622502,
+    "donor_sha256": "63b86eb4ce00328539a9036ec45d1194a530e8f30138495ed6ec66f36e5adfc3",
+    "donor_skin_fdid": 2622511,
+    "donor_skin_sha256": "cf8d0ee9aaa4d77a40262967c6eb3720fe8c8704b118cb43eefa1cc74113cf60",
+    "skel_fdid": 2756692,
+    "skel_sha256": "520f9ae42327aeee01ad517a23a7e17762c16e2fb7f4fb5caf76ecb90bbcdc82",
+    "geosets": [
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      25
+     ],
+     [
+      102,
+      112
+     ],
+     [
+      103,
+      113
+     ],
+     [
+      104,
+      114
+     ],
+     [
+      105,
+      115
+     ],
+     [
+      106,
+      116
+     ]
+    ],
+    "template": {
+     "tex8": 401,
+     "default": 2
+    },
+    "batch": {
+     "tex8": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42574,
+    "expect_bone_lookup": 1110
+   },
+   {
+    "op": "skin.geoset.cut",
+    "tag": "mechagnome",
+    "from": 0,
+    "tex_type": 1,
+    "rules": [
+     {
+      "to": 0,
+      "plane": [
+       0.54958,
+       -0.36773,
+       1.0,
+       0.70981
+      ]
+     },
+     {
+      "to": 2103,
+      "plane": [
+       0,
+       0,
+       -1,
+       -0.1
+      ]
+     },
+     {
+      "to": 2102,
+      "plane": [
+       0,
+       1,
+       0,
+       0.17
+      ]
+     },
+     {
+      "to": 2101
+     }
+    ]
    }
   ],
-  "result_sha256": "7c5f024fc469d637e1fc0167b9e493aa8ae1737bdf04c638bf99b04850477f90"
+  "result_sha256": "7863a05aa4a51fb4ed59656f4eb34697c28f45c6a16bcc031b6d4d34be5a8938"
  },
  "character/gnome/male/gnomemale03.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: gnome male facial hair split by mesh island into beard (1xx, jaw islands), moustache (3xx, head islands) and eyebrows (2xx, islands above z 0.875); 103 and 108 have no beard part left. NPC looks kept by imply lines in Zeppelin\\\\CharCustomizations.txt. F-230: retail gnomemale_hd facial hair grafted (our rig = retail x 20/23, same hair atlas): beards 109-111 (retail 102/107/108), moustaches 309-313 (retail 301/307-310), eyebrows 207-209 (retail 3406-3408). NPC rows name none of them.",
+  "note": "F-230: gnome male facial hair split by mesh island into beard (1xx, jaw islands), moustache (3xx, head islands) and eyebrows (2xx, islands above z 0.875); 103 and 108 have no beard part left. NPC looks kept by imply lines in Zeppelin\\\\CharCustomizations.txt. F-230: retail gnomemale_hd facial hair grafted (our rig = retail x 20/23, same hair atlas): beards 109-111 (retail 102/107/108), moustaches 309-313 (retail 301/307-310), eyebrows 207-209 (retail 3406-3408). NPC rows name none of them. ACF-230G: mechagnome parts grafted as hidden geosets (limbs, ears, eyewear, torso 19xx, hair 20-27, beards 112-116; metal = texture type 20) and geoset 0 cut into head 0, torso 2101, arms 2102, feet 2103 (zep build mechagnome-models).",
   "base_sha256": "fc2e67fd564453580f3146e18797d998576d611c4990b6ae85fc77f4ed0800fb",
   "ops": [
    {
@@ -6299,7 +6980,7 @@
    {
     "op": "skin.graft",
     "donor_fdid": 900914,
-    "donor_sha256": "01b0b32cbef9f99391d68bde4eb6f14dc0d9c7741e53054736d67fb7c134558f",
+    "donor_sha256": "d7c9c0c976da14d26b48ad2555da4aac0cdab088d7b4dee0773ba52e4be0e440",
     "donor_skin_fdid": 900966,
     "donor_skin_sha256": "cfb39d0c14f79a30e1dd077381d1b4c724e6bceb486ee07267fa8d8fe9c61cd3",
     "geosets": [
@@ -6358,10 +7039,237 @@
     "expect_vertices": 13422,
     "expect_bone_lookup": 855,
     "skel_fdid": 2184855,
-    "skel_sha256": "8c24a57554cc82e4b56676097ce6083e4109d0a0436ebf61b6edf6a4f0735844"
+    "skel_sha256": "dfea9a61417246ea53da0a4dd04e4e2ebc9816383402468f1bd68c9c31daf924"
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2628212,
+    "donor_sha256": "ed38ec70894882cc374bbaea5f959f3264e50c1b73af067b31c735421d0e1f23",
+    "donor_skin_fdid": 2628217,
+    "donor_skin_sha256": "9e054927ff854a4a3ce892f42f64ad7a72bda259698213fc3c621df6811b07c0",
+    "geosets": [
+     [
+      2901,
+      1911
+     ],
+     [
+      2902,
+      1912
+     ],
+     [
+      2903,
+      1913
+     ],
+     [
+      2904,
+      1914
+     ],
+     [
+      3001,
+      1921
+     ],
+     [
+      3002,
+      1922
+     ],
+     [
+      3101,
+      1923
+     ],
+     [
+      3102,
+      1924
+     ],
+     [
+      703,
+      1931
+     ],
+     [
+      704,
+      1932
+     ],
+     [
+      705,
+      1933
+     ],
+     [
+      2402,
+      1941
+     ],
+     [
+      2403,
+      1942
+     ],
+     [
+      2404,
+      1943
+     ],
+     [
+      1603,
+      1944
+     ]
+    ],
+    "template": {
+     "blend1": 1502,
+     "default": 401
+    },
+    "batch": {
+     "blend1": {
+      "texcombo": 10,
+      "material": 7
+     },
+     "default": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 15875,
+    "expect_bone_lookup": 986
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2622502,
+    "donor_sha256": "63b86eb4ce00328539a9036ec45d1194a530e8f30138495ed6ec66f36e5adfc3",
+    "donor_skin_fdid": 2622511,
+    "donor_skin_sha256": "cf8d0ee9aaa4d77a40262967c6eb3720fe8c8704b118cb43eefa1cc74113cf60",
+    "skel_fdid": 2756692,
+    "skel_sha256": "520f9ae42327aeee01ad517a23a7e17762c16e2fb7f4fb5caf76ecb90bbcdc82",
+    "geosets": [
+     [
+      2201,
+      1951
+     ],
+     [
+      1801,
+      1952
+     ]
+    ],
+    "template": 401,
+    "batch": {},
+    "uv": {
+     "u_scale": 2.0
+    },
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42208,
+    "expect_bone_lookup": 1096
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2622502,
+    "donor_sha256": "63b86eb4ce00328539a9036ec45d1194a530e8f30138495ed6ec66f36e5adfc3",
+    "donor_skin_fdid": 2622511,
+    "donor_skin_sha256": "cf8d0ee9aaa4d77a40262967c6eb3720fe8c8704b118cb43eefa1cc74113cf60",
+    "skel_fdid": 2756692,
+    "skel_sha256": "520f9ae42327aeee01ad517a23a7e17762c16e2fb7f4fb5caf76ecb90bbcdc82",
+    "geosets": [
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      25
+     ],
+     [
+      102,
+      112
+     ],
+     [
+      103,
+      113
+     ],
+     [
+      104,
+      114
+     ],
+     [
+      105,
+      115
+     ],
+     [
+      106,
+      116
+     ]
+    ],
+    "template": {
+     "tex8": 401,
+     "default": 2
+    },
+    "batch": {
+     "tex8": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42574,
+    "expect_bone_lookup": 1110
+   },
+   {
+    "op": "skin.geoset.cut",
+    "tag": "mechagnome",
+    "from": 0,
+    "tex_type": 1,
+    "rules": [
+     {
+      "to": 0,
+      "plane": [
+       0.54958,
+       -0.36773,
+       1.0,
+       0.70981
+      ]
+     },
+     {
+      "to": 2103,
+      "plane": [
+       0,
+       0,
+       -1,
+       -0.1
+      ]
+     },
+     {
+      "to": 2102,
+      "plane": [
+       0,
+       1,
+       0,
+       0.17
+      ]
+     },
+     {
+      "to": 2101
+     }
+    ]
    }
   ],
-  "result_sha256": "c6b2c799bb88c825d0e74b2a79fe1bf4b82eff5f2e1a31c1882b3db8bac41dfc"
+  "result_sha256": "5e7da943eacc48791efa5b6fb65183ebecf09c63b264ddd1c3e3784d6566cdc3"
  },
  "character/nightelf/male/nightelfmale00.skin": {
   "source": "patch-hd-creatures-mounts",
@@ -10084,13 +10992,13 @@
  },
  "character/gnome/male/gnomemale.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail gnomemale_hd facial hair grafted (our rig = retail x 20/23, same hair atlas): beards 109-111 (retail 102/107/108), moustaches 309-313 (retail 301/307-310), eyebrows 207-209 (retail 3406-3408). NPC rows name none of them.",
+  "note": "F-230: retail gnomemale_hd facial hair grafted (our rig = retail x 20/23, same hair atlas): beards 109-111 (retail 102/107/108), moustaches 309-313 (retail 301/307-310), eyebrows 207-209 (retail 3406-3408). NPC rows name none of them. ACF-230G: mechagnome parts grafted as hidden geosets (limbs, ears, eyewear, torso 19xx, hair 20-27, beards 112-116; metal = texture type 20) and geoset 0 cut into head 0, torso 2101, arms 2102, feet 2103 (zep build mechagnome-models).",
   "base_sha256": "760e53e91f7c34d50667e11d8afc6da0286f745d65970e253fd119875f15b902",
   "ops": [
    {
     "op": "m2.graft",
     "donor_fdid": 900914,
-    "donor_sha256": "01b0b32cbef9f99391d68bde4eb6f14dc0d9c7741e53054736d67fb7c134558f",
+    "donor_sha256": "d7c9c0c976da14d26b48ad2555da4aac0cdab088d7b4dee0773ba52e4be0e440",
     "donor_skin_fdid": 900966,
     "donor_skin_sha256": "cfb39d0c14f79a30e1dd077381d1b4c724e6bceb486ee07267fa8d8fe9c61cd3",
     "geosets": [
@@ -10149,10 +11057,249 @@
     "expect_vertices": 13422,
     "expect_bone_lookup": 855,
     "skel_fdid": 2184855,
-    "skel_sha256": "8c24a57554cc82e4b56676097ce6083e4109d0a0436ebf61b6edf6a4f0735844"
+    "skel_sha256": "dfea9a61417246ea53da0a4dd04e4e2ebc9816383402468f1bd68c9c31daf924"
+   },
+   {
+    "op": "m2.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2628212,
+    "donor_sha256": "ed38ec70894882cc374bbaea5f959f3264e50c1b73af067b31c735421d0e1f23",
+    "donor_skin_fdid": 2628217,
+    "donor_skin_sha256": "9e054927ff854a4a3ce892f42f64ad7a72bda259698213fc3c621df6811b07c0",
+    "geosets": [
+     [
+      2901,
+      1911
+     ],
+     [
+      2902,
+      1912
+     ],
+     [
+      2903,
+      1913
+     ],
+     [
+      2904,
+      1914
+     ],
+     [
+      3001,
+      1921
+     ],
+     [
+      3002,
+      1922
+     ],
+     [
+      3101,
+      1923
+     ],
+     [
+      3102,
+      1924
+     ],
+     [
+      703,
+      1931
+     ],
+     [
+      704,
+      1932
+     ],
+     [
+      705,
+      1933
+     ],
+     [
+      2402,
+      1941
+     ],
+     [
+      2403,
+      1942
+     ],
+     [
+      2404,
+      1943
+     ],
+     [
+      1603,
+      1944
+     ]
+    ],
+    "template": {
+     "blend1": 1502,
+     "default": 401
+    },
+    "batch": {
+     "blend1": {
+      "texcombo": 10,
+      "material": 7
+     },
+     "default": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "reuse_tail": true,
+    "expect_vertices": 15875,
+    "expect_bone_lookup": 986
+   },
+   {
+    "op": "m2.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2622502,
+    "donor_sha256": "63b86eb4ce00328539a9036ec45d1194a530e8f30138495ed6ec66f36e5adfc3",
+    "donor_skin_fdid": 2622511,
+    "donor_skin_sha256": "cf8d0ee9aaa4d77a40262967c6eb3720fe8c8704b118cb43eefa1cc74113cf60",
+    "skel_fdid": 2756692,
+    "skel_sha256": "520f9ae42327aeee01ad517a23a7e17762c16e2fb7f4fb5caf76ecb90bbcdc82",
+    "geosets": [
+     [
+      2201,
+      1951
+     ],
+     [
+      1801,
+      1952
+     ]
+    ],
+    "template": 401,
+    "batch": {},
+    "uv": {
+     "u_scale": 2.0
+    },
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "reuse_tail": true,
+    "expect_vertices": 42208,
+    "expect_bone_lookup": 1096
+   },
+   {
+    "op": "m2.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2622502,
+    "donor_sha256": "63b86eb4ce00328539a9036ec45d1194a530e8f30138495ed6ec66f36e5adfc3",
+    "donor_skin_fdid": 2622511,
+    "donor_skin_sha256": "cf8d0ee9aaa4d77a40262967c6eb3720fe8c8704b118cb43eefa1cc74113cf60",
+    "skel_fdid": 2756692,
+    "skel_sha256": "520f9ae42327aeee01ad517a23a7e17762c16e2fb7f4fb5caf76ecb90bbcdc82",
+    "geosets": [
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      25
+     ],
+     [
+      102,
+      112
+     ],
+     [
+      103,
+      113
+     ],
+     [
+      104,
+      114
+     ],
+     [
+      105,
+      115
+     ],
+     [
+      106,
+      116
+     ]
+    ],
+    "template": {
+     "tex8": 401,
+     "default": 2
+    },
+    "batch": {
+     "tex8": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "reuse_tail": true,
+    "expect_vertices": 42574,
+    "expect_bone_lookup": 1110
+   },
+   {
+    "op": "m2.texture.add",
+    "tag": "mechagnome",
+    "type": 20,
+    "expect_count": 8
+   },
+   {
+    "op": "m2.table.append",
+    "tag": "mechagnome",
+    "table": "materials",
+    "values": [
+     [
+      1,
+      1
+     ]
+    ],
+    "expect_count": 7
+   },
+   {
+    "op": "m2.texlookup.set",
+    "tag": "mechagnome",
+    "expect": [
+     3,
+     2,
+     1,
+     0,
+     3,
+     6,
+     3,
+     4,
+     5,
+     7
+    ],
+    "values": [
+     3,
+     2,
+     1,
+     0,
+     3,
+     6,
+     3,
+     4,
+     5,
+     7,
+     8
+    ]
    }
   ],
-  "result_sha256": "11bd89e3aeb6922790932bcdb5246e5bcebfdddc9d425310d998958ed07ec403"
+  "result_sha256": "1818e248ec5e50325091a071f3ca0d2650ce103a8477b7f9f4f8bae477ffeda2"
  },
  "character/nightelf/female/nightelffemale.m2": {
   "source": "patch-hd-everything",
@@ -17770,5 +18917,1132 @@
     }
    ]
   }
- ]
+ ],
+ "character/gnome/female/gnomefemale.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230G: mechagnome parts grafted as hidden geosets (limbs, ears, eyewear, torso 19xx, hair 20-27, beards 112-116; metal = texture type 20) and geoset 0 cut into head 0, torso 2101, arms 2102, feet 2103 (zep build mechagnome-models).",
+  "base_sha256": "8f68b2636ebcdb87195b2edf0320727d9103574df43b4bd55eb58efbe0633a50",
+  "ops": [
+   {
+    "op": "m2.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2628213,
+    "donor_sha256": "35579eecd3faafabfcf8a32c3bfec609f4ec5b29130d9302c70ec5c633934a0d",
+    "donor_skin_fdid": 2735909,
+    "donor_skin_sha256": "7e24929cd21736f475e2fb3ddf8adb04321cb7032905f85f70ed93b4904713bb",
+    "geosets": [
+     [
+      2901,
+      1911
+     ],
+     [
+      2902,
+      1912
+     ],
+     [
+      2903,
+      1913
+     ],
+     [
+      2904,
+      1914
+     ],
+     [
+      3001,
+      1921
+     ],
+     [
+      3002,
+      1922
+     ],
+     [
+      3101,
+      1923
+     ],
+     [
+      3102,
+      1924
+     ],
+     [
+      703,
+      1931
+     ],
+     [
+      704,
+      1932
+     ],
+     [
+      705,
+      1933
+     ],
+     [
+      2402,
+      1941
+     ],
+     [
+      2403,
+      1942
+     ],
+     [
+      2404,
+      1943
+     ],
+     [
+      1603,
+      1944
+     ]
+    ],
+    "template": {
+     "blend1": 1502,
+     "default": 401
+    },
+    "batch": {
+     "blend1": {
+      "texcombo": 10,
+      "material": 7
+     },
+     "default": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "reuse_tail": true,
+    "expect_vertices": 16293,
+    "expect_bone_lookup": 708
+   },
+   {
+    "op": "m2.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2564806,
+    "donor_sha256": "9cc238a00b7a09040e4fb800db869f38bad11865f8e1cfd51b946b5801bfed16",
+    "donor_skin_fdid": 2564822,
+    "donor_skin_sha256": "d561bbd29b6bd7c61ec0a1d57cd59c685b9f82838e27b716f27f146714bb80d8",
+    "skel_fdid": 2564820,
+    "skel_sha256": "5a06376ab863c0ba96639751bbcaca428e7d702ea2f52d36c620fdc765955e9d",
+    "geosets": [
+     [
+      2201,
+      1951
+     ],
+     [
+      1801,
+      1952
+     ]
+    ],
+    "template": 401,
+    "batch": {},
+    "uv": {
+     "u_scale": 2.0
+    },
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "reuse_tail": true,
+    "expect_vertices": 42232,
+    "expect_bone_lookup": 806
+   },
+   {
+    "op": "m2.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2564806,
+    "donor_sha256": "9cc238a00b7a09040e4fb800db869f38bad11865f8e1cfd51b946b5801bfed16",
+    "donor_skin_fdid": 2564822,
+    "donor_skin_sha256": "d561bbd29b6bd7c61ec0a1d57cd59c685b9f82838e27b716f27f146714bb80d8",
+    "skel_fdid": 2564820,
+    "skel_sha256": "5a06376ab863c0ba96639751bbcaca428e7d702ea2f52d36c620fdc765955e9d",
+    "geosets": [
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      25
+     ],
+     [
+      8,
+      26
+     ],
+     [
+      9,
+      27
+     ]
+    ],
+    "template": {
+     "tex8": 401,
+     "default": 2
+    },
+    "batch": {
+     "tex8": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "reuse_tail": true,
+    "expect_vertices": 42631,
+    "expect_bone_lookup": 821
+   },
+   {
+    "op": "m2.texture.add",
+    "tag": "mechagnome",
+    "type": 20,
+    "expect_count": 8
+   },
+   {
+    "op": "m2.table.append",
+    "tag": "mechagnome",
+    "table": "materials",
+    "values": [
+     [
+      1,
+      1
+     ]
+    ],
+    "expect_count": 7
+   },
+   {
+    "op": "m2.texlookup.set",
+    "tag": "mechagnome",
+    "expect": [
+     3,
+     2,
+     1,
+     0,
+     2,
+     6,
+     2,
+     4,
+     5,
+     7
+    ],
+    "values": [
+     3,
+     2,
+     1,
+     0,
+     2,
+     6,
+     2,
+     4,
+     5,
+     7,
+     8
+    ]
+   }
+  ],
+  "result_sha256": "702e6b09b21994595aa9ab6b3938038b3ade85783b21b5330c1cd0452901e5e9"
+ },
+ "character/gnome/female/gnomefemale00.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230G: mechagnome parts grafted as hidden geosets (limbs, ears, eyewear, torso 19xx, hair 20-27, beards 112-116; metal = texture type 20) and geoset 0 cut into head 0, torso 2101, arms 2102, feet 2103 (zep build mechagnome-models).",
+  "base_sha256": "0c450072fde5b4fb6ea5ee6d3d8da4447454f13a4fda507d917c355469a2ac9d",
+  "ops": [
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2628213,
+    "donor_sha256": "35579eecd3faafabfcf8a32c3bfec609f4ec5b29130d9302c70ec5c633934a0d",
+    "donor_skin_fdid": 2735909,
+    "donor_skin_sha256": "7e24929cd21736f475e2fb3ddf8adb04321cb7032905f85f70ed93b4904713bb",
+    "geosets": [
+     [
+      2901,
+      1911
+     ],
+     [
+      2902,
+      1912
+     ],
+     [
+      2903,
+      1913
+     ],
+     [
+      2904,
+      1914
+     ],
+     [
+      3001,
+      1921
+     ],
+     [
+      3002,
+      1922
+     ],
+     [
+      3101,
+      1923
+     ],
+     [
+      3102,
+      1924
+     ],
+     [
+      703,
+      1931
+     ],
+     [
+      704,
+      1932
+     ],
+     [
+      705,
+      1933
+     ],
+     [
+      2402,
+      1941
+     ],
+     [
+      2403,
+      1942
+     ],
+     [
+      2404,
+      1943
+     ],
+     [
+      1603,
+      1944
+     ]
+    ],
+    "template": {
+     "blend1": 1502,
+     "default": 401
+    },
+    "batch": {
+     "blend1": {
+      "texcombo": 10,
+      "material": 7
+     },
+     "default": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 16293,
+    "expect_bone_lookup": 708
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2564806,
+    "donor_sha256": "9cc238a00b7a09040e4fb800db869f38bad11865f8e1cfd51b946b5801bfed16",
+    "donor_skin_fdid": 2564822,
+    "donor_skin_sha256": "d561bbd29b6bd7c61ec0a1d57cd59c685b9f82838e27b716f27f146714bb80d8",
+    "skel_fdid": 2564820,
+    "skel_sha256": "5a06376ab863c0ba96639751bbcaca428e7d702ea2f52d36c620fdc765955e9d",
+    "geosets": [
+     [
+      2201,
+      1951
+     ],
+     [
+      1801,
+      1952
+     ]
+    ],
+    "template": 401,
+    "batch": {},
+    "uv": {
+     "u_scale": 2.0
+    },
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42232,
+    "expect_bone_lookup": 806
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2564806,
+    "donor_sha256": "9cc238a00b7a09040e4fb800db869f38bad11865f8e1cfd51b946b5801bfed16",
+    "donor_skin_fdid": 2564822,
+    "donor_skin_sha256": "d561bbd29b6bd7c61ec0a1d57cd59c685b9f82838e27b716f27f146714bb80d8",
+    "skel_fdid": 2564820,
+    "skel_sha256": "5a06376ab863c0ba96639751bbcaca428e7d702ea2f52d36c620fdc765955e9d",
+    "geosets": [
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      25
+     ],
+     [
+      8,
+      26
+     ],
+     [
+      9,
+      27
+     ]
+    ],
+    "template": {
+     "tex8": 401,
+     "default": 2
+    },
+    "batch": {
+     "tex8": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42631,
+    "expect_bone_lookup": 821
+   },
+   {
+    "op": "skin.geoset.cut",
+    "tag": "mechagnome",
+    "from": 0,
+    "tex_type": 1,
+    "rules": [
+     {
+      "to": 0,
+      "plane": [
+       0.42476,
+       -0.20643,
+       1.0,
+       0.65197
+      ]
+     },
+     {
+      "to": 2103,
+      "plane": [
+       0,
+       0,
+       -1,
+       -0.1
+      ]
+     },
+     {
+      "to": 2102,
+      "plane": [
+       0,
+       1,
+       0,
+       0.14
+      ]
+     },
+     {
+      "to": 2101
+     }
+    ]
+   }
+  ],
+  "result_sha256": "07a82c988783f71befe7241c7489e62c8c620759f00aa14fc71e7cd2a8115455"
+ },
+ "character/gnome/female/gnomefemale01.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230G: mechagnome parts grafted as hidden geosets (limbs, ears, eyewear, torso 19xx, hair 20-27, beards 112-116; metal = texture type 20) and geoset 0 cut into head 0, torso 2101, arms 2102, feet 2103 (zep build mechagnome-models).",
+  "base_sha256": "08f4a20799e4fcab69ef0e20a375d4abb4bc39de8048ce457986b31ee6ce694f",
+  "ops": [
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2628213,
+    "donor_sha256": "35579eecd3faafabfcf8a32c3bfec609f4ec5b29130d9302c70ec5c633934a0d",
+    "donor_skin_fdid": 2735909,
+    "donor_skin_sha256": "7e24929cd21736f475e2fb3ddf8adb04321cb7032905f85f70ed93b4904713bb",
+    "geosets": [
+     [
+      2901,
+      1911
+     ],
+     [
+      2902,
+      1912
+     ],
+     [
+      2903,
+      1913
+     ],
+     [
+      2904,
+      1914
+     ],
+     [
+      3001,
+      1921
+     ],
+     [
+      3002,
+      1922
+     ],
+     [
+      3101,
+      1923
+     ],
+     [
+      3102,
+      1924
+     ],
+     [
+      703,
+      1931
+     ],
+     [
+      704,
+      1932
+     ],
+     [
+      705,
+      1933
+     ],
+     [
+      2402,
+      1941
+     ],
+     [
+      2403,
+      1942
+     ],
+     [
+      2404,
+      1943
+     ],
+     [
+      1603,
+      1944
+     ]
+    ],
+    "template": {
+     "blend1": 1502,
+     "default": 401
+    },
+    "batch": {
+     "blend1": {
+      "texcombo": 10,
+      "material": 7
+     },
+     "default": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 16293,
+    "expect_bone_lookup": 708
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2564806,
+    "donor_sha256": "9cc238a00b7a09040e4fb800db869f38bad11865f8e1cfd51b946b5801bfed16",
+    "donor_skin_fdid": 2564822,
+    "donor_skin_sha256": "d561bbd29b6bd7c61ec0a1d57cd59c685b9f82838e27b716f27f146714bb80d8",
+    "skel_fdid": 2564820,
+    "skel_sha256": "5a06376ab863c0ba96639751bbcaca428e7d702ea2f52d36c620fdc765955e9d",
+    "geosets": [
+     [
+      2201,
+      1951
+     ],
+     [
+      1801,
+      1952
+     ]
+    ],
+    "template": 401,
+    "batch": {},
+    "uv": {
+     "u_scale": 2.0
+    },
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42232,
+    "expect_bone_lookup": 806
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2564806,
+    "donor_sha256": "9cc238a00b7a09040e4fb800db869f38bad11865f8e1cfd51b946b5801bfed16",
+    "donor_skin_fdid": 2564822,
+    "donor_skin_sha256": "d561bbd29b6bd7c61ec0a1d57cd59c685b9f82838e27b716f27f146714bb80d8",
+    "skel_fdid": 2564820,
+    "skel_sha256": "5a06376ab863c0ba96639751bbcaca428e7d702ea2f52d36c620fdc765955e9d",
+    "geosets": [
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      25
+     ],
+     [
+      8,
+      26
+     ],
+     [
+      9,
+      27
+     ]
+    ],
+    "template": {
+     "tex8": 401,
+     "default": 2
+    },
+    "batch": {
+     "tex8": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42631,
+    "expect_bone_lookup": 821
+   },
+   {
+    "op": "skin.geoset.cut",
+    "tag": "mechagnome",
+    "from": 0,
+    "tex_type": 1,
+    "rules": [
+     {
+      "to": 0,
+      "plane": [
+       0.42476,
+       -0.20643,
+       1.0,
+       0.65197
+      ]
+     },
+     {
+      "to": 2103,
+      "plane": [
+       0,
+       0,
+       -1,
+       -0.1
+      ]
+     },
+     {
+      "to": 2102,
+      "plane": [
+       0,
+       1,
+       0,
+       0.14
+      ]
+     },
+     {
+      "to": 2101
+     }
+    ]
+   }
+  ],
+  "result_sha256": "65f48776cbb4ec728e5c6d753ca1a9506d533d19deb6a3988679993d3b90e232"
+ },
+ "character/gnome/female/gnomefemale02.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230G: mechagnome parts grafted as hidden geosets (limbs, ears, eyewear, torso 19xx, hair 20-27, beards 112-116; metal = texture type 20) and geoset 0 cut into head 0, torso 2101, arms 2102, feet 2103 (zep build mechagnome-models).",
+  "base_sha256": "82b417026b02bbbed0d639b42286300618aa20c875f74107aad7f4f4e768d50e",
+  "ops": [
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2628213,
+    "donor_sha256": "35579eecd3faafabfcf8a32c3bfec609f4ec5b29130d9302c70ec5c633934a0d",
+    "donor_skin_fdid": 2735909,
+    "donor_skin_sha256": "7e24929cd21736f475e2fb3ddf8adb04321cb7032905f85f70ed93b4904713bb",
+    "geosets": [
+     [
+      2901,
+      1911
+     ],
+     [
+      2902,
+      1912
+     ],
+     [
+      2903,
+      1913
+     ],
+     [
+      2904,
+      1914
+     ],
+     [
+      3001,
+      1921
+     ],
+     [
+      3002,
+      1922
+     ],
+     [
+      3101,
+      1923
+     ],
+     [
+      3102,
+      1924
+     ],
+     [
+      703,
+      1931
+     ],
+     [
+      704,
+      1932
+     ],
+     [
+      705,
+      1933
+     ],
+     [
+      2402,
+      1941
+     ],
+     [
+      2403,
+      1942
+     ],
+     [
+      2404,
+      1943
+     ],
+     [
+      1603,
+      1944
+     ]
+    ],
+    "template": {
+     "blend1": 1502,
+     "default": 401
+    },
+    "batch": {
+     "blend1": {
+      "texcombo": 10,
+      "material": 7
+     },
+     "default": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 16293,
+    "expect_bone_lookup": 708
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2564806,
+    "donor_sha256": "9cc238a00b7a09040e4fb800db869f38bad11865f8e1cfd51b946b5801bfed16",
+    "donor_skin_fdid": 2564822,
+    "donor_skin_sha256": "d561bbd29b6bd7c61ec0a1d57cd59c685b9f82838e27b716f27f146714bb80d8",
+    "skel_fdid": 2564820,
+    "skel_sha256": "5a06376ab863c0ba96639751bbcaca428e7d702ea2f52d36c620fdc765955e9d",
+    "geosets": [
+     [
+      2201,
+      1951
+     ],
+     [
+      1801,
+      1952
+     ]
+    ],
+    "template": 401,
+    "batch": {},
+    "uv": {
+     "u_scale": 2.0
+    },
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42232,
+    "expect_bone_lookup": 806
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2564806,
+    "donor_sha256": "9cc238a00b7a09040e4fb800db869f38bad11865f8e1cfd51b946b5801bfed16",
+    "donor_skin_fdid": 2564822,
+    "donor_skin_sha256": "d561bbd29b6bd7c61ec0a1d57cd59c685b9f82838e27b716f27f146714bb80d8",
+    "skel_fdid": 2564820,
+    "skel_sha256": "5a06376ab863c0ba96639751bbcaca428e7d702ea2f52d36c620fdc765955e9d",
+    "geosets": [
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      25
+     ],
+     [
+      8,
+      26
+     ],
+     [
+      9,
+      27
+     ]
+    ],
+    "template": {
+     "tex8": 401,
+     "default": 2
+    },
+    "batch": {
+     "tex8": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42631,
+    "expect_bone_lookup": 821
+   },
+   {
+    "op": "skin.geoset.cut",
+    "tag": "mechagnome",
+    "from": 0,
+    "tex_type": 1,
+    "rules": [
+     {
+      "to": 0,
+      "plane": [
+       0.42476,
+       -0.20643,
+       1.0,
+       0.65197
+      ]
+     },
+     {
+      "to": 2103,
+      "plane": [
+       0,
+       0,
+       -1,
+       -0.1
+      ]
+     },
+     {
+      "to": 2102,
+      "plane": [
+       0,
+       1,
+       0,
+       0.14
+      ]
+     },
+     {
+      "to": 2101
+     }
+    ]
+   }
+  ],
+  "result_sha256": "3cdab095d36c360b20f60eddcc6c9e36cf6a3ccd54413a7ffcd9103601823e37"
+ },
+ "character/gnome/female/gnomefemale03.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230G: mechagnome parts grafted as hidden geosets (limbs, ears, eyewear, torso 19xx, hair 20-27, beards 112-116; metal = texture type 20) and geoset 0 cut into head 0, torso 2101, arms 2102, feet 2103 (zep build mechagnome-models).",
+  "base_sha256": "558e011fce20c445920601b39463c4b5401c0597c080e3cba8f51194df7cd150",
+  "ops": [
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2628213,
+    "donor_sha256": "35579eecd3faafabfcf8a32c3bfec609f4ec5b29130d9302c70ec5c633934a0d",
+    "donor_skin_fdid": 2735909,
+    "donor_skin_sha256": "7e24929cd21736f475e2fb3ddf8adb04321cb7032905f85f70ed93b4904713bb",
+    "geosets": [
+     [
+      2901,
+      1911
+     ],
+     [
+      2902,
+      1912
+     ],
+     [
+      2903,
+      1913
+     ],
+     [
+      2904,
+      1914
+     ],
+     [
+      3001,
+      1921
+     ],
+     [
+      3002,
+      1922
+     ],
+     [
+      3101,
+      1923
+     ],
+     [
+      3102,
+      1924
+     ],
+     [
+      703,
+      1931
+     ],
+     [
+      704,
+      1932
+     ],
+     [
+      705,
+      1933
+     ],
+     [
+      2402,
+      1941
+     ],
+     [
+      2403,
+      1942
+     ],
+     [
+      2404,
+      1943
+     ],
+     [
+      1603,
+      1944
+     ]
+    ],
+    "template": {
+     "blend1": 1502,
+     "default": 401
+    },
+    "batch": {
+     "blend1": {
+      "texcombo": 10,
+      "material": 7
+     },
+     "default": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 16293,
+    "expect_bone_lookup": 708
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2564806,
+    "donor_sha256": "9cc238a00b7a09040e4fb800db869f38bad11865f8e1cfd51b946b5801bfed16",
+    "donor_skin_fdid": 2564822,
+    "donor_skin_sha256": "d561bbd29b6bd7c61ec0a1d57cd59c685b9f82838e27b716f27f146714bb80d8",
+    "skel_fdid": 2564820,
+    "skel_sha256": "5a06376ab863c0ba96639751bbcaca428e7d702ea2f52d36c620fdc765955e9d",
+    "geosets": [
+     [
+      2201,
+      1951
+     ],
+     [
+      1801,
+      1952
+     ]
+    ],
+    "template": 401,
+    "batch": {},
+    "uv": {
+     "u_scale": 2.0
+    },
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42232,
+    "expect_bone_lookup": 806
+   },
+   {
+    "op": "skin.graft",
+    "tag": "mechagnome",
+    "donor_fdid": 2564806,
+    "donor_sha256": "9cc238a00b7a09040e4fb800db869f38bad11865f8e1cfd51b946b5801bfed16",
+    "donor_skin_fdid": 2564822,
+    "donor_skin_sha256": "d561bbd29b6bd7c61ec0a1d57cd59c685b9f82838e27b716f27f146714bb80d8",
+    "skel_fdid": 2564820,
+    "skel_sha256": "5a06376ab863c0ba96639751bbcaca428e7d702ea2f52d36c620fdc765955e9d",
+    "geosets": [
+     [
+      2,
+      20
+     ],
+     [
+      3,
+      21
+     ],
+     [
+      4,
+      22
+     ],
+     [
+      5,
+      23
+     ],
+     [
+      6,
+      24
+     ],
+     [
+      7,
+      25
+     ],
+     [
+      8,
+      26
+     ],
+     [
+      9,
+      27
+     ]
+    ],
+    "template": {
+     "tex8": 401,
+     "default": 2
+    },
+    "batch": {
+     "tex8": {
+      "texcombo": 10,
+      "material": 4
+     }
+    },
+    "uv": {},
+    "scale": 0.8695652173913043,
+    "bone_fallback": true,
+    "expect_vertices": 42631,
+    "expect_bone_lookup": 821
+   },
+   {
+    "op": "skin.geoset.cut",
+    "tag": "mechagnome",
+    "from": 0,
+    "tex_type": 1,
+    "rules": [
+     {
+      "to": 0,
+      "plane": [
+       0.42476,
+       -0.20643,
+       1.0,
+       0.65197
+      ]
+     },
+     {
+      "to": 2103,
+      "plane": [
+       0,
+       0,
+       -1,
+       -0.1
+      ]
+     },
+     {
+      "to": 2102,
+      "plane": [
+       0,
+       1,
+       0,
+       0.14
+      ]
+     },
+     {
+      "to": 2101
+     }
+    ]
+   }
+  ],
+  "result_sha256": "0f41d51c4604a0736f11bcc8929af6ca93467f98475a42685bc7ce8e2a199d99"
+ }
 }

@@ -663,6 +663,35 @@ def clean_skin_cmd(ctx, write, preview, only):
 
 
 # =============================================================================
+# build mechagnome-models (ACF-230G)
+# =============================================================================
+
+@build.command('mechagnome-models')
+@click.option('--write', is_flag=True, help='Write recipes, parsed-assets and manifest entries (default: report only)')
+@click.option('--check', is_flag=True, help='Compare with the files and recipes in the zpak')
+@click.option('--preview', type=click.Path(file_okay=False), help='Also write the files to DIR/MALE and DIR/FEMALE')
+def mechagnome_models_cmd(write, check, preview):
+    """Graft retail's mechagnome parts onto the gnome models (cli/lib/mechagnome_models.py has the geoset ids).
+
+    Every run proves that the old geosets draw the same triangles, vertices, bones and batches as before, with geoset 0
+    counted together with the parts it is cut into.
+
+    \b
+    - Ships with PATCH-Q: zep build patch-mpq -p Q --build. Never --parse-build.
+    - The donors are pinned by sha256; facial_graft.py recipe gnome runs this again at its end.
+    - New parts need ids of 2000 or less: the client always draws what is above.
+    Example:
+        zep build mechagnome-models --preview /abs/dir
+        zep build mechagnome-models --write
+    """
+    from lib import mechagnome_models
+    lines = mechagnome_models.run(write, check, preview)
+    click.echo('\n'.join(lines))
+    if any(x.startswith('DIFFERS') for x in lines):
+        raise SystemExit(1)
+
+
+# =============================================================================
 # build skin-tones (ACI-457)
 # =============================================================================
 

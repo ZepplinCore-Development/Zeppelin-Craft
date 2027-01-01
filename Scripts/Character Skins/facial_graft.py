@@ -250,7 +250,9 @@ def entries(race):
         before = CFG[race].get('m2_before', []) if gop == 'm2.graft' else []
         # earlier fixes stay; what this script wrote last time goes (a second run added the texture twice, ACI-458)
         own = {o['op'] for o in before}
-        keep = [o for o in prev['ops'] if not o['op'].endswith('graft') and o['op'] not in own and o not in extra] \
+        # (gnome: the mechagnome parts sit on top of this graft; recipe() puts them back at the end, ACF-230G)
+        keep = [o for o in prev['ops'] if not o['op'].endswith('graft') and o['op'] not in own and o not in extra
+                and o.get('tag') != 'mechagnome'] \
             if prev and prev.get('base_sha256') == H(data) else []
         if any(x.get('source') == source and x is not prev for x in have):
             raise SystemExit(f'{k}: curate_transforms base_sha256 is not the pack file')
@@ -327,6 +329,9 @@ def recipe(race, write=True):
             (base / Path(k).name.upper()).write_bytes(b)
     for k, b in out.items():
         print(k, len(ents[k][0]), '->', len(b))
+    if race == 'gnome':
+        from lib import mechagnome_models
+        print('\n'.join(mechagnome_models.run(write, sexes=('male',))))
 
 
 def survey(race):

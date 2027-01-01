@@ -90,7 +90,7 @@ def render(geosets,body,extra,view='front',size=300,box=(0,1.8,0.25)):
     passes=[[],[]]
     for b in BAT:
         gid=SUB[b['sub']]['id']
-        if gid!=0 and gid not in geosets: continue
+        if gid!=0 and gid<=2000 and gid not in geosets: continue     # the client hides 0-2000 only (2001 feet, 21xx body)
         if gid==0 and b['tex']<len(TEX) and TEX[b['tex']][0] not in (1,8,6): continue
         blend=MAT[b['mat']][1]
         passes[1 if blend>=2 else 0].append((b,blend))

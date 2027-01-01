@@ -122,6 +122,11 @@ the bytes of the model it belongs to (vertex positions and bone weights live the
       from the index list and looks fine. The count comes from the submesh's own triangles, which must start
       at its vertexStart and end where the next submesh begins; anything else is an error.
 
+  {"op": "skin.geoset.cut", "from": 0, "tex_type": 1, "rules": [{"to": 0, "plane": [a, b, c, d]}, ..., {"to": 2101}]}
+      Cut the submeshes of geoset `from` that draw texture type `tex_type` along planes: a triangle goes to the
+      first rule whose a*x + b*|y| + c*z >= d holds for its centre (no plane = the rest). Nothing moves and no triangle
+      is added or lost; each part gets its own run of vertex lookups (ACF-230G: gnome body into head 0, torso 2101,
+      arms 2102, feet 2103; the client hides 0-2000 first, so ids above 2000 always draw).
 """
 import collections
 import struct
@@ -1344,6 +1349,16 @@ def _donor_sub_textypes(dm: bytes, dsk: '_Skin') -> Dict[int, set]:
     return out
 
 
+def _donor_sub_blends(dm: bytes, dsk: '_Skin') -> Dict[int, set]:
+    """donor submesh -> the blend modes of its batches"""
+    _n, om = _arr(dm, 0x70)
+    out: Dict[int, set] = {}
+    for b in dsk.batches:
+        f = struct.unpack_from('<BbHHHhHHHHHHH', b)
+        out.setdefault(f[3], set()).add(struct.unpack_from('<H', dm, om + 4 * f[6] + 2)[0])
+    return out
+
+
 def _graft_plan(model: bytes, cfg: Dict[str, Any]):
     """Shared by m2.graft and skin.graft so both lay out alike. -> dict: donor md20 + skin, the donor submeshes per
     graft entry, each entry's sorted donor vertices, the donor->model bone map, each entry's bone combo."""
@@ -1416,8 +1431,17 @@ def _graft_uv(u: float, cfg: Dict[str, Any], dst: int = 0) -> float:
     return u
 
 
+def _drop_tail(data: bytearray, header_at: int, stride: int) -> None:
+    """Cut the array at header_at off the file when nothing but padding follows it (the caller has read it and
+    writes it again)."""
+    n, o = _arr(data, header_at)
+    if n and 0 <= len(data) - (o + stride * n) < 16 and not any(data[o + stride * n:]):
+        del data[o:]
+
+
 def graft_model(data: bytearray, cfg: Dict[str, Any]) -> str:
-    """MODEL op m2.graft: see skin.graft."""
+    """MODEL op m2.graft: see skin.graft. "reuse_tail": true writes the vertices over the copy an earlier graft left
+    at the end of the file (each graft writes the whole array again: three of them doubled the model, ACF-230G)."""
     from lib.m2_ops import _relocate_array
     if bytes(data[:4]) != b'MD20' or struct.unpack_from('<I', data, 4)[0] != 264:
         raise ValueError('m2.graft: model is not a WotLK MD20 v264')
@@ -1443,10 +1467,27 @@ def graft_model(data: bytearray, cfg: Dict[str, Any]) -> str:
         look += e['combo']
     if len(verts) // 48 > 0x10000:
         raise ValueError('m2.graft: more than 65,536 vertices')
+    if cfg.get('reuse_tail'):
+        _drop_tail(data, 0x78, 2)       # a graft before this one wrote the vertices, then the lookup, at the end
+        _drop_tail(data, 0x3C, 48)
     _relocate_array(data, 0, 0x3C, bytes(verts), len(verts) // 48)
     _relocate_array(data, 0, 0x78, struct.pack('<%dH' % len(look), *look), len(look))
     return (f'graft: {len(plan["entries"])} donor geosets, vertices {nv} -> {len(verts) // 48}, '
             f'bone lookup {nl} -> {len(look)}')
+
+
+def _graft_at(model: bytes, plan: Dict[str, Any], cfg: Dict[str, Any], base_v: int) -> bool:
+    """The first and last vertex of every grafted geoset stand in the model from base_v on."""
+    _, ov = _arr(model, 0x3C)
+    sc, at = float(cfg.get('scale', 1.0)), base_v
+    for e in plan['entries']:
+        for i in (0, len(e['verts']) - 1):
+            want = struct.unpack_from('<3f', plan['dm'], plan['ov'] + 48 * e['verts'][i])
+            have = struct.unpack_from('<3f', model, ov + 48 * (at + i))
+            if any(abs(a * sc - b) > 1e-5 for a, b in zip(want, have)):
+                return False
+        at += len(e['verts'])
+    return True
 
 
 def _op_graft(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
@@ -1461,7 +1502,9 @@ def _op_graft(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
     Retail pieces (F-230 facial hair) on a model of the SAME rig: the model op m2.graft appends the donor geosets'
     vertices (bones mapped by pivot twin, UVs mapped to our texture layout) and one bone combo per geoset; this
     op appends their triangles as new submeshes (id our_id) drawing like our `template` geoset's batches. Works on
-    every LOD skin. Pass the model before or after its m2.graft: the new vertices start at expect_vertices."""
+    every LOD skin. Pass the model before or after its m2.graft (and any later ones): the new vertices start at
+    expect_vertices. "template" and "batch" also take "blend<n>": the donor submeshes drawn with that blend mode
+    (retail eyewear: lenses 1, metal 0), looked up before the texture type."""
     if not model:
         raise ValueError('skin.graft needs its model')
     mb = bytes(model)
@@ -1474,12 +1517,16 @@ def _op_graft(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
     plan = _graft_plan(mb, cfg)
     dsk = plan['dsk']
     dtypes = _donor_sub_textypes(plan['dm'], dsk)
+    dblend = _donor_sub_blends(plan['dm'], dsk)
 
     def pick(table, dst, j):
         """a per-graft map's entry: by the donor submesh's texture type ("tex0" = its jewellery texture), then by
         our destination id, then by group, then the "default" entry"""
         if not isinstance(table, dict):
             return table
+        for n in sorted(dblend.get(j, ())):
+            if f'blend{n}' in table:
+                return table[f'blend{n}']
         for t in sorted(dtypes.get(j, ())):
             if f'tex{t}' in table:
                 return table[f'tex{t}']
@@ -1495,8 +1542,13 @@ def _op_graft(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
         return [bytearray(b) for b in sk.batches if struct.unpack_from('<H', b, 4)[0] == tm[0]]
     added_v = sum(len(e['verts']) for e in plan['entries'])
     added_l = sum(len(e['combo']) for e in plan['entries'])
-    if (nv, nl) not in ((base_v, base_l), (base_v + added_v, base_l + added_l)):
-        raise ValueError(f'skin.graft: model has {nv} vertices / {nl} bone lookups: neither the base nor the grafted model')
+    if (nv, nl) != (base_v, base_l):
+        # the finished model: this graft's vertices and bone combos must sit where it put them (more may follow)
+        combos = [b for e in plan['entries'] for b in e['combo']]
+        if nv < base_v + added_v or nl < base_l + added_l or \
+                list(struct.unpack_from('<%dH' % added_l, mb, _arr(mb, 0x78)[1] + 2 * base_l)) != combos or \
+                not _graft_at(mb, plan, cfg, base_v):
+            raise ValueError(f'skin.graft: model has {nv} vertices / {nl} bone lookups: neither the base nor the grafted model')
     vbase, cstart = base_v, base_l
     dm, dov = plan['dm'], plan['ov']
     made = []
@@ -1537,6 +1589,75 @@ def _op_graft(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
         vbase += len(e['verts'])
         cstart += len(combo)
     return 'graft: ' + ' '.join(made)
+
+
+def _op_geoset_cut(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
+    """skin.geoset.cut: see the module doc. Rebuilds the submesh and batch arrays; appends vertex lookups."""
+    _n, ov = _arr(model, 0x3C)
+    nt, ot = _arr(model, 0x50)
+    nl, ol = _arr(model, 0x80)
+    look = struct.unpack_from('<%dh' % nl, model, ol)
+    want = int(cfg['from'])
+    by_sub = collections.defaultdict(list)
+    for b in sk.batches:
+        by_sub[struct.unpack_from('<H', b, 4)[0]].append(b)
+
+    def draws(j):
+        t = look[struct.unpack_from('<H', by_sub[j][0], 16)[0]] if by_sub[j] else -1
+        return struct.unpack_from('<I', model, ot + 16 * t)[0] if 0 <= t < nt else -1
+
+    def part(tri):
+        p = [struct.unpack_from('<3f', model, ov + 48 * sk.lookup[v]) for v in tri]
+        x, y, z = (sum(q[k] for q in p) / 3 for k in range(3))
+        for r in cfg['rules']:
+            a, b, c, d = r.get('plane') or (0, 0, 0, 0)
+            if a * x + b * abs(y) + c * z >= d:
+                return int(r['to'])
+        raise ValueError('geoset.cut: the last rule needs no plane')
+    subs, batches, made = [], [], collections.Counter()
+    order = {id(b): n for n, b in enumerate(sk.batches)}
+    for j, raw in enumerate(sk.subs):
+        s = sk.sub(j)
+        if s['id'] != want or draws(j) != int(cfg['tex_type']):
+            new = [raw]
+        else:
+            parts = collections.defaultdict(list)
+            for t in range(s['istart'], s['istart'] + s['icount'], 3):
+                tri = sk.idx[t:t + 3]
+                parts[part(tri)].append(tri)
+            new, at = [], s['istart']
+            for gid in sorted(parts):
+                # its own vertex run (a client draws a submesh's whole run), its triangles inside the source's range
+                old = sorted({v for tri in parts[gid] for v in tri})
+                rank = {v: len(sk.lookup) + i for i, v in enumerate(old)}
+                sk.lookup += [sk.lookup[v] for v in old]
+                sk.props += b''.join(sk.props[4 * v:4 * v + 4] for v in old)
+                flat = [rank[v] for tri in parts[gid] for v in tri]
+                nr = bytearray(raw)
+                f = list(struct.unpack_from('<10H', raw))
+                f[:6] = gid, at >> 16, rank[old[0]], len(old), at & 0xFFFF, len(flat)
+                struct.pack_into('<10H', nr, 0, *f)
+                new.append((nr, flat, at))
+                made[gid] += len(flat) // 3
+                at += len(flat)
+            for _nr, flat, a in new:
+                sk.idx[a:a + len(flat)] = flat
+            new = [n[0] for n in new]
+        for nr in new:
+            subs.append(nr)
+            for b in by_sub[j]:
+                nb = bytearray(b)
+                mirror = struct.unpack_from('<H', b, 6)[0] == j
+                struct.pack_into('<H', nb, 4, len(subs) - 1)
+                if mirror:
+                    struct.pack_into('<H', nb, 6, len(subs) - 1)
+                batches.append((order[id(b)], len(subs), nb))
+    if not made:
+        raise ValueError(f'geoset.cut: no submesh {want} draws texture type {cfg["tex_type"]}')
+    if len(sk.lookup) > 0x10000:
+        raise ValueError('geoset.cut: vertex lookup past 65,536')
+    sk.subs, sk.batches = subs, [b for _o, _s, b in sorted(batches, key=lambda q: q[:2])]
+    return 'geoset.cut: ' + ' '.join(f'{want}->{k}:{v}' for k, v in sorted(made.items()))
 
 
 def _op_submesh_vertex_count(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
@@ -1608,6 +1729,7 @@ OPS = {
     'skin.geoset.island_split': _op_geoset_island_split,
     'skin.batch.set': _op_batch_set,
     'skin.triangles.add': _op_triangles_add,
+    'skin.geoset.cut': _op_geoset_cut,
 }
 
 

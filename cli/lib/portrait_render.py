@@ -218,9 +218,9 @@ def geoset_filter(data: int, sub_ids: List[int]) -> Callable[[int], bool]:
 def character_geoset_filter(sub_ids: List[int]) -> Callable[[int], bool]:
     """A player model with no customisation: skin 0, the first hairstyle (lowest id 1..99 present), and each
     other group's 1 (x01: facial hair / ears / bare hands, feet, legs ...). Drawing every submesh shows every
-    hairstyle at once."""
+    hairstyle at once. 21xx = the body of a cut character (ACF-230G gnomes), which always draws."""
     hair = min((i for i in sub_ids if 0 < i < 100), default=None)
-    return lambda sid: sid == 0 or sid == hair or (sid >= 100 and sid % 100 == 1)
+    return lambda sid: sid == 0 or sid == hair or (sid >= 100 and sid % 100 == 1) or sid // 100 == 21
 
 
 def load_blp(data: bytes) -> np.ndarray:
