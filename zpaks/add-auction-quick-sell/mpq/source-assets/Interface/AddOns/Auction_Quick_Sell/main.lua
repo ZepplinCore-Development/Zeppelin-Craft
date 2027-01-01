@@ -200,16 +200,23 @@ function events:ADDON_LOADED(addon)
 
     if AucQS_settings == nil then
         settings = {
-            is_auto = false,
+            is_auto = true,
             sell_all = false,
             down_scale_bid = 0.98,
             down_scale_BO = 0.99,
             custom_multipliers = {},
+            auto_default_applied = true,
         }
     else
         settings = AucQS_settings
         if not settings.custom_multipliers then
             settings.custom_multipliers = {}
+        end
+        -- Settings saved before auto sell became the default hold is_auto = false
+        -- without the player having chosen it: switch those on once (ACF-176)
+        if not settings.auto_default_applied then
+            settings.is_auto = true
+            settings.auto_default_applied = true
         end
     end
 end
