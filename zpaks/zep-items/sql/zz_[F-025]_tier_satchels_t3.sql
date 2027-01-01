@@ -1824,6 +1824,50 @@ INSERT INTO `conditions` SET
 DELETE FROM `creature_loot_template` WHERE `Item` BETWEEN 59321 AND 59336;
 DELETE FROM `creature_loot_template` WHERE `Item` BETWEEN 59510 AND 59581;
 
+-- The old Desecrated tokens (22349-22372) live in shared references that hold nothing else. No quest takes
+-- them any more: remove the references and every row that rolls them (304510, 304600, 304750 point at another).
+DELETE FROM `reference_loot_template` WHERE `Entry` IN (304500, 304510, 304530, 304550, 304570, 304590, 304600, 304620, 304740, 304750, 304780, 314800);
+DELETE FROM `creature_loot_template` WHERE `Reference` IN (304500, 304510, 304530, 304550, 304570, 304590, 304600, 304620, 304740, 304750, 304780);
+DELETE FROM `gameobject_loot_template` WHERE `Entry` = 361000 AND (`Reference` = 314800 OR `Item` = 59323);
+
+-- Four Horsemen Chest (361000) - Chest Cache x2 (as many as the tokens it gave)
+INSERT INTO `gameobject_loot_template` SET
+    `Entry` = 361000,
+    `Item` = 59323,
+    `Chance` = 100,
+    `MinCount` = 2,
+    `MaxCount` = 2,
+    `Comment` = 'Four Horsemen Chest - Naxxramas Armor Cache - Chest (F-025)';
+
+-- Gluth (351004) - one of four caches, equal chance (as his token roll)
+INSERT INTO `creature_loot_template` SET
+    `Entry` = 351004,
+    `Item` = 59322,
+    `Chance` = 0,
+    `GroupId` = 1,
+    `Comment` = 'Gluth - Naxxramas Armor Cache - Shoulder (F-025)';
+
+INSERT INTO `creature_loot_template` SET
+    `Entry` = 351004,
+    `Item` = 59325,
+    `Chance` = 0,
+    `GroupId` = 1,
+    `Comment` = 'Gluth - Naxxramas Armor Cache - Boots (F-025)';
+
+INSERT INTO `creature_loot_template` SET
+    `Entry` = 351004,
+    `Item` = 59326,
+    `Chance` = 0,
+    `GroupId` = 1,
+    `Comment` = 'Gluth - Naxxramas Armor Cache - Bracers (F-025)';
+
+INSERT INTO `creature_loot_template` SET
+    `Entry` = 351004,
+    `Item` = 59328,
+    `Chance` = 0,
+    `GroupId` = 1,
+    `Comment` = 'Gluth - Naxxramas Armor Cache - Belt (F-025)';
+
 -- Thaddius (351000) - Helm Cache + Power Core
 DELETE FROM `creature_loot_template` WHERE `Entry` = 351000 AND `Item` IN (22360);
 
@@ -1959,83 +2003,997 @@ INSERT INTO `creature_loot_template` SET
 -- ============================================================================
 -- SECTION 6: QUEST MODIFICATIONS (Light's Hope Chapel)
 -- ============================================================================
--- Replace Desecrated tokens with Boss Artifacts in quest requirements
--- Remove all material requirements (Wartorn Scraps, Arcanite Bars, etc.)
--- Quest rewards changed from tier gear to gold/rep (artifact-only turn-in)
--- Helm Quests (all classes) - Artifact-only: 59329 (Thaddius's Power Core)
+-- 8 quests for each of the 9 classes: one Boss Artifact for gold and Argent Dawn reputation.
+-- No Desecrated token, no materials, no armor (that comes from the caches).
+-- RewardFactionOverride1 = 0: 15 quests carried a stock override and paid less reputation than the other 57.
+
+-- Thaddius's Power Core (59329)
 UPDATE `quest_template` SET
+    `LogTitle` = 'Thaddius''s Power Core',
+    `LogDescription` = 'Bring Thaddius''s Power Core from Naxxramas to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Thaddius still stands in Naxxramas, $N. Strike that horror down and bring me Thaddius''s Power Core as proof.$B$BThe Scourge wastes nothing. What we leave behind in those halls will be turned on us again, so I will see it destroyed here, under the Light. The Argent Dawn will pay you in gold, and it will remember your name.',
     `RequiredItemId1` = 59329, `RequiredItemCount1` = 1,
     `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
     `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
     `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
-    `RewardMoney` = 500000, `RewardItem1` = 0, `RewardAmount1` = 0
-WHERE `ID` IN (9037, 9045, 9056, 9070, 9079, 9088, 9097, 9105, 9113);
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9037;
 
--- Shoulder Quests (all classes) - Artifact-only: 59330 (Grobbulus's Injection Vial)
 UPDATE `quest_template` SET
+    `LogTitle` = 'Thaddius''s Power Core',
+    `LogDescription` = 'Bring Thaddius''s Power Core from Naxxramas to Commander Eligor Dawnbringer at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'My orders are plain, $N: the lords of Naxxramas must fall, and nothing they made may remain in the hands of the Scourge.$B$BThaddius is among them. Bring me Thaddius''s Power Core, and I will have it burned on holy ground. The Argent Dawn rewards those who do its hardest work.',
+    `RequiredItemId1` = 59329, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9045;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Thaddius''s Power Core',
+    `LogDescription` = 'Bring Thaddius''s Power Core from Naxxramas to Huntsman Leopold at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'A good hunter brings back proof of the kill, $C. And there is no greater quarry than what walks the halls of Naxxramas.$B$BTrack down Thaddius. Bring me Thaddius''s Power Core, so that we may learn how such a thing is made, and how it is killed. The Argent Dawn has set gold aside for it.',
+    `RequiredItemId1` = 59329, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9056;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Thaddius''s Power Core',
+    `LogDescription` = 'Bring Thaddius''s Power Core from Naxxramas to Rimblat Earthshatter at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The earth cries out beneath Naxxramas, $N. Even the stones remember those who died defending these lands.$B$BThaddius feeds on that pain. End it, and bring me Thaddius''s Power Core. I will give it to the elements, and they will make it clean. The Argent Dawn will honor you with gold and with its trust.',
+    `RequiredItemId1` = 59329, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9070;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Thaddius''s Power Core',
+    `LogDescription` = 'Bring Thaddius''s Power Core from Naxxramas to Rohan the Assassin at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'You want to get paid? Good. So do I.$B$BGo up to Naxxramas, the big floating city of death in the sky, and take care of Thaddius. I need proof of the job, so bring back Thaddius''s Power Core. The Argent Dawn hands over the gold, you get the good name, and I get to say I knew you.',
+    `RequiredItemId1` = 59329, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9079;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Thaddius''s Power Core',
+    `LogDescription` = 'Bring Thaddius''s Power Core from Naxxramas to Rayne at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Many heroes fell in the last war, and many still perish at the hands of the Scourge. Naxxramas is a wound in the living world, $N.$B$BThaddius helps to keep it open. Bring me Thaddius''s Power Core and I will see that it is buried where it can do no more harm. The Argent Dawn will reward you for it.',
+    `RequiredItemId1` = 59329, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9088;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Thaddius''s Power Core',
+    `LogDescription` = 'Bring Thaddius''s Power Core from Naxxramas to Archmage Angela Dosantos at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'As a Watcher I read a great many of Medivh''s books. Most were tripe. A few told how necromancers bind power into the things they keep close.$B$BThat is why I need Thaddius''s Power Core. Defeat Thaddius in Naxxramas and bring it to me to be studied, and then unmade. The Argent Dawn will cover your expenses.',
+    `RequiredItemId1` = 59329, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9097;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Thaddius''s Power Core',
+    `LogDescription` = 'Bring Thaddius''s Power Core from Naxxramas to Mataus the Wrathcaster at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Listen closely, maggot. I need Thaddius''s Power Core, and Thaddius will not hand it over for the asking.$B$BGo into Naxxramas and take it. What I do with it is not your concern. The Argent Dawn will pay you well for the trouble, and I do not give an ounce of gnoll spit if you die on the way.',
+    `RequiredItemId1` = 59329, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9105;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Thaddius''s Power Core',
+    `LogDescription` = 'Bring Thaddius''s Power Core from Naxxramas to Father Inigo Montoy at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = '<Father Montoy makes some strange gestures in the air in front of you.>$B$BBlessed $g boy:girl;, so many drew their last breath in Naxxramas, and Thaddius gives them no rest.$B$BEnd that torment and bring me Thaddius''s Power Core. I will cleanse it with prayer, so that the fallen may sleep. The Argent Dawn will reward you for your faith.',
+    `RequiredItemId1` = 59329, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9113;
+
+
+-- Grobbulus's Injection Vial (59330)
+UPDATE `quest_template` SET
+    `LogTitle` = 'Grobbulus''s Injection Vial',
+    `LogDescription` = 'Bring Grobbulus''s Injection Vial from Naxxramas to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Grobbulus still stands in Naxxramas, $N. Strike that horror down and bring me Grobbulus''s Injection Vial as proof.$B$BThe Scourge wastes nothing. What we leave behind in those halls will be turned on us again, so I will see it destroyed here, under the Light. The Argent Dawn will pay you in gold, and it will remember your name.',
     `RequiredItemId1` = 59330, `RequiredItemCount1` = 1,
     `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
     `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
     `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
-    `RewardMoney` = 400000, `RewardItem1` = 0, `RewardAmount1` = 0
-WHERE `ID` IN (9038, 9046, 9057, 9071, 9080, 9089, 9098, 9106, 9114);
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9038;
 
--- Quest 9071 (Earthshatter Spaulders): Clear leftover stock RewardItem2
-UPDATE `quest_template` SET `RewardItem2` = 0, `RewardAmount2` = 0 WHERE `ID` = 9071;
-
--- Chest Quests (all classes) - Artifact-only: 59331 (Kel'Thuzad's Phylactery Fragment)
 UPDATE `quest_template` SET
+    `LogTitle` = 'Grobbulus''s Injection Vial',
+    `LogDescription` = 'Bring Grobbulus''s Injection Vial from Naxxramas to Commander Eligor Dawnbringer at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'My orders are plain, $N: the lords of Naxxramas must fall, and nothing they made may remain in the hands of the Scourge.$B$BGrobbulus is among them. Bring me Grobbulus''s Injection Vial, and I will have it burned on holy ground. The Argent Dawn rewards those who do its hardest work.',
+    `RequiredItemId1` = 59330, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9046;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Grobbulus''s Injection Vial',
+    `LogDescription` = 'Bring Grobbulus''s Injection Vial from Naxxramas to Huntsman Leopold at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'A good hunter brings back proof of the kill, $C. And there is no greater quarry than what walks the halls of Naxxramas.$B$BTrack down Grobbulus. Bring me Grobbulus''s Injection Vial, so that we may learn how such a thing is made, and how it is killed. The Argent Dawn has set gold aside for it.',
+    `RequiredItemId1` = 59330, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9057;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Grobbulus''s Injection Vial',
+    `LogDescription` = 'Bring Grobbulus''s Injection Vial from Naxxramas to Rimblat Earthshatter at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The earth cries out beneath Naxxramas, $N. Even the stones remember those who died defending these lands.$B$BGrobbulus feeds on that pain. End it, and bring me Grobbulus''s Injection Vial. I will give it to the elements, and they will make it clean. The Argent Dawn will honor you with gold and with its trust.',
+    `RequiredItemId1` = 59330, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9071;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Grobbulus''s Injection Vial',
+    `LogDescription` = 'Bring Grobbulus''s Injection Vial from Naxxramas to Rohan the Assassin at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'You want to get paid? Good. So do I.$B$BGo up to Naxxramas, the big floating city of death in the sky, and take care of Grobbulus. I need proof of the job, so bring back Grobbulus''s Injection Vial. The Argent Dawn hands over the gold, you get the good name, and I get to say I knew you.',
+    `RequiredItemId1` = 59330, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9080;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Grobbulus''s Injection Vial',
+    `LogDescription` = 'Bring Grobbulus''s Injection Vial from Naxxramas to Rayne at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Many heroes fell in the last war, and many still perish at the hands of the Scourge. Naxxramas is a wound in the living world, $N.$B$BGrobbulus helps to keep it open. Bring me Grobbulus''s Injection Vial and I will see that it is buried where it can do no more harm. The Argent Dawn will reward you for it.',
+    `RequiredItemId1` = 59330, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9089;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Grobbulus''s Injection Vial',
+    `LogDescription` = 'Bring Grobbulus''s Injection Vial from Naxxramas to Archmage Angela Dosantos at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'As a Watcher I read a great many of Medivh''s books. Most were tripe. A few told how necromancers bind power into the things they keep close.$B$BThat is why I need Grobbulus''s Injection Vial. Defeat Grobbulus in Naxxramas and bring it to me to be studied, and then unmade. The Argent Dawn will cover your expenses.',
+    `RequiredItemId1` = 59330, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9098;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Grobbulus''s Injection Vial',
+    `LogDescription` = 'Bring Grobbulus''s Injection Vial from Naxxramas to Mataus the Wrathcaster at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Listen closely, maggot. I need Grobbulus''s Injection Vial, and Grobbulus will not hand it over for the asking.$B$BGo into Naxxramas and take it. What I do with it is not your concern. The Argent Dawn will pay you well for the trouble, and I do not give an ounce of gnoll spit if you die on the way.',
+    `RequiredItemId1` = 59330, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9106;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Grobbulus''s Injection Vial',
+    `LogDescription` = 'Bring Grobbulus''s Injection Vial from Naxxramas to Father Inigo Montoy at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = '<Father Montoy makes some strange gestures in the air in front of you.>$B$BBlessed $g boy:girl;, so many drew their last breath in Naxxramas, and Grobbulus gives them no rest.$B$BEnd that torment and bring me Grobbulus''s Injection Vial. I will cleanse it with prayer, so that the fallen may sleep. The Argent Dawn will reward you for your faith.',
+    `RequiredItemId1` = 59330, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9114;
+
+
+-- Kel'Thuzad's Phylactery Fragment (59331)
+UPDATE `quest_template` SET
+    `LogTitle` = 'Kel''Thuzad''s Phylactery Fragment',
+    `LogDescription` = 'Bring Kel''Thuzad''s Phylactery Fragment from Naxxramas to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Kel''Thuzad still stands in Naxxramas, $N. Strike that horror down and bring me Kel''Thuzad''s Phylactery Fragment as proof.$B$BThe Scourge wastes nothing. What we leave behind in those halls will be turned on us again, so I will see it destroyed here, under the Light. The Argent Dawn will pay you in gold, and it will remember your name.',
     `RequiredItemId1` = 59331, `RequiredItemCount1` = 1,
     `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
     `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
     `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
-    `RewardMoney` = 600000, `RewardItem1` = 0, `RewardAmount1` = 0
-WHERE `ID` IN (9034, 9043, 9054, 9068, 9077, 9086, 9095, 9103, 9111);
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 600000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9034;
 
--- Legs Quests (all classes) - Artifact-only: 59332 (Loatheb's Spore Essence)
 UPDATE `quest_template` SET
+    `LogTitle` = 'Kel''Thuzad''s Phylactery Fragment',
+    `LogDescription` = 'Bring Kel''Thuzad''s Phylactery Fragment from Naxxramas to Commander Eligor Dawnbringer at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'My orders are plain, $N: the lords of Naxxramas must fall, and nothing they made may remain in the hands of the Scourge.$B$BKel''Thuzad is among them. Bring me Kel''Thuzad''s Phylactery Fragment, and I will have it burned on holy ground. The Argent Dawn rewards those who do its hardest work.',
+    `RequiredItemId1` = 59331, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 600000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9043;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Kel''Thuzad''s Phylactery Fragment',
+    `LogDescription` = 'Bring Kel''Thuzad''s Phylactery Fragment from Naxxramas to Huntsman Leopold at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'A good hunter brings back proof of the kill, $C. And there is no greater quarry than what walks the halls of Naxxramas.$B$BTrack down Kel''Thuzad. Bring me Kel''Thuzad''s Phylactery Fragment, so that we may learn how such a thing is made, and how it is killed. The Argent Dawn has set gold aside for it.',
+    `RequiredItemId1` = 59331, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 600000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9054;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Kel''Thuzad''s Phylactery Fragment',
+    `LogDescription` = 'Bring Kel''Thuzad''s Phylactery Fragment from Naxxramas to Rimblat Earthshatter at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The earth cries out beneath Naxxramas, $N. Even the stones remember those who died defending these lands.$B$BKel''Thuzad feeds on that pain. End it, and bring me Kel''Thuzad''s Phylactery Fragment. I will give it to the elements, and they will make it clean. The Argent Dawn will honor you with gold and with its trust.',
+    `RequiredItemId1` = 59331, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 600000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9068;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Kel''Thuzad''s Phylactery Fragment',
+    `LogDescription` = 'Bring Kel''Thuzad''s Phylactery Fragment from Naxxramas to Rohan the Assassin at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'You want to get paid? Good. So do I.$B$BGo up to Naxxramas, the big floating city of death in the sky, and take care of Kel''Thuzad. I need proof of the job, so bring back Kel''Thuzad''s Phylactery Fragment. The Argent Dawn hands over the gold, you get the good name, and I get to say I knew you.',
+    `RequiredItemId1` = 59331, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 600000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9077;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Kel''Thuzad''s Phylactery Fragment',
+    `LogDescription` = 'Bring Kel''Thuzad''s Phylactery Fragment from Naxxramas to Rayne at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Many heroes fell in the last war, and many still perish at the hands of the Scourge. Naxxramas is a wound in the living world, $N.$B$BKel''Thuzad helps to keep it open. Bring me Kel''Thuzad''s Phylactery Fragment and I will see that it is buried where it can do no more harm. The Argent Dawn will reward you for it.',
+    `RequiredItemId1` = 59331, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 600000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9086;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Kel''Thuzad''s Phylactery Fragment',
+    `LogDescription` = 'Bring Kel''Thuzad''s Phylactery Fragment from Naxxramas to Archmage Angela Dosantos at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'As a Watcher I read a great many of Medivh''s books. Most were tripe. A few told how necromancers bind power into the things they keep close.$B$BThat is why I need Kel''Thuzad''s Phylactery Fragment. Defeat Kel''Thuzad in Naxxramas and bring it to me to be studied, and then unmade. The Argent Dawn will cover your expenses.',
+    `RequiredItemId1` = 59331, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 600000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9095;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Kel''Thuzad''s Phylactery Fragment',
+    `LogDescription` = 'Bring Kel''Thuzad''s Phylactery Fragment from Naxxramas to Mataus the Wrathcaster at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Listen closely, maggot. I need Kel''Thuzad''s Phylactery Fragment, and Kel''Thuzad will not hand it over for the asking.$B$BGo into Naxxramas and take it. What I do with it is not your concern. The Argent Dawn will pay you well for the trouble, and I do not give an ounce of gnoll spit if you die on the way.',
+    `RequiredItemId1` = 59331, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 600000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9103;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Kel''Thuzad''s Phylactery Fragment',
+    `LogDescription` = 'Bring Kel''Thuzad''s Phylactery Fragment from Naxxramas to Father Inigo Montoy at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = '<Father Montoy makes some strange gestures in the air in front of you.>$B$BBlessed $g boy:girl;, so many drew their last breath in Naxxramas, and Kel''Thuzad gives them no rest.$B$BEnd that torment and bring me Kel''Thuzad''s Phylactery Fragment. I will cleanse it with prayer, so that the fallen may sleep. The Argent Dawn will reward you for your faith.',
+    `RequiredItemId1` = 59331, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 600000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9111;
+
+
+-- Loatheb's Spore Essence (59332)
+UPDATE `quest_template` SET
+    `LogTitle` = 'Loatheb''s Spore Essence',
+    `LogDescription` = 'Bring Loatheb''s Spore Essence from Naxxramas to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Loatheb still stands in Naxxramas, $N. Strike that horror down and bring me Loatheb''s Spore Essence as proof.$B$BThe Scourge wastes nothing. What we leave behind in those halls will be turned on us again, so I will see it destroyed here, under the Light. The Argent Dawn will pay you in gold, and it will remember your name.',
     `RequiredItemId1` = 59332, `RequiredItemCount1` = 1,
     `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
     `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
     `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
-    `RewardMoney` = 500000, `RewardItem1` = 0, `RewardAmount1` = 0
-WHERE `ID` IN (9036, 9044, 9055, 9069, 9078, 9087, 9096, 9104, 9112);
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9036;
 
--- Boots Quests (all classes) - Artifact-only: 59333 (Gothik's Unholy Sigil)
 UPDATE `quest_template` SET
+    `LogTitle` = 'Loatheb''s Spore Essence',
+    `LogDescription` = 'Bring Loatheb''s Spore Essence from Naxxramas to Commander Eligor Dawnbringer at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'My orders are plain, $N: the lords of Naxxramas must fall, and nothing they made may remain in the hands of the Scourge.$B$BLoatheb is among them. Bring me Loatheb''s Spore Essence, and I will have it burned on holy ground. The Argent Dawn rewards those who do its hardest work.',
+    `RequiredItemId1` = 59332, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9044;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Loatheb''s Spore Essence',
+    `LogDescription` = 'Bring Loatheb''s Spore Essence from Naxxramas to Huntsman Leopold at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'A good hunter brings back proof of the kill, $C. And there is no greater quarry than what walks the halls of Naxxramas.$B$BTrack down Loatheb. Bring me Loatheb''s Spore Essence, so that we may learn how such a thing is made, and how it is killed. The Argent Dawn has set gold aside for it.',
+    `RequiredItemId1` = 59332, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9055;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Loatheb''s Spore Essence',
+    `LogDescription` = 'Bring Loatheb''s Spore Essence from Naxxramas to Rimblat Earthshatter at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The earth cries out beneath Naxxramas, $N. Even the stones remember those who died defending these lands.$B$BLoatheb feeds on that pain. End it, and bring me Loatheb''s Spore Essence. I will give it to the elements, and they will make it clean. The Argent Dawn will honor you with gold and with its trust.',
+    `RequiredItemId1` = 59332, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9069;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Loatheb''s Spore Essence',
+    `LogDescription` = 'Bring Loatheb''s Spore Essence from Naxxramas to Rohan the Assassin at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'You want to get paid? Good. So do I.$B$BGo up to Naxxramas, the big floating city of death in the sky, and take care of Loatheb. I need proof of the job, so bring back Loatheb''s Spore Essence. The Argent Dawn hands over the gold, you get the good name, and I get to say I knew you.',
+    `RequiredItemId1` = 59332, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9078;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Loatheb''s Spore Essence',
+    `LogDescription` = 'Bring Loatheb''s Spore Essence from Naxxramas to Rayne at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Many heroes fell in the last war, and many still perish at the hands of the Scourge. Naxxramas is a wound in the living world, $N.$B$BLoatheb helps to keep it open. Bring me Loatheb''s Spore Essence and I will see that it is buried where it can do no more harm. The Argent Dawn will reward you for it.',
+    `RequiredItemId1` = 59332, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9087;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Loatheb''s Spore Essence',
+    `LogDescription` = 'Bring Loatheb''s Spore Essence from Naxxramas to Archmage Angela Dosantos at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'As a Watcher I read a great many of Medivh''s books. Most were tripe. A few told how necromancers bind power into the things they keep close.$B$BThat is why I need Loatheb''s Spore Essence. Defeat Loatheb in Naxxramas and bring it to me to be studied, and then unmade. The Argent Dawn will cover your expenses.',
+    `RequiredItemId1` = 59332, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9096;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Loatheb''s Spore Essence',
+    `LogDescription` = 'Bring Loatheb''s Spore Essence from Naxxramas to Mataus the Wrathcaster at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Listen closely, maggot. I need Loatheb''s Spore Essence, and Loatheb will not hand it over for the asking.$B$BGo into Naxxramas and take it. What I do with it is not your concern. The Argent Dawn will pay you well for the trouble, and I do not give an ounce of gnoll spit if you die on the way.',
+    `RequiredItemId1` = 59332, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9104;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Loatheb''s Spore Essence',
+    `LogDescription` = 'Bring Loatheb''s Spore Essence from Naxxramas to Father Inigo Montoy at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = '<Father Montoy makes some strange gestures in the air in front of you.>$B$BBlessed $g boy:girl;, so many drew their last breath in Naxxramas, and Loatheb gives them no rest.$B$BEnd that torment and bring me Loatheb''s Spore Essence. I will cleanse it with prayer, so that the fallen may sleep. The Argent Dawn will reward you for your faith.',
+    `RequiredItemId1` = 59332, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 500000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9112;
+
+
+-- Gothik's Unholy Sigil (59333)
+UPDATE `quest_template` SET
+    `LogTitle` = 'Gothik''s Unholy Sigil',
+    `LogDescription` = 'Bring Gothik''s Unholy Sigil from Naxxramas to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Gothik the Harvester still stands in Naxxramas, $N. Strike that horror down and bring me Gothik''s Unholy Sigil as proof.$B$BThe Scourge wastes nothing. What we leave behind in those halls will be turned on us again, so I will see it destroyed here, under the Light. The Argent Dawn will pay you in gold, and it will remember your name.',
     `RequiredItemId1` = 59333, `RequiredItemCount1` = 1,
     `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
     `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
     `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
-    `RewardMoney` = 400000, `RewardItem1` = 0, `RewardAmount1` = 0
-WHERE `ID` IN (9039, 9047, 9058, 9072, 9081, 9090, 9099, 9107, 9115);
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9039;
 
--- Bracers Quests (all classes) - Artifact-only: 59334 (Faerlina's Webbing)
 UPDATE `quest_template` SET
+    `LogTitle` = 'Gothik''s Unholy Sigil',
+    `LogDescription` = 'Bring Gothik''s Unholy Sigil from Naxxramas to Commander Eligor Dawnbringer at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'My orders are plain, $N: the lords of Naxxramas must fall, and nothing they made may remain in the hands of the Scourge.$B$BGothik the Harvester is among them. Bring me Gothik''s Unholy Sigil, and I will have it burned on holy ground. The Argent Dawn rewards those who do its hardest work.',
+    `RequiredItemId1` = 59333, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9047;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Gothik''s Unholy Sigil',
+    `LogDescription` = 'Bring Gothik''s Unholy Sigil from Naxxramas to Huntsman Leopold at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'A good hunter brings back proof of the kill, $C. And there is no greater quarry than what walks the halls of Naxxramas.$B$BTrack down Gothik the Harvester. Bring me Gothik''s Unholy Sigil, so that we may learn how such a thing is made, and how it is killed. The Argent Dawn has set gold aside for it.',
+    `RequiredItemId1` = 59333, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9058;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Gothik''s Unholy Sigil',
+    `LogDescription` = 'Bring Gothik''s Unholy Sigil from Naxxramas to Rimblat Earthshatter at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The earth cries out beneath Naxxramas, $N. Even the stones remember those who died defending these lands.$B$BGothik the Harvester feeds on that pain. End it, and bring me Gothik''s Unholy Sigil. I will give it to the elements, and they will make it clean. The Argent Dawn will honor you with gold and with its trust.',
+    `RequiredItemId1` = 59333, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9072;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Gothik''s Unholy Sigil',
+    `LogDescription` = 'Bring Gothik''s Unholy Sigil from Naxxramas to Rohan the Assassin at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'You want to get paid? Good. So do I.$B$BGo up to Naxxramas, the big floating city of death in the sky, and take care of Gothik the Harvester. I need proof of the job, so bring back Gothik''s Unholy Sigil. The Argent Dawn hands over the gold, you get the good name, and I get to say I knew you.',
+    `RequiredItemId1` = 59333, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9081;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Gothik''s Unholy Sigil',
+    `LogDescription` = 'Bring Gothik''s Unholy Sigil from Naxxramas to Rayne at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Many heroes fell in the last war, and many still perish at the hands of the Scourge. Naxxramas is a wound in the living world, $N.$B$BGothik the Harvester helps to keep it open. Bring me Gothik''s Unholy Sigil and I will see that it is buried where it can do no more harm. The Argent Dawn will reward you for it.',
+    `RequiredItemId1` = 59333, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9090;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Gothik''s Unholy Sigil',
+    `LogDescription` = 'Bring Gothik''s Unholy Sigil from Naxxramas to Archmage Angela Dosantos at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'As a Watcher I read a great many of Medivh''s books. Most were tripe. A few told how necromancers bind power into the things they keep close.$B$BThat is why I need Gothik''s Unholy Sigil. Defeat Gothik the Harvester in Naxxramas and bring it to me to be studied, and then unmade. The Argent Dawn will cover your expenses.',
+    `RequiredItemId1` = 59333, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9099;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Gothik''s Unholy Sigil',
+    `LogDescription` = 'Bring Gothik''s Unholy Sigil from Naxxramas to Mataus the Wrathcaster at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Listen closely, maggot. I need Gothik''s Unholy Sigil, and Gothik the Harvester will not hand it over for the asking.$B$BGo into Naxxramas and take it. What I do with it is not your concern. The Argent Dawn will pay you well for the trouble, and I do not give an ounce of gnoll spit if you die on the way.',
+    `RequiredItemId1` = 59333, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9107;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Gothik''s Unholy Sigil',
+    `LogDescription` = 'Bring Gothik''s Unholy Sigil from Naxxramas to Father Inigo Montoy at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = '<Father Montoy makes some strange gestures in the air in front of you.>$B$BBlessed $g boy:girl;, so many drew their last breath in Naxxramas, and Gothik the Harvester gives them no rest.$B$BEnd that torment and bring me Gothik''s Unholy Sigil. I will cleanse it with prayer, so that the fallen may sleep. The Argent Dawn will reward you for your faith.',
+    `RequiredItemId1` = 59333, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9115;
+
+
+-- Faerlina's Webbing (59334)
+UPDATE `quest_template` SET
+    `LogTitle` = 'Faerlina''s Webbing',
+    `LogDescription` = 'Bring Faerlina''s Webbing from Naxxramas to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Grand Widow Faerlina still stands in Naxxramas, $N. Strike that horror down and bring me Faerlina''s Webbing as proof.$B$BThe Scourge wastes nothing. What we leave behind in those halls will be turned on us again, so I will see it destroyed here, under the Light. The Argent Dawn will pay you in gold, and it will remember your name.',
     `RequiredItemId1` = 59334, `RequiredItemCount1` = 1,
     `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
     `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
     `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
-    `RewardMoney` = 300000, `RewardItem1` = 0, `RewardAmount1` = 0
-WHERE `ID` IN (9042, 9050, 9061, 9075, 9084, 9093, 9102, 9110, 9118);
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9042;
 
--- Gloves Quests (all classes) - Artifact-only: 59335 (Maexxna's Fang)
 UPDATE `quest_template` SET
+    `LogTitle` = 'Faerlina''s Webbing',
+    `LogDescription` = 'Bring Faerlina''s Webbing from Naxxramas to Commander Eligor Dawnbringer at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'My orders are plain, $N: the lords of Naxxramas must fall, and nothing they made may remain in the hands of the Scourge.$B$BGrand Widow Faerlina is among them. Bring me Faerlina''s Webbing, and I will have it burned on holy ground. The Argent Dawn rewards those who do its hardest work.',
+    `RequiredItemId1` = 59334, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9050;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Faerlina''s Webbing',
+    `LogDescription` = 'Bring Faerlina''s Webbing from Naxxramas to Huntsman Leopold at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'A good hunter brings back proof of the kill, $C. And there is no greater quarry than what walks the halls of Naxxramas.$B$BTrack down Grand Widow Faerlina. Bring me Faerlina''s Webbing, so that we may learn how such a thing is made, and how it is killed. The Argent Dawn has set gold aside for it.',
+    `RequiredItemId1` = 59334, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9061;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Faerlina''s Webbing',
+    `LogDescription` = 'Bring Faerlina''s Webbing from Naxxramas to Rimblat Earthshatter at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The earth cries out beneath Naxxramas, $N. Even the stones remember those who died defending these lands.$B$BGrand Widow Faerlina feeds on that pain. End it, and bring me Faerlina''s Webbing. I will give it to the elements, and they will make it clean. The Argent Dawn will honor you with gold and with its trust.',
+    `RequiredItemId1` = 59334, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9075;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Faerlina''s Webbing',
+    `LogDescription` = 'Bring Faerlina''s Webbing from Naxxramas to Rohan the Assassin at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'You want to get paid? Good. So do I.$B$BGo up to Naxxramas, the big floating city of death in the sky, and take care of Grand Widow Faerlina. I need proof of the job, so bring back Faerlina''s Webbing. The Argent Dawn hands over the gold, you get the good name, and I get to say I knew you.',
+    `RequiredItemId1` = 59334, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9084;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Faerlina''s Webbing',
+    `LogDescription` = 'Bring Faerlina''s Webbing from Naxxramas to Rayne at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Many heroes fell in the last war, and many still perish at the hands of the Scourge. Naxxramas is a wound in the living world, $N.$B$BGrand Widow Faerlina helps to keep it open. Bring me Faerlina''s Webbing and I will see that it is buried where it can do no more harm. The Argent Dawn will reward you for it.',
+    `RequiredItemId1` = 59334, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9093;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Faerlina''s Webbing',
+    `LogDescription` = 'Bring Faerlina''s Webbing from Naxxramas to Archmage Angela Dosantos at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'As a Watcher I read a great many of Medivh''s books. Most were tripe. A few told how necromancers bind power into the things they keep close.$B$BThat is why I need Faerlina''s Webbing. Defeat Grand Widow Faerlina in Naxxramas and bring it to me to be studied, and then unmade. The Argent Dawn will cover your expenses.',
+    `RequiredItemId1` = 59334, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9102;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Faerlina''s Webbing',
+    `LogDescription` = 'Bring Faerlina''s Webbing from Naxxramas to Mataus the Wrathcaster at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Listen closely, maggot. I need Faerlina''s Webbing, and Grand Widow Faerlina will not hand it over for the asking.$B$BGo into Naxxramas and take it. What I do with it is not your concern. The Argent Dawn will pay you well for the trouble, and I do not give an ounce of gnoll spit if you die on the way.',
+    `RequiredItemId1` = 59334, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9110;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Faerlina''s Webbing',
+    `LogDescription` = 'Bring Faerlina''s Webbing from Naxxramas to Father Inigo Montoy at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = '<Father Montoy makes some strange gestures in the air in front of you.>$B$BBlessed $g boy:girl;, so many drew their last breath in Naxxramas, and Grand Widow Faerlina gives them no rest.$B$BEnd that torment and bring me Faerlina''s Webbing. I will cleanse it with prayer, so that the fallen may sleep. The Argent Dawn will reward you for your faith.',
+    `RequiredItemId1` = 59334, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9118;
+
+
+-- Maexxna's Fang (59335)
+UPDATE `quest_template` SET
+    `LogTitle` = 'Maexxna''s Fang',
+    `LogDescription` = 'Bring Maexxna''s Fang from Naxxramas to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Maexxna still stands in Naxxramas, $N. Strike that horror down and bring me Maexxna''s Fang as proof.$B$BThe Scourge wastes nothing. What we leave behind in those halls will be turned on us again, so I will see it destroyed here, under the Light. The Argent Dawn will pay you in gold, and it will remember your name.',
     `RequiredItemId1` = 59335, `RequiredItemCount1` = 1,
     `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
     `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
     `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
-    `RewardMoney` = 400000, `RewardItem1` = 0, `RewardAmount1` = 0
-WHERE `ID` IN (9040, 9048, 9059, 9073, 9082, 9091, 9100, 9108, 9116);
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9040;
 
--- Belt Quests (all classes) - Artifact-only: 59336 (Heigan's Plague Vial)
 UPDATE `quest_template` SET
+    `LogTitle` = 'Maexxna''s Fang',
+    `LogDescription` = 'Bring Maexxna''s Fang from Naxxramas to Commander Eligor Dawnbringer at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'My orders are plain, $N: the lords of Naxxramas must fall, and nothing they made may remain in the hands of the Scourge.$B$BMaexxna is among them. Bring me Maexxna''s Fang, and I will have it burned on holy ground. The Argent Dawn rewards those who do its hardest work.',
+    `RequiredItemId1` = 59335, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9048;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Maexxna''s Fang',
+    `LogDescription` = 'Bring Maexxna''s Fang from Naxxramas to Huntsman Leopold at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'A good hunter brings back proof of the kill, $C. And there is no greater quarry than what walks the halls of Naxxramas.$B$BTrack down Maexxna. Bring me Maexxna''s Fang, so that we may learn how such a thing is made, and how it is killed. The Argent Dawn has set gold aside for it.',
+    `RequiredItemId1` = 59335, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9059;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Maexxna''s Fang',
+    `LogDescription` = 'Bring Maexxna''s Fang from Naxxramas to Rimblat Earthshatter at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The earth cries out beneath Naxxramas, $N. Even the stones remember those who died defending these lands.$B$BMaexxna feeds on that pain. End it, and bring me Maexxna''s Fang. I will give it to the elements, and they will make it clean. The Argent Dawn will honor you with gold and with its trust.',
+    `RequiredItemId1` = 59335, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9073;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Maexxna''s Fang',
+    `LogDescription` = 'Bring Maexxna''s Fang from Naxxramas to Rohan the Assassin at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'You want to get paid? Good. So do I.$B$BGo up to Naxxramas, the big floating city of death in the sky, and take care of Maexxna. I need proof of the job, so bring back Maexxna''s Fang. The Argent Dawn hands over the gold, you get the good name, and I get to say I knew you.',
+    `RequiredItemId1` = 59335, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9082;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Maexxna''s Fang',
+    `LogDescription` = 'Bring Maexxna''s Fang from Naxxramas to Rayne at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Many heroes fell in the last war, and many still perish at the hands of the Scourge. Naxxramas is a wound in the living world, $N.$B$BMaexxna helps to keep it open. Bring me Maexxna''s Fang and I will see that it is buried where it can do no more harm. The Argent Dawn will reward you for it.',
+    `RequiredItemId1` = 59335, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9091;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Maexxna''s Fang',
+    `LogDescription` = 'Bring Maexxna''s Fang from Naxxramas to Archmage Angela Dosantos at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'As a Watcher I read a great many of Medivh''s books. Most were tripe. A few told how necromancers bind power into the things they keep close.$B$BThat is why I need Maexxna''s Fang. Defeat Maexxna in Naxxramas and bring it to me to be studied, and then unmade. The Argent Dawn will cover your expenses.',
+    `RequiredItemId1` = 59335, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9100;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Maexxna''s Fang',
+    `LogDescription` = 'Bring Maexxna''s Fang from Naxxramas to Mataus the Wrathcaster at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Listen closely, maggot. I need Maexxna''s Fang, and Maexxna will not hand it over for the asking.$B$BGo into Naxxramas and take it. What I do with it is not your concern. The Argent Dawn will pay you well for the trouble, and I do not give an ounce of gnoll spit if you die on the way.',
+    `RequiredItemId1` = 59335, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9108;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Maexxna''s Fang',
+    `LogDescription` = 'Bring Maexxna''s Fang from Naxxramas to Father Inigo Montoy at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = '<Father Montoy makes some strange gestures in the air in front of you.>$B$BBlessed $g boy:girl;, so many drew their last breath in Naxxramas, and Maexxna gives them no rest.$B$BEnd that torment and bring me Maexxna''s Fang. I will cleanse it with prayer, so that the fallen may sleep. The Argent Dawn will reward you for your faith.',
+    `RequiredItemId1` = 59335, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 400000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9116;
+
+
+-- Heigan's Plague Vial (59336)
+UPDATE `quest_template` SET
+    `LogTitle` = 'Heigan''s Plague Vial',
+    `LogDescription` = 'Bring Heigan''s Plague Vial from Naxxramas to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Heigan the Unclean still stands in Naxxramas, $N. Strike that horror down and bring me Heigan''s Plague Vial as proof.$B$BThe Scourge wastes nothing. What we leave behind in those halls will be turned on us again, so I will see it destroyed here, under the Light. The Argent Dawn will pay you in gold, and it will remember your name.',
     `RequiredItemId1` = 59336, `RequiredItemCount1` = 1,
     `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
     `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
     `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
-    `RewardMoney` = 300000, `RewardItem1` = 0, `RewardAmount1` = 0
-WHERE `ID` IN (9041, 9049, 9060, 9074, 9083, 9092, 9101, 9109, 9117);
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9041;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Heigan''s Plague Vial',
+    `LogDescription` = 'Bring Heigan''s Plague Vial from Naxxramas to Commander Eligor Dawnbringer at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'My orders are plain, $N: the lords of Naxxramas must fall, and nothing they made may remain in the hands of the Scourge.$B$BHeigan the Unclean is among them. Bring me Heigan''s Plague Vial, and I will have it burned on holy ground. The Argent Dawn rewards those who do its hardest work.',
+    `RequiredItemId1` = 59336, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9049;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Heigan''s Plague Vial',
+    `LogDescription` = 'Bring Heigan''s Plague Vial from Naxxramas to Huntsman Leopold at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'A good hunter brings back proof of the kill, $C. And there is no greater quarry than what walks the halls of Naxxramas.$B$BTrack down Heigan the Unclean. Bring me Heigan''s Plague Vial, so that we may learn how such a thing is made, and how it is killed. The Argent Dawn has set gold aside for it.',
+    `RequiredItemId1` = 59336, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9060;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Heigan''s Plague Vial',
+    `LogDescription` = 'Bring Heigan''s Plague Vial from Naxxramas to Rimblat Earthshatter at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The earth cries out beneath Naxxramas, $N. Even the stones remember those who died defending these lands.$B$BHeigan the Unclean feeds on that pain. End it, and bring me Heigan''s Plague Vial. I will give it to the elements, and they will make it clean. The Argent Dawn will honor you with gold and with its trust.',
+    `RequiredItemId1` = 59336, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9074;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Heigan''s Plague Vial',
+    `LogDescription` = 'Bring Heigan''s Plague Vial from Naxxramas to Rohan the Assassin at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'You want to get paid? Good. So do I.$B$BGo up to Naxxramas, the big floating city of death in the sky, and take care of Heigan the Unclean. I need proof of the job, so bring back Heigan''s Plague Vial. The Argent Dawn hands over the gold, you get the good name, and I get to say I knew you.',
+    `RequiredItemId1` = 59336, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9083;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Heigan''s Plague Vial',
+    `LogDescription` = 'Bring Heigan''s Plague Vial from Naxxramas to Rayne at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Many heroes fell in the last war, and many still perish at the hands of the Scourge. Naxxramas is a wound in the living world, $N.$B$BHeigan the Unclean helps to keep it open. Bring me Heigan''s Plague Vial and I will see that it is buried where it can do no more harm. The Argent Dawn will reward you for it.',
+    `RequiredItemId1` = 59336, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9092;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Heigan''s Plague Vial',
+    `LogDescription` = 'Bring Heigan''s Plague Vial from Naxxramas to Archmage Angela Dosantos at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'As a Watcher I read a great many of Medivh''s books. Most were tripe. A few told how necromancers bind power into the things they keep close.$B$BThat is why I need Heigan''s Plague Vial. Defeat Heigan the Unclean in Naxxramas and bring it to me to be studied, and then unmade. The Argent Dawn will cover your expenses.',
+    `RequiredItemId1` = 59336, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9101;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Heigan''s Plague Vial',
+    `LogDescription` = 'Bring Heigan''s Plague Vial from Naxxramas to Mataus the Wrathcaster at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'Listen closely, maggot. I need Heigan''s Plague Vial, and Heigan the Unclean will not hand it over for the asking.$B$BGo into Naxxramas and take it. What I do with it is not your concern. The Argent Dawn will pay you well for the trouble, and I do not give an ounce of gnoll spit if you die on the way.',
+    `RequiredItemId1` = 59336, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9109;
+
+UPDATE `quest_template` SET
+    `LogTitle` = 'Heigan''s Plague Vial',
+    `LogDescription` = 'Bring Heigan''s Plague Vial from Naxxramas to Father Inigo Montoy at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = '<Father Montoy makes some strange gestures in the air in front of you.>$B$BBlessed $g boy:girl;, so many drew their last breath in Naxxramas, and Heigan the Unclean gives them no rest.$B$BEnd that torment and bring me Heigan''s Plague Vial. I will cleanse it with prayer, so that the fallen may sleep. The Argent Dawn will reward you for your faith.',
+    `RequiredItemId1` = 59336, `RequiredItemCount1` = 1,
+    `RequiredItemId2` = 0, `RequiredItemCount2` = 0,
+    `RequiredItemId3` = 0, `RequiredItemCount3` = 0,
+    `RequiredItemId4` = 0, `RequiredItemCount4` = 0,
+    `RewardItem1` = 0, `RewardAmount1` = 0,
+    `RewardItem2` = 0, `RewardAmount2` = 0,
+    `RewardMoney` = 300000, `RewardFactionOverride1` = 0
+WHERE `ID` = 9117;
+
+-- Turn-in texts, one set for each quest giver
+-- Korfax
+UPDATE `quest_request_items` SET `CompletionText` = 'Naxxramas holds ancient evils, $N. Have you ended one of them?' WHERE `ID` IN (9034, 9036, 9037, 9038, 9039, 9040, 9041, 9042);
+UPDATE `quest_offer_reward` SET `RewardText` = 'Then it is true. One less master for the dead to serve.$B$BTake this gold, $C. Let the rest of them know fear.' WHERE `ID` IN (9034, 9036, 9037, 9038, 9039, 9040, 9041, 9042);
+
+-- Commander Eligor Dawnbringer
+UPDATE `quest_request_items` SET `CompletionText` = 'My orders come from on high, $N. Do you have what I asked for?' WHERE `ID` IN (9043, 9044, 9045, 9046, 9047, 9048, 9049, 9050);
+UPDATE `quest_offer_reward` SET `RewardText` = 'Well done, $C. This will be ash before nightfall.$B$BThe Argent Dawn is in your debt, and here is the gold to prove it.' WHERE `ID` IN (9043, 9044, 9045, 9046, 9047, 9048, 9049, 9050);
+
+-- Huntsman Leopold
+UPDATE `quest_request_items` SET `CompletionText` = 'Do you have the proof I asked for, $C?' WHERE `ID` IN (9054, 9055, 9056, 9057, 9058, 9059, 9060, 9061);
+UPDATE `quest_offer_reward` SET `RewardText` = 'So it can be killed. I have waited a long time to hold proof of that.$B$BHere is your bounty, $N. They will fear you now.' WHERE `ID` IN (9054, 9055, 9056, 9057, 9058, 9059, 9060, 9061);
+
+-- Rimblat Earthshatter
+UPDATE `quest_request_items` SET `CompletionText` = '<Rimblat snorts at you.>' WHERE `ID` IN (9068, 9069, 9070, 9071, 9072, 9073, 9074, 9075);
+UPDATE `quest_offer_reward` SET `RewardText` = '<Rimblat closes his fist and mutters to the earth.>$B$BIt is done. The elements will carry this poison away. My ancestors smile upon you, $N.' WHERE `ID` IN (9068, 9069, 9070, 9071, 9072, 9073, 9074, 9075);
+
+-- Rohan the Assassin
+UPDATE `quest_request_items` SET `CompletionText` = '<Rohan shows you his moves.>$B$BWhat is it, $N? No proof, no gold.' WHERE `ID` IN (9077, 9078, 9079, 9080, 9081, 9082, 9083, 9084);
+UPDATE `quest_offer_reward` SET `RewardText` = 'Would you look at that. You really did it.$B$BHere''s your cut, $R. Don''t spend it all in one place.' WHERE `ID` IN (9077, 9078, 9079, 9080, 9081, 9082, 9083, 9084);
+
+-- Rayne
+UPDATE `quest_request_items` SET `CompletionText` = 'The wound still festers, $N. Have you brought what I need?' WHERE `ID` IN (9086, 9087, 9088, 9089, 9090, 9091, 9092, 9093);
+UPDATE `quest_offer_reward` SET `RewardText` = 'I can feel the rot in it. It will trouble the living no longer.$B$BTake this with the thanks of the Argent Dawn, $N.' WHERE `ID` IN (9086, 9087, 9088, 9089, 9090, 9091, 9092, 9093);
+
+-- Archmage Angela Dosantos
+UPDATE `quest_request_items` SET `CompletionText` = 'I cannot study what I do not have, $N.' WHERE `ID` IN (9095, 9096, 9097, 9098, 9099, 9100, 9101, 9102);
+UPDATE `quest_offer_reward` SET `RewardText` = 'Remarkable. And quite revolting.$B$BYour payment, $C. Do not forget that power left unchecked is as destructive as power left unused.' WHERE `ID` IN (9095, 9096, 9097, 9098, 9099, 9100, 9101, 9102);
+
+-- Mataus the Wrathcaster
+UPDATE `quest_request_items` SET `CompletionText` = 'The prodigal rodent returns! Have you what I require?' WHERE `ID` IN (9103, 9104, 9105, 9106, 9107, 9108, 9109, 9110);
+UPDATE `quest_offer_reward` SET `RewardText` = 'Do you feel it? Even now it whispers...$B$B<Mataus wraps it in black cloth.>$B$BTake your gold and get out of my sight.' WHERE `ID` IN (9103, 9104, 9105, 9106, 9107, 9108, 9109, 9110);
+
+-- Father Inigo Montoy
+UPDATE `quest_request_items` SET `CompletionText` = 'Have you brought what the fallen ask of us, child?' WHERE `ID` IN (9111, 9112, 9113, 9114, 9115, 9116, 9117, 9118);
+UPDATE `quest_offer_reward` SET `RewardText` = 'May those who suffered for this find peace at last.$B$BGo with the Light, $N, and take this gold with the blessing of the Argent Dawn.' WHERE `ID` IN (9111, 9112, 9113, 9114, 9115, 9116, 9117, 9118);
 
 -- ============================================================================
 -- SECTION 7: WARTORN SCRAP DAILY QUESTS
@@ -2058,9 +3016,9 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 22375,
     `RequiredItemCount1` = 20,
     `LogTitle` = 'Remnants of the Scourge - Plate',
-    `LogDescription` = 'Bring 20 Wartorn Plate Scraps to Korfax at Lights Hope Chapel.',
-    `QuestDescription` = 'The Scourge war machine leaves behind fragments of armor from fallen knights and paladins. These scraps serve as grim reminders of the battles fought in Naxxramas.$B$BBring me any Wartorn Plate Scraps you recover',
-    `QuestCompletionLog` = 'Return to Korfax at Lights Hope Chapel in Eastern Plaguelands.';
+    `LogDescription` = 'Bring 20 Wartorn Plate Scraps to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The Scourge war machine leaves behind fragments of armor from fallen knights and paladins. These scraps serve as grim reminders of the battles fought in Naxxramas.$B$BBring me any Wartorn Plate Scraps you recover.',
+    `QuestCompletionLog` = 'Return to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.';
 
 INSERT INTO `quest_template` SET
     `ID` = 100011,
@@ -2075,9 +3033,9 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 22374,
     `RequiredItemCount1` = 20,
     `LogTitle` = 'Remnants of the Scourge - Chain',
-    `LogDescription` = 'Bring 20 Wartorn Chain Scraps to Korfax at Lights Hope Chapel.',
-    `QuestDescription` = 'The Scourge war machine leaves behind fragments of armor from fallen rogues and shaman. These scraps serve as grim reminders of the battles fought in Naxxramas.$B$BBring me any Wartorn Chain Scraps you recover',
-    `QuestCompletionLog` = 'Return to Korfax at Lights Hope Chapel in Eastern Plaguelands.';
+    `LogDescription` = 'Bring 20 Wartorn Chain Scraps to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The Scourge war machine leaves behind fragments of armor from fallen hunters and shaman. These scraps serve as grim reminders of the battles fought in Naxxramas.$B$BBring me any Wartorn Chain Scraps you recover.',
+    `QuestCompletionLog` = 'Return to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.';
 
 INSERT INTO `quest_template` SET
     `ID` = 100012,
@@ -2092,9 +3050,9 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 22373,
     `RequiredItemCount1` = 20,
     `LogTitle` = 'Remnants of the Scourge - Leather',
-    `LogDescription` = 'Bring 20 Wartorn Leather Scraps to Korfax at Lights Hope Chapel.',
-    `QuestDescription` = 'The Scourge war machine leaves behind fragments of armor from fallen hunters and druids. These scraps serve as grim reminders of the battles fought in Naxxramas.$B$BBring me any Wartorn Leather Scraps you recover',
-    `QuestCompletionLog` = 'Return to Korfax at Lights Hope Chapel in Eastern Plaguelands.';
+    `LogDescription` = 'Bring 20 Wartorn Leather Scraps to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The Scourge war machine leaves behind fragments of armor from fallen rogues and druids. These scraps serve as grim reminders of the battles fought in Naxxramas.$B$BBring me any Wartorn Leather Scraps you recover.',
+    `QuestCompletionLog` = 'Return to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.';
 
 INSERT INTO `quest_template` SET
     `ID` = 100013,
@@ -2109,9 +3067,48 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 22376,
     `RequiredItemCount1` = 20,
     `LogTitle` = 'Remnants of the Scourge - Cloth',
-    `LogDescription` = 'Bring 20 Wartorn Cloth Scraps to Korfax at Lights Hope Chapel.',
-    `QuestDescription` = 'The Scourge war machine leaves behind fragments of armor from fallen mages',
-    `QuestCompletionLog` = 'Return to Korfax at Lights Hope Chapel in Eastern Plaguelands.';
+    `LogDescription` = 'Bring 20 Wartorn Cloth Scraps to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.',
+    `QuestDescription` = 'The Scourge war machine leaves behind fragments of armor from fallen mages, warlocks and priests. These scraps serve as grim reminders of the battles fought in Naxxramas.$B$BBring me any Wartorn Cloth Scraps you recover.',
+    `QuestCompletionLog` = 'Return to Korfax at Light''s Hope Chapel in the Eastern Plaguelands.';
+
+DELETE FROM `quest_request_items` WHERE `ID` BETWEEN 100010 AND 100013;
+DELETE FROM `quest_offer_reward` WHERE `ID` BETWEEN 100010 AND 100013;
+
+INSERT INTO `quest_request_items` SET
+    `ID` = 100010,
+    `EmoteOnComplete` = 1,
+    `CompletionText` = 'Have you gathered the plate scraps, $N?';
+
+INSERT INTO `quest_offer_reward` SET
+    `ID` = 100010,
+    `RewardText` = 'Each of these belonged to someone who stood against the Scourge. They will not be forgotten.$B$BTake this gold, $N, with the thanks of the Argent Dawn.';
+
+INSERT INTO `quest_request_items` SET
+    `ID` = 100011,
+    `EmoteOnComplete` = 1,
+    `CompletionText` = 'Have you gathered the chain scraps, $N?';
+
+INSERT INTO `quest_offer_reward` SET
+    `ID` = 100011,
+    `RewardText` = 'Each of these belonged to someone who stood against the Scourge. They will not be forgotten.$B$BTake this gold, $N, with the thanks of the Argent Dawn.';
+
+INSERT INTO `quest_request_items` SET
+    `ID` = 100012,
+    `EmoteOnComplete` = 1,
+    `CompletionText` = 'Have you gathered the leather scraps, $N?';
+
+INSERT INTO `quest_offer_reward` SET
+    `ID` = 100012,
+    `RewardText` = 'Each of these belonged to someone who stood against the Scourge. They will not be forgotten.$B$BTake this gold, $N, with the thanks of the Argent Dawn.';
+
+INSERT INTO `quest_request_items` SET
+    `ID` = 100013,
+    `EmoteOnComplete` = 1,
+    `CompletionText` = 'Have you gathered the cloth scraps, $N?';
+
+INSERT INTO `quest_offer_reward` SET
+    `ID` = 100013,
+    `RewardText` = 'Each of these belonged to someone who stood against the Scourge. They will not be forgotten.$B$BTake this gold, $N, with the thanks of the Argent Dawn.';
 
 -- Mark quests as daily repeatable
 DELETE FROM `quest_template_addon` WHERE `ID` BETWEEN 100010 AND 100013;
@@ -2179,7 +3176,7 @@ DELETE FROM `pool_template` WHERE `entry` = 39010;
 INSERT INTO `pool_template` SET
     `entry` = 39010,
     `max_limit` = 1,
-    `description` = 'Lights Hope Chapel - Wartorn Scrap Daily Quest Pool (F-025)';
+    `description` = 'Light''s Hope Chapel - Wartorn Scrap Daily Quest Pool (F-025)';
 
 -- Add quests to pool
 DELETE FROM `pool_quest` WHERE `pool_entry` = 39010;
