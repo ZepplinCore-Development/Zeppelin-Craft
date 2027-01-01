@@ -140,9 +140,9 @@ def rare_build(zone_name):
 
     \b
     Zone event (core ZepRares): every rare of the zone sits in one zone pool (pool_template
-    "ZEPRARE <zoneId>", max_limit 1); a kill brings a different rare 5 min later, announced to the
-    zone. The live rare shows as a skull on the world map at its current position (the UI polls the
-    server every 30 s). The map data (zep-options .../FrameXML/ZepRaresData.lua: each rare zone's map
+    "ZEPRARE <zoneId>"). The core keeps a third of them alive, 1 to 3 (Zeppelin.RareHunt.MaxAlive; max_limit is
+    not used); a kill brings one different rare 60 s after the loot, announced to the zone. Every live rare shows as
+    a skull on the world map at its current position (the UI polls the server every 30 s). The map data (zep-options .../FrameXML/ZepRaresData.lua: each rare zone's map
     file and world bounds) is rewritten too: rebuild PATCH-A with --parse-build to ship it.
     """
     import re
@@ -274,8 +274,8 @@ def rare_test_all(zone_name, keys, minutes, base):
 
     \b
     Rare n -> account ZEPRARE<base+n+1>, character Rt<Key>, side H for even n, A for odd n (a one-faction zone:
-    its side). Sequential because Rare Hunts keep ONE rare alive per zone: each test cycles the zone event as a
-    GM (`.zeprare` = the live rare and where it is; teleport, kill it, `.respawn` its spawn = the zone rolls
+    its side). Sequential because Rare Hunts keep 1 to 3 rares alive per zone: each test cycles the zone event as a
+    GM (`.zeprare` = the live rares and where they are; teleport, kill it, `.respawn` its spawn = the zone rolls
     again) until its rare is live, then plays it with `.gm off`. Zones are independent: run them in parallel
     with different --base. Logs: logs/f244_test_<key>.log. Exits non-zero if any failed.
     """

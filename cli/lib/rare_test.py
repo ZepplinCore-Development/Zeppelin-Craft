@@ -83,24 +83,41 @@ def go_near(x, y, map_id, log=print):
     return gm(f".go xyz {x:.1f} {y:.1f} {map_id}", log=log)
 
 
-def zone_live(log=print, wait=4):
-    """The zone's live rare from the core's own `.zeprare` answer (the ZEPRARE addon whisper the map UI reads):
-    dict(state 'A' alive / 'D' dead, waiting for the zone pool / 'N' none, entry, spawn, x, y) or None.
-    The bot's chat module returns only system lines from chat.say: the whisper comes from chat.events."""
+def zone_rares(log=print, wait=4):
+    """The zone's rares from the core's own `.zeprare` answer (the ZEPRARE addon whispers the map UI reads), the living
+    ones first: list of dict(state 'A' alive / 'D' dead, waiting for the zone pool, zone, entry, spawn, x, y, name); one
+    with state 'N' when the zone has none; None without an answer. An "L" line ends the answer.
+    The bot's chat module returns only system lines from chat.say: the whispers come from chat.events."""
     tq = _tq()
     r0 = tq.call('chat.events', since=0)
     seq = int(r0.get('lastSeq') or r0.get('last_seq') or 0)
     gm('.zeprare', log=log)
-    t0 = time.time()
+    t0, rares = time.time(), []
     while time.time() - t0 < wait:
+        rares, ended = [], False
         for l in tq.call('chat.events', since=seq).get('lines', []):
             t = l.get('text', '')
-            if t.startswith('ZEPRARE\t'):
-                f = t.split('\t', 1)[1].split(' ', 6)
-                return dict(state=f[0], zone=int(f[1]), entry=int(f[2]), spawn=int(f[3]), x=float(f[4]),
-                            y=float(f[5]), name=f[6] if len(f) > 6 else '')
+            if not t.startswith('ZEPRARE\t'):
+                continue
+            f = t.split('\t', 1)[1].split(' ', 6)
+            if f[0] == 'L':
+                ended = True
+                break
+            rares.append(dict(state=f[0], zone=int(f[1]), entry=int(f[2]), spawn=int(f[3]), x=float(f[4]),
+                              y=float(f[5]), name=f[6] if len(f) > 6 else ''))
+            ended = f[0] == 'N'
+        if ended:
+            break
         time.sleep(0.5)
-    return None
+    return rares or None
+
+
+def zone_live(entry=None, log=print, wait=4):
+    """One rare of `zone_rares`: `entry` when it is up, else the first living one, else a dead one, else state 'N'."""
+    rares = zone_rares(log=log, wait=wait)
+    if not rares:
+        return None
+    return next((r for r in rares if r['entry'] == entry and r['state'] == 'A'), rares[0])
 
 
 def _cycle_alive(tq, log=print):
@@ -122,7 +139,7 @@ def _cycle_alive(tq, log=print):
 def _cycle_resight(tq, entry, map_id, log=print):
     """Where the live rare `entry` is NOW: the server's `.zeprare` position, a hop there, then the bot's own sight
     (exact x, y, z). None when it is no longer the live rare or stays out of sight."""
-    st = zone_live(log=log)
+    st = zone_live(entry, log=log)
     if not st or st['state'] != 'A' or st['entry'] != entry:
         return None
     go_near(st['x'], st['y'], map_id, log=log)
@@ -153,10 +170,10 @@ def _death_touch(tq, o, log=print):
 
 
 def bring_up(entry, map_id, zone=None, home=None, log=print, budget=1500):
-    """Cycle the zone event until `entry` is the live rare (ACF-244 Rare Hunts: one rare per zone at a time).
+    """Cycle the zone event until `entry` is one of the live rares (ACF-244 Rare Hunts: up to three per zone at a time).
 
-    In GM mode (.gm on: creatures ignore the bot, its swings still land) read the live rare (`.zeprare`),
-    teleport to it (`.go xyz` = its CURRENT position, so a patroller is met too), kill it with Death Touch
+    In GM mode (.gm on: creatures ignore the bot, its swings still land) read the live rares (`.zeprare`),
+    teleport to one (`.go xyz` = its CURRENT position, so a patroller is met too), kill it with Death Touch
     (`_death_touch`; the bot's own attacks are the fallback), then `.respawn creature guid` its spawn so the zone
     pool rolls the next rare at once instead of after the respawn time. `.die` is no use: chat.say runs after combat.kill returns, and that clears the selection.
     `.zeprare` answers for the zone the GM STANDS IN: a character outside the plan's zone (`zone`) is first sent
@@ -177,7 +194,7 @@ def _bring_up(entry, map_id, zone, home, log, budget):
     t0, kills = time.time(), 0
     while time.time() - t0 < budget:
         _cycle_alive(tq, log)
-        st = zone_live(log=log)
+        st = zone_live(entry, log=log)
         if st is None:
             log('    .zeprare gave no answer')
             time.sleep(3)
@@ -239,6 +256,10 @@ def _bring_up(entry, map_id, zone, home, log, budget):
                 o = _cycle_resight(tq, st['entry'], map_id, log) or o
             kills += 1
             log(f"    cycled {st['name']} ({st['entry']}): {res.get('reason') or 'killed'}")
+        if home and (zone is None or st['zone'] == zone):
+            # the roll favours rares near a player (ACI-618): wait for it at the wanted rare's own spot
+            gm(f".go xyz {home[0]:.1f} {home[1]:.1f} {home[2] + 1:.1f} {map_id}", log=log)
+            time.sleep(1)
         if st['spawn']:
             gm(f".respawn creature guid {st['spawn']}", log=log)
         time.sleep(3)
@@ -254,9 +275,9 @@ def meet(entry, map_id, log=print):
     gm('.gm on', log=log)
     o, st = None, None
     for _ in range(3):
-        st = zone_live(log=log)
+        st = zone_live(entry, log=log)
         if not st or st['state'] != 'A' or st['entry'] != entry:
-            log(f"    meet: {entry} is not the live rare ({st and (st['state'], st['entry'])})")
+            log(f"    meet: {entry} is not among the live rares ({st and (st['state'], st['entry'])})")
             break
         go_near(st['x'], st['y'], map_id, log=log)
         for cmd in (None, f".go creature {st['spawn']}"):
@@ -545,7 +566,7 @@ def run(plan, i, side, char, log=print, minutes=30):
     map_id = plan.get('map', 1)
     t0, rare = time.time(), sight(wait=20)   # just logged in: creatures are still streaming in
     if rare is None:
-        # Rare Hunts keep ONE rare alive per zone: cycle the zone event (GM) until this one is live, then go to
+        # Rare Hunts keep up to three rares alive per zone: cycle the zone event (GM) until this one is live, then go to
         # where it is now and play it as a player (.gm off). The spot-by-spot search below is the fallback.
         home = (r.get('points') or r.get('path'))[0][:3]
         st = bring_up(entry, map_id, zone=plan.get('zone'), home=home, log=log)
@@ -605,9 +626,9 @@ def run(plan, i, side, char, log=print, minutes=30):
         if moved <= 3 and home <= 30:
             # the bot's copy of a walker can sit still (it only learns spline end points, and drops updates
             # after a teleport): ask the SERVER where the live rare is, twice, 15 s apart
-            a1 = zone_live(log=log)
+            a1 = zone_live(entry, log=log)
             time.sleep(15)
-            a2 = zone_live(log=log)
+            a2 = zone_live(entry, log=log)
             if a1 and a2 and a1['entry'] == a2['entry'] == entry and a1['state'] == a2['state'] == 'A':
                 moved = math.dist((a1['x'], a1['y']), (a2['x'], a2['y']))
                 log(f"    server position: {moved:.0f} yd in 15 s")

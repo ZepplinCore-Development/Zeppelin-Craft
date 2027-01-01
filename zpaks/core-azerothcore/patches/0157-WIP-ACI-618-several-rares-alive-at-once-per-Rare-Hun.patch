@@ -1,0 +1,635 @@
+From 97fa79dfd0f36f6d879cd74884179715bcc21f89 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 21:35:38 +0800
+Subject: [PATCH] WIP: ACI-618 - several rares alive at once per Rare Hunt zone
+
+- A third of the zone's rares, 1 to 3 (Zeppelin.RareHunt.MaxAlive); a kill refills only its own slot
+- The roll counts the live rares: a player who has a fitting one nearby votes with less, a candidate
+  beside a live rare weighs less
+- .zeprare answers with one line per rare and a closing list; zone line names all live rares
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUjP3rpVHmo4ccfurt
+---
+ .../apps/worldserver/worldserver.conf.dist    |   9 +
+ src/server/game/Pools/PoolMgr.cpp             |  17 +-
+ src/server/game/Pools/ZepRares.cpp            | 326 +++++++++++++-----
+ src/server/game/Pools/ZepRares.h              |  28 +-
+ src/server/scripts/Custom/zeppelin_rares.cpp  |   4 +-
+ 5 files changed, 273 insertions(+), 111 deletions(-)
+
+diff --git a/src/server/apps/worldserver/worldserver.conf.dist b/src/server/apps/worldserver/worldserver.conf.dist
+index c1562cdda..9df066728 100644
+--- a/src/server/apps/worldserver/worldserver.conf.dist
++++ b/src/server/apps/worldserver/worldserver.conf.dist
+@@ -196,6 +196,15 @@ DataDir = "."
+ 
+ Zeppelin.DbcGuard.Enable = 1
+ 
++#
++#    Zeppelin.RareHunt.MaxAlive
++#        Description: Zeppelin (ACF-244, ACI-618). How many rares of a Rare Hunt zone are alive at once: a third of
++#                     the zone's rares, at least 1 and at most this number. Read at every roll; after a change a
++#                     zone goes to the new number as its rares die.
++#        Default:     3
++
++Zeppelin.RareHunt.MaxAlive = 3
++
+ #
+ #    Zeppelin.RareHunt.LevelBelow
+ #    Zeppelin.RareHunt.LevelAbove
+diff --git a/src/server/game/Pools/PoolMgr.cpp b/src/server/game/Pools/PoolMgr.cpp
+index bf0c20f5a..c74fd79f1 100644
+--- a/src/server/game/Pools/PoolMgr.cpp
++++ b/src/server/game/Pools/PoolMgr.cpp
+@@ -373,16 +373,16 @@ void PoolGroup<T>::SpawnObject(SpawnedPoolData& spawns, uint32 limit, uint32 tri
+                  return object.guid == triggerFrom || (!spawns.IsSpawnedObject<T>(object.guid) && IsSpawnableOnMap(object.guid, spawns.GetMap()));
+             });
+ 
+-            // ACF-244: a rare zone pool rolls by what its players need, their level and distance (ACI-618); with nobody
+-            // there it rolls evenly, but never the rare that just died while another rare can spawn
+-            if (rolledObjects.size() > 1 && ZepRares::ZoneOfPool(poolId))
++            // ACF-244: a rare zone pool rolls by what its players need, their level and distance, and what is already
++            // up (ACI-618); with nobody there it rolls evenly, but never the rare that just died while another can spawn
++            if (ZepRares::ZoneOfPool(poolId))
+             {
+                 std::vector<uint32> candidates;
+                 for (PoolObject const& object : rolledObjects)
+                     candidates.push_back(object.guid);
+-                uint32 picked = ZepRares::PickNeeded(spawns.GetMap(), poolId, candidates, triggerFrom);
+-                rolledObjects.erase(std::remove_if(rolledObjects.begin(), rolledObjects.end(),
+-                    [picked, triggerFrom](PoolObject const& object) { return picked ? object.guid != picked : object.guid == triggerFrom; }), rolledObjects.end());
++                rolledObjects.clear();
++                for (uint32 picked : ZepRares::Pick(spawns.GetMap(), poolId, candidates, triggerFrom, count))
++                    rolledObjects.emplace_back(picked, 0.0f);
+             }
+ 
+             Acore::Containers::RandomResize(rolledObjects, count);
+@@ -1170,7 +1170,10 @@ void PoolMgr::SpawnPool<Pool>(SpawnedPoolData& spawnedPoolData, uint32 pool_id,
+ {
+     auto it = mPoolPoolGroups.find(pool_id);
+     if (it != mPoolPoolGroups.end() && !it->second.IsEmpty())
+-        it->second.SpawnObject(spawnedPoolData, mPoolTemplate[pool_id].MaxLimit, sub_pool_id);
++    {
++        uint32 slots = ZepRares::SlotsOfPool(pool_id);   // ACI-618: a rare zone keeps a few rares alive, by its size
++        it->second.SpawnObject(spawnedPoolData, slots ? slots : mPoolTemplate[pool_id].MaxLimit, sub_pool_id);
++    }
+ }
+ 
+ // Call to spawn a pool
+diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
+index 15ee7e722..c7b0418e7 100644
+--- a/src/server/game/Pools/ZepRares.cpp
++++ b/src/server/game/Pools/ZepRares.cpp
+@@ -34,6 +34,8 @@ namespace
+     std::unordered_map<uint32, uint32> sZonePools;                              // zone pool id -> zone id
+     std::unordered_map<ObjectGuid::LowType, uint32> sRareZone;                  // rare spawn id -> zone id
+     std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> sZoneRares;    // zone id -> rare spawn ids
++    std::unordered_map<uint32, uint32> sPoolRares;                              // zone pool id -> how many rares it has
++    std::unordered_map<ObjectGuid::LowType, uint32> sPoolOfSpawn;               // rare spawn id -> the rare's child pool id
+ 
+     // A rare's trophy: the quest-starter item in its own loot and the quest it starts (one per side as a rule).
+     struct Trophy
+@@ -77,44 +79,55 @@ namespace
+         return map->GetCreatureRespawnTime(spawnId) > GameTime::GetGameTime().count() ? 'D' : 'A';
+     }
+ 
+-    // The zone's spawned rare on `map` (0 if none) and its state.
+-    ObjectGuid::LowType Live(Map* map, uint32 zoneId, char& state)
++    struct SpawnedRare
+     {
+-        state = 'N';
++        ObjectGuid::LowType spawnId;
++        char state;             // 'A' or 'D'
++    };
++
++    // The zone's spawned rares on `map`, the living ones first.
++    std::vector<SpawnedRare> Spawned(Map* map, uint32 zoneId)
++    {
++        std::vector<SpawnedRare> rares;
+         auto it = sZoneRares.find(zoneId);
+         if (it == sZoneRares.end())
+-            return 0;
++            return rares;
+         for (ObjectGuid::LowType spawnId : it->second)
+         {
+-            char s = State(map, spawnId);
+-            if (s != 'N')
++            char state = State(map, spawnId);
++            if (state != 'N')
++                rares.push_back({ spawnId, state });
++        }
++        std::stable_partition(rares.begin(), rares.end(), [](SpawnedRare const& rare) { return rare.state == 'A'; });
++        return rares;
++    }
++
++    // Where the rare is now; its spawn point when its grid is not loaded (it is not moving then).
++    void CurrentPosition(Map* map, ObjectGuid::LowType spawnId, CreatureData const* data, float& x, float& y)
++    {
++        x = data->posX;
++        y = data->posY;
++        if (!map)
++            return;
++        auto range = map->GetCreatureBySpawnIdStore().equal_range(spawnId);
++        for (auto it = range.first; it != range.second; ++it)
++            if (it->second->IsInWorld())
+             {
+-                state = s;
+-                return spawnId;
++                x = it->second->GetPositionX();
++                y = it->second->GetPositionY();
++                return;
+             }
+-        }
+-        return 0;
+     }
+ 
+     // "<state> <zone> <entry> <spawnId> <x> <y> <name>": x/y = where the rare is now (world yards), so the map
+-    // skull follows a wanderer; the client polls every 30 s. Spawn point when its grid is not loaded (it is not moving).
++    // skull follows a wanderer; the client polls every 30 s.
+     std::string StateBody(Map* map, char state, uint32 zoneId, ObjectGuid::LowType spawnId)
+     {
+         CreatureData const* data = spawnId ? sObjectMgr->GetCreatureData(spawnId) : nullptr;
+         if (!data)
+             return Acore::StringFormat("{} {} 0 0 0 0", state, zoneId);
+-        float x = data->posX, y = data->posY;
+-        if (map)
+-        {
+-            auto range = map->GetCreatureBySpawnIdStore().equal_range(spawnId);
+-            for (auto it = range.first; it != range.second; ++it)
+-                if (it->second->IsInWorld())
+-                {
+-                    x = it->second->GetPositionX();
+-                    y = it->second->GetPositionY();
+-                    break;
+-                }
+-        }
++        float x, y;
++        CurrentPosition(map, spawnId, data, x, y);
+         return Acore::StringFormat("{} {} {} {} {:.0f} {:.0f} {}", state, zoneId, data->id, spawnId, x, y, RareName(spawnId));
+     }
+ 
+@@ -156,6 +169,7 @@ namespace
+     // How the next rare is picked (worldserver.conf, Zeppelin.RareHunt.*; read at every roll, so .reload config works).
+     struct PickRules
+     {
++        uint32 maxAlive;        // rares alive at once in one zone
+         int32 levelBelow;       // a rare fits a player from this many levels below him ...
+         int32 levelAbove;       // ... to this many above
+         double levelFalloff;    // outside that, the weight is multiplied by this for every further level
+@@ -165,6 +179,7 @@ namespace
+     PickRules ReadPickRules()
+     {
+         PickRules rules;
++        rules.maxAlive = std::max(1, sConfigMgr->GetOption<int32>("Zeppelin.RareHunt.MaxAlive", 3, false));
+         rules.levelBelow = std::max(0, sConfigMgr->GetOption<int32>("Zeppelin.RareHunt.LevelBelow", 3, false));
+         rules.levelAbove = std::max(0, sConfigMgr->GetOption<int32>("Zeppelin.RareHunt.LevelAbove", 2, false));
+         rules.levelFalloff = std::clamp(double(sConfigMgr->GetOption<float>("Zeppelin.RareHunt.LevelFalloff", 0.2f, false)), 0.01, 1.0);
+@@ -172,12 +187,32 @@ namespace
+         return rules;
+     }
+ 
++    // A rare that is already up (or picked a moment ago in the same roll).
++    struct UpRare
++    {
++        uint32 pool;            // the rare's child pool
++        float x, y;             // where it is now
++    };
++
++    // A live rare that fits a player leaves him this share of his vote when he stands on it, more the farther it is:
++    // the free slot goes rather to somebody who has nothing to hunt yet.
++    constexpr double SERVED_VOTE = 0.25;
++    // A candidate right on top of a live rare keeps this share of its weight, half of it at the near distance.
++    constexpr double CROWDED_WEIGHT = 0.05;
++
++    // 1 on the spot, one half at the near distance, then falling with the square of the distance.
++    double Nearness(double distance, PickRules const& rules)
++    {
++        double ratio = distance / rules.nearDistance;
++        return 1.0 / (1.0 + ratio * ratio);
++    }
++
+     // One candidate rare as one player sees it.
+     struct Offer
+     {
+         std::size_t index;      // in the candidate list
+         int32 levelsOff;        // levels outside the player's range, 0 = it fits
+-        double distanceWeight;  // 1 on the spot, towards 0 far away
++        double distanceWeight;  // 1 on the spot, towards 0 far away; less beside a rare that is already up
+     };
+ 
+     // A rare this many levels too low is trivial: lower still is no worse, so for a level 80 in a level 30 zone
+@@ -186,7 +221,8 @@ namespace
+ 
+     // False when the player's phase sees none of the rare's spawns. A camp rare has several, and its own pool rolls
+     // one of them afterwards: the mean of their distance weights.
+-    bool MakeOffer(Player* player, std::vector<ObjectGuid::LowType> const& spawnIds, PickRules const& rules, Offer& offer)
++    bool MakeOffer(Player* player, std::vector<ObjectGuid::LowType> const& spawnIds, PickRules const& rules,
++        std::vector<UpRare> const& up, Offer& offer)
+     {
+         uint32 seen = 0;
+         double sum = 0.0;
+@@ -205,8 +241,10 @@ namespace
+                 int32 tooHigh = int32(tmpl->minlevel) - level - rules.levelAbove;
+                 offer.levelsOff = std::max({ 0, std::min(tooLow, TRIVIAL_LEVELS), tooHigh });
+             }
+-            double ratio = player->GetExactDist2d(data->posX, data->posY) / rules.nearDistance;
+-            sum += 1.0 / (1.0 + ratio * ratio);
++            double weight = Nearness(player->GetExactDist2d(data->posX, data->posY), rules);
++            for (UpRare const& rare : up)
++                weight *= std::max(CROWDED_WEIGHT, 1.0 - Nearness(std::hypot(data->posX - rare.x, data->posY - rare.y), rules));
++            sum += weight;
+             ++seen;
+         }
+         if (!seen)
+@@ -217,8 +255,9 @@ namespace
+ 
+     // Add one player's vote to the candidates' scores. Rares that fit his level shut out his others. His weights add up
+     // to 1 whatever the distances, so a player far from everything counts as much as one beside a spawn; a player for
+-    // whom nothing fits counts for less, by how far off his best rare is.
+-    void AddVote(std::vector<Offer> const& offers, PickRules const& rules, std::vector<double>& scores)
++    // whom nothing fits counts for less, by how far off his best rare is. `served` = how well the live rares already
++    // serve him (the sum of their nearness).
++    void AddVote(std::vector<Offer> const& offers, PickRules const& rules, double served, std::vector<double>& scores)
+     {
+         if (offers.empty())
+             return;
+@@ -233,11 +272,81 @@ namespace
+         double sum = 0.0;
+         for (Offer const& offer : offers)
+             sum += weight(offer);
+-        double vote = std::pow(rules.levelFalloff, best);
++        double vote = std::pow(rules.levelFalloff, best) * std::pow(SERVED_VOTE, served);
+         for (Offer const& offer : offers)
+             scores[offer.index] += vote * weight(offer) / sum;
+     }
+ 
++    bool NeedsRare(Player* player, uint32 rarePool)
++    {
++        auto trophies = sTrophies.find(rarePool);
++        return trophies != sTrophies.end()
++            && std::any_of(trophies->second.begin(), trophies->second.end(), [player](Trophy const& t) { return NeedsTrophy(player, t); });
++    }
++
++    // One pick for a free slot of a zone pool, 0 = no player in the zone to choose for.
++    uint32 PickOne(Map* map, uint32 zoneId, std::vector<uint32> const& candidates, uint32 diedPool, std::vector<UpRare> const& up, PickRules const& rules)
++    {
++        std::vector<double> needed(candidates.size(), 0.0);     // score among the rares somebody still needs
++        std::vector<double> any(candidates.size(), 0.0);        // score among all rares, for when nobody needs one
++        bool diedNeeded = false;
++
++        map->DoForAllPlayers([&](Player* player)
++        {
++            if (player->GetZoneId() != zoneId)
++                return;
++
++            // what this player already has: the live rares his phase sees
++            std::vector<UpRare> seenUp;
++            double served = 0.0, servedNeed = 0.0;
++            for (UpRare const& rare : up)
++            {
++                Offer live{ 0, 0, 0.0 };
++                if (!MakeOffer(player, sRareSpawns[rare.pool], rules, {}, live))
++                    continue;
++                seenUp.push_back(rare);
++                if (live.levelsOff)
++                    continue;
++                double nearness = Nearness(player->GetExactDist2d(rare.x, rare.y), rules);
++                served += nearness;
++                if (NeedsRare(player, rare.pool))
++                    servedNeed += nearness;
++            }
++
++            std::vector<Offer> needs, all;
++            for (std::size_t i = 0; i < candidates.size(); ++i)
++            {
++                auto spawns = sRareSpawns.find(candidates[i]);
++                if (spawns == sRareSpawns.end())
++                    continue;
++                Offer offer{ i, 0, 0.0 };
++                if (!MakeOffer(player, spawns->second, rules, seenUp, offer))
++                    continue;
++                bool needsIt = NeedsRare(player, candidates[i]);
++                if (candidates[i] == diedPool)
++                {
++                    diedNeeded = diedNeeded || needsIt;
++                    continue;
++                }
++                all.push_back(offer);
++                if (needsIt)
++                    needs.push_back(offer);
++            }
++            AddVote(needs, rules, servedNeed, needed);
++            AddVote(all, rules, served, any);
++        });
++
++        auto hasVotes = [](std::vector<double> const& scores)
++        {
++            return std::any_of(scores.begin(), scores.end(), [](double score) { return score > 0.0; });
++        };
++        if (hasVotes(needed))
++            return *Acore::Containers::SelectRandomWeightedContainerElement(candidates, needed);
++        if (diedNeeded)
++            return diedPool;    // the only one needed that is not up: it comes back
++        return hasVotes(any) ? *Acore::Containers::SelectRandomWeightedContainerElement(candidates, any) : 0;
++    }
++
+     void PushToZone(Map* map, uint32 zoneId, ObjectGuid::LowType spawnId, std::string const& body)
+     {
+         map->DoForAllPlayers([&](Player* player)
+@@ -253,6 +362,8 @@ void ZepRares::Load()
+     sZonePools.clear();
+     sRareZone.clear();
+     sZoneRares.clear();
++    sPoolRares.clear();
++    sPoolOfSpawn.clear();
+     sRareSpawns.clear();
+     sTrophies.clear();
+ 
+@@ -279,7 +390,12 @@ void ZepRares::Load()
+             ObjectGuid::LowType spawnId = fields[0].Get<uint32>();
+             sRareZone[spawnId] = it->second;
+             sZoneRares[it->second].push_back(spawnId);
+-            sRareSpawns[fields[2].Get<uint32>()].push_back(spawnId);
++            uint32 rarePool = fields[2].Get<uint32>();
++            std::vector<ObjectGuid::LowType>& spawns = sRareSpawns[rarePool];
++            if (spawns.empty())
++                ++sPoolRares[it->first];
++            spawns.push_back(spawnId);
++            sPoolOfSpawn[spawnId] = rarePool;
+         } while (result->NextRow());
+     }
+ 
+@@ -323,61 +439,59 @@ bool ZepRares::IsZoneRare(ObjectGuid::LowType spawnId)
+     return spawnId && sRareZone.count(spawnId);
+ }
+ 
+-uint32 ZepRares::PickNeeded(Map* map, uint32 zonePool, std::vector<uint32> const& candidates, uint32 diedPool)
++std::vector<uint32> ZepRares::Pick(Map* map, uint32 zonePool, std::vector<uint32> candidates, uint32 diedPool, uint32 count)
+ {
++    std::vector<uint32> picks;
+     uint32 zoneId = ZoneOfPool(zonePool);
+     if (!map || !zoneId)
+-        return 0;
++        return picks;
+ 
+     PickRules const rules = ReadPickRules();
+-    std::vector<double> needed(candidates.size(), 0.0);     // score among the rares somebody still needs
+-    std::vector<double> any(candidates.size(), 0.0);        // score among all rares, for when nobody needs one
+-    bool diedNeeded = false;
++    std::vector<UpRare> up;
++    for (SpawnedRare const& rare : Spawned(map, zoneId))
++    {
++        uint32 pool = sPoolOfSpawn[rare.spawnId];
++        CreatureData const* data = sObjectMgr->GetCreatureData(rare.spawnId);
++        if (rare.state != 'A' || pool == diedPool || !data)
++            continue;
++        UpRare live{ pool, 0.0f, 0.0f };
++        CurrentPosition(map, rare.spawnId, data, live.x, live.y);
++        up.push_back(live);
++    }
+ 
+-    map->DoForAllPlayers([&](Player* player)
++    while (picks.size() < count && !candidates.empty())
+     {
+-        if (player->GetZoneId() != zoneId)
+-            return;
+-        std::vector<Offer> needs, all;
+-        for (std::size_t i = 0; i < candidates.size(); ++i)
++        uint32 picked = PickOne(map, zoneId, candidates, diedPool, up, rules);
++        if (!picked)
+         {
+-            auto spawns = sRareSpawns.find(candidates[i]);
+-            if (spawns == sRareSpawns.end())
+-                continue;
+-            Offer offer{ i, 0, 0.0 };
+-            if (!MakeOffer(player, spawns->second, rules, offer))
+-                continue;
+-            auto trophies = sTrophies.find(candidates[i]);
+-            bool needsIt = trophies != sTrophies.end()
+-                && std::any_of(trophies->second.begin(), trophies->second.end(), [player](Trophy const& t) { return NeedsTrophy(player, t); });
+-            if (candidates[i] == diedPool)
+-            {
+-                diedNeeded = diedNeeded || needsIt;
+-                continue;
+-            }
+-            all.push_back(offer);
+-            if (needsIt)
+-                needs.push_back(offer);
++            // nobody to choose for: an even roll, the rare that just died only when it is the last one
++            std::vector<uint32> others;
++            std::copy_if(candidates.begin(), candidates.end(), std::back_inserter(others), [diedPool](uint32 pool) { return pool != diedPool; });
++            picked = others.empty() ? diedPool : Acore::Containers::SelectRandomContainerElement(others);
+         }
+-        AddVote(needs, rules, needed);
+-        AddVote(all, rules, any);
+-    });
+ 
+-    auto hasVotes = [](std::vector<double> const& scores)
+-    {
+-        return std::any_of(scores.begin(), scores.end(), [](double score) { return score > 0.0; });
+-    };
+-    if (hasVotes(needed))
+-        return *Acore::Containers::SelectRandomWeightedContainerElement(candidates, needed);
+-    if (!diedNeeded)
+-        return hasVotes(any) ? *Acore::Containers::SelectRandomWeightedContainerElement(candidates, any) : 0;
++        picks.push_back(picked);
++        candidates.erase(std::remove(candidates.begin(), candidates.end(), picked), candidates.end());
++        // a camp rare's spot is rolled later: its first one stands for the camp
++        auto spawns = sRareSpawns.find(picked);
++        if (spawns != sRareSpawns.end())
++            if (CreatureData const* data = sObjectMgr->GetCreatureData(spawns->second.front()))
++                up.push_back({ picked, data->posX, data->posY });
++    }
+ 
+-    // The rare that just died is the only one needed: it comes back. Its respawn time is still stored at this point
++    // The rare that just died comes back: its respawn time is still stored at this point
+     // (Map::ProcessCreatureRespawn clears it after the roll) and would load the new creature dead.
+-    for (ObjectGuid::LowType spawnId : sRareSpawns[diedPool])
+-        if (map->GetCreatureRespawnTime(spawnId) && map->GetCreatureRespawnTime(spawnId) <= GameTime::GetGameTime().count())
+-            map->RemoveCreatureRespawnTime(spawnId);
+-    return diedPool;
++    if (diedPool && std::find(picks.begin(), picks.end(), diedPool) != picks.end())
++        for (ObjectGuid::LowType spawnId : sRareSpawns[diedPool])
++            if (map->GetCreatureRespawnTime(spawnId) && map->GetCreatureRespawnTime(spawnId) <= GameTime::GetGameTime().count())
++                map->RemoveCreatureRespawnTime(spawnId);
++    return picks;
++}
++
++uint32 ZepRares::SlotsOfPool(uint32 poolId)
++{
++    auto it = sPoolRares.find(poolId);
++    return it == sPoolRares.end() ? 0 : std::clamp<uint32>(it->second / 3, 1, ReadPickRules().maxAlive);
+ }
+ 
+ void ZepRares::OnPoolSpawn(Map* map, ObjectGuid::LowType spawnId)
+@@ -412,22 +526,56 @@ void ZepRares::OnDeath(Creature* creature)
+     PushToZone(creature->GetMap(), it->second, creature->GetSpawnId(), StateBody(creature->GetMap(), 'D', it->second, creature->GetSpawnId()));
+ }
+ 
++// The rares of the player's zone that his phase sees, and whether the zone has others that he does not see.
++static std::vector<SpawnedRare> SeenRares(Player* player, uint32 zoneId, bool& hidden)
++{
++    std::vector<SpawnedRare> rares = Spawned(player->GetMap(), zoneId);
++    std::size_t all = rares.size();
++    rares.erase(std::remove_if(rares.begin(), rares.end(), [player](SpawnedRare const& rare) { return !Sees(player, rare.spawnId); }), rares.end());
++    hidden = rares.size() < all;
++    return rares;
++}
++
++// The whole state of a zone: one line per rare, then the list of the living ones, so the UI drops every other skull.
++static void SendZone(Player* player, uint32 zoneId, std::vector<SpawnedRare> const& rares)
++{
++    if (rares.empty())
++    {
++        SendAddon(player, StateBody(player->GetMap(), 'N', zoneId, 0));
++        return;
++    }
++    std::string alive;
++    for (SpawnedRare const& rare : rares)
++    {
++        SendAddon(player, StateBody(player->GetMap(), rare.state, zoneId, rare.spawnId));
++        if (rare.state == 'A')
++            alive += Acore::StringFormat("{}{}", alive.empty() ? "" : ",", sObjectMgr->GetCreatureData(rare.spawnId)->id);
++    }
++    SendAddon(player, Acore::StringFormat("L {} {}", zoneId, alive.empty() ? "0" : alive));
++}
++
+ bool ZepRares::OnEnterZone(Player* player, uint32 zoneId)
+ {
+     if (!player || !sZoneRares.count(zoneId))
+         return true;
+-    char state;
+-    ObjectGuid::LowType spawnId = Live(player->GetMap(), zoneId, state);
+-    if (spawnId && !Sees(player, spawnId))
+-    {
+-        SendAddon(player, StateBody(player->GetMap(), 'N', zoneId, 0));
++    bool hidden = false;
++    std::vector<SpawnedRare> rares = SeenRares(player, zoneId, hidden);
++    SendZone(player, zoneId, rares);
++    if (rares.empty() && hidden)
+         return false;
+-    }
+-    if (state == 'A')
++
++    std::size_t alive = std::count_if(rares.begin(), rares.end(), [](SpawnedRare const& rare) { return rare.state == 'A'; });
++    if (!alive)
++        return true;
++    std::string names;
++    for (std::size_t i = 0; i < alive; ++i)    // the living ones come first
++        names += (!i ? "" : i + 1 == alive ? " and " : ", ") + RareName(rares[i].spawnId);
++    if (alive == 1)
++        ChatHandler(player->GetSession()).PSendSysMessage(
++            "|cffff8000Rare hunt:|r {} is active in {}. It is marked on your map with a skull.", names, ZoneName(zoneId, player));
++    else
+         ChatHandler(player->GetSession()).PSendSysMessage(
+-            "|cffff8000Rare hunt:|r {} is active in {}. It is marked on your map with a skull.",
+-            RareName(spawnId), ZoneName(zoneId, player));
+-    SendAddon(player, StateBody(player->GetMap(), state, zoneId, spawnId));
++            "|cffff8000Rare hunt:|r {} are active in {}. They are marked on your map with skulls.", names, ZoneName(zoneId, player));
+     return true;
+ }
+ 
+@@ -435,13 +583,7 @@ void ZepRares::SendState(Player* player)
+ {
+     if (!player)
+         return;
++    bool hidden = false;
+     uint32 zoneId = player->GetZoneId();
+-    char state = 'N';
+-    ObjectGuid::LowType spawnId = sZoneRares.count(zoneId) ? Live(player->GetMap(), zoneId, state) : 0;
+-    if (spawnId && !Sees(player, spawnId))
+-    {
+-        state = 'N';
+-        spawnId = 0;
+-    }
+-    SendAddon(player, StateBody(player->GetMap(), state, zoneId, spawnId));
++    SendZone(player, zoneId, SeenRares(player, zoneId, hidden));
+ }
+diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
+index 544199942..44e17493c 100644
+--- a/src/server/game/Pools/ZepRares.h
++++ b/src/server/game/Pools/ZepRares.h
+@@ -1,28 +1,33 @@
+ /*
+- * Zeppelin (ACF-244) - rare zone event: one rare alive per zone.
++ * Zeppelin (ACF-244) - rare zone event: a few rares alive per zone.
+  *
+- * A pool_template whose description starts "ZEPRARE <zoneId>" is a ZONE POOL (max_limit 1). Its
++ * A pool_template whose description starts "ZEPRARE <zoneId>" is a ZONE POOL. Its
+  * pool_pool children are one pool per rare: a generated rare's camp pool, or a single-spawn pool
+- * for a stock rare. When the live rare dies, its respawn timer runs out (spawntimesecs, 60 s,
++ * for a stock rare. The core, not max_limit, sets how many are alive at once (SlotsOfPool): a third of the zone's
++ * rares, at least 1, at most Zeppelin.RareHunt.MaxAlive (3). When a live rare dies, its respawn timer runs out (spawntimesecs, 60 s,
+  * counted from the moment it is looted; an unlooted one waits out its corpse first, ACI-618),
+- * the zone pool re-rolls (PoolGroup::SpawnObject). The roll (ACI-618) is weighted by the players in the zone who
++ * the zone pool re-rolls that one slot (PoolGroup::SpawnObject). The roll (ACI-618) is weighted by the players in the zone who
+  * can see the rare, each with one vote:
+  *   1. among the rares whose trophy quest somebody still needs: first those that fit that player's level, the
+  *      nearer to him the likelier; for a player none of whose needed rares fit, those closest to his level;
+  *   2. nobody needs any: the same level and distance weights over all rares;
+  *   3. nobody in the zone sees any: an even roll.
++ * The live rares count too: a player who has one that fits him nearby votes with less, and a candidate close to a
++ * live one weighs less, so the slots serve different players and places.
+  * The rare that just died is skipped while another candidate can spawn; it comes straight back only when it is the
+  * one rare needed. Level range and weights: Zeppelin.RareHunt.* in worldserver.conf.
+  *
+  * Players see it as:
+  *   - a raid-boss style emote to everyone in the zone when a rare spawns;
+- *   - a chat line on entering the zone naming the live rare;
+- *   - a skull on the world map where the rare is now: the server pushes the state to the built-in UI
++ *   - a chat line on entering the zone naming the live rares;
++ *   - a skull on the world map where each live rare is now: the server pushes the state to the built-in UI
+  *     (Interface/FrameXML/ZepRares.lua) as an addon whisper, prefix ZEPRARE:
+  *         "ZEPRARE\t<A|D|N> <zoneId> <entry> <spawnId> <x> <y> <name>"   A alive, D dead (next one soon), N none
++ *         "ZEPRARE\tL <zoneId> <entry>,<entry>,..."   ends an answer: these are alive (0 = none), drop all other skulls
+  *     x/y = the rare's current world position. The UI asks for it on world entry and every 30 s while in
+  *     a rare zone (so the skull follows a wanderer) with the player command ".zeprare" over AzerothCore's
+  *     addon command channel.
++ *     A spawn or a death pushes just that rare's line.
+  *   All three only for players whose phase sees the rare (CreatureData phaseMask); others get state N.
+  */
+ 
+@@ -46,9 +51,12 @@ namespace ZepRares
+     // Zone id of a ZEPRARE zone pool, else 0.
+     uint32 ZoneOfPool(uint32 poolId);
+ 
+-    // Roll of a zone pool by need, level and distance (see above): which of `candidates` (child pools, one per rare)
+-    // spawns next, 0 = no player in the zone to choose for. `diedPool` = child pool of the rare that just died (0 = none).
+-    uint32 PickNeeded(Map* map, uint32 zonePool, std::vector<uint32> const& candidates, uint32 diedPool);
++    // How many rares a zone pool keeps alive at once, 0 = not a zone pool.
++    uint32 SlotsOfPool(uint32 poolId);
++
++    // Roll of `count` free slots of a zone pool (see above): which of `candidates` (child pools, one per rare) spawn
++    // next. `diedPool` = child pool of the rare that just died (0 = none).
++    std::vector<uint32> Pick(Map* map, uint32 zonePool, std::vector<uint32> candidates, uint32 diedPool, uint32 count);
+ 
+     // A rare spawn was just placed by its pool: announce it to the zone, push the map state.
+     void OnPoolSpawn(Map* map, ObjectGuid::LowType spawnId);
+@@ -59,7 +67,7 @@ namespace ZepRares
+     // A creature died: a zone rare pushes the "dead" state to the zone.
+     void OnDeath(Creature* creature);
+ 
+-    // Player entered a zone: chat line for the live rare, map state push. False when the zone's rare is in a phase
++    // Player entered a zone: chat line for the live rares, map state push. False when the zone's rares are in a phase
+     // the player does not see: nothing was announced, ask again later (the player may change phase inside the zone).
+     bool OnEnterZone(Player* player, uint32 zoneId);
+ 
+diff --git a/src/server/scripts/Custom/zeppelin_rares.cpp b/src/server/scripts/Custom/zeppelin_rares.cpp
+index 16c989a47..c7558f09b 100644
+--- a/src/server/scripts/Custom/zeppelin_rares.cpp
++++ b/src/server/scripts/Custom/zeppelin_rares.cpp
+@@ -2,8 +2,8 @@
+  * Zeppelin (ACF-244) - rare zone event: the player-facing hooks. The logic lives in
+  * src/server/game/Pools/ZepRares.cpp (it is called from the pool system too).
+  *
+- *   - entering a zone with a rare zone pool: chat line for the live rare + map state push
+- *   - a zone rare dies: "dead" map state pushed to the zone (the next rare spawns 5 min later)
++ *   - entering a zone with a rare zone pool: chat line for the live rares + map state push
++ *   - a zone rare dies: "dead" map state pushed to the zone (the next one spawns spawntimesecs after the loot)
+  *   - ".zeprare": the built-in map UI asks for its zone's state (AzerothCore addon command channel). The UI asks
+  *     on PLAYER_ENTERING_WORLD, so the first ask after a login also prints the zone line: the one sent from the
+  *     login's own zone update arrives before the client has a chat frame and is lost.
+-- 
+2.34.1
+

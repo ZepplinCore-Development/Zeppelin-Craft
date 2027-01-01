@@ -1,7 +1,7 @@
 """World map data for the rare zone event (ACF-244): Interface/FrameXML/ZepRaresData.lua, read by ZepRares.lua.
 
-The server tells the UI which rare is up in the player's zone and where it is right now (ZEPRARE addon whisper:
-state, zone, entry, spawn id, world x/y, name; core ZepRares). The UI draws one skull there and asks again every
+The server tells the UI which rares are up in the player's zone and where they are right now (ZEPRARE addon whispers:
+state, zone, entry, spawn id, world x/y, name; core ZepRares). The UI draws one skull per rare and asks again every
 30 s, so a wanderer's skull follows it. This file only says how to place a world position on each rare zone's map:
 the GetMapInfo file name and the WorldMapArea bounds, plus ZepRareQuests: each rare's trophy quests, so the skull
 turns green for a character that handed one in (ACI-618; all rares of the zone pools, read from the live world DB,

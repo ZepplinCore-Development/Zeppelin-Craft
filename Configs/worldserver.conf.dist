@@ -197,6 +197,15 @@ DataDir = "."
 Zeppelin.DbcGuard.Enable = 1
 
 #
+#    Zeppelin.RareHunt.MaxAlive
+#        Description: Zeppelin (ACF-244, ACI-618). How many rares of a Rare Hunt zone are alive at once: a third of
+#                     the zone's rares, at least 1 and at most this number. Read at every roll; after a change a
+#                     zone goes to the new number as its rares die.
+#        Default:     3
+
+Zeppelin.RareHunt.MaxAlive = 3
+
+#
 #    Zeppelin.RareHunt.LevelBelow
 #    Zeppelin.RareHunt.LevelAbove
 #        Description: Zeppelin (ACF-244, ACI-618). Which rares of a Rare Hunt zone fit a player's level:

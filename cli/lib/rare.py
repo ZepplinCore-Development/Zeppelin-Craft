@@ -1132,11 +1132,12 @@ def build(plan):
 
 
 def _zone_pool(plan, p0):
-    """One rare alive per zone (core ZepRares): every rare's pool is a child of the zone pool (max_limit 1). A stock
+    """The zone event (core ZepRares): every rare's pool is a child of the zone pool; the core keeps a third of them
+    alive, 1 to 3, whatever max_limit says. A stock
     rare gets a one-spawn pool of its own; every zone rare respawns ZONE_RESPAWN s after a kill."""
     if len(plan['rares']) > STOCK_POOL_OFF or len(plan.get('stock_trophies', [])) > ZONE_POOL_OFF - STOCK_POOL_OFF:
         raise ValueError('pool block full: at most 10 generated and 9 stock rares per zone')
-    out = [f"\n-- ======== zone event: one rare alive in {plan['zone_name']} at a time, the next one 5 min after a kill\n"]
+    out = [f"\n-- ======== zone event in {plan['zone_name']}: the core keeps a third of these rares alive (1 to 3), the next one {ZONE_RESPAWN} s after a looted kill\n"]
     zp = p0 + ZONE_POOL_OFF
     out.append(_insert_values('pool_template', [dict(entry=zp, max_limit=1,
                                                      description=f"ZEPRARE {plan['zone']} {plan['zone_name']} rare zone (ACF-244)")]))
