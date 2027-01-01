@@ -1121,6 +1121,9 @@ cli.add_command(model)
 from commands.wxl import wxl
 cli.add_command(wxl)
 
+from commands.storage import storage
+cli.add_command(storage)
+
 # -- client: offscreen test client (F-219) -----------------------------------
 from commands.client import client
 cli.add_command(client)
