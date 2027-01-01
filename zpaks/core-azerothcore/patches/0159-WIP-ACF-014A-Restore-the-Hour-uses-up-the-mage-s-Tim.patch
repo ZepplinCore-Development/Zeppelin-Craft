@@ -1,0 +1,70 @@
+From d5b6b09322b8810289e55636981c7398d1963619 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 00:41:38 +0800
+Subject: [PATCH] WIP: ACF-014A - Restore the Hour uses up the mage's Time
+ Threads for a larger heal
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
+---
+ src/server/scripts/Spells/spell_mage.cpp | 32 +++++++++++++++++++++++-
+ 1 file changed, 31 insertions(+), 1 deletion(-)
+
+diff --git a/src/server/scripts/Spells/spell_mage.cpp b/src/server/scripts/Spells/spell_mage.cpp
+index be5071eba0..ea05aa61ea 100644
+--- a/src/server/scripts/Spells/spell_mage.cpp
++++ b/src/server/scripts/Spells/spell_mage.cpp
+@@ -74,7 +74,8 @@ enum MageSpells
+     SPELL_MAGE_LIVING_BOMB_R1                    = 44457,
+     SPELL_MAGE_MISSILE_BARRAGE_PROC              = 44401,
+     SPELL_MAGE_MAGICAL_ATTUNEMENT                = 91056,
+-    SPELL_MAGE_MAGICAL_ATTUNEMENT_MANA           = 91055
++    SPELL_MAGE_MAGICAL_ATTUNEMENT_MANA           = 91055,
++    SPELL_MAGE_TIME_THREAD                       = 901201
+ };
+ 
+ enum MageSpellIcons
+@@ -1666,6 +1667,34 @@ class spell_mage_magical_attunement : public AuraScript
+     }
+ };
+ 
++// 901205 - Restore the Hour
++class spell_mage_restore_the_hour : public SpellScript
++{
++    PrepareSpellScript(spell_mage_restore_the_hour);
++
++    bool Validate(SpellInfo const* /*spellInfo*/) override
++    {
++        return ValidateSpellInfo({ SPELL_MAGE_TIME_THREAD });
++    }
++
++    // Effect 1 holds the bonus per thread in percent
++    void HandleThreads(SpellEffIndex /*effIndex*/)
++    {
++        Aura* threads = GetHitUnit()->GetAura(SPELL_MAGE_TIME_THREAD, GetCaster()->GetGUID());
++        if (!threads)
++            return;
++
++        int32 heal = GetHitHeal();
++        SetHitHeal(AddPct(heal, GetEffectValue() * threads->GetStackAmount()));
++        threads->Remove();
++    }
++
++    void Register() override
++    {
++        OnEffectHitTarget += SpellEffectFn(spell_mage_restore_the_hour::HandleThreads, EFFECT_1, SPELL_EFFECT_DUMMY);
++    }
++};
++
+ void AddSC_mage_spell_scripts()
+ {
+     RegisterSpellScript(spell_mage_arcane_blast);
+@@ -1712,4 +1741,5 @@ void AddSC_mage_spell_scripts()
+     RegisterSpellScript(spell_mage_magic_absorption);
+     RegisterSpellScript(spell_mage_deep_freeze_immunity_state);
+     RegisterSpellScript(spell_mage_magical_attunement);
++    RegisterSpellScript(spell_mage_restore_the_hour);
+ }
+-- 
+2.34.1
+

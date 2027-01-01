@@ -1,5 +1,6 @@
--- [F-014A] Time Tree (mage healer spec): spells. IDs 901200-901399 are kept for this tree.
--- Mage family bits (spell_class_mask_3): 0x80 Mend Moment, 0x100 Time Thread.
+-- [F-014A] Time Tree (mage healer spec): spells. IDs 901200-901399 are kept for this tree,
+-- except 901202-901204, which belong to [F-024] (Haste).
+-- Mage family bits (spell_class_mask_3): 0x80 Mend Moment, 0x100 Time Thread, 0x200 Restore the Hour.
 -- Healing scales by effect_bonus_multiplier; no spell_bonus_data row, so server and tooltip read the same value.
 
 -- Mend Moment (level 80 version): quick single target heal, leaves a Time Thread
@@ -76,4 +77,48 @@ INSERT INTO `spell` SET
   `spell_tooltip_flags` = 16712190,
   `spell_class_set` = 3,
   `spell_class_mask_3` = 256,
+  `school_mask` = 64;
+
+-- Restore the Hour (level 80 version): slow, large single target heal.
+-- Effect 2 is the bonus per Time Thread in percent, read by spell_mage_restore_the_hour,
+-- which also uses up the caster's own threads on the target.
+DELETE FROM `spell` WHERE `id` = 901205;
+INSERT INTO `spell` SET
+  `id` = 901205,
+  `attributes` = 65536,
+  `cast_time_index` = 14,
+  `interrupt_flags` = 15,
+  `proc_chance` = 101,
+  `max_level` = 80,
+  `base_level` = 80,
+  `spell_level` = 80,
+  `power_cost_percentage` = 24,
+  `range_index` = 5,
+  `equipped_item_class` = -1,
+  `effect_1` = 10,
+  `effect_die_sides_1` = 401,
+  `effect_base_points_1` = 2699,
+  `effect_implicit_target_a_1` = 21,
+  `effect_bonus_multiplier_1` = 1.611,
+  `effect_damage_multiplier_1` = 1.0,
+  `effect_2` = 3,
+  `effect_die_sides_2` = 1,
+  `effect_base_points_2` = 14,
+  `effect_implicit_target_a_2` = 21,
+  `effect_damage_multiplier_2` = 1.0,
+  `effect_damage_multiplier_3` = 1.0,
+  `spell_visual_1` = 90301,
+  `spell_icon_id` = 5462,
+  `spell_name_enus` = 'Restore the Hour',
+  `spell_name_flags` = 16712190,
+  `spell_subtext_flags` = 16712190,
+  `spell_desc_enus` = 'Turns back the hour, healing a friendly target for $s1.  Uses up all your Time Threads on the target to heal for $s2% more per thread.',
+  `spell_desc_flags` = 16712190,
+  `spell_tooltip_flags` = 16712190,
+  `start_recovery_category` = 133,
+  `start_recovery_time` = 1500,
+  `spell_class_set` = 3,
+  `spell_class_mask_3` = 512,
+  `damage_class` = 1,
+  `prevention_type` = 1,
   `school_mask` = 64;
