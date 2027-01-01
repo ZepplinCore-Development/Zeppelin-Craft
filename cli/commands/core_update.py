@@ -38,7 +38,11 @@ def deployer_action() -> str:
 
 
 def online() -> list:
-    ok, out = q.run_mysql_query('SELECT name FROM characters WHERE online = 1', q.CHARS_DB_NAME)
+    # the WoWChat relay (account CHAT) is always online and has nothing to lose: a failed save of it is harmless
+    ok, relay = q.run_mysql_query("SELECT id FROM account WHERE username = 'CHAT'", q.AUTH_DB_NAME)
+    relay = [x for x in relay.split() if x.isdigit()] if ok else []
+    ok, out = q.run_mysql_query(f"SELECT name FROM characters WHERE online = 1 AND account NOT IN ({','.join(relay or ['0'])})",
+                                q.CHARS_DB_NAME)
     if not ok:
         raise click.ClickException(f'cannot read who is online: {out}')
     return out.split('\n')[1:] if out.strip() else []
@@ -93,7 +97,7 @@ def core_update(ctx, do_apply, backup_only):
 
     \b
     Order with --apply:
-      1. refuses while any character is online
+      1. refuses while any character is online (the WoWChat relay's does not count)
       2. backup of world, characters, auth and item_vault to /workspace/project/recovery/core-update-<time>/, read back
       3. upstream's world and auth updates
       4. all of our own zpak SQL again on top (the updates overwrite some of our rows)
