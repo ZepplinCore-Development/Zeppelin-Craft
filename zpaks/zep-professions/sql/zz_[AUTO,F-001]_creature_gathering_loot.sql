@@ -31,43 +31,43 @@ DELETE FROM conditions WHERE SourceTypeOrReferenceId = 10 AND SourceGroup BETWEE
 -- Strange Tentacle (Entry: 33420)
 -- Strange Tentacle - Journeyman Pruning Shears Bonus (Ref 96000)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 765, 25.264, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96000, 765, 25.264, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 785, 22.931, 1, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
+    (96000, 785, 22.931, 21, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 2447, 23.587, 1, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
+    (96000, 2447, 23.587, 21, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 2449, 28.217, 1, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
+    (96000, 2449, 28.217, 21, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
 
 -- Strange Tentacle - Artisan Pruning Shears Bonus (Ref 96001)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 765, 25.264, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96001, 765, 25.264, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 785, 22.931, 1, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
+    (96001, 785, 22.931, 22, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 2447, 23.587, 1, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
+    (96001, 2447, 23.587, 22, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 2449, 28.217, 1, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
+    (96001, 2449, 28.217, 22, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
 
 -- Strange Tentacle - Master Pruning Shears Bonus (Ref 96002)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 765, 25.264, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96002, 765, 25.264, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 785, 22.931, 1, 0, 1, 2, 'Bonus from Master Pruning Shears');
+    (96002, 785, 22.931, 23, 0, 1, 2, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 2447, 23.587, 1, 0, 1, 2, 'Bonus from Master Pruning Shears');
+    (96002, 2447, 23.587, 23, 0, 1, 2, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 2449, 28.217, 1, 0, 1, 2, 'Bonus from Master Pruning Shears');
+    (96002, 2449, 28.217, 23, 0, 1, 2, 'Bonus from Master Pruning Shears');
 
 -- Strange Tentacle - Grand Master Pruning Shears Bonus (Ref 96003)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 765, 25.264, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96003, 765, 25.264, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 785, 22.931, 1, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
+    (96003, 785, 22.931, 24, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 2447, 23.587, 1, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
+    (96003, 2447, 23.587, 24, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 2449, 28.217, 1, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
+    (96003, 2449, 28.217, 24, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Amanitar (Entry: 80007)
@@ -75,19 +75,19 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96004, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36901, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36902, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36903, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36904, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36905, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36906, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36907, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96004, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -97,19 +97,19 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96005, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36901, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36902, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36903, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36904, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36905, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36906, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36907, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96005, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -119,19 +119,19 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96006, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36901, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36902, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36903, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36904, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36905, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36906, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36907, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96006, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -141,19 +141,19 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96007, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36901, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36902, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36903, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36904, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36905, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36906, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36907, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96007, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -163,421 +163,421 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 -- Blackmoss the Fetid (Entry: 100040)
 -- Blackmoss the Fetid - Journeyman Pruning Shears Bonus (Ref 96008)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 765, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96008, 765, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 785, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96008, 785, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96008, 2447, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96008, 2449, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96008, 2450, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96008, 2452, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
+    (96008, 23331, 0.0, 21, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
 
 -- Blackmoss the Fetid - Artisan Pruning Shears Bonus (Ref 96009)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 765, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96009, 765, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 785, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96009, 785, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96009, 2447, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96009, 2449, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96009, 2450, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96009, 2452, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
+    (96009, 23331, 0.0, 22, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
 
 -- Blackmoss the Fetid - Master Pruning Shears Bonus (Ref 96010)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 765, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96010, 765, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 785, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96010, 785, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96010, 2447, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96010, 2449, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96010, 2450, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96010, 2452, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Master Pruning Shears');
+    (96010, 23331, 0.0, 23, 0, 1, 2, 'Bonus from Master Pruning Shears');
 
 -- Blackmoss the Fetid - Grand Master Pruning Shears Bonus (Ref 96011)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 765, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96011, 765, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 785, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96011, 785, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96011, 2447, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96011, 2449, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96011, 2450, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96011, 2452, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
+    (96011, 23331, 0.0, 24, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Branch Snapper (Entry: 100041)
 -- Branch Snapper - Journeyman Pruning Shears Bonus (Ref 96012)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96012, 2450, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96012, 2452, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96012, 2453, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96012, 3355, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96012, 3356, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96012, 3369, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96012, 3820, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96012, 23331, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 
 -- Branch Snapper - Artisan Pruning Shears Bonus (Ref 96013)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96013, 2450, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96013, 2452, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96013, 2453, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96013, 3355, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96013, 3356, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96013, 3369, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96013, 3820, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96013, 23331, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 
 -- Branch Snapper - Master Pruning Shears Bonus (Ref 96014)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96014, 2450, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96014, 2452, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96014, 2453, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96014, 3355, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96014, 3356, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96014, 3369, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96014, 3820, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96014, 23331, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 
 -- Branch Snapper - Grand Master Pruning Shears Bonus (Ref 96015)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96015, 2450, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96015, 2452, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96015, 2453, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96015, 3355, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96015, 3356, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96015, 3369, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96015, 3820, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96015, 23331, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Blackened Ancient (Entry: 100042)
 -- Blackened Ancient - Journeyman Pruning Shears Bonus (Ref 96016)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96016, 3356, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96016, 3357, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96016, 3358, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96016, 3818, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96016, 3821, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96016, 23331, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 
 -- Blackened Ancient - Artisan Pruning Shears Bonus (Ref 96017)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96017, 3356, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96017, 3357, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96017, 3358, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96017, 3818, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96017, 3821, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96017, 23331, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 
 -- Blackened Ancient - Master Pruning Shears Bonus (Ref 96018)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96018, 3356, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96018, 3357, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96018, 3358, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96018, 3818, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96018, 3821, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96018, 23331, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 
 -- Blackened Ancient - Grand Master Pruning Shears Bonus (Ref 96019)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96019, 3356, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96019, 3357, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96019, 3358, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96019, 3818, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96019, 3821, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96019, 23331, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Barbed Lasher (Entry: 100043)
 -- Barbed Lasher - Journeyman Pruning Shears Bonus (Ref 96020)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96020, 3358, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96020, 3819, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96020, 3821, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96020, 4625, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96020, 8831, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96020, 8836, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96020, 8838, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96020, 23331, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 
 -- Barbed Lasher - Artisan Pruning Shears Bonus (Ref 96021)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96021, 3358, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96021, 3819, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96021, 3821, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96021, 4625, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96021, 8831, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96021, 8836, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96021, 8838, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96021, 23331, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 
 -- Barbed Lasher - Master Pruning Shears Bonus (Ref 96022)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96022, 3358, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96022, 3819, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96022, 3821, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96022, 4625, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96022, 8831, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96022, 8836, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96022, 8838, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96022, 23331, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 
 -- Barbed Lasher - Grand Master Pruning Shears Bonus (Ref 96023)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96023, 3358, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96023, 3819, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96023, 3821, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96023, 4625, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96023, 8831, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96023, 8836, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96023, 8838, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96023, 23331, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Bloodpetal Flayer (Entry: 100044)
 -- Bloodpetal Flayer - Journeyman Pruning Shears Bonus (Ref 96024)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96024, 8831, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96024, 8836, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96024, 8838, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96024, 8839, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96024, 8845, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96024, 8846, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96024, 13463, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96024, 13464, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96024, 13465, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96024, 23331, 0.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 
 -- Bloodpetal Flayer - Artisan Pruning Shears Bonus (Ref 96025)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96025, 8831, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96025, 8836, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96025, 8838, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96025, 8839, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96025, 8845, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96025, 8846, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96025, 13463, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96025, 13464, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96025, 13465, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96025, 23331, 0.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 
 -- Bloodpetal Flayer - Master Pruning Shears Bonus (Ref 96026)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96026, 8831, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96026, 8836, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96026, 8838, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96026, 8839, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96026, 8845, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96026, 8846, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96026, 13463, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96026, 13464, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96026, 13465, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96026, 23331, 0.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 
 -- Bloodpetal Flayer - Grand Master Pruning Shears Bonus (Ref 96027)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96027, 8831, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96027, 8836, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96027, 8838, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96027, 8839, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96027, 8845, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96027, 8846, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96027, 13463, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96027, 13464, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96027, 13465, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96027, 23331, 0.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Death Lash (Entry: 100045)
 -- Death Lash - Journeyman Pruning Shears Bonus (Ref 96028)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 13463, 20.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96028, 13463, 20.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 13465, 20.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96028, 13465, 20.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 13466, 20.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96028, 13466, 20.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 13467, 20.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96028, 13467, 20.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 13468, 5.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96028, 13468, 5.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 23331, 15.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96028, 23331, 15.0, 21, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 
 -- Death Lash - Artisan Pruning Shears Bonus (Ref 96029)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 13463, 20.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96029, 13463, 20.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 13465, 20.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96029, 13465, 20.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 13466, 20.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96029, 13466, 20.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 13467, 20.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96029, 13467, 20.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 13468, 5.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96029, 13468, 5.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 23331, 15.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96029, 23331, 15.0, 22, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 
 -- Death Lash - Master Pruning Shears Bonus (Ref 96030)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 13463, 20.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96030, 13463, 20.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 13465, 20.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96030, 13465, 20.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 13466, 20.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96030, 13466, 20.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 13467, 20.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96030, 13467, 20.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 13468, 5.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96030, 13468, 5.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 23331, 15.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96030, 23331, 15.0, 23, 0, 1, 3, 'Bonus from Master Pruning Shears');
 
 -- Death Lash - Grand Master Pruning Shears Bonus (Ref 96031)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 13463, 20.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96031, 13463, 20.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 13465, 20.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96031, 13465, 20.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 13466, 20.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96031, 13466, 20.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 13467, 20.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96031, 13467, 20.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 13468, 5.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96031, 13468, 5.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 23331, 15.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96031, 23331, 15.0, 24, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Bog Giant (Entry: 100046)
@@ -585,73 +585,73 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96032, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96032, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96032, 22785, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96032, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96032, 22786, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96032, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96032, 22787, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96032, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96032, 22789, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96032, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96032, 22790, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96032, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96032, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96032, 24401, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 
 -- Bog Giant - Artisan Pruning Shears Bonus (Ref 96033)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96033, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96033, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96033, 22785, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96033, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96033, 22786, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96033, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96033, 22787, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96033, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96033, 22789, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96033, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96033, 22790, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96033, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96033, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96033, 24401, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 
 -- Bog Giant - Master Pruning Shears Bonus (Ref 96034)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96034, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96034, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96034, 22785, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96034, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96034, 22786, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96034, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96034, 22787, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96034, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96034, 22789, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96034, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96034, 22790, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96034, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96034, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96034, 24401, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 
 -- Bog Giant - Grand Master Pruning Shears Bonus (Ref 96035)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96035, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96035, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96035, 22785, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96035, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96035, 22786, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96035, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96035, 22787, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96035, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96035, 22789, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96035, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96035, 22790, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96035, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96035, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96035, 24401, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Bog Giant (1) (Entry: 100047)
@@ -659,17 +659,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96036, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96036, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96036, 22785, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96036, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96036, 22786, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96036, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96036, 22787, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96036, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96036, 22789, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96036, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96036, 22790, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96036, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96036, 22793, 0.0, 21, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96036, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 
@@ -677,17 +677,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96037, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96037, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96037, 22785, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96037, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96037, 22786, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96037, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96037, 22787, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96037, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96037, 22789, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96037, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96037, 22790, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96037, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96037, 22793, 0.0, 22, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96037, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 
@@ -695,17 +695,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96038, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96038, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96038, 22785, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96038, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96038, 22786, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96038, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96038, 22787, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96038, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96038, 22789, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96038, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96038, 22790, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96038, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96038, 22793, 0.0, 23, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96038, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
 
@@ -713,17 +713,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96039, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96039, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96039, 22785, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96039, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96039, 22786, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96039, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96039, 22787, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96039, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96039, 22789, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96039, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96039, 22790, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96039, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96039, 22793, 0.0, 24, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96039, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 
@@ -2459,17 +2459,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 -- Tavarok (Entry: 80102)
 -- Tavarok - Journeyman Mining Pick Bonus (Ref 96504)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96504, 21929, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
+    (96504, 21929, 0.0, 31, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96504, 23077, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
+    (96504, 23077, 0.0, 31, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96504, 23079, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
+    (96504, 23079, 0.0, 31, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96504, 23107, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
+    (96504, 23107, 0.0, 31, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96504, 23112, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
+    (96504, 23112, 0.0, 31, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96504, 23117, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
+    (96504, 23117, 0.0, 31, 0, 1, 3, 'Bonus from Journeyman Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96504, 23425, 100.0, 0, 0, 4, 8, 'Bonus from Journeyman Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -2487,17 +2487,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 
 -- Tavarok - Artisan Mining Pick Bonus (Ref 96505)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96505, 21929, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Mining Pick');
+    (96505, 21929, 0.0, 32, 0, 1, 3, 'Bonus from Artisan Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96505, 23077, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Mining Pick');
+    (96505, 23077, 0.0, 32, 0, 1, 3, 'Bonus from Artisan Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96505, 23079, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Mining Pick');
+    (96505, 23079, 0.0, 32, 0, 1, 3, 'Bonus from Artisan Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96505, 23107, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Mining Pick');
+    (96505, 23107, 0.0, 32, 0, 1, 3, 'Bonus from Artisan Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96505, 23112, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Mining Pick');
+    (96505, 23112, 0.0, 32, 0, 1, 3, 'Bonus from Artisan Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96505, 23117, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Mining Pick');
+    (96505, 23117, 0.0, 32, 0, 1, 3, 'Bonus from Artisan Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96505, 23425, 100.0, 0, 0, 4, 8, 'Bonus from Artisan Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -2515,17 +2515,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 
 -- Tavarok - Master Mining Pick Bonus (Ref 96506)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96506, 21929, 0.0, 1, 0, 1, 3, 'Bonus from Master Mining Pick');
+    (96506, 21929, 0.0, 33, 0, 1, 3, 'Bonus from Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96506, 23077, 0.0, 1, 0, 1, 3, 'Bonus from Master Mining Pick');
+    (96506, 23077, 0.0, 33, 0, 1, 3, 'Bonus from Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96506, 23079, 0.0, 1, 0, 1, 3, 'Bonus from Master Mining Pick');
+    (96506, 23079, 0.0, 33, 0, 1, 3, 'Bonus from Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96506, 23107, 0.0, 1, 0, 1, 3, 'Bonus from Master Mining Pick');
+    (96506, 23107, 0.0, 33, 0, 1, 3, 'Bonus from Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96506, 23112, 0.0, 1, 0, 1, 3, 'Bonus from Master Mining Pick');
+    (96506, 23112, 0.0, 33, 0, 1, 3, 'Bonus from Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96506, 23117, 0.0, 1, 0, 1, 3, 'Bonus from Master Mining Pick');
+    (96506, 23117, 0.0, 33, 0, 1, 3, 'Bonus from Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96506, 23425, 100.0, 0, 0, 4, 8, 'Bonus from Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -2543,17 +2543,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 
 -- Tavarok - Grand Master Mining Pick Bonus (Ref 96507)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96507, 21929, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
+    (96507, 21929, 0.0, 34, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96507, 23077, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
+    (96507, 23077, 0.0, 34, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96507, 23079, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
+    (96507, 23079, 0.0, 34, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96507, 23107, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
+    (96507, 23107, 0.0, 34, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96507, 23112, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
+    (96507, 23112, 0.0, 34, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96507, 23117, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
+    (96507, 23117, 0.0, 34, 0, 1, 3, 'Bonus from Grand Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96507, 23425, 100.0, 0, 0, 4, 8, 'Bonus from Grand Master Mining Pick');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES

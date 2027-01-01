@@ -1779,69 +1779,69 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 -- Frozen Herb (Loot ID: 25094)
 -- Frozen Herb - Journeyman Shears Bonus (Ref 91460)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91460, 36901, 0.0, 1, 0, 1, 4, 'Bonus from Journeyman Shears');
+    (91460, 36901, 0.0, 11, 0, 1, 4, 'Bonus from Journeyman Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91460, 36904, 0.0, 1, 0, 1, 4, 'Bonus from Journeyman Shears');
+    (91460, 36904, 0.0, 11, 0, 1, 4, 'Bonus from Journeyman Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91460, 36907, 0.0, 1, 0, 1, 4, 'Bonus from Journeyman Shears');
+    (91460, 36907, 0.0, 11, 0, 1, 4, 'Bonus from Journeyman Shears');
 
 -- Frozen Herb - Artisan Shears Bonus (Ref 91461)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91461, 36901, 0.0, 1, 0, 1, 4, 'Bonus from Artisan Shears');
+    (91461, 36901, 0.0, 12, 0, 1, 4, 'Bonus from Artisan Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91461, 36904, 0.0, 1, 0, 1, 4, 'Bonus from Artisan Shears');
+    (91461, 36904, 0.0, 12, 0, 1, 4, 'Bonus from Artisan Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91461, 36907, 0.0, 1, 0, 1, 4, 'Bonus from Artisan Shears');
+    (91461, 36907, 0.0, 12, 0, 1, 4, 'Bonus from Artisan Shears');
 
 -- Frozen Herb - Master Shears Bonus (Ref 91462)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91462, 36901, 0.0, 1, 0, 1, 4, 'Bonus from Master Shears');
+    (91462, 36901, 0.0, 13, 0, 1, 4, 'Bonus from Master Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91462, 36904, 0.0, 1, 0, 1, 4, 'Bonus from Master Shears');
+    (91462, 36904, 0.0, 13, 0, 1, 4, 'Bonus from Master Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91462, 36907, 0.0, 1, 0, 1, 4, 'Bonus from Master Shears');
+    (91462, 36907, 0.0, 13, 0, 1, 4, 'Bonus from Master Shears');
 
 -- Frozen Herb - Grand Master Shears Bonus (Ref 91463)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91463, 36901, 0.0, 1, 0, 1, 4, 'Bonus from Grand Master Shears');
+    (91463, 36901, 0.0, 14, 0, 1, 4, 'Bonus from Grand Master Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91463, 36904, 0.0, 1, 0, 1, 4, 'Bonus from Grand Master Shears');
+    (91463, 36904, 0.0, 14, 0, 1, 4, 'Bonus from Grand Master Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91463, 36907, 0.0, 1, 0, 1, 4, 'Bonus from Grand Master Shears');
+    (91463, 36907, 0.0, 14, 0, 1, 4, 'Bonus from Grand Master Shears');
 
 
 -- Frozen Herb (Loot ID: 25095)
 -- Frozen Herb - Journeyman Shears Bonus (Ref 91464)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91464, 36901, 0.0, 1, 0, 1, 4, 'Bonus from Journeyman Shears');
+    (91464, 36901, 0.0, 11, 0, 1, 4, 'Bonus from Journeyman Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91464, 36904, 0.0, 1, 0, 1, 4, 'Bonus from Journeyman Shears');
+    (91464, 36904, 0.0, 11, 0, 1, 4, 'Bonus from Journeyman Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91464, 36907, 0.0, 1, 0, 1, 4, 'Bonus from Journeyman Shears');
+    (91464, 36907, 0.0, 11, 0, 1, 4, 'Bonus from Journeyman Shears');
 
 -- Frozen Herb - Artisan Shears Bonus (Ref 91465)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91465, 36901, 0.0, 1, 0, 1, 4, 'Bonus from Artisan Shears');
+    (91465, 36901, 0.0, 12, 0, 1, 4, 'Bonus from Artisan Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91465, 36904, 0.0, 1, 0, 1, 4, 'Bonus from Artisan Shears');
+    (91465, 36904, 0.0, 12, 0, 1, 4, 'Bonus from Artisan Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91465, 36907, 0.0, 1, 0, 1, 4, 'Bonus from Artisan Shears');
+    (91465, 36907, 0.0, 12, 0, 1, 4, 'Bonus from Artisan Shears');
 
 -- Frozen Herb - Master Shears Bonus (Ref 91466)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91466, 36901, 0.0, 1, 0, 1, 4, 'Bonus from Master Shears');
+    (91466, 36901, 0.0, 13, 0, 1, 4, 'Bonus from Master Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91466, 36904, 0.0, 1, 0, 1, 4, 'Bonus from Master Shears');
+    (91466, 36904, 0.0, 13, 0, 1, 4, 'Bonus from Master Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91466, 36907, 0.0, 1, 0, 1, 4, 'Bonus from Master Shears');
+    (91466, 36907, 0.0, 13, 0, 1, 4, 'Bonus from Master Shears');
 
 -- Frozen Herb - Grand Master Shears Bonus (Ref 91467)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91467, 36901, 0.0, 1, 0, 1, 4, 'Bonus from Grand Master Shears');
+    (91467, 36901, 0.0, 14, 0, 1, 4, 'Bonus from Grand Master Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91467, 36904, 0.0, 1, 0, 1, 4, 'Bonus from Grand Master Shears');
+    (91467, 36904, 0.0, 14, 0, 1, 4, 'Bonus from Grand Master Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (91467, 36907, 0.0, 1, 0, 1, 4, 'Bonus from Grand Master Shears');
+    (91467, 36907, 0.0, 14, 0, 1, 4, 'Bonus from Grand Master Shears');
 
 
 -- Frozen Herb (Loot ID: 25096)

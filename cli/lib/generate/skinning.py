@@ -8,7 +8,14 @@ Uses per-item conditions with negative conditions for mutual exclusion.
 from pathlib import Path
 from typing import Dict, List
 
-from .common import query_rows, sql_escape, default_output_path
+from .common import (
+    KNIFE_BONUS_GROUP,
+    bonus_group,
+    check_source_groups,
+    default_output_path,
+    query_rows,
+    sql_escape,
+)
 
 # Knife tier configuration
 TIERS = [
@@ -35,6 +42,8 @@ def generate(craft_root: Path, output: Path = None) -> Path:
     output = output or default_output_path(craft_root, OUTPUT_FILENAME)
 
     loot_tables = _query_loot_tables()
+
+    check_source_groups('skinning_loot_template', [lt['entry'] for lt in loot_tables])
 
     lines: List[str] = []
     _header(lines, loot_tables)
@@ -136,7 +145,7 @@ def _phase1_references(lines: List[str], loot_tables: list) -> Dict[int, list]:
             tier_name = tier['name']
             lines.append(f"-- {name} - {tier_name} Knife Bonus (Ref {tier_ref_id})")
             for item in items:
-                group_id = 1 if item['chance'] == 0 else 0
+                group_id = bonus_group(KNIFE_BONUS_GROUP, tier['tier_id']) if item['chance'] == 0 else 0
                 lines.append(f"INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES")
                 lines.append(f"    ({tier_ref_id}, {item['item']}, {item['chance']}, {group_id}, 0, {item['min_count']}, {item['max_count']}, 'Bonus from {tier_name} Knife');")
             lines.append('')

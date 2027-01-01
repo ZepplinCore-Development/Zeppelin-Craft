@@ -11,7 +11,15 @@ Uses the same per-item SourceEntry + NegativeCondition condition pattern.
 from pathlib import Path
 from typing import Dict, List
 
-from .common import query_rows, sql_escape, default_output_path
+from .common import (
+    CREATURE_HERB_BONUS_GROUP,
+    CREATURE_MINING_BONUS_GROUP,
+    bonus_group,
+    check_source_groups,
+    default_output_path,
+    query_rows,
+    sql_escape,
+)
 
 # Gathering type configs
 GATHER_TYPES = [
@@ -21,6 +29,7 @@ GATHER_TYPES = [
         'ref_start': 96000,
         'ref_end': 96099,
         'slot_start': 20000,
+        'first_group': CREATURE_HERB_BONUS_GROUP,
         'tiers': [
             {'name': 'Journeyman', 'spell': 91140, 'chance': 10, 'tier_id': 1},
             {'name': 'Artisan', 'spell': 91141, 'chance': 20, 'tier_id': 2},
@@ -35,6 +44,7 @@ GATHER_TYPES = [
         'ref_start': 96500,
         'ref_end': 96599,
         'slot_start': 20500,
+        'first_group': CREATURE_MINING_BONUS_GROUP,
         'tiers': [
             {'name': 'Journeyman', 'spell': 91158, 'chance': 10, 'tier_id': 1},
             {'name': 'Artisan', 'spell': 91159, 'chance': 20, 'tier_id': 2},
@@ -78,6 +88,7 @@ def generate(craft_root: Path, output: Path = None) -> Path:
 
     for gt in GATHER_TYPES:
         loot_tables = _query_loot_tables(gt['type_flag'])
+        check_source_groups('skinning_loot_template', [lt['entry'] for lt in loot_tables])
         _generate_for_type(lines, gt, loot_tables)
         total_tables += len(loot_tables)
 
@@ -127,10 +138,10 @@ def _query_items(entry: int) -> list:
 MAX_EMPTY_BONUS = 0.2
 
 
-def _bonus_rows(items: list) -> list:
+def _bonus_rows(items: list, group: int) -> list:
     """(item, chance, group) for one bonus reference.
 
-    Zero-chance items share group 1 (one of them always drops); the others roll on their own.
+    Zero-chance items share `group` (one of them always drops); the others roll on their own.
     When nothing is guaranteed and all rolls would miss in over 20% of bonuses (e.g. herb table
     100045: 20/20/20/20/5/15 = 33% empty, so a 40% tool paid out 27%), the items become one
     group scaled to 100%: every bonus then yields exactly one item, in the same proportions.
@@ -140,8 +151,8 @@ def _bonus_rows(items: list) -> list:
         miss *= max(0.0, 1 - item['chance'] / 100) if item['chance'] else 0.0
     if miss > MAX_EMPTY_BONUS:
         total = sum(item['chance'] for item in items)
-        return [(item, round(item['chance'] * 100 / total, 3), 1) for item in items]
-    return [(item, item['chance'], 1 if item['chance'] == 0 else 0) for item in items]
+        return [(item, round(item['chance'] * 100 / total, 3), group) for item in items]
+    return [(item, item['chance'], group if item['chance'] == 0 else 0) for item in items]
 
 
 def _generate_for_type(lines: List[str], gt: dict, loot_tables: list):
@@ -178,7 +189,8 @@ def _generate_for_type(lines: List[str], gt: dict, loot_tables: list):
             tier_ref_id = ref_id + (tier['tier_id'] - 1)
             tier_name = tier['name']
             lines.append(f"-- {name} - {tier_name} {tool} Bonus (Ref {tier_ref_id})")
-            for item, chance, group_id in _bonus_rows(items):
+            group = bonus_group(gt['first_group'], tier['tier_id'])
+            for item, chance, group_id in _bonus_rows(items, group):
                 lines.append(f"INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES")
                 lines.append(f"    ({tier_ref_id}, {item['item']}, {chance}, {group_id}, 0, {item['min_count']}, {item['max_count']}, 'Bonus from {tier_name} {tool}');")
             lines.append('')

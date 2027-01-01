@@ -8,7 +8,14 @@ Duplicates entire node loot for "second roll" bonus mechanic.
 from pathlib import Path
 from typing import List
 
-from .common import query_rows, default_output_path
+from .common import (
+    NODE_BONUS_GROUP,
+    bonus_group,
+    check_source_groups,
+    default_output_path,
+    query_rows,
+    sql_escape,
+)
 
 # Shear tier configuration
 TIERS = [
@@ -42,6 +49,8 @@ def generate(craft_root: Path, output: Path = None) -> Path:
 
     herb_ids = ', '.join(str(i) for i in HERB_ITEMS)
     loot_tables = _query_loot_tables(herb_ids)
+
+    check_source_groups('gameobject_loot_template', [lt['loot_id'] for lt in loot_tables])
 
     lines: List[str] = []
     _header(lines, loot_tables)
@@ -162,7 +171,7 @@ def _phase1_references(lines: List[str], loot_tables: list) -> dict:
             tier_name = tier['name']
             lines.append(f"-- {name} - {tier_name} Shears Bonus (Ref {tier_ref_id})")
             for item in items:
-                group_id = 1 if item['chance'] == 0 else 0
+                group_id = bonus_group(NODE_BONUS_GROUP, tier['tier_id']) if item['chance'] == 0 else 0
                 lines.append(f"INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES")
                 lines.append(f"    ({tier_ref_id}, {item['item']}, {item['chance']}, {group_id}, 0, {item['min_count']}, {item['max_count']}, 'Bonus from {tier_name} Shears');")
             lines.append('')
