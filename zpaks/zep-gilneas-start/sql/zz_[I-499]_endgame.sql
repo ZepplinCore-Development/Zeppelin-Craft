@@ -35,9 +35,11 @@
 --     longer than the smoke lasts, so 0.4 s into the smoke the bird takes the invisible display 11686: a
 --     display change swaps the model at once. The despawn follows, unseen.
 --     Summons in a timed actionlist cannot use PreferUnit (`unit` is null there), so they are PersonalSpawn with the ride as summoner and inherit
---     its viewer (core ACI-312): only the rider sees Lorna and the crew. The GO deck has no navmesh (the
---     map-0 mesh is the sea below), so the crew is rooted (template Rooted 1 + SET_ROOT on summon/aggro/
---     home: Rooted is lost on evade, ACI-558) and the player walks to them. Lorna is passive and IMMUNE_TO_NPC.
+--     its viewer (core ACI-312): only the rider sees Lorna and the crew. The deck is baked into the navmesh of
+--     terrain swap 656, the one phase 2048 walks on (cli/data/terrain_swaps.json "swap_gameobjects"), so the crew
+--     and the player's pet move and fight on it (ACI-546). Moving or turning the ship, or showing it in a phase
+--     that resolves to another swap, needs that entry changed and `zep world terrain swap-navmesh 4714` run again.
+--     Lorna stays rooted, passive and IMMUNE_TO_NPC.
 --  4. The captain JUST_DIED -> SET_DATA 1 1 on the closest deck Lorna -> her list 90096900: crewmen passive, "charges
 --     set" line, furnace explosions (46419 / 46225 cosmetic), KILL_CREDIT 43729. With the big explosion she
 --     summons the invisible vehicle Parachute 900973 at the rider, and the rider boards it (46598).
@@ -52,8 +54,8 @@
 --     The zeppelin blows up and is gone about 4 s after the launch, with Lorna and the crew.
 --
 -- Deck coordinates: zeppelin origin (-1091, 2178, 111.4), orientation 0 (nose west, towards Keel Harbor), so a
--- ship-local point (lx, ly, lz) is world (-1091 + lx, 2178 + ly, 111.4 + lz); the middle line is ly -7.8. The crew
--- is rooted and never drops to the floor, so every z below is the plank height in the drawn (HD) WMO triangles
+-- ship-local point (lx, ly, lz) is world (-1091 + lx, 2178 + ly, 111.4 + lz); the middle line is ly -7.8. Nobody
+-- drops to the floor until they first move, so every z below is the plank height in the drawn (HD) WMO triangles
 -- (ACI-546); the collision floor is at most 0.25 yd off. One open deck, lx -19..6, ly -15..0: z -15 at the nose,
 -- sloping down to -18.1 aft. In its middle the roof of the companionway (lx -8.5..-2) and the open stairs
 -- (lx -2..0); aft of lx 7 the engine. Balloon from z -7.7 up. Kit: Zeppelin-Tools/agent-wow-i499eg/zep/.
@@ -403,9 +405,9 @@ INSERT INTO creature_template SET
   `speed_run` = 0.992063,
   `speed_swim` = 1,
   `speed_flight` = 1,
-  `detection_range` = 18,
+  `detection_range` = 10,       -- waits aft by the engine until the player comes to him
   `rank` = 0,
-  `DamageModifier` = 2.0,
+  `DamageModifier` = 0.8,
   `BaseAttackTime` = 2000,
   `RangeAttackTime` = 2000,
   `BaseVariance` = 1,
@@ -425,7 +427,7 @@ INSERT INTO creature_template SET
   `RegenHealth` = 1,
   `mingold` = 46,
   `maxgold` = 46,
-  `flags_extra` = 2097152,    -- NO_PLAYER_DAMAGE_REQ (ACI-531)
+  `flags_extra` = 69206016,  -- NO_PLAYER_DAMAGE_REQ (ACI-531) | IGNORE_ALL_ASSISTANCE_CALLS: the crewmen's pull does not bring him
   `ScriptName` = '';
 
 DELETE FROM creature_template_model WHERE CreatureID = 43567;
@@ -454,7 +456,7 @@ INSERT INTO creature_template SET
   `speed_flight` = 1.14286,
   `detection_range` = 18,
   `rank` = 0,
-  `DamageModifier` = 1,
+  `DamageModifier` = 0.35,
   `BaseAttackTime` = 2000,
   `RangeAttackTime` = 2000,
   `BaseVariance` = 1,
@@ -464,10 +466,10 @@ INSERT INTO creature_template SET
   `unit_flags2` = 2048,
   `type` = 7,
   `type_flags` = 0,
-  `AIName` = 'SmartAI',
+  `AIName` = '',              -- plain aggressive melee
   `MovementType` = 0,
   `HoverHeight` = 1,
-  `HealthModifier` = 1,
+  `HealthModifier` = 0.5,      -- all three reach a lone player at once
   `ManaModifier` = 1,
   `ArmorModifier` = 1,
   `ExperienceModifier` = 1,
@@ -484,12 +486,12 @@ DELETE FROM creature_equip_template WHERE CreatureID = 42141;
 INSERT INTO creature_equip_template (CreatureID, ID, ItemID1, ItemID2, ItemID3, VerifiedBuild) VALUES
   (42141, 1, 3364, 3364, 0, 0);
 
--- The deck has no navmesh: crew and Lorna stand where they are summoned.
+-- Lorna stands where she is summoned; the crew walks the deck navmesh.
 DELETE FROM creature_template_movement WHERE CreatureId IN (900969, 43567, 42141);
 INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted, Chase, Random, InteractionPauseTimer) VALUES
   (900969, 1, 0, 0, 1, 0, 0, 0),
-  (43567, 1, 0, 0, 1, 0, 0, 0),
-  (42141, 1, 0, 0, 1, 0, 0, 0);
+  (43567, 1, 0, 0, 0, 0, 0, 0),
+  (42141, 1, 0, 0, 0, 0, 0, 0);
 
 DELETE FROM creature_text WHERE CreatureID IN (900969, 43567);
 INSERT INTO creature_text (CreatureID, GroupID, ID, Text, Type, Language, Probability, Emote, Duration, Sound, BroadcastTextId, TextRange, comment) VALUES
@@ -525,58 +527,22 @@ INSERT INTO smart_scripts SET
   comment = 'Lorna Crowley (deck) - On data 2 1 (rider landed) - Say 0 to the rider (stored list 1)';
 INSERT INTO smart_scripts SET
   entryorguid = 43567, source_type = 0, id = 0, link = 0,
-  event_type = 54,
-  action_type = 103, action_param1 = 1,
-  target_type = 1,
-  comment = 'Captain Moulder - On just summoned - Root (no deck navmesh)';
-INSERT INTO smart_scripts SET
-  entryorguid = 43567, source_type = 0, id = 1, link = 2,
   event_type = 4,
-  action_type = 103, action_param1 = 1,
-  target_type = 1,
-  comment = 'Captain Moulder - On aggro - Root';
-INSERT INTO smart_scripts SET
-  entryorguid = 43567, source_type = 0, id = 2, link = 0,
-  event_type = 61,
   action_type = 1, action_param1 = 0,
   target_type = 1,
-  comment = 'Captain Moulder - Linked - Say 0';
+  comment = 'Captain Moulder - On aggro - Say 0';
 INSERT INTO smart_scripts SET
-  entryorguid = 43567, source_type = 0, id = 3, link = 0,
-  event_type = 21,
-  action_type = 103, action_param1 = 1,
-  target_type = 1,
-  comment = 'Captain Moulder - On reached home - Root (lost on evade, ACI-558)';
-INSERT INTO smart_scripts SET
-  entryorguid = 43567, source_type = 0, id = 4, link = 5,
+  entryorguid = 43567, source_type = 0, id = 1, link = 2,
   event_type = 6,
   action_type = 1, action_param1 = 1,
   target_type = 1,
   comment = 'Captain Moulder - On death - Say 1';
 INSERT INTO smart_scripts SET
-  entryorguid = 43567, source_type = 0, id = 5, link = 0,
+  entryorguid = 43567, source_type = 0, id = 2, link = 0,
   event_type = 61,
   action_type = 45, action_param1 = 1, action_param2 = 1,
   target_type = 19, target_param1 = 900969, target_param2 = 80,
   comment = 'Captain Moulder - Linked - Set data 1 1 on Lorna Crowley (deck)';
-INSERT INTO smart_scripts SET
-  entryorguid = 42141, source_type = 0, id = 0, link = 0,
-  event_type = 54,
-  action_type = 103, action_param1 = 1,
-  target_type = 1,
-  comment = 'Forsaken Crewman - On just summoned - Root (no deck navmesh)';
-INSERT INTO smart_scripts SET
-  entryorguid = 42141, source_type = 0, id = 1, link = 0,
-  event_type = 4,
-  action_type = 103, action_param1 = 1,
-  target_type = 1,
-  comment = 'Forsaken Crewman - On aggro - Root';
-INSERT INTO smart_scripts SET
-  entryorguid = 42141, source_type = 0, id = 2, link = 0,
-  event_type = 21,
-  action_type = 103, action_param1 = 1,
-  target_type = 1,
-  comment = 'Forsaken Crewman - On reached home - Root (lost on evade, ACI-558)';
 
 DELETE FROM smart_scripts WHERE entryorguid = 90096900 AND source_type = 9;
 INSERT INTO smart_scripts SET

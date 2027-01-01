@@ -7,6 +7,7 @@
     "tile_shift: ADT index offset donor -> our base map (x, y). world_shift: the MCNK.position (px, py) shift; placement_shift: MDDF/MODF (pos.x, pos.z) shift. Floats kept literal so the Lost Isles output stays byte-identical.",
     "navmesh_x / navmesh_y: inclusive ADT X / Y range of the swap navmesh (swapped tiles + base tiles around them so a path can leave the swap).",
     "server_swaps: SERVER-ONLY swap maps {id: {label, gameobjects}} (ACI-558). A navmesh variant of the base map over the zone's navmesh window: base .map tiles + base vmaps + the listed gameobject spawns (guids, read live: position, orientation, size, display -> GameObjectModels.dtree model) baked into the staged vmtree/vmtiles, so mmaps_generator walks their decks. No Map.dbc row, no client tiles, no live data/maps files (server heights stay base; GO collision stays the dynamic tree). phase_definitions points a phase at the id (goblin_gen profile terrain_swap_overrides); ZepTerrain.lua keeps the client on base terrain for it. Pick an id absent from Map.dbc and from data/maps / data/mmaps, 3 digits (phase.py and mmaps_generator parse 3-digit prefixes).",
+    "swap_gameobjects: {client swap id: {label, gameobjects, summoned}} (ACI-546). Gameobject decks baked into the navmesh of a swap the client does ship. gameobjects = spawn guids as in server_swaps; summoned = [{entry, map, pos [x, y, z], ori}] for an object a script raises (no spawn row): keep pos equal to the script's, and rebuild the navmesh when it moves. Only the navmesh changes; while the object is not up, its deck is unreachable air.",
     "worldmap (ACI-565): world-map art per swap dir, built by `zep world terrain swap-worldmap`. base = our WorldMapArea dir the swaps re-art; variants = {swap dir: Cata 4.3.4 WorldMapArea id the art comes from} (Cata names can run opposite to ours: Lost Isles terrain1 = Town-In-A-Box = LostIslesPhase2); art_zpak / art_tree = where the pieces ship (source = source-assets, parsed = parsed-assets packed with --build). Only pieces that differ from the base art ship, as Interface/WorldMap/<Dir>/<Dir>_<piece>.blp; ZepTerrainRecv rewrites exactly those."
   ],
   "4720": {
@@ -34,6 +35,12 @@
     "navmesh_x": [25, 28],
     "navmesh_y": [33, 37],
     "worldmap": {"base": "Gilneas", "art_zpak": "zep-gilneas-terrain", "art_tree": "parsed", "variants": {"GilneasPhase1": 678, "GilneasPhase2": 679}},
+    "swap_gameobjects": {
+      "656": {
+        "label": "Endgame 26706 (ACI-546): the Forsaken Zeppelin raised by Lorna 900969 (phase 2048), walkable for its crew and for pets",
+        "summoned": [{"entry": 900982, "map": 0, "pos": [-1091.0, 2178.0, 111.4], "ori": 0.0}]
+      }
+    },
     "server_swaps": {
       "653": {
         "label": "Two By Sea (ACI-558): the two Forsaken Warships 900980 walkable for the phase-2 crew",

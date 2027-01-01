@@ -641,6 +641,7 @@ def stage_navmesh(zone, stage, data=DATA, log=print):
     Server-only swaps (c["server_swaps"], ACI-558) are staged over the same window: maps/ = copies
     of the base tiles, vmaps/ = REAL copies (never links: the base files must not change) of the
     base vmtree / vmtiles with the configured gameobject spawns injected (stage_server_swap).
+    A client swap listed in c["swap_gameobjects"] (ACI-546) gets the same injection over its own tiles.
     """
     c = zone_config(zone)
     maps_dir, vmaps_dir = os.path.join(data, "maps"), os.path.join(data, "vmaps")
@@ -670,6 +671,9 @@ def stage_navmesh(zone, stage, data=DATA, log=print):
                 src = own if os.path.exists(own) else base
                 if os.path.exists(src):
                     shutil.copyfile(src, os.path.join(smaps, map_name(map_id, x, y)))
+        if str(map_id) in c.get("swap_gameobjects", {}):        # summoned decks on a client swap (ACI-546)
+            stage_server_swap(bm, map_id, c["swap_gameobjects"][str(map_id)], svmaps, vmaps_dir, xs, ys, log=log)
+            continue
         os.link(os.path.join(vmaps_dir, f"{bm:03}.vmtree"), os.path.join(svmaps, f"{map_id:03}.vmtree"))
         for x in xs:
             for y in ys:
@@ -708,7 +712,8 @@ def build_navmesh(zone, stage, data=DATA, threads=3, install=True, log=print):
 
     The binary is the one of the last core build (Ubuntu 24.04), started through the 24.04 loader
     and libraries in Zeppelin-Tools/noble-libs, so no host step is needed. Every staged .map must
-    give a tile with the live tiles' mmap version, or nothing is installed. Files are replaced by
+    give a tile with the live tiles' mmap version (none at all is fine where the live set has none
+    either: open sea), or nothing is installed. Files are replaced by
     rename; the worldserver reads them at its next boot. Returns the number of installed files."""
     import subprocess
     lib = os.path.join(NOBLE_LIBS, "root/usr/lib/x86_64-linux-gnu")
@@ -730,6 +735,8 @@ def build_navmesh(zone, stage, data=DATA, threads=3, install=True, log=print):
                             "--config", os.path.join(stage, "mmaps-config.yaml")],
                            cwd=stage, stdin=subprocess.DEVNULL, capture_output=True, text=True)
         out = [f[:-4] + ".mmtile" for f in maps]
+        # open sea has nothing to walk on: the generator writes no tile, and the live set has none either
+        out = [f for f in out if os.path.exists(os.path.join(smmaps, f)) or os.path.exists(os.path.join(live, f))]
         bad = [f for f in out if not os.path.exists(os.path.join(smmaps, f)) or version(os.path.join(smmaps, f)) != want]
         if r.returncode or bad:
             raise SystemExit(f"map {map_id}: exit {r.returncode}, missing or wrong-version tiles {bad}\n"
@@ -764,19 +771,29 @@ TILE = 533.3333333
 MOD_HAS_BOUND = 4
 
 
-def _go_models(guids, vmaps_dir):
-    """Live gameobject spawns -> [dict(guid, name, pos, ori, scale, lo, hi)] (model-space bound
-    from GameObjectModels.dtree, like the worldserver's dynamic tree)."""
+def _go_models(sc, vmaps_dir):
+    """A swap config's gameobjects -> [dict(guid, name, pos, ori, scale, lo, hi)] (model-space bound
+    from GameObjectModels.dtree, like the worldserver's dynamic tree). sc["gameobjects"] = spawn guids,
+    position read live; sc["summoned"] = [{entry, map, pos, ori}] for objects a script raises, which
+    have no spawn row (ACI-546; their guid is reported as the entry)."""
     from commands.sql import run_mysql_query
-    ok, out = run_mysql_query(
-        "SELECT g.guid, g.map, g.position_x, g.position_y, g.position_z, g.orientation, t.displayId, t.size "
-        "FROM gameobject g JOIN gameobject_template t ON t.entry = g.id "
-        "WHERE g.guid IN (%s) ORDER BY g.guid" % ",".join(str(int(g)) for g in guids))
-    if not ok:
-        raise SystemExit(f"gameobject query failed: {out}")
-    rows = [l.split("\t") for l in out.splitlines()[1:] if l.strip()]
-    if len(rows) != len(set(guids)):
-        raise SystemExit(f"server swap gameobjects {sorted(guids)}: only {len(rows)} spawn(s) in the world DB")
+    guids, summoned, rows = sc.get("gameobjects", []), sc.get("summoned", []), []
+    if guids:
+        ok, out = run_mysql_query(
+            "SELECT g.guid, g.map, g.position_x, g.position_y, g.position_z, g.orientation, t.displayId, t.size "
+            "FROM gameobject g JOIN gameobject_template t ON t.entry = g.id "
+            "WHERE g.guid IN (%s) ORDER BY g.guid" % ",".join(str(int(g)) for g in guids))
+        if not ok:
+            raise SystemExit(f"gameobject query failed: {out}")
+        rows = [l.split("\t") for l in out.splitlines()[1:] if l.strip()]
+        if len(rows) != len(set(guids)):
+            raise SystemExit(f"swap gameobjects {sorted(guids)}: only {len(rows)} spawn(s) in the world DB")
+    for s in summoned:
+        ok, out = run_mysql_query("SELECT displayId, size FROM gameobject_template WHERE entry = %d" % int(s["entry"]))
+        t = [l.split("\t") for l in out.splitlines()[1:] if l.strip()] if ok else []
+        if not t:
+            raise SystemExit(f"summoned gameobject {s['entry']}: no gameobject_template row")
+        rows.append([s["entry"], s["map"], *s["pos"], s["ori"], *t[0]])
     dtree = {}
     d = open(os.path.join(vmaps_dir, "GameObjectModels.dtree"), "rb").read()
     p = 8
@@ -853,7 +870,7 @@ def _tiles_of(g):
 def stage_server_swap(base_map, map_id, sc, svmaps, vmaps_dir, xs, ys, log=print):
     """Write <map_id>.vmtree + <map_id>_X_Y.vmtile into the stage: the base map's vmaps with the
     server swap's gameobject models injected. Tiles without an injection are hard links."""
-    gos = _go_models(sc.get("gameobjects", []), vmaps_dir)
+    gos = _go_models(sc, vmaps_dir)
     for g in gos:
         if g["map"] != base_map:
             raise SystemExit(f"gameobject {g['guid']} is on map {g['map']}, not {base_map}")
@@ -970,7 +987,7 @@ def deck_check(zone, stage, data=DATA, log=print):
     ok_all = tot_all = 0
     for map_id, sc in sorted((int(m), v) for m, v in c.get("server_swaps", {}).items()):
         pts = []
-        for g in _go_models(sc.get("gameobjects", []), os.path.join(data, "vmaps")):
+        for g in _go_models(sc, os.path.join(data, "vmaps")):
             (x0, y0, z0), (x1, y1, z1) = _world_bound(g)
             ok, out = run_mysql_query(
                 "SELECT guid, id, position_x, position_y, position_z, phaseMask FROM creature WHERE map = %d "
