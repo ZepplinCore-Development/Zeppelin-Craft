@@ -61,10 +61,15 @@ DISABLED = {
 }
 
 # Values made outside markings_regroup.py that a sub-race's gate gets as well, after its own (same key as DISABLED).
-# ACI-456: female Illidari 24 / 25 = the gold and dark blindfold (zep build female-blindfold). "None" stays.
 ADDED = {
-    ('NIGHTELF', 'Illidari', 'FEMALE', 7): (24, 25),
     ('NIGHTELF', 'Kaldorei', 'MALE', 8): (6, 8, 10, 12, 14, 16),
+}
+
+# Rows that offer exactly these values, whatever markings_regroup.py proposes (same key as DISABLED).
+# ACF-230D (user 2027-01-01): female Illidari always wear a blindfold, like the males: 24 gold, 25 dark (zep build
+# female-blindfold). Not in NO_NONE of markings_regroup.py: its migration would rewrite the looks of existing characters.
+ONLY = {
+    ('NIGHTELF', 'Illidari', 'FEMALE', 7): (24, 25),
 }
 
 
@@ -96,9 +101,10 @@ def block(gates):
                 continue
             for name, values in filters.items():
                 index = int(re.match(r'filter (\d+)', name).group(1))
-                drop = set(DISABLED.get((RACES[folder], sub, SEXES[sex], index), ()))
+                row = (RACES[folder], sub, SEXES[sex], index)
+                drop = set(DISABLED.get(row, ()))
                 tree.setdefault(RACES[folder], {}).setdefault(sub, {}).setdefault(SEXES[sex], {})[index] = \
-                    [v for v in values if v not in drop] + list(ADDED.get((RACES[folder], sub, SEXES[sex], index), ()))
+                    list(ONLY[row]) if row in ONLY else [v for v in values if v not in drop] + list(ADDED.get(row, ()))
     lines = [BEGIN,
              '-- customization 7 = face markings, 8 = body markings, 9 = scars: the values a sub-race may pick (its',
              '-- exclusive set plus the race\'s common pool); a row with no list here offers every value',
