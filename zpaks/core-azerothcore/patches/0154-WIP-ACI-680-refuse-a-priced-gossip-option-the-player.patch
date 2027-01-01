@@ -1,0 +1,40 @@
+From 89476213b3a39710dc53b8bc0553f29207b110c7 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 18:12:09 +0800
+Subject: [PATCH] WIP: ACI-680 - refuse a priced gossip option the player
+ cannot pay before scripts run
+
+HandleGossipSelectOptionOpcode ran the SmartAI / script first and
+Player::OnGossipSelect checked BoxMoney after, so a raw packet got the
+effect (raid pad teleport) without the gold.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJT5SFMLiW2CqAJSEAZ
+---
+ src/server/game/Handlers/MiscHandler.cpp | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/server/game/Handlers/MiscHandler.cpp b/src/server/game/Handlers/MiscHandler.cpp
+index 641f29281..3cc379935 100644
+--- a/src/server/game/Handlers/MiscHandler.cpp
++++ b/src/server/game/Handlers/MiscHandler.cpp
+@@ -172,6 +172,16 @@ void WorldSession::HandleGossipSelectOptionOpcode(WorldPacket& recv_data)
+         _player->PlayerTalkClass->SendCloseGossip();
+         return;
+     }
++
++    // ACI-680: refuse a priced option before any script or SmartAI acts on it. Player::OnGossipSelect
++    // takes the money only after they ran, so the option's effect came free to a player who cannot pay.
++    if (!_player->HasEnoughMoney(_player->PlayerTalkClass->GetGossipMenu().GetItem(gossipListId)->BoxMoney))
++    {
++        _player->SendBuyError(BUY_ERR_NOT_ENOUGHT_MONEY, nullptr, 0, 0);
++        _player->PlayerTalkClass->SendCloseGossip();
++        return;
++    }
++
+     if (!code.empty())
+     {
+         if (unit)
+-- 
+2.34.1
+
