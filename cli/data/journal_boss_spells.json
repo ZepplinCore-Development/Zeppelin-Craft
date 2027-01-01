@@ -2162,7 +2162,7 @@
     "37890": {
       "70659": "after 10-12 sec, then every 11-13 sec",
       "70670": "after 14-16 sec, then every 9-11 sec",
-      "70674": "after 20-27 sec",
+      "70674": "after 20-27 sec, then every 20-27 sec",
       "70900": "when she chooses it",
       "71236": "when she chooses it",
       "71235": null,
@@ -2176,6 +2176,7 @@
     "37949": {
       "67767": "after 10-12 sec, then every 9-13 sec",
       "70594": "after 14-16 sec, then every 9-13 sec",
+      "71237": "after 14-16 sec, then every 9-13 sec",
       "70768": "after 32-39 sec, then every 27-32 sec",
       "70901": "when she chooses it",
       "70903": "when she chooses it",
@@ -3894,7 +3895,7 @@
         ]
       },
       "71254": {
-        "text": "Deals $71254s1 Shadow damage to the player highest on her threat list.",
+        "text": "Deals $71254s1 Shadow damage to a random player.",
         "like": 71254,
         "only": [
           0,
@@ -3904,15 +3905,15 @@
         ],
         "by": {
           "1": {
-            "text": "Deals $72008s1 Shadow damage to the player highest on her threat list.",
+            "text": "Deals $72008s1 Shadow damage to a random player.",
             "like": 72008
           },
           "2": {
-            "text": "Deals $72503s1 Shadow damage to the player highest on her threat list.",
+            "text": "Deals $72503s1 Shadow damage to a random player.",
             "like": 72503
           },
           "3": {
-            "text": "Deals $72504s1 Shadow damage to the player highest on her threat list.",
+            "text": "Deals $72504s1 Shadow damage to a random player.",
             "like": 72504
           }
         }
@@ -4180,7 +4181,7 @@
         }
       },
       "71237": {
-        "text": "The target's abilities take 15 sec longer to be ready again, for 15 sec. A curse.",
+        "text": "Curses a random player, never the one it is fighting. For 15 sec their abilities take 15 sec longer to be ready again.",
         "like": 71237,
         "only": [
           0,
@@ -4514,7 +4515,7 @@
         "name": "Blood Power"
       },
       "72293": {
-        "text": "Marks a random player until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72255s1 Physical damage to every marked player. If one dies, he recovers health.",
+        "text": "Marks a random player, never his tank, until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72255s1 Physical damage to every marked player. If one dies, he recovers health.",
         "like": 72293,
         "only": [
           0,
@@ -4524,15 +4525,15 @@
         ],
         "by": {
           "1": {
-            "text": "Marks a random player until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72444s1 Physical damage to every marked player. If one dies, he recovers health.",
+            "text": "Marks a random player, never his tank, until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72444s1 Physical damage to every marked player. If one dies, he recovers health.",
             "like": 72293
           },
           "2": {
-            "text": "Marks a random player until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72445s1 Physical damage to every marked player. If one dies, he recovers health.",
+            "text": "Marks a random player, never his tank, until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72445s1 Physical damage to every marked player. If one dies, he recovers health.",
             "like": 72293
           },
           "3": {
-            "text": "Marks a random player until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72446s1 Physical damage to every marked player. If one dies, he recovers health.",
+            "text": "Marks a random player, never his tank, until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72446s1 Physical damage to every marked player. If one dies, he recovers health.",
             "like": 72293
           }
         }
@@ -4796,7 +4797,7 @@
         }
       },
       "72297": {
-        "text": "Throws goo at a random player. Everyone within 5 yards of where it lands takes $72549s1 Nature damage and casts and attacks 250% slower for 20 sec.",
+        "text": "Throws goo at a random player, never his tank. Everyone within 5 yards of where it lands takes $72549s1 Nature damage and casts and attacks 250% slower for 20 sec.",
         "like": 72549,
         "only": [
           2,
@@ -4804,7 +4805,7 @@
         ],
         "by": {
           "3": {
-            "text": "Throws goo at a random player. Everyone within 5 yards of where it lands takes $72550s1 Nature damage and casts and attacks 250% slower for 20 sec.",
+            "text": "Throws goo at a random player, never his tank. Everyone within 5 yards of where it lands takes $72550s1 Nature damage and casts and attacks 250% slower for 20 sec.",
             "like": 72550
           }
         }
@@ -5870,7 +5871,7 @@
         }
       },
       "70704": {
-        "text": "2 sec later a column of frost shoots up under a random player: $70702s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
+        "text": "2 sec later a column of frost shoots up under a random player more than 10 yards away: $70702s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
         "like": 70704,
         "only": [
           0,
@@ -5880,15 +5881,15 @@
         ],
         "by": {
           "1": {
-            "text": "2 sec later a column of frost shoots up under a random player: $71746s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
+            "text": "2 sec later a column of frost shoots up under a random player more than 10 yards away: $71746s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
             "like": 71747
           },
           "2": {
-            "text": "2 sec later a column of frost shoots up under a random player: $72019s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
+            "text": "2 sec later a column of frost shoots up under a random player more than 10 yards away: $72019s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
             "like": 70704
           },
           "3": {
-            "text": "2 sec later a column of frost shoots up under a random player: $72020s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
+            "text": "2 sec later a column of frost shoots up under a random player more than 10 yards away: $72020s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
             "like": 71747
           }
         }
@@ -6519,7 +6520,7 @@
         }
       },
       "73488": {
-        "text": "Lets go of its player, flies up and drains a random player for $73783s1 Shadow damage.",
+        "text": "Lets go of its player, flies up and drains a random player, never the Lich King's tank, for $73783s1 Shadow damage. Whoever taunts it is drained instead.",
         "like": 73783,
         "only": [
           2,
@@ -6527,7 +6528,7 @@
         ],
         "by": {
           "3": {
-            "text": "Lets go of its player, flies up and drains a random player for $73784s1 Shadow damage.",
+            "text": "Lets go of its player, flies up and drains a random player, never the Lich King's tank, for $73784s1 Shadow damage. Whoever taunts it is drained instead.",
             "like": 73784
           }
         }
