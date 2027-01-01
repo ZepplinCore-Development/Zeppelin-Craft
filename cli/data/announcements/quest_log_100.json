@@ -6,8 +6,7 @@
  "blurb": "Your quest log now holds 100 quests instead of 25, so you can pick up every quest in a zone without dropping old ones.",
  "points": [
   "Every quest works as before: log, tracker, map markers and hand-ins",
-  "You can still track up to 25 quests at once",
-  "In a group, others can only see the quests in your first 25 slots"
+  "You can still track up to 25 quests at once"
  ],
  "shots": [
   {
