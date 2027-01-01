@@ -635,7 +635,7 @@
 			`position_x` = -207.4,
 			`position_y` = 391.6,
 			`position_z` = -39.2,
-			`orientation` = 3.2;
+			`orientation` = 6.1;
 
 	-- Uldaman West (Heroic)
 		DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 453;
@@ -645,7 +645,7 @@
 			`position_x` = -207.4,
 			`position_y` = 391.6,
 			`position_z` = -39.2,
-			`orientation` = 3.2;
+			`orientation` = 6.1;
 
 	-- Uldaman West (Mythic)
 		DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 454;
@@ -655,7 +655,7 @@
 			`position_x` = -207.4,
 			`position_y` = 391.6,
 			`position_z` = -39.2,
-			`orientation` = 3.2;
+			`orientation` = 6.1;
 
 -- Upper Blackrock Spire
 
