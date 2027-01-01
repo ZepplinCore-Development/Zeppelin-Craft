@@ -1,0 +1,36 @@
+From 5b90faf85cb3e7425cd648bdad06c1179b31f228 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 04:22:03 +0800
+Subject: [PATCH] WIP: ACF-024 - quiver, ammo pouch and Legendary Bow haste:
+ only the highest counts
+
+AuraEffect::HandleRangedAmmoHaste (aura 141) now respects an exclusive same-effect spell group.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJT5SFMLiW2CqAJSEAZ
+---
+ src/server/game/Spells/Auras/SpellAuraEffects.cpp | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/server/game/Spells/Auras/SpellAuraEffects.cpp b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
+index d8eba17dce..e5255bf8e5 100644
+--- a/src/server/game/Spells/Auras/SpellAuraEffects.cpp
++++ b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
+@@ -4922,6 +4922,14 @@ void AuraEffect::HandleRangedAmmoHaste(AuraApplication const* aurApp, uint8 mode
+     if (!target->IsPlayer())
+         return;
+ 
++    // Quiver, ammo pouch and Thori'dal's own haste share a spell group: only the highest counts
++    int32 spellGroupVal = target->GetHighestExclusiveSameEffectSpellGroupValue(this, GetAuraType());
++    if (std::abs(spellGroupVal) >= std::abs(GetAmount()))
++        return;
++
++    if (spellGroupVal)
++        target->ApplyAttackTimePercentMod(RANGED_ATTACK, float(spellGroupVal), !apply);
++
+     target->ApplyAttackTimePercentMod(RANGED_ATTACK, (float)GetAmount(), apply);
+ }
+ 
+-- 
+2.34.1
+
