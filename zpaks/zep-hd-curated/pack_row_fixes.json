@@ -73,6 +73,18 @@
    }
   }
  },
+ "creature/zebramount/zebramount.m2": {
+  "note": "ACI-438: patch-hd-everything's HD zebra draws its saddle and leg armour from skin slot 2. The pack filled that slot on 24745 and 28888 and left stock's blank on 24693 (Swift Zhevra): black armour in the picker. In game [I-604]_creaturedisplayinfo.sql already names it.",
+  "rows": {
+   "24693": {
+    "texture_variation_2": "saddlewhite",
+    "only_if": {
+     "texture_variation_1": "ZebraHorseSkin_Black",
+     "texture_variation_2": ""
+    }
+   }
+  }
+ },
  "creature/furbolg2/furbolg2.m2": {
   "note": "ACI-616: patch-hd-everything's furbolg displays are stock scale minus 0.3 (stock 1.5 -> 1.2 on 1012 and 1997); 2002 (Dal Bloodclaw, stock 1.5) was typed 0.2 instead of 1.2, a sixth of the size.",
   "rows": {
