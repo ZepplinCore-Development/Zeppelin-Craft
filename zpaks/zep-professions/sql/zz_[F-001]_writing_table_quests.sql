@@ -19,7 +19,7 @@ UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` IN (30706
 
 -- =====================================================
 -- JOURNEYMAN WRITING TABLE (skill 75) - 8 city quests
--- Turn in: 5 Weapon Vellum (39349) + 5 Armor Vellum (38682) + 10 Midnight Ink (39774)
+-- Turn in: 5 Weapon Vellum (39349) + 5 Armor Vellum (38682) + 10 Midnight Ink (39774) + Virtuoso Inking Set (39505, trade-in)
 -- Reward: Journeyman Writing Table (57486)
 -- ExclusiveGroup: 90136
 -- =====================================================
@@ -31,15 +31,16 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 39349, `RequiredItemCount1` = 5,
     `RequiredItemId2` = 38682, `RequiredItemCount2` = 5,
     `RequiredItemId3` = 39774, `RequiredItemCount3` = 10,
+    `RequiredItemId4` = 39505, `RequiredItemCount4` = 1, -- Virtuoso Inking Set (trade-in)
     `RewardFactionID1` = 72, `RewardFactionValue1` = 5,
     `LogTitle` = 'Scribe''s Tools',
-    `LogDescription` = 'Bring vellums and ink to Catarina Stanford in Stormwind.',
-    `QuestDescription` = 'Ledgers, contracts, glyphs - Stormwind runs on ink, and a wobbling table ruins all three. A proper writing table will speed your inscription work more than any quill. Bring me vellums and Midnight Ink to fill my standing orders, and the Journeyman table is yours.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink',
+    `LogDescription` = 'Bring vellums, ink and your Virtuoso Inking Set to Catarina Stanford in Stormwind.',
+    `QuestDescription` = 'Ledgers, contracts, glyphs - Stormwind runs on ink, and a wobbling table ruins all three. A proper writing table will speed your inscription work more than any quill. Bring me vellums and Midnight Ink to fill my standing orders, trade in your old inking set, and the Journeyman table is yours.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink$B- Your Virtuoso Inking Set (traded in)',
     `QuestCompletionLog` = 'Return to Catarina Stanford in Stormwind.',
     `RewardItem1` = 57486, `RewardAmount1` = 1, `VerifiedBuild` = 0;
 INSERT INTO `quest_template_addon` SET `ID` = 90136, `RequiredSkillID` = 773, `RequiredSkillPoints` = 75, `ExclusiveGroup` = 90136;
-INSERT INTO `quest_offer_reward` SET `ID` = 90136, `RewardText` = 'Fine materials. Here''s your writing table - it should speed up your inscription work considerably.';
-INSERT INTO `quest_request_items` SET `ID` = 90136, `EmoteOnComplete` = 1, `CompletionText` = 'Did you bring the vellums and ink?';
+INSERT INTO `quest_offer_reward` SET `ID` = 90136, `RewardText` = 'Fine materials, and I''ll take that inking set. Here''s your writing table - it should speed up your inscription work considerably.';
+INSERT INTO `quest_request_items` SET `ID` = 90136, `EmoteOnComplete` = 1, `CompletionText` = 'Did you bring the vellums, the ink and your inking set?';
 INSERT INTO `creature_queststarter` VALUES (30713, 90136);
 INSERT INTO `creature_questender` VALUES (30713, 90136);
 
@@ -50,15 +51,16 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 39349, `RequiredItemCount1` = 5,
     `RequiredItemId2` = 38682, `RequiredItemCount2` = 5,
     `RequiredItemId3` = 39774, `RequiredItemCount3` = 10,
+    `RequiredItemId4` = 39505, `RequiredItemCount4` = 1, -- Virtuoso Inking Set (trade-in)
     `RewardFactionID1` = 47, `RewardFactionValue1` = 5,
     `LogTitle` = 'Scribe''s Tools',
-    `LogDescription` = 'Bring vellums and ink to Elise Brightletter in Ironforge.',
-    `QuestDescription` = 'Ye cannae rune a straight line on a crooked board! A scribe''s table wants mass - good Ironforge stone and iron joinery. Fill an order fer me - vellums and Midnight Ink - and I''ll set ye up with a Journeyman table solid as the mountain.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink',
+    `LogDescription` = 'Bring vellums, ink and your Virtuoso Inking Set to Elise Brightletter in Ironforge.',
+    `QuestDescription` = 'Ye cannae rune a straight line on a crooked board! A scribe''s table wants mass - good Ironforge stone and iron joinery. Fill an order fer me - vellums and Midnight Ink - hand over that wee inking set, and I''ll set ye up with a Journeyman table solid as the mountain.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink$B- Your Virtuoso Inking Set (traded in)',
     `QuestCompletionLog` = 'Return to Elise Brightletter in Ironforge.',
     `RewardItem1` = 57486, `RewardAmount1` = 1, `VerifiedBuild` = 0;
 INSERT INTO `quest_template_addon` SET `ID` = 90137, `RequiredSkillID` = 773, `RequiredSkillPoints` = 75, `ExclusiveGroup` = 90136;
-INSERT INTO `quest_offer_reward` SET `ID` = 90137, `RewardText` = 'Fine materials. Here''s your writing table - it should speed up your inscription work considerably.';
-INSERT INTO `quest_request_items` SET `ID` = 90137, `EmoteOnComplete` = 1, `CompletionText` = 'Did you bring the vellums and ink?';
+INSERT INTO `quest_offer_reward` SET `ID` = 90137, `RewardText` = 'Fine materials, and I''ll take that inking set. Here''s your writing table - it should speed up your inscription work considerably.';
+INSERT INTO `quest_request_items` SET `ID` = 90137, `EmoteOnComplete` = 1, `CompletionText` = 'Did ye bring the vellums, the ink and yer inking set?';
 INSERT INTO `creature_queststarter` VALUES (30717, 90137);
 INSERT INTO `creature_questender` VALUES (30717, 90137);
 
@@ -69,15 +71,16 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 39349, `RequiredItemCount1` = 5,
     `RequiredItemId2` = 38682, `RequiredItemCount2` = 5,
     `RequiredItemId3` = 39774, `RequiredItemCount3` = 10,
+    `RequiredItemId4` = 39505, `RequiredItemCount4` = 1, -- Virtuoso Inking Set (trade-in)
     `RewardFactionID1` = 69, `RewardFactionValue1` = 5,
     `LogTitle` = 'Scribe''s Tools',
-    `LogDescription` = 'Bring vellums and ink to Feyden Darkin in Darnassus.',
-    `QuestDescription` = 'The glyph flows as the hand flows, and the hand flows only when the surface beneath it is still. My tables are shaped from windswept timber, patient and true. Bring vellums and Midnight Ink for the temple''s needs, and a Journeyman table will steady your craft.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink',
+    `LogDescription` = 'Bring vellums, ink and your Virtuoso Inking Set to Feyden Darkin in Darnassus.',
+    `QuestDescription` = 'The glyph flows as the hand flows, and the hand flows only when the surface beneath it is still. My tables are shaped from windswept timber, patient and true. Bring vellums and Midnight Ink for the temple''s needs, lay your old inking set to rest with me, and a Journeyman table will steady your craft.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink$B- Your Virtuoso Inking Set (traded in)',
     `QuestCompletionLog` = 'Return to Feyden Darkin in Darnassus.',
     `RewardItem1` = 57486, `RewardAmount1` = 1, `VerifiedBuild` = 0;
 INSERT INTO `quest_template_addon` SET `ID` = 90138, `RequiredSkillID` = 773, `RequiredSkillPoints` = 75, `ExclusiveGroup` = 90136;
-INSERT INTO `quest_offer_reward` SET `ID` = 90138, `RewardText` = 'Fine materials. Here''s your writing table - it should speed up your inscription work considerably.';
-INSERT INTO `quest_request_items` SET `ID` = 90138, `EmoteOnComplete` = 1, `CompletionText` = 'Did you bring the vellums and ink?';
+INSERT INTO `quest_offer_reward` SET `ID` = 90138, `RewardText` = 'Fine materials, and I''ll take that inking set. Here''s your writing table - it should speed up your inscription work considerably.';
+INSERT INTO `quest_request_items` SET `ID` = 90138, `EmoteOnComplete` = 1, `CompletionText` = 'Have you brought the vellums, the ink and your inking set?';
 INSERT INTO `creature_queststarter` VALUES (30715, 90138);
 INSERT INTO `creature_questender` VALUES (30715, 90138);
 
@@ -88,15 +91,16 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 39349, `RequiredItemCount1` = 5,
     `RequiredItemId2` = 38682, `RequiredItemCount2` = 5,
     `RequiredItemId3` = 39774, `RequiredItemCount3` = 10,
+    `RequiredItemId4` = 39505, `RequiredItemCount4` = 1, -- Virtuoso Inking Set (trade-in)
     `RewardFactionID1` = 930, `RewardFactionValue1` = 5,
     `LogTitle` = 'Scribe''s Tools',
-    `LogDescription` = 'Bring vellums and ink to Thoth in the Exodar.',
-    `QuestDescription` = 'Observe: an unsteady surface introduces error into every stroke. Unacceptable for glyphwork. My tables are calibrated to exacting standards. Provide vellums and Midnight Ink for our records, and I will furnish you a Journeyman writing table. The Light favors precise work.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink',
+    `LogDescription` = 'Bring vellums, ink and your Virtuoso Inking Set to Thoth in the Exodar.',
+    `QuestDescription` = 'Observe: an unsteady surface introduces error into every stroke. Unacceptable for glyphwork. My tables are calibrated to exacting standards. Provide vellums and Midnight Ink for our records, surrender your inking set, and I will furnish you a Journeyman writing table. The Light favors precise work.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink$B- Your Virtuoso Inking Set (traded in)',
     `QuestCompletionLog` = 'Return to Thoth in the Exodar.',
     `RewardItem1` = 57486, `RewardAmount1` = 1, `VerifiedBuild` = 0;
 INSERT INTO `quest_template_addon` SET `ID` = 90139, `RequiredSkillID` = 773, `RequiredSkillPoints` = 75, `ExclusiveGroup` = 90136;
-INSERT INTO `quest_offer_reward` SET `ID` = 90139, `RewardText` = 'Fine materials. Here''s your writing table - it should speed up your inscription work considerably.';
-INSERT INTO `quest_request_items` SET `ID` = 90139, `EmoteOnComplete` = 1, `CompletionText` = 'Did you bring the vellums and ink?';
+INSERT INTO `quest_offer_reward` SET `ID` = 90139, `RewardText` = 'Fine materials, and I''ll take that inking set. Here''s your writing table - it should speed up your inscription work considerably.';
+INSERT INTO `quest_request_items` SET `ID` = 90139, `EmoteOnComplete` = 1, `CompletionText` = 'Do you have the vellums, the ink and your inking set?';
 INSERT INTO `creature_queststarter` VALUES (30716, 90139);
 INSERT INTO `creature_questender` VALUES (30716, 90139);
 
@@ -107,15 +111,16 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 39349, `RequiredItemCount1` = 5,
     `RequiredItemId2` = 38682, `RequiredItemCount2` = 5,
     `RequiredItemId3` = 39774, `RequiredItemCount3` = 10,
+    `RequiredItemId4` = 39505, `RequiredItemCount4` = 1, -- Virtuoso Inking Set (trade-in)
     `RewardFactionID1` = 76, `RewardFactionValue1` = 5,
     `LogTitle` = 'Scribe''s Tools',
-    `LogDescription` = 'Bring vellums and ink to Jo''mah in Orgrimmar.',
-    `QuestDescription` = 'A glyph drawn on a shield rim is a glyph wasted. You want speed? Get a true table under your vellum. Bring vellums and Midnight Ink for the war effort, and the Journeyman table is yours. Write fast. Write once.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink',
+    `LogDescription` = 'Bring vellums, ink and your Virtuoso Inking Set to Jo''mah in Orgrimmar.',
+    `QuestDescription` = 'A glyph drawn on a shield rim is a glyph wasted. You want speed? Get a true table under your vellum. Bring vellums and Midnight Ink for the war effort. Hand over your old inking set. Then the Journeyman table is yours. Write fast. Write once.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink$B- Your Virtuoso Inking Set (traded in)',
     `QuestCompletionLog` = 'Return to Jo''mah in Orgrimmar.',
     `RewardItem1` = 57486, `RewardAmount1` = 1, `VerifiedBuild` = 0;
 INSERT INTO `quest_template_addon` SET `ID` = 90140, `RequiredSkillID` = 773, `RequiredSkillPoints` = 75, `ExclusiveGroup` = 90136;
-INSERT INTO `quest_offer_reward` SET `ID` = 90140, `RewardText` = 'Fine materials. Here''s your writing table - it should speed up your inscription work considerably.';
-INSERT INTO `quest_request_items` SET `ID` = 90140, `EmoteOnComplete` = 1, `CompletionText` = 'Did you bring the vellums and ink?';
+INSERT INTO `quest_offer_reward` SET `ID` = 90140, `RewardText` = 'Fine materials, and I''ll take that inking set. Here''s your writing table - it should speed up your inscription work considerably.';
+INSERT INTO `quest_request_items` SET `ID` = 90140, `EmoteOnComplete` = 1, `CompletionText` = 'You have the vellums, the ink and your inking set?';
 INSERT INTO `creature_queststarter` VALUES (30706, 90140);
 INSERT INTO `creature_questender` VALUES (30706, 90140);
 
@@ -126,15 +131,16 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 39349, `RequiredItemCount1` = 5,
     `RequiredItemId2` = 38682, `RequiredItemCount2` = 5,
     `RequiredItemId3` = 39774, `RequiredItemCount3` = 10,
+    `RequiredItemId4` = 39505, `RequiredItemCount4` = 1, -- Virtuoso Inking Set (trade-in)
     `RewardFactionID1` = 81, `RewardFactionValue1` = 5,
     `LogTitle` = 'Scribe''s Tools',
-    `LogDescription` = 'Bring vellums and ink to Poshken Hardbinder in Thunder Bluff.',
-    `QuestDescription` = 'A story poorly written is a story lost, and crooked tools make crooked words. The Earth Mother gave us steady hands; give them a steady table. Bring vellums and Midnight Ink for the elders'' records, and the Journeyman table is yours.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink',
+    `LogDescription` = 'Bring vellums, ink and your Virtuoso Inking Set to Poshken Hardbinder in Thunder Bluff.',
+    `QuestDescription` = 'A story poorly written is a story lost, and crooked tools make crooked words. The Earth Mother gave us steady hands; give them a steady table. Bring vellums and Midnight Ink for the elders'' records, pass on the inking set that has served you, and the Journeyman table is yours.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink$B- Your Virtuoso Inking Set (traded in)',
     `QuestCompletionLog` = 'Return to Poshken Hardbinder in Thunder Bluff.',
     `RewardItem1` = 57486, `RewardAmount1` = 1, `VerifiedBuild` = 0;
 INSERT INTO `quest_template_addon` SET `ID` = 90141, `RequiredSkillID` = 773, `RequiredSkillPoints` = 75, `ExclusiveGroup` = 90136;
-INSERT INTO `quest_offer_reward` SET `ID` = 90141, `RewardText` = 'Fine materials. Here''s your writing table - it should speed up your inscription work considerably.';
-INSERT INTO `quest_request_items` SET `ID` = 90141, `EmoteOnComplete` = 1, `CompletionText` = 'Did you bring the vellums and ink?';
+INSERT INTO `quest_offer_reward` SET `ID` = 90141, `RewardText` = 'Fine materials, and I''ll take that inking set. Here''s your writing table - it should speed up your inscription work considerably.';
+INSERT INTO `quest_request_items` SET `ID` = 90141, `EmoteOnComplete` = 1, `CompletionText` = 'Have you brought the vellums, the ink and your inking set?';
 INSERT INTO `creature_queststarter` VALUES (30709, 90141);
 INSERT INTO `creature_questender` VALUES (30709, 90141);
 
@@ -145,15 +151,16 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 39349, `RequiredItemCount1` = 5,
     `RequiredItemId2` = 38682, `RequiredItemCount2` = 5,
     `RequiredItemId3` = 39774, `RequiredItemCount3` = 10,
+    `RequiredItemId4` = 39505, `RequiredItemCount4` = 1, -- Virtuoso Inking Set (trade-in)
     `RewardFactionID1` = 911, `RewardFactionValue1` = 5,
     `LogTitle` = 'Scribe''s Tools',
-    `LogDescription` = 'Bring vellums and ink to Zantasia in Silvermoon City.',
-    `QuestDescription` = 'Your penmanship is... adequate. Your table, I suspect, is an embarrassment. Sin''dorei calligraphy is not produced on tavern furniture. Bring me vellums and Midnight Ink - acceptable quality, please - and I shall provide a Journeyman table worthy of practice.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink',
+    `LogDescription` = 'Bring vellums, ink and your Virtuoso Inking Set to Zantasia in Silvermoon City.',
+    `QuestDescription` = 'Your penmanship is... adequate. Your table, I suspect, is an embarrassment. Sin''dorei calligraphy is not produced on tavern furniture. Bring me vellums and Midnight Ink - acceptable quality, please - relinquish that common inking set, and I shall provide a Journeyman table worthy of practice.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink$B- Your Virtuoso Inking Set (traded in)',
     `QuestCompletionLog` = 'Return to Zantasia in Silvermoon City.',
     `RewardItem1` = 57486, `RewardAmount1` = 1, `VerifiedBuild` = 0;
 INSERT INTO `quest_template_addon` SET `ID` = 90142, `RequiredSkillID` = 773, `RequiredSkillPoints` = 75, `ExclusiveGroup` = 90136;
-INSERT INTO `quest_offer_reward` SET `ID` = 90142, `RewardText` = 'Fine materials. Here''s your writing table - it should speed up your inscription work considerably.';
-INSERT INTO `quest_request_items` SET `ID` = 90142, `EmoteOnComplete` = 1, `CompletionText` = 'Did you bring the vellums and ink?';
+INSERT INTO `quest_offer_reward` SET `ID` = 90142, `RewardText` = 'Fine materials, and I''ll take that inking set. Here''s your writing table - it should speed up your inscription work considerably.';
+INSERT INTO `quest_request_items` SET `ID` = 90142, `EmoteOnComplete` = 1, `CompletionText` = 'You do have the vellums, the ink and that inking set?';
 INSERT INTO `creature_queststarter` VALUES (30710, 90142);
 INSERT INTO `creature_questender` VALUES (30710, 90142);
 
@@ -164,15 +171,16 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = 39349, `RequiredItemCount1` = 5,
     `RequiredItemId2` = 38682, `RequiredItemCount2` = 5,
     `RequiredItemId3` = 39774, `RequiredItemCount3` = 10,
+    `RequiredItemId4` = 39505, `RequiredItemCount4` = 1, -- Virtuoso Inking Set (trade-in)
     `RewardFactionID1` = 68, `RewardFactionValue1` = 5,
     `LogTitle` = 'Scribe''s Tools',
-    `LogDescription` = 'Bring vellums and ink to Margaux Parchley in Undercity.',
-    `QuestDescription` = 'Such shaky lettering... is your table dying? Mine never will. Bring me vellums and Midnight Ink - the archives consume them faster than we can... acquire them - and the Journeyman table is yours. Your glyphs will look considerably less... posthumous.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink',
+    `LogDescription` = 'Bring vellums, ink and your Virtuoso Inking Set to Margaux Parchley in Undercity.',
+    `QuestDescription` = 'Such shaky lettering... is your table dying? Mine never will. Bring me vellums and Midnight Ink - the archives consume them faster than we can... acquire them - part with your old inking set, and the Journeyman table is yours. Your glyphs will look considerably less... posthumous.$B$BRequired:$B- 5 Weapon Vellum$B- 5 Armor Vellum$B- 10 Midnight Ink$B- Your Virtuoso Inking Set (traded in)',
     `QuestCompletionLog` = 'Return to Margaux Parchley in Undercity.',
     `RewardItem1` = 57486, `RewardAmount1` = 1, `VerifiedBuild` = 0;
 INSERT INTO `quest_template_addon` SET `ID` = 90143, `RequiredSkillID` = 773, `RequiredSkillPoints` = 75, `ExclusiveGroup` = 90136;
-INSERT INTO `quest_offer_reward` SET `ID` = 90143, `RewardText` = 'Fine materials. Here''s your writing table - it should speed up your inscription work considerably.';
-INSERT INTO `quest_request_items` SET `ID` = 90143, `EmoteOnComplete` = 1, `CompletionText` = 'Did you bring the vellums and ink?';
+INSERT INTO `quest_offer_reward` SET `ID` = 90143, `RewardText` = 'Fine materials, and I''ll take that inking set. Here''s your writing table - it should speed up your inscription work considerably.';
+INSERT INTO `quest_request_items` SET `ID` = 90143, `EmoteOnComplete` = 1, `CompletionText` = 'Did you bring the vellums, the ink and your... inking set?';
 INSERT INTO `creature_queststarter` VALUES (30711, 90143);
 INSERT INTO `creature_questender` VALUES (30711, 90143);
 
