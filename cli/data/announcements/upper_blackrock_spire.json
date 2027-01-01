@@ -1,0 +1,38 @@
+{
+ "key": "upper_blackrock_spire",
+ "kicker": "Dungeon update",
+ "title": "Upper Blackrock Spire",
+ "meta": "Blackrock Mountain - Dungeon Finder",
+ "opener": "Upper Blackrock Spire is now a five-player dungeon you can queue for in the Dungeon Finder.",
+ "blurb": "What used to take ten players now takes five or fewer. Queue alone or with friends and arrive past the locked door, with no Seal of Ascension needed.",
+ "points": [
+  "Queue for Normal from level 57, for Heroic and Mythic at level 60",
+  "Enemies were cleared from the arrival point, so nothing attacks as you land",
+  "Kill the guardians around the glowing runes to open the door to Pyroguard Emberseer"
+ ],
+ "issue": "ACF-055",
+ "panels": [
+  {
+   "columns": [
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf055/card/rend.png",
+     "title": "Rend Blackhand",
+     "text": "Fights in the Blackrock Stadium",
+     "items": [12590, 12940, 12939]
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf055/card/beast.png",
+     "title": "The Beast",
+     "text": "Guards the way to the final hall",
+     "items": [12709, 12969, 12967]
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf055/card/drakkisath.png",
+     "title": "General Drakkisath",
+     "text": "The final boss",
+     "items": [12592, 12602, 22267]
+    }
+   ]
+  }
+ ]
+}
