@@ -1,7 +1,7 @@
 From dd9c5fcfd721aa679e20603cb03b25a84789e4de Mon Sep 17 00:00:00 2001
 From: Claude <claude@buttzeppelin>
 Date: Thu, 31 Dec 2026 14:41:42 +0800
-Subject: [PATCH] WIP: ACF-069 - raid teleporters no longer mix up raids
+Subject: [PATCH 1/2] WIP: ACF-069 - raid teleporters no longer mix up raids
 
 - destinations are looked up from the pad's own map each time; the script object kept them for the whole server
 - each stop carries its own encounter slot instead of a skip list
@@ -591,6 +591,107 @@ index 5d95977..9474da7 100644
      };
  
  
+-- 
+2.34.1
+
+
+From 8f08597bd860e9a69c15fd3d7b670c7f755e8a89 Mon Sep 17 00:00:00 2001
+From: Claude <claude@buttzeppelin>
+Date: Fri, 1 Jan 2027 19:50:53 +0800
+Subject: [PATCH 2/2] WIP: ACF-069 - raid teleporter boss slots follow the
+ renumbered instance scripts
+
+Upstream renumbered the encounters of AQ40, Karazhan, The Eye and Black Temple
+(part of the ACF-221 core update), so later stops would open after the wrong boss.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUjP3rpVHmo4ccfurt
+---
+ src/dungeonmaps.h | 42 ++++++++++++++++++++++--------------------
+ 1 file changed, 22 insertions(+), 20 deletions(-)
+
+diff --git a/src/dungeonmaps.h b/src/dungeonmaps.h
+index 9474da7..c630563 100644
+--- a/src/dungeonmaps.h
++++ b/src/dungeonmaps.h
+@@ -8,6 +8,8 @@ namespace RaidTeleLocations {
+         float z;
+         float o;
+         int boss; // encounter slot in the instance script (GetBossState), -1 = not a boss
++                  // must match the enum in that raid's header under src/server/scripts (upstream renumbers them:
++                  // AQ40, Karazhan, The Eye and Black Temple changed with the core update of ACF-221)
+     };
+     
+     const std::vector<Teleport_destination> MC{
+@@ -60,15 +62,15 @@ namespace RaidTeleLocations {
+ 
+     const std::vector<Teleport_destination> AQ40{
+         { 531 , -8194.105469 , 2026.177490 , 130.308899 , 1.496198 , -1 }, //Entrance
+-        { 531 , -8248.617188 , 2130.019287 , 124.880234 , 3.577579 , 1 }, //The Prophet Skeram
+-        { 531 , -8564.168945 , 2067.374756 , -1.687461 , 2.101877 , 2 }, // bug trio
+-        { 531 , -8357.482422 , 1576.918823 , -25.428408 , 0.723392 , 3 }, // Battleguard Sartura
+-        { 531 , -8151.260742 , 1129.545166 , -84.599464 , 0.739746 , 4 }, // Fankriss the Unyielding
+-        { 531 , -7993.670898 , 1013.691223 , -28.818352 , 4.662901 , 5 }, // Viscidus
+-        { 531 , -8508.574219 , 1641.537842 , -91.834106 , 2.268728 , 6 }, // Princess Huhuran
+-        { 531 , -8933.227539 , 1342.176514 , -104.246887 , 3.951336 , 7 },// Twin Emperors: Vek'lor & Vek'nilash
+-        { 531 , -9045.399414 , 2016.765015 , -59.966148 , 2.600439 , 8 }, //Ouro
+-        { 531 , -8582.077148 , 1899.214233 , 108.776497 , 2.741677 , 9 } //Cthun
++        { 531 , -8248.617188 , 2130.019287 , 124.880234 , 3.577579 , 0 }, //The Prophet Skeram
++        { 531 , -8564.168945 , 2067.374756 , -1.687461 , 2.101877 , 1 }, // bug trio
++        { 531 , -8357.482422 , 1576.918823 , -25.428408 , 0.723392 , 2 }, // Battleguard Sartura
++        { 531 , -8151.260742 , 1129.545166 , -84.599464 , 0.739746 , 3 }, // Fankriss the Unyielding
++        { 531 , -7993.670898 , 1013.691223 , -28.818352 , 4.662901 , 4 }, // Viscidus
++        { 531 , -8508.574219 , 1641.537842 , -91.834106 , 2.268728 , 5 }, // Princess Huhuran
++        { 531 , -8933.227539 , 1342.176514 , -104.246887 , 3.951336 , 6 },// Twin Emperors: Vek'lor & Vek'nilash
++        { 531 , -9045.399414 , 2016.765015 , -59.966148 , 2.600439 , 7 }, //Ouro
++        { 531 , -8582.077148 , 1899.214233 , 108.776497 , 2.741677 , 8 } //Cthun
+     };
+ 
+     const std::vector<Teleport_destination> Kara{
+@@ -76,15 +78,15 @@ namespace RaidTeleLocations {
+         { 532 , -11168.107422 , -1916.936523 , 49.890190 , 0.031405 , 0 }, //Attumen the Huntsman
+         { 532 , -11018.336914 , -1938.732544 , 78.868217 , 0.918111 , 1 }, //Moroes
+         { 532 , -10920.400391 , -2060.091309 , 92.197380 , 5.398723 , 2 }, //Maiden of Virtue
+-        { 532 , -10858.788086 , -1772.000366 , 90.467606 , 3.728127 , 4 }, //Opera Event
+-        { 532 , -11029.061523 , -1860.936401 , 165.767014 , 0.763150 , 5 }, //The Curator
++        { 532 , -10858.788086 , -1772.000366 , 90.467606 , 3.728127 , 3 }, //Opera Event
++        { 532 , -11029.061523 , -1860.936401 , 165.767014 , 0.763150 , 4 }, //The Curator
+         { 532 , -11203.907227 , -1863.216187 , 227.643478 , 5.377340 , 6 }, //Shade of Aran
+-        { 532 , -11182.913086 , -1686.125732 , 182.341766 , 2.195657 , 7 }, //Terestian Illhoof
+-        { 532 , -11261.377930 , -1719.458618 , 290.348389 , 0.719090 , 8 }, //Netherspite
+-        { 532 , -11127.426758 , -1871.421753 , 221.070541 , 6.277322 , 9 }, //Chess Event
+-        { 532 , -11022.465820 , -1949.283081 , 274.932709 , 4.929811 , 10 }, //Prince Malchezaar
+-        { 532 , -11089.603516 , -1909.920532 , 91.471733 , 1.612405 , 11 }, //Nightbane
+-        { 532 , -11066.530273 , -2023.773926 , 49.880363 , 1.266058 , 12 } // Servant Quarters
++        { 532 , -11182.913086 , -1686.125732 , 182.341766 , 2.195657 , 5 }, //Terestian Illhoof
++        { 532 , -11261.377930 , -1719.458618 , 290.348389 , 0.719090 , 7 }, //Netherspite
++        { 532 , -11127.426758 , -1871.421753 , 221.070541 , 6.277322 , 8 }, //Chess Event
++        { 532 , -11022.465820 , -1949.283081 , 274.932709 , 4.929811 , 9 }, //Prince Malchezaar
++        { 532 , -11089.603516 , -1909.920532 , 91.471733 , 1.612405 , 10 }, //Nightbane
++        { 532 , -11066.530273 , -2023.773926 , 49.880363 , 1.266058 , -1 } // Servant Quarters
+     };
+ 
+     const std::vector<Teleport_destination> Gruul{
+@@ -110,8 +112,8 @@ namespace RaidTeleLocations {
+     const std::vector<Teleport_destination> The_Eye{
+         { 550 , 0.706312 , 4.167906 , -2.428330 , 6.208568 , -1 }, //Entrance
+         { 550 , 272.636139 , 98.897644 , 20.180021 , 5.368171 , 0 }, //Al'ar
+-        { 550 , 494.468689 , -276.130707 , 20.183348 , 4.305511 , 1 }, //High Astromancer Solarian
+-        { 550 , 508.918823 , 285.331055 , 20.198210 , 2.473933 , 2 }, //Void Reaver
++        { 550 , 494.468689 , -276.130707 , 20.183348 , 4.305511 , 2 }, //High Astromancer Solarian
++        { 550 , 508.918823 , 285.331055 , 20.198210 , 2.473933 , 1 }, //Void Reaver
+         { 550 , 659.960144 , 56.236580 , 46.804256 , 5.466990 , 3 } //Kael'thas Sunstrider
+     };
+ 
+@@ -125,7 +127,7 @@ namespace RaidTeleLocations {
+         { 564 , 471.936584 , 104.130974 , 100.920601 , 1.441256 , 5 }, //Reliquary of Souls
+         { 564 , 913.952820 , 232.180191 , 192.848953 , 0.300727 , 6 }, //Mother Shahraz
+         { 564 , 634.174072 , 336.490662 , 271.689819 , 5.905324 , 7 }, //The Illidari Council
+-        { 564 , 769.987000 , 229.079956 , 353.171448 , 2.460879 , 9 } //Illidan Stormrage
++        { 564 , 769.987000 , 229.079956 , 353.171448 , 2.460879 , 8 } //Illidan Stormrage
+     };
+ 
+     const std::vector<Teleport_destination> ZA{
 -- 
 2.34.1
 
