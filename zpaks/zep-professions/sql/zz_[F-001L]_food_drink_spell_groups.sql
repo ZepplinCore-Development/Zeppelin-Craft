@@ -25,6 +25,12 @@ DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2033, 2034);
 -- Two-spell foods (one item casts a health spell AND a mana spell): only the
 -- health half goes here, the mana half goes in 2034 only. With both halves in
 -- this group the mana aura removes the health aura (I-646: 25703, 25889, 29039).
+-- Not in this group (F-168):
+--   * Well Fed timers that a feast casts beside its food: 57398 Fish Feast, 58467 Gigantic Feast,
+--     58477 Small Feast, 66622 Bountiful Feast, 57338. The feast's food 45548 removed the timer, so nobody
+--     became Well Fed. The other Refreshment spells stay: they cast 45548 themselves, and the core never
+--     lets a triggered aura remove the aura that triggers it.
+--   * Drinks without a health part (Brewfest, holiday): they removed the food.
 -- ============================================================================
 INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
 -- Family 14 food spells (spell_class_mask_1 & 4096)
@@ -113,18 +119,6 @@ INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
 (2033, 29038),  -- Fizzy Energy Drink
 (2033, 42207),  -- Enriched Terocone Juice
 (2033, 43777),  -- Food
-(2033, 44107),  -- Brewfest Drink
-(2033, 44109),  -- Brewfest Drink
-(2033, 44110),  -- Brewfest Drink
-(2033, 44111),  -- Brewfest Drink
-(2033, 44112),  -- Brewfest Drink
-(2033, 44113),  -- Brewfest Drink
-(2033, 44114),  -- Brewfest Drink
-(2033, 44115),  -- Brewfest Drink
-(2033, 44116),  -- Brewfest Drink
-(2033, 45019),  -- Holiday Drink
-(2033, 45020),  -- Holiday Drink
-(2033, 53373),  -- Thunderbrew's Hard Ale
 (2033, 57069),  -- Copy of Food
 (2033, 57084),  -- Copy of Food
 (2033, 57085),  -- Refreshment
@@ -144,7 +138,6 @@ INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
 (2033, 57331),  -- Refreshment
 (2033, 57333),  -- Refreshment
 (2033, 57335),  -- Refreshment
-(2033, 57338),  -- Refreshment
 (2033, 57341),  -- Refreshment
 (2033, 57343),  -- Refreshment
 (2033, 57344),  -- Refreshment
@@ -157,17 +150,23 @@ INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
 (2033, 57366),  -- Refreshment
 (2033, 57370),  -- Refreshment
 (2033, 57372),  -- Refreshment
-(2033, 57398),  -- Refreshment
 (2033, 58067),  -- Refreshment
-(2033, 58467),  -- Refreshment
-(2033, 58477),  -- Refreshment
 (2033, 58503),  -- Refreshment
 (2033, 59227),  -- Refreshment
 (2033, 62351),  -- Refreshment
-(2033, 65363),  -- Brewfest Drink
-(2033, 66622),  -- Refreshment
-(2033, 69560),  -- Brewfest Drink
-(2033, 69561);  -- Brewfest Drink
+-- Percentage and combo foods (F-168): without a group they stack with the family 14 foods
+(2033, 24005),  -- Food (1% per sec: Winter Veil Roast, Harvest food)
+(2033, 24707),  -- Food (2% health and mana)
+(2033, 24869),  -- Food (1% per sec: Winter Veil Cookie)
+(2033, 25990),  -- Graccu's Mince Meat Fruitcake (health and mana)
+(2033, 26263),  -- Dim Sum (health and mana)
+(2033, 29055),  -- Refreshing Red Apple (health and mana)
+(2033, 61874),  -- Food (Noblegarden Chocolate)
+(2033, 71068),  -- Food (Sweet Surprise)
+(2033, 71071),  -- Food (Very Berry Cream)
+(2033, 71073),  -- Food (Dark Desire)
+(2033, 71074),  -- Food (Buttermilk Delight)
+(2033, 87604);  -- Food (Fortune Cookie)
 
 -- ============================================================================
 -- Group 2034: Drink Regen (EXCLUSIVE)
@@ -208,6 +207,7 @@ INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
 (2034, 72623),  -- Drink
 -- Family 0 drink-aura spells (Brain Food, holiday drinks, etc.)
 (2034, 833),    -- Green Tea
+(2034, 2639),   -- Food (health and mana)
 (2034, 18140),  -- Blessed Sunfruit Juice
 (2034, 23698),  -- Alterac Spring Water
 (2034, 24707),  -- Food
