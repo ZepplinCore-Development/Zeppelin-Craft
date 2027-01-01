@@ -1015,6 +1015,16 @@ UPDATE `creature_template` SET
     `Rank` = 0
 WHERE `entry` = 4803;
 
+-- Desolace
+
+-- Processing: Accursed Slitherblade as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.22,
+    `HealthModifier` = 2.3,
+    `Rank` = 4
+WHERE `entry` = 14229;
+
 -- Rare_Hunts
 
 -- Processing: Brainwashed Noble as rare_solo
