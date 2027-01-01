@@ -16,6 +16,7 @@
     INSERT INTO `item_template`
     SET `entry` = 57401,
         `name` = 'Technique: Scroll of Mind Control', 
+        `description` = 'Teaches you how to inscribe a Scroll of Mind Control.',
         `displayid` = 1103, 
         `Quality` = 2, 
         `bonding` = 1, 
