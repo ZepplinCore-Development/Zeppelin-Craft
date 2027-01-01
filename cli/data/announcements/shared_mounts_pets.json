@@ -11,19 +11,79 @@
  ],
  "panels": [
   {
-   "tiers": [
-    {
-     "entry": 19029,
-     "points": [
-      "Learned on a Horde character"
-     ]
-    },
-    {
-     "entry": 19030,
-     "points": [
-      "What your Alliance characters get"
-     ]
-    }
+   "pairs": [
+    [
+     {
+      "spell": 458,
+      "race": "Human",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/a/00.png"
+     },
+     {
+      "spell": 6654,
+      "race": "Orc",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/h/00.png"
+     }
+    ],
+    [
+     {
+      "spell": 6898,
+      "race": "Dwarf",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/a/01.png"
+     },
+     {
+      "spell": 10796,
+      "race": "Troll",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/h/01.png"
+     }
+    ],
+    [
+     {
+      "spell": 10793,
+      "race": "Night Elf",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/a/02.png"
+     },
+     {
+      "spell": 17463,
+      "race": "Undead",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/h/02.png"
+     }
+    ],
+    [
+     {
+      "spell": 17453,
+      "race": "Gnome",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/a/03.png"
+     },
+     {
+      "spell": 18989,
+      "race": "Tauren",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/h/03.png"
+     }
+    ],
+    [
+     {
+      "spell": 35710,
+      "race": "Draenei",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/a/04.png"
+     },
+     {
+      "spell": 34795,
+      "race": "Blood Elf",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/h/04.png"
+     }
+    ],
+    [
+     {
+      "spell": 103195,
+      "race": "Worgen",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/a/05.png"
+     },
+     {
+      "spell": 87090,
+      "race": "Goblin",
+      "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf212/card/h/05.png"
+     }
+    ]
    ],
    "caption": "Faction mounts and pets swap to the other side's version, in both directions"
   }
