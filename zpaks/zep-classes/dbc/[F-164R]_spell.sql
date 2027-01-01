@@ -359,6 +359,8 @@ DELETE FROM `spell` WHERE `id` IN (900120, 900180);
 -- Improved Rockslam (talent, R1 900181 / R2 900182): +25% / +50% Rockslam damage,
 -- and causes Rockslam to add 1 / 2 stacks of Rocksteady (900261) on landing.
 -- die_sides_1 = 1 so displayed/applied value = base+1 (base 24 = +25%, base 49 = +50%).
+-- Effect 1 is SPELLMOD_DAMAGE (op 0): it raises the whole hit. Op 3 (EFFECT1) raised only the base
+-- damage, because the shield block value (F-188 stat scaling) is added after that modifier.
 -- Effect 2 PROC_TRIGGER_SPELL -> 900261; the +1/+2 stack is applied by
 -- spell_sha_rocksteady_stack_proc (proc filter in zz_[F-164R]_rocksteady_world.sql).
 -- ============================================================================
@@ -381,7 +383,7 @@ INSERT INTO `spell` SET
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
     `effect_apply_aura_name_2` = 42,
-    `effect_misc_value_a_1` = 3,
+    `effect_misc_value_a_1` = 0,
     `effect_trigger_spell_2` = 900261,
     `effect_spell_class_mask_a_3` = 262144,
     `spell_icon_id` = 5489,
@@ -416,7 +418,7 @@ INSERT INTO `spell` SET
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
     `effect_apply_aura_name_2` = 42,
-    `effect_misc_value_a_1` = 3,
+    `effect_misc_value_a_1` = 0,
     `effect_trigger_spell_2` = 900261,
     `effect_spell_class_mask_a_3` = 262144,
     `spell_icon_id` = 5489,
