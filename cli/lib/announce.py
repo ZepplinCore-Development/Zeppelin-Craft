@@ -27,6 +27,11 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             {chat: [{type: '.gps', reply: [line, ...]}, ...], caption} = chat commands and the server's answers, drawn
             as a chat box: the typed line in white, the reply in system yellow. Copy the reply from a real run (packet
             bot, player account); cut a long one with a '...' line.
+            {item: entry, with: [aura ids]} = the key item of a feature: a large icon beside its own tooltip, spell lines
+            included. {icons: [spell id, ...], caption} = large spell icons with the name only, no tooltips (up to 5
+            in a row). {heading, points} = a text section with its own heading, for a card whose bullets need more than
+            the one 'How it works' list (leave the spec's points out then);
+            without points it is only the title of the panel under it. Example azerite_shards.
   card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
@@ -226,6 +231,88 @@ def tiers_panel(pn: dict, width: int):
     return out
 
 
+def item_panel(pn: dict, width: int):
+    """The key item of a feature: a large icon beside the item's own tooltip, spell lines included."""
+    from PIL import Image
+    from lib import quest_render as qr
+    from lib import spell_card
+    from lib.rare_render import item_tooltip
+    S, entry = qr.SCALE, int(pn['item'])
+    rows = qr._dicts(f'SELECT displayid FROM item_template WHERE entry = {entry}')
+    if not rows:
+        raise ValueError(f'item panel: no item_template row for {entry}')
+    icon = qr._dbc(f"SELECT icon_1 FROM itemdisplayinfo WHERE id = {int(rows[0]['displayid'])}")
+    if not icon or not icon[0]['icon_1']:
+        raise ValueError(f'item panel: no icon for {entry}')
+    pad, size = 16 * S, 112 * S
+    tip = item_tooltip(entry, width=width - 3 * pad - size, effects=spell_card.item_effects(entry, pn.get('with', [])))
+    out = Image.new('RGB', (width, max(size, tip.height) + 2 * pad), qr.BOX)
+    out.paste(spell_card._framed(qr._icon(icon[0]['icon_1']), size), (pad, pad))
+    out.paste(tip, (2 * pad + size, pad))
+    return out
+
+
+ICONS_PER_ROW = 5
+
+
+def icons_panel(pn: dict, width: int):
+    """Large spell icons, each with only its name under it."""
+    from PIL import Image, ImageDraw, ImageFont
+    from lib import quest_render as qr
+    from lib import spell_card
+    S, ids = qr.SCALE, [int(i) for i in pn['icons']]
+    spells = spell_card.load_spells(ids)
+    if missing := [i for i in ids if i not in spells]:
+        raise ValueError(f'icons panel: no spell row for {missing}')
+    font = ImageFont.truetype(str(qr.FONT), 16 * S)
+    pad, size, name_h = 16 * S, 72 * S, 21 * S
+    n_rows = -(-len(ids) // ICONS_PER_ROW)
+    per_row = -(-len(ids) // n_rows)
+    col = (width - 2 * pad) // per_row
+    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    names = [qr._wrap(probe, spells[i]['spell_name_enus'], font, col - 12 * S) for i in ids]
+    row_h = size + 8 * S + max(map(len, names)) * name_h + 10 * S
+    top = (46 if pn.get('caption') else 16) * S
+    out = Image.new('RGB', (width, top + n_rows * row_h + 6 * S), qr.BOX)
+    d = ImageDraw.Draw(out)
+    if pn.get('caption'):
+        d.text((pad, 12 * S), pn['caption'], font=font, fill=qr.GOLD)
+    for k, (i, lines) in enumerate(zip(ids, names)):
+        cx, y = pad + col * (k % per_row) + col // 2, top + row_h * (k // per_row)
+        out.paste(spell_card._framed(qr._icon(spell_card._icon_name(spells[i]['icon'])), size), (cx - size // 2, y))
+        for n, ln in enumerate(lines):
+            d.text((cx, y + size + 8 * S + n * name_h), ln, font=font, fill=qr.TEXT, anchor='ma')
+    return out
+
+
+def _bullets(d, y: int, heading: str, points, width: int) -> int:
+    """A gold heading with its bullets; returns the y under them."""
+    from PIL import ImageFont
+    from lib import quest_render as qr
+    S = qr.SCALE
+    font, pad = ImageFont.truetype(str(qr.FONT), 16 * S), 16 * S
+    d.text((pad, y), heading, font=ImageFont.truetype(str(qr.FONT), 19 * S), fill=qr.GOLD)
+    y += 32 * S
+    for p in points:
+        for k, w in enumerate(qr._wrap(d, p, font, width - 2 * pad - 20 * S)):
+            if k == 0:
+                d.ellipse([pad + 2 * S, y + 7 * S, pad + 9 * S, y + 14 * S], fill=ACCENT)
+            d.text((pad + 20 * S, y), w, font=font, fill=qr.TEXT)
+            y += 23 * S
+        y += 4 * S
+    return y
+
+
+def text_panel(pn: dict, width: int):
+    """A text section: its own heading and bullets, in the look of 'How it works'."""
+    from PIL import Image, ImageDraw
+    from lib import quest_render as qr
+    S = qr.SCALE
+    out = Image.new('RGB', (width, 3000 * S), qr.PANEL)
+    y = _bullets(ImageDraw.Draw(out), 14 * S, pn['heading'], pn.get('points', []), width)
+    return out.crop((0, 0, width, y + 10 * S))
+
+
 def chat_panel(pn: dict, width: int):
     """Chat commands with their replies: per command the typed line in an edit box, the server's lines under it."""
     from PIL import Image, ImageDraw, ImageFont
@@ -288,16 +375,7 @@ def card(key: str) -> Path:
         y += 23 * S
     points = short.get('points', s['points'])
     if points:                                 # no points = no 'How it works' (the panels carry the facts)
-        y += 14 * S
-        d.text((pad, y), 'How it works', font=font(19), fill=qr.GOLD)
-        y += 32 * S
-    for p in points:
-        for k, w in enumerate(qr._wrap(d, p, font(16), W - 2 * pad - 20 * S)):
-            if k == 0:
-                d.ellipse([pad + 2 * S, y + 7 * S, pad + 9 * S, y + 14 * S], fill=ACCENT)
-            d.text((pad + 20 * S, y), w, font=font(16), fill=qr.TEXT)
-            y += 23 * S
-        y += 4 * S
+        y = _bullets(d, y + 14 * S, 'How it works', points, W)
     parts = [head.crop((0, 0, W, y + pad))]
 
     if s['panels']:
@@ -309,6 +387,12 @@ def card(key: str) -> Path:
                 parts.append(tiers_panel(pn, W))
             elif pn.get('chat'):
                 parts.append(chat_panel(pn, W))
+            elif pn.get('item'):
+                parts.append(item_panel(pn, W))
+            elif pn.get('icons'):
+                parts.append(icons_panel(pn, W))
+            elif pn.get('heading'):
+                parts.append(text_panel(pn, W))
             elif pn.get('family'):
                 parts.append(spell_card.family_panel(pn, W))
             else:
