@@ -37,6 +37,7 @@ RELIC_TOKENS = frozenset({"libram", "idol", "totem", "sigil"})
 # Spell-ID base per (tier, difficulty) for F-013-emitted relic auras.
 # Each (tier, difficulty) has a 15-slot reservation; 11 relic cells per
 # tier × difficulty (paladin 3 + shaman 4 + druid 4); 4 IDs of headroom.
+RELIC_SPELL_SLOTS = 15
 RELIC_SPELL_BASE = {
     ("azeroth",   "heroic"): 900500,
     ("azeroth",   "mythic"): 900515,
@@ -342,7 +343,7 @@ def _generate_relic_row(
     # this cell in iter_cells(), but we want a per-tier-difficulty offset.
     # Use the relic-position-within-class as the offset since per-class counts
     # match across (tier, difficulty) and 11 cells fit in 15 slots.
-    spell_id = spell_base + positions[cell.matrix_index][0] % 15
+    spell_id = spell_base + positions[cell.matrix_index][0] % RELIC_SPELL_SLOTS
 
     display_id = pick_display_for_class(cell.class_name, per_class_idx)
     relic = build_relic_for_cell(

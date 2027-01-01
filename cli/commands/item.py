@@ -32,8 +32,10 @@ def item_generate(ctx, tier, difficulty, seed, quiet):
     """Generate item_template SQL for the heroic/mythic loot matrix.
 
     Writes one AUTO file per (tier, difficulty) into
-    zpaks/zep-dungeons/sql/. Re-running with the same data files and
-    seed produces byte-identical output.
+    zpaks/zep-dungeons/sql/, and that pair's relic spells into the shared
+    zpaks/zep-items/dbc/[AUTO,F-013]_relic_spells.sql. --tier / --difficulty
+    leave the other pairs' files and relic spells alone. Re-running with
+    the same data files and seed produces byte-identical output.
     """
     from lib.item.presets import run_all
     from lib.item.reservations import TIERS, DIFFICULTIES
