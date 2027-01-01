@@ -65,6 +65,7 @@
     615,
     616,
     619,
+    624,
     632,
     650,
     658,
@@ -77,6 +78,7 @@
     568,
     615,
     616,
+    624,
     "533/0",
     "533/2"
   ],
@@ -418,6 +420,12 @@
         "Malygos": 28859,
         "Nexus Lord": 30245,
         "Scion of Eternity": 30249
+      }
+    },
+    "624": {
+      "Emalon the Storm Watcher": {
+        "Emalon the Storm Watcher": 33993,
+        "Tempest Minion": 33998
       }
     }
   },
@@ -788,6 +796,9 @@
     },
     "30245": {
       "61421": "when a Nexus Lord or a Scion dies"
+    },
+    "33993": {
+      "64217": "4 sec after one dies"
     }
   },
   "timing": {
@@ -1793,6 +1804,38 @@
     },
     "30249": {
       "56397": "20-25 sec after it comes, then every 5-8 sec"
+    },
+    "31125": {
+      "63080": null,
+      "58678": "every 15 sec",
+      "58960": "every 30 sec",
+      "58663": "every 45 sec",
+      "58666": "3 sec after each Stomp",
+      "47008": "5 min after the pull"
+    },
+    "33993": {
+      "63080": null,
+      "64213": "5 sec after the pull, then every 25 sec",
+      "64216": "every 40 sec",
+      "64218": "47 sec after the pull, then every 40 sec",
+      "26662": "6 min after the pull"
+    },
+    "33998": {
+      "64363": "1-3 sec after it attacks, then every 8-11 sec"
+    },
+    "35013": {
+      "63080": null,
+      "68168": "every 20 sec",
+      "66665": "10 sec after the pull, then every 45 sec",
+      "66681": "20 sec after the pull, then every 30 sec",
+      "66725": "30 sec after the pull, then every 45 sec"
+    },
+    "38433": {
+      "63080": null,
+      "71993": "on his melee hits, at most every 3 sec",
+      "72090": "7 sec after the pull, then every 20 sec",
+      "72091": "12 sec after the pull, then every 30 sec",
+      "72034": "25 sec after the pull, then every 40 sec"
     }
   },
   "page_texts": {
@@ -3188,6 +3231,153 @@
       "56397": {
         "text": "Deals $63934s1 Arcane damage to a random player who is not on a Hover Disk. The Scions circle above the platform and never land.",
         "like": 63934
+      }
+    },
+    "624": {
+      "58678": {
+        "text": "Throws rocks at a random player for 3 sec, ten every sec. Each deals $58695s1 Physical damage to all players within 5 yards of the target.",
+        "by": {
+          "1": {
+            "text": "Throws rocks at a random player for 3 sec, ten every sec. Each deals $60883s1 Physical damage to all players within 5 yards of the target.",
+            "like": 58678
+          }
+        }
+      },
+      "58960": {
+        "text": "Leaps at a random player he is not fighting: $58963s1 Physical damage to players within 10 yards, who are thrown back. He leaves a cloud there for 30 sec: players within 10 yards take $58965s1 Nature damage every sec and hit 50% less often. He stands still for 2 sec after the leap.",
+        "like": 58963,
+        "by": {
+          "1": {
+            "text": "Leaps at a random player he is not fighting: $60895s1 Physical damage to players within 10 yards, who are thrown back. He leaves a cloud there for 30 sec: players within 10 yards take $61672s1 Nature damage every sec and hit 50% less often. He stands still for 2 sec after the leap.",
+            "like": 60895
+          }
+        },
+        "icon": 58965
+      },
+      "58663": {
+        "text": "All players within 60 yards take $58663s3 Physical damage and are stunned for $58663d. He grabs the player he is fighting and holds them up until Impale.",
+        "by": {
+          "1": {
+            "text": "All players within 60 yards take $60880s3 Physical damage and are stunned for $60880d. He grabs the player he is fighting and holds them up until Impale.",
+            "like": 60880
+          }
+        }
+      },
+      "58666": {
+        "text": "Deals $58666s1 Physical damage to the player he is fighting, then lets go of them.",
+        "by": {
+          "1": {
+            "text": "Deals $60882s1 Physical damage to the player he is fighting, then lets go of them.",
+            "like": 60882
+          }
+        }
+      },
+      "47008": {
+        "text": "Deals $47008s1% more damage and attacks $47008s2% faster."
+      },
+      "64213": {
+        "text": "Hits a random player for $64213s1 Nature damage and jumps on to players nearby, five players in all. Each jump deals 50% more than the one before.",
+        "by": {
+          "1": {
+            "text": "Hits a random player for $64215s1 Nature damage and jumps on to players nearby, eight players in all. Each jump deals 20% more than the one before.",
+            "like": 64215
+          }
+        }
+      },
+      "64216": {
+        "text": "After a 5 sec cast, players within 20 yards take up to $64216s1 Nature damage, less the farther away they stand: about a quarter less at 20 yards.",
+        "by": {
+          "1": {
+            "text": "After a 5 sec cast, all players take up to $65279s1 Nature damage, less the farther away they stand: half at 35 yards, none from 70 yards.",
+            "like": 65279
+          }
+        }
+      },
+      "64218": {
+        "text": "Fully heals one Tempest Minion, which grows and deals 20% more damage every 2 sec. After about 20 sec it explodes and dies, and all players take 27750 to 32250 Nature damage. Kill it before that."
+      },
+      "64217": {
+        "name": "Tempest Minions",
+        "text": "Four of them fight beside him from the pull. Each one that dies, or explodes, is replaced by a new one next to him.",
+        "like": 0,
+        "icon": 64363
+      },
+      "26662": {
+        "text": "Deals $26662s1% more damage, attacks and moves $26662s2% faster and cannot be taunted."
+      },
+      "64363": {
+        "text": "Deals $64363s1 Nature damage to the player it is fighting."
+      },
+      "68168": {
+        "text": "Deals $66721s1% more damage until the end of the fight. Stacks.",
+        "like": 66721
+      },
+      "66665": {
+        "text": "After a 1.5 sec cast, all players take $66670s1 Fire damage every sec for 3 sec, wherever they stand.",
+        "like": 66665,
+        "by": {
+          "1": {
+            "text": "After a 1.5 sec cast, all players take $67329s1 Fire damage every sec for 3 sec, wherever they stand.",
+            "like": 67328
+          }
+        }
+      },
+      "66681": {
+        "text": "Throws fire at a random player, three times in 3 sec: $66684s2 Fire damage within 4 yards. Each fire burns on for $66684d: players within 4 yards of it take $66684s1 Fire damage every sec.",
+        "like": 66684,
+        "by": {
+          "1": {
+            "text": "Throws fire at a random player, three times in 3 sec: $67332s2 Fire damage within 4 yards. Each fire burns on for $67332d: players within 4 yards of it take $67332s1 Fire damage every sec.",
+            "like": 67332
+          }
+        }
+      },
+      "66725": {
+        "text": "For $66725d each of his melee hits also deals $66765s1% weapon damage as Fire damage, split between the player he is fighting and one more within 10 yards.",
+        "by": {
+          "1": {
+            "text": "For $68161d each of his melee hits also deals $67333s1% weapon damage as Fire damage, split between the player he is fighting and one more within 10 yards.",
+            "like": 68161
+          }
+        }
+      },
+      "71993": {
+        "text": "Each hit also gives Frostbite: $72004s1 Frost damage every 2 sec and 5% slower movement for $72004d. Stacks.",
+        "like": 72004,
+        "by": {
+          "1": {
+            "text": "Each hit also gives Frostbite: $72098s1 Frost damage every 2 sec and 5% slower movement for $72098d. Stacks.",
+            "like": 72098
+          }
+        }
+      },
+      "72090": {
+        "text": "Hits a random player and others within 6 yards of them, up to three players: $72090s1 Frost damage, and they cannot move for $72090d.",
+        "by": {
+          "1": {
+            "text": "Hits a random player and others within 6 yards of them, up to five players: $72104s1 Frost damage, and they cannot move for $72104d.",
+            "like": 72104
+          }
+        }
+      },
+      "72091": {
+        "text": "After a 2 sec cast, an orb forms near a random player and appears 5 sec later. It goes after a random player, a new one every 10 sec: $72082s1 Frost damage every sec to players within 8 yards. It stays until it is killed.",
+        "like": 72082,
+        "by": {
+          "1": {
+            "text": "After a 2 sec cast, orbs form near three random players and appear 5 sec later. Each goes after a random player, a new one every 10 sec: $72097s1 Frost damage every sec to players within 8 yards. They stay until they are killed.",
+            "like": 72097
+          }
+        }
+      },
+      "72034": {
+        "text": "After a 2.5 sec cast, all players take $72034s1 Frost damage and $72034s2% more Frost damage for $72034d. Stacks up to 20 times.",
+        "by": {
+          "1": {
+            "text": "After a 2.5 sec cast, all players take $72096s1 Frost damage and $72096s2% more Frost damage for $72096d. Stacks up to 20 times.",
+            "like": 72096
+          }
+        }
       }
     }
   },
