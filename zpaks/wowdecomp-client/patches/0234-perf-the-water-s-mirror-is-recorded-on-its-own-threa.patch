@@ -1,0 +1,1089 @@
+From 145a1d65f0c832379e5544e49b516254f6d676d8 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 22:04:28 +0800
+Subject: [PATCH] perf: the water's mirror is recorded on its own thread, and
+ its sky is kept while the view does not turn (ACI-480)
+
+- The mirror's draws (about 3,000 in Gilneas City) are recorded into their own command buffer by a worker thread; present::SplitFrame ends the frame's command buffer there and goes on in a second one, and the submit puts the mirror between the two
+- Pipelines, targets and descriptors are still made on the game's thread; the thread only reads the finished capture list. No thread or pool, or a frame already split: recorded inline as before
+- A stage that splits the frame: the chain goes on in the second half (Chain.cpp RunStages)
+- The mirrored sky is drawn again when the camera turns, the projection or hdTime changes, and at least every 4th frame
+- hdCataMirrorThread 0 = recorded on the game's thread (A/B, same picture)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ .../Gx/CGxDeviceVulkan/hd/CataMirror.cpp      | 417 ++++++++++++------
+ .../Source/Gx/CGxDeviceVulkan/hd/CataMirror.h |  42 +-
+ .../wxl/src/capture/Capture.cpp               |  10 +
+ .../wxl/src/capture/Capture.hpp               |   3 +
+ .../wxl/src/native/Present.cpp                |  42 ++
+ .../wxl/src/native/Present.hpp                |   9 +
+ .../wxl/src/native/present/Internal.hpp       |  11 +-
+ .../wxl/src/native/present/Objects.cpp        |   9 +-
+ .../wxl/src/native/present/PresentPass.cpp    |   6 +-
+ .../wxl/src/native/present/ReadBack.cpp       |   7 +-
+ .../CGxDeviceVulkan/wxl/src/stages/Chain.cpp  |   6 +-
+ .../wxl/src/vulkan/Pipelines.hpp              |   2 +
+ .../wxl/src/vulkan/pipelines/Emit.cpp         |   2 +
+ Engine/Source/Gx/GxSeam.cpp                   |   1 +
+ Engine/Source/Gx/GxSeam.h                     |   2 +
+ WoW/Source/WorldClient/HD/HdCataMirror.cpp    |   3 +
+ WoW/Source/WorldClient/HD/HdCataWater.cpp     |  36 +-
+ 17 files changed, 456 insertions(+), 152 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp
+index 2d9929fa..b2fb1035 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp
+@@ -7,10 +7,15 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <atomic>
++#include <condition_variable>
+ #include <cstring>
++#include <mutex>
++#include <thread>
+ 
+ #include "Engine/Source/Gx/GxSeam.h"
+ #include "capture/Capture.hpp"
++#include "native/Present.hpp"
+ #include "vulkan/Context.hpp"
+ #include "vulkan/Pipelines.hpp"
+ #include "vulkan/Shaders.hpp"
+@@ -417,8 +422,7 @@ bool Mirror::SkyTexPipelines(const VkGraphicsPipelineCreateInfo& base) {
+     return true;
+ }
+ 
+-void Mirror::DrawSkyTex(VkCommandBuffer cmd, VkPipeline pipeline, VkDescriptorSet set, VkExtent2D extent) {
+-    const wxlvk::vk::loader::Device& d = *context::Get()->dapi;
++void Mirror::DrawSkyTex(const wxlvk::vk::loader::Device& d, VkCommandBuffer cmd, VkPipeline pipeline, VkDescriptorSet set, VkExtent2D extent) const {
+     const float push[4] = {1.0f / static_cast<float>(extent.width), 1.0f / static_cast<float>(extent.height), 0.0f, 0.0f};
+     d.CmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+     d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, skyTexLayout_, 0, 1, &set, 0, nullptr);
+@@ -462,8 +466,7 @@ bool Mirror::SkyConstants(const WXL_VkSceneConstants& scene, VkExtent2D extent,
+     return true;
+ }
+ 
+-void Mirror::DrawSky(VkCommandBuffer cmd, VkPipeline pipeline, const SkyPush& push) {
+-    const wxlvk::vk::loader::Device& d = *context::Get()->dapi;
++void Mirror::DrawSky(const wxlvk::vk::loader::Device& d, VkCommandBuffer cmd, VkPipeline pipeline, const SkyPush& push) const {
+     d.CmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+     d.CmdPushConstants(cmd, skyLayout_, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof push, &push);
+     d.CmdDraw(cmd, 3, 1, 0, 0);
+@@ -621,8 +624,7 @@ public:
+     static constexpr int kGrid = 48;
+ 
+     // False: not known, everything is drawn.
+-    bool Make(const WXL_VkSceneConstants& scene, float height, VkExtent2D extent) {
+-        const GxCataPlane& plane = g_gxCataPlane;
++    bool Make(const GxCataPlane& plane, const WXL_VkSceneConstants& scene, float height, VkExtent2D extent) {
+         if (!plane.m_boxesKnown || (plane.m_boxCount && !plane.m_boxes)) return false;
+         for (int i = 0; i < 16; ++i) {
+             P_[i] = scene.projection[i];
+@@ -709,118 +711,63 @@ private:
+     int32_t sum_[kGrid + 1][kGrid + 1] = {};
+ };
+ 
+-void Mirror::Record(const WXL_VkStageContext& ctx) {
+-    const context::Handles* h = context::Get();
+-    if (!enabled_ || ctx.structSize < sizeof ctx || ctx.frameSlot >= slots_.size() || !ctx.cmd ||
+-        !ctx.sceneValid || !ctx.scene || !h || !h->dapi || ctx.extent.width < 16 || ctx.extent.height < 16) {
+-        return;
+-    }
+-    Slot& slot = slots_[ctx.frameSlot];
+-    slot.valid = false;
+-    if (slot.lastSerial > ctx.completedSerial) {
+-        error_ = "mirror: slot still in flight";
+-        return;
++const Mirror::Pipe* Mirror::Find(uint32_t entry) const {
++    uint32_t i = (entry * 2654435761u) & (kPipeSlots - 1);
++    for (uint32_t probe = 0; probe < kPipeSlots; ++probe, i = (i + 1) & (kPipeSlots - 1)) {
++        const Pipe& p = pipes_[i];
++        if (p.entry == entry) return p.failed ? nullptr : &p;
++        if (p.entry == 0xFFFFFFFFu) return nullptr;
+     }
+-    const VkExtent2D extent{(ctx.extent.width + 1) / 2, (ctx.extent.height + 1) / 2};   // half resolution, like Cata's
+-    if (!Targets(slot, extent)) return;
+-    const wxlvk::vk::loader::Device& d = *h->dapi;
++    return nullptr;
++}
+ 
+-    VkClearValue clear[2] = {};
+-    // Under the sky (and without one): the fog's colour, which is what the horizon fades to.
+-    clear[0].color.float32[0] = ctx.scene->fogColor[0];
+-    clear[0].color.float32[1] = ctx.scene->fogColor[1];
+-    clear[0].color.float32[2] = ctx.scene->fogColor[2];
+-    clear[0].color.float32[3] = 1.0f;
+-    clear[1].depthStencil.depth = 1.0f;
++// The mirror's two passes into `cmd`, on whichever thread records them: nothing here but the job, the capture's finished
++// list and the pipeline table, which the game's thread changes only with no job running.
++void Mirror::Passes(const wxlvk::vk::loader::Device& d, VkCommandBuffer cmd, Job& job) const {
++    const VkExtent2D extent = job.extent;
+     VkViewport vp = {};
+     vp.width = static_cast<float>(extent.width);
+     vp.height = static_cast<float>(extent.height);
+     vp.maxDepth = 1.0f;
+     const VkRect2D scissor{{0, 0}, extent};
+-    SkyPush sky;
+-    bool hasSky = skyUnder_ && skyAlone_ && SkyConstants(*ctx.scene, extent, sky);
+-    // HD: tranche 3, the game's sky as the engine drew it mirrored this frame (in its render target, left
+-    // SHADER_READ_ONLY when its pass ended: src/native/Present.hpp), else the rings.
+-    VkDescriptorSet skyTexSet = VK_NULL_HANDLE;
+-    {
+-        const wxlvk::vk::texture::Image* rt = nullptr;
+-        if (g_gxCataSky.m_tex && skyTexUnder_ && skyTexAlone_ && ctx.frameSlot < skyTexSets_.size() &&
+-            wxlvk::native::impl::ResolveTexture(g_gxCataSky.m_tex, rt) && rt && rt->view && !rt->cube &&
+-            (rt->layout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL || rt->layout == VK_IMAGE_LAYOUT_GENERAL)) {
+-            skyTexSet = skyTexSets_[ctx.frameSlot];
+-            VkDescriptorImageInfo image = {skyTexSampler_, rt->view, rt->layout};
+-            VkWriteDescriptorSet write = {};
+-            write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+-            write.dstSet = skyTexSet;
+-            write.descriptorCount = 1;
+-            write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+-            write.pImageInfo = &image;
+-            d.UpdateDescriptorSets(device_.device, 1, &write, 0, nullptr);
+-            hasSky = true;
+-            ++stats_.skyTexFrames;
+-            if (stats_.skyTexFrames == 1)
+-                wxl::ScriptMgr::Log(WXL_LOG_INFO, "cata water: the game's sky in the reflections (%ux%u, mirrored by the engine)",
+-                                    rt->extent.width, rt->extent.height);
+-        }
+-    }
+-
+     // The sky alone: the reflection of the water without a mirror.
+-    bool skyDrawn = false;
+-    if (hasSky && slot.skyFramebuffer) {
++    if (job.hasSky && job.skyFramebuffer) {
+         VkRenderPassBeginInfo begin = {};
+         begin.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+         begin.renderPass = skyPass_;
+-        begin.framebuffer = slot.skyFramebuffer;
++        begin.framebuffer = job.skyFramebuffer;
+         begin.renderArea.extent = extent;
+         begin.clearValueCount = 1;
+-        begin.pClearValues = clear;
+-        d.CmdBeginRenderPass(ctx.cmd, &begin, VK_SUBPASS_CONTENTS_INLINE);
+-        d.CmdSetViewport(ctx.cmd, 0, 1, &vp);
+-        d.CmdSetScissor(ctx.cmd, 0, 1, &scissor);
+-        if (skyTexSet) DrawSkyTex(ctx.cmd, skyTexAlone_, skyTexSet, extent);   // HD: tranche 3
+-        else DrawSky(ctx.cmd, skyAlone_, sky);
+-        d.CmdEndRenderPass(ctx.cmd);
+-        skyDrawn = true;
+-        ++stats_.skyFrames;
++        begin.pClearValues = job.clear;
++        d.CmdBeginRenderPass(cmd, &begin, VK_SUBPASS_CONTENTS_INLINE);
++        d.CmdSetViewport(cmd, 0, 1, &vp);
++        d.CmdSetScissor(cmd, 0, 1, &scissor);
++        if (job.skyTexSet) DrawSkyTex(d, cmd, skyTexAlone_, job.skyTexSet, extent);   // HD: tranche 3
++        else DrawSky(d, cmd, skyAlone_, job.sky);
++        d.CmdEndRenderPass(cmd);
+     }
+ 
+     // The mirror: the sky, then the captured world mirrored in this frame's plane.
+-    bool mirrored = false;
+-    uint32_t count = 0, drawn = 0;
+-    const float height = g_gxCataPlane.m_height;
+-    float m[16];
+-    const Draw* draws = nullptr;
+-    if (g_gxCataPlane.m_valid) {
+-        draws = wxlvk::capture::Draws(count);
+-        if (wxlvk::capture::Serial() != ctx.serial || !draws) {
+-            ++stats_.noCapture;
+-            error_ = "mirror: no capture of this frame";
+-            draws = nullptr;
+-        } else if (!Matrix(*ctx.scene, height, m)) {
+-            error_ = "mirror: no matrix (camera at the water, or a degenerate projection)";
+-            draws = nullptr;
+-        }
+-    }
+-    if (draws) {
++    if (job.draws) {
+         VkRenderPassBeginInfo begin = {};
+         begin.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+         begin.renderPass = pass_;
+-        begin.framebuffer = slot.framebuffer;
++        begin.framebuffer = job.framebuffer;
+         begin.renderArea.extent = extent;
+         begin.clearValueCount = 2;
+-        begin.pClearValues = clear;
+-        d.CmdBeginRenderPass(ctx.cmd, &begin, VK_SUBPASS_CONTENTS_INLINE);
+-        d.CmdSetViewport(ctx.cmd, 0, 1, &vp);
+-        d.CmdSetScissor(ctx.cmd, 0, 1, &scissor);
+-        if (skyTexSet) DrawSkyTex(ctx.cmd, skyTexUnder_, skyTexSet, extent);   // HD: tranche 3
+-        else if (hasSky) DrawSky(ctx.cmd, skyUnder_, sky);
++        begin.pClearValues = job.clear;
++        d.CmdBeginRenderPass(cmd, &begin, VK_SUBPASS_CONTENTS_INLINE);
++        d.CmdSetViewport(cmd, 0, 1, &vp);
++        d.CmdSetScissor(cmd, 0, 1, &scissor);
++        if (job.skyTexSet) DrawSkyTex(d, cmd, skyTexUnder_, job.skyTexSet, extent);   // HD: tranche 3
++        else if (job.hasSky) DrawSky(d, cmd, skyUnder_, job.sky);
+ 
+         VkPipeline boundPipe = VK_NULL_HANDLE;
+         VkPipelineLayout boundLayout = VK_NULL_HANDLE;
+         VkDescriptorSet boundSet0 = VK_NULL_HANDLE, boundRing = VK_NULL_HANDLE, boundBones = VK_NULL_HANDLE;
+         uint32_t boundRingOffset = 0xFFFFFFFFu, boundBonesOffset = 0xFFFFFFFFu;
+         WaterView water;   // Zeppelin ACI-480
+-        const bool culls = water.Make(*ctx.scene, height, extent);
++        const bool culls = water.Make(job.plane, job.scene, job.height, extent);
+         uint32_t culled = 0, pipeEntry = 0xFFFFFFFFu, boundVbs = 0;
+         const Pipe* pipe = nullptr;
+         VkBuffer boundVb[4] = {}, boundIb = VK_NULL_HANDLE;
+@@ -828,23 +775,23 @@ void Mirror::Record(const WXL_VkStageContext& ctx) {
+         int32_t boundPush[4] = {};
+         bool pushed = false;
+         const VkDeviceSize zeros[4] = {};
+-        for (uint32_t i = 0; i < count; ++i) {
+-            const Draw& dr = draws[i];
++        for (uint32_t i = 0; i < job.count; ++i) {
++            const Draw& dr = job.draws[i];
+             if (culls && water.Out(dr.bound)) {
+                 ++culled;
+                 continue;
+             }
+             if (dr.entry != pipeEntry) {   // draws come sorted by material: the table is asked at a change only
+                 pipeEntry = dr.entry;
+-                pipe = PipeFor(dr.entry);
++                pipe = Find(dr.entry);
+             }
+             const Pipe* p = (dr.wind && !dr.windSet) ? nullptr : pipe;
+             if (!p || !dr.set0 || !dr.ring) {
+-                ++stats_.skipped;
++                ++job.skipped;
+                 continue;
+             }
+             if (boundPipe != p->pipeline) {
+-                d.CmdBindPipeline(ctx.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p->pipeline);
++                d.CmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p->pipeline);
+                 boundPipe = p->pipeline;
+             }
+             if (boundLayout != p->layout) {
+@@ -854,55 +801,277 @@ void Mirror::Record(const WXL_VkStageContext& ctx) {
+                 boundRingOffset = boundBonesOffset = 0xFFFFFFFFu;
+                 boundWind = VK_NULL_HANDLE;
+                 pushed = false;
+-                d.CmdPushConstants(ctx.cmd, p->layout, VK_SHADER_STAGE_VERTEX_BIT, p->wind ? sizeof dr.windPush : 0u,
+-                                   16 * sizeof(float), m);
++                d.CmdPushConstants(cmd, p->layout, VK_SHADER_STAGE_VERTEX_BIT, p->wind ? sizeof dr.windPush : 0u,
++                                   16 * sizeof(float), job.m);
+             }
+             if (boundSet0 != dr.set0 || boundRing != dr.ring || boundRingOffset != dr.ringOffset) {
+                 const VkDescriptorSet sets[2] = {dr.set0, dr.ring};
+-                d.CmdBindDescriptorSets(ctx.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p->layout, 0, 2, sets, 1, &dr.ringOffset);
++                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p->layout, 0, 2, sets, 1, &dr.ringOffset);
+                 boundSet0 = dr.set0;
+                 boundRing = dr.ring;
+                 boundRingOffset = dr.ringOffset;
+             }
+             if (p->bones && (boundBones != dr.bones || boundBonesOffset != dr.bonesOffset)) {
+-                d.CmdBindDescriptorSets(ctx.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p->layout, 2, 1, &dr.bones, 1, &dr.bonesOffset);
++                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p->layout, 2, 1, &dr.bones, 1, &dr.bonesOffset);
+                 boundBones = dr.bones;
+                 boundBonesOffset = dr.bonesOffset;
+             }
+             if (p->wind) {
+                 if (boundWind != dr.windSet) {
+-                    d.CmdBindDescriptorSets(ctx.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p->layout, 3, 1, &dr.windSet, 0, nullptr);
++                    d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p->layout, 3, 1, &dr.windSet, 0, nullptr);
+                     boundWind = dr.windSet;
+                 }
+                 if (!pushed || std::memcmp(boundPush, dr.windPush, sizeof boundPush) != 0) {
+-                    d.CmdPushConstants(ctx.cmd, p->layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof dr.windPush, dr.windPush);
++                    d.CmdPushConstants(cmd, p->layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof dr.windPush, dr.windPush);
+                     std::memcpy(boundPush, dr.windPush, sizeof boundPush);
+                     pushed = true;
+                 }
+             }
+             // The pools' buffers are few and every draw binds them at offset 0: most draws share the last one's.
+             if (dr.vbCount && (boundVbs < dr.vbCount || std::memcmp(boundVb, dr.vbs, dr.vbCount * sizeof(VkBuffer)) != 0)) {
+-                d.CmdBindVertexBuffers(ctx.cmd, 0, dr.vbCount, dr.vbs, zeros);
++                d.CmdBindVertexBuffers(cmd, 0, dr.vbCount, dr.vbs, zeros);
+                 std::memcpy(boundVb, dr.vbs, dr.vbCount * sizeof(VkBuffer));
+                 boundVbs = std::max(boundVbs, dr.vbCount);
+             }
+             if (dr.indexed) {
+                 if (boundIb != dr.ib) {
+-                    d.CmdBindIndexBuffer(ctx.cmd, dr.ib, 0, VK_INDEX_TYPE_UINT16);
++                    d.CmdBindIndexBuffer(cmd, dr.ib, 0, VK_INDEX_TYPE_UINT16);
+                     boundIb = dr.ib;
+                 }
+-                d.CmdDrawIndexed(ctx.cmd, dr.count, 1, dr.firstIndex, dr.vertexOffset, 0);
++                d.CmdDrawIndexed(cmd, dr.count, 1, dr.firstIndex, dr.vertexOffset, 0);
+             } else {
+-                d.CmdDraw(ctx.cmd, dr.count, 1, static_cast<uint32_t>(dr.vertexOffset), 0);
++                d.CmdDraw(cmd, dr.count, 1, static_cast<uint32_t>(dr.vertexOffset), 0);
++            }
++            ++job.drawn;
++        }
++        d.CmdEndRenderPass(cmd);
++        job.culled = culled;
++    }
++}
++
++// Zeppelin ACI-480: the mirror's own thread. Its thousands of draws were recorded again on the game's thread, about 0.8 ms
++// a frame in Gilneas City. Now the frame is split where the mirror belongs (present::SplitFrame): the thread records it into
++// its own command buffer, from its own pool, while the game goes on with the second half, and the submit puts it between.
++struct Mirror::Worker {
++    std::mutex lock;
++    std::condition_variable wake, ended;
++    bool posted = false;
++    std::atomic<bool> busy{false};
++    const Mirror* mirror = nullptr;
++    Job job;
++
++    void Main() {
++        for (;;) {
++            {
++                std::unique_lock<std::mutex> hold(lock);
++                wake.wait(hold, [this] { return posted; });
++                posted = false;
++            }
++            const wxlvk::vk::loader::Device& d = *job.device;
++            VkCommandBufferBeginInfo begin = {};
++            begin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
++            begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
++            job.ok = d.BeginCommandBuffer(job.cmd, &begin) == VK_SUCCESS;
++            if (job.ok) {
++                mirror->Passes(d, job.cmd, job);
++                job.ok = d.EndCommandBuffer(job.cmd) == VK_SUCCESS;
+             }
+-            ++drawn;
++            {
++                std::lock_guard<std::mutex> hold(lock);
++                busy.store(false, std::memory_order_release);
++            }
++            ended.notify_one();
++        }
++    }
++    void Post() {
++        {
++            std::lock_guard<std::mutex> hold(lock);
++            busy.store(true, std::memory_order_relaxed);
++            posted = true;
++        }
++        wake.notify_one();
++    }
++    void Wait() {
++        if (!busy.load(std::memory_order_acquire)) return;   // the usual case: the rest of the frame took longer
++        std::unique_lock<std::mutex> hold(lock);
++        ended.wait(hold, [this] { return !busy.load(std::memory_order_acquire); });
++    }
++};
++
++// The thread and its command buffers, one a frame slot; false: the mirror is recorded on the game's thread.
++bool Mirror::StartWorker() {
++    if (!cmds_.empty()) return true;
++    if (workerFailed_) return false;
++    workerFailed_ = true;
++    const context::Handles* h = context::Get();
++    const wxlvk::vk::loader::Device& d = *h->dapi;
++    VkCommandPoolCreateInfo pool = {};
++    pool.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
++    pool.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
++    pool.queueFamilyIndex = h->graphicsFamily;
++    if (d.CreateCommandPool(device_.device, &pool, nullptr, &pool_) != VK_SUCCESS) {
++        pool_ = VK_NULL_HANDLE;
++        return false;
++    }
++    std::vector<VkCommandBuffer> cmds(slots_.size());
++    VkCommandBufferAllocateInfo alloc = {};
++    alloc.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
++    alloc.commandPool = pool_;
++    alloc.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
++    alloc.commandBufferCount = static_cast<uint32_t>(cmds.size());
++    if (d.AllocateCommandBuffers(device_.device, &alloc, cmds.data()) != VK_SUCCESS) return false;
++    static Worker* worker = nullptr;   // one thread for the process, asleep while unused
++    if (!worker) {
++        worker = new Worker;
++        std::thread([w = worker] { w->Main(); }).detach();
++    }
++    worker_ = worker;
++    cmds_ = cmds;
++    workerFailed_ = false;
++    wxl::ScriptMgr::Log(WXL_LOG_INFO, "cata water: the mirror is recorded on its own thread (hdCataMirrorThread)");
++    return true;
++}
++
++bool Mirror::Finished(void* self) {
++    Mirror* m = static_cast<Mirror*>(self);
++    m->worker_->Wait();
++    m->Count(m->worker_->job);
++    if (!m->worker_->job.ok) m->error_ = "mirror: its command buffer could not be recorded";
++    return m->worker_->job.ok;
++}
++
++// A recorded job's figures, on the game's thread.
++void Mirror::Count(const Job& job) {
++    stats_.skipped += job.skipped;
++    if (!job.draws) return;
++    ++stats_.frames;
++    stats_.drawn += job.drawn;
++    stats_.culled += job.culled;
++    stats_.lastDrawn = job.drawn;
++    stats_.lastCulled = job.culled;
++    stats_.lastCaptured = job.count;
++    if (g_gxGpuTimerWanted && stats_.frames % 200 == 0)   // Zeppelin ACI-480: while the perf log is on
++        wxl::ScriptMgr::Log(WXL_LOG_INFO, "cata water: mirror of frame %llu: %u of %u captured draw(s) drawn, %u left out (not in the water on screen), %u water box(es)%s, %llu off the screen not drawn into the scene",
++                            static_cast<unsigned long long>(job.serial), job.drawn, job.count, stats_.lastCulled, job.plane.m_boxCount,
++                            job.plane.m_boxesKnown ? "" : " (not known: all drawn)",
++                            static_cast<unsigned long long>(g_gxMirrorSkipped - skippedBefore_));
++    skippedBefore_ = g_gxMirrorSkipped;
++    if (stats_.frames == 1) {
++        wxl::ScriptMgr::Log(WXL_LOG_INFO, "cata water: first mirror (frame %llu): water z %.2f, eye %.2f above it, %u of %u "
++                            "captured draw(s) mirrored into %ux%u, %s",
++                            static_cast<unsigned long long>(job.serial), job.height, job.plane.m_eyeZ - job.height, job.drawn, job.count,
++                            job.extent.width, job.extent.height, job.hasSky ? "over the sky" : "over the fog colour (no sky)");
++    }
++}
++
++void Mirror::Record(const WXL_VkStageContext& ctx) {
++    const context::Handles* h = context::Get();
++    if (!enabled_ || ctx.structSize < sizeof ctx || ctx.frameSlot >= slots_.size() || !ctx.cmd ||
++        !ctx.sceneValid || !ctx.scene || !h || !h->dapi || ctx.extent.width < 16 || ctx.extent.height < 16) {
++        return;
++    }
++    if (worker_) worker_->Wait();   // no job outlives its frame: the pipeline table and the targets are free now
++    Slot& slot = slots_[ctx.frameSlot];
++    slot.valid = false;
++    if (slot.lastSerial > ctx.completedSerial) {
++        error_ = "mirror: slot still in flight";
++        return;
++    }
++    const VkExtent2D extent{(ctx.extent.width + 1) / 2, (ctx.extent.height + 1) / 2};   // half resolution, like Cata's
++    if (!Targets(slot, extent)) return;
++    const wxlvk::vk::loader::Device& d = *h->dapi;
++    const bool threaded = g_gxMirrorThread && StartWorker();
++
++    VkClearValue clear[2] = {};
++    // Under the sky (and without one): the fog's colour, which is what the horizon fades to.
++    clear[0].color.float32[0] = ctx.scene->fogColor[0];
++    clear[0].color.float32[1] = ctx.scene->fogColor[1];
++    clear[0].color.float32[2] = ctx.scene->fogColor[2];
++    clear[0].color.float32[3] = 1.0f;
++    clear[1].depthStencil.depth = 1.0f;
++    SkyPush sky{};
++    bool hasSky = skyUnder_ && skyAlone_ && SkyConstants(*ctx.scene, extent, sky);
++    // HD: tranche 3, the game's sky as the engine drew it mirrored this frame (in its render target, left
++    // SHADER_READ_ONLY when its pass ended: src/native/Present.hpp), else the rings.
++    VkDescriptorSet skyTexSet = VK_NULL_HANDLE;
++    {
++        const wxlvk::vk::texture::Image* rt = nullptr;
++        if (g_gxCataSky.m_tex && skyTexUnder_ && skyTexAlone_ && ctx.frameSlot < skyTexSets_.size() &&
++            wxlvk::native::impl::ResolveTexture(g_gxCataSky.m_tex, rt) && rt && rt->view && !rt->cube &&
++            (rt->layout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL || rt->layout == VK_IMAGE_LAYOUT_GENERAL)) {
++            skyTexSet = skyTexSets_[ctx.frameSlot];
++            VkDescriptorImageInfo image = {skyTexSampler_, rt->view, rt->layout};
++            VkWriteDescriptorSet write = {};
++            write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
++            write.dstSet = skyTexSet;
++            write.descriptorCount = 1;
++            write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
++            write.pImageInfo = &image;
++            d.UpdateDescriptorSets(device_.device, 1, &write, 0, nullptr);
++            hasSky = true;
++            ++stats_.skyTexFrames;
++            if (stats_.skyTexFrames == 1)
++                wxl::ScriptMgr::Log(WXL_LOG_INFO, "cata water: the game's sky in the reflections (%ux%u, mirrored by the engine)",
++                                    rt->extent.width, rt->extent.height);
++        }
++    }
++
++    const bool skyDrawn = hasSky && slot.skyFramebuffer;
++    if (skyDrawn) ++stats_.skyFrames;
++    uint32_t count = 0;
++    const float height = g_gxCataPlane.m_height;
++    float m[16] = {};
++    const Draw* draws = nullptr;
++    if (g_gxCataPlane.m_valid) {
++        draws = wxlvk::capture::Draws(count);
++        if (wxlvk::capture::Serial() != ctx.serial || !draws) {
++            ++stats_.noCapture;
++            error_ = "mirror: no capture of this frame";
++            draws = nullptr;
++        } else if (!Matrix(*ctx.scene, height, m)) {
++            error_ = "mirror: no matrix (camera at the water, or a degenerate projection)";
++            draws = nullptr;
+         }
+-        d.CmdEndRenderPass(ctx.cmd);
+-        mirrored = true;
+-        stats_.lastCulled = culled;
+-        stats_.culled += culled;
+     }
++    const bool mirrored = draws != nullptr;
+     if (!skyDrawn && !mirrored) return;
++    if (mirrored) {
++        // New pipelines are made here, on the game's thread, before the draws are handed over.
++        uint32_t entries = 0;
++        const uint32_t* entry = wxlvk::capture::Entries(entries);
++        for (uint32_t i = 0; i < entries; ++i) PipeFor(entry[i]);
++    }
++    Job inlineJob;
++    Job& job = threaded && mirrored ? worker_->job : inlineJob;
++    job.device = threaded && mirrored ? pipelines::RawDevice() : h->dapi;
++    job.serial = ctx.serial;
++    job.scene = *ctx.scene;
++    job.plane = g_gxCataPlane;
++    if (job.plane.m_boxes && job.plane.m_boxCount) {   // the engine's list is this pass's only
++        job.boxes.assign(job.plane.m_boxes, job.plane.m_boxes + job.plane.m_boxCount * 6);
++        job.plane.m_boxes = job.boxes.data();
++    }
++    job.extent = extent;
++    job.framebuffer = slot.framebuffer;
++    job.skyFramebuffer = slot.skyFramebuffer;
++    std::memcpy(job.clear, clear, sizeof clear);
++    job.sky = sky;
++    job.hasSky = hasSky;
++    job.skyTexSet = skyTexSet;
++    job.draws = draws;
++    job.count = count;
++    job.height = height;
++    std::memcpy(job.m, m, sizeof m);
++    job.drawn = job.culled = job.skipped = 0;
++    job.ok = false;
++    job.cmd = threaded && mirrored ? cmds_[ctx.frameSlot] : ctx.cmd;
++    if (threaded && mirrored && wxlvk::native::present::SplitFrame(job.cmd, Finished, this)) {
++        worker_->mirror = this;
++        worker_->Post();
++    } else {   // the sky alone (two draws), the thread off, or a frame already split
++        Passes(*h->dapi, ctx.cmd, job);
++        Count(job);
++    }
+     // The draws' bind tracking knows nothing of what was bound here (the chain also invalidates after its stages).
+     pipelines::InvalidateBindings();
+ 
+@@ -916,26 +1085,6 @@ void Mirror::Record(const WXL_VkStageContext& ctx) {
+     slot.snapshot.skyImage = skyDrawn ? slot.sky.image : VK_NULL_HANDLE;
+     slot.snapshot.height = height;
+     if (mirrored) std::memcpy(slot.snapshot.mainToMirror, m, sizeof m);
+-    if (!mirrored) {
+-        error_ = "";
+-        return;
+-    }
+-    ++stats_.frames;
+-    stats_.drawn += drawn;
+-    stats_.lastDrawn = drawn;
+-    stats_.lastCaptured = count;
+-    if (g_gxGpuTimerWanted && stats_.frames % 200 == 0)   // Zeppelin ACI-480: while the perf log is on
+-        wxl::ScriptMgr::Log(WXL_LOG_INFO, "cata water: mirror of frame %llu: %u of %u captured draw(s) drawn, %u left out (not in the water on screen), %u water box(es)%s, %llu off the screen not drawn into the scene",
+-                            static_cast<unsigned long long>(ctx.serial), drawn, count, stats_.lastCulled, g_gxCataPlane.m_boxCount,
+-                            g_gxCataPlane.m_boxesKnown ? "" : " (not known: all drawn)",
+-                            static_cast<unsigned long long>(g_gxMirrorSkipped - skippedBefore_));
+-    skippedBefore_ = g_gxMirrorSkipped;
+-    if (stats_.frames == 1) {
+-        wxl::ScriptMgr::Log(WXL_LOG_INFO, "cata water: first mirror (frame %llu): water z %.2f, eye %.2f above it, %u of %u "
+-                            "captured draw(s) mirrored into %ux%u, %s",
+-                            static_cast<unsigned long long>(ctx.serial), height, g_gxCataPlane.m_eyeZ - height, drawn, count,
+-                            extent.width, extent.height, hasSky ? "over the sky" : "over the fog colour (no sky)");
+-    }
+     error_ = "";
+ }
+ 
+@@ -948,6 +1097,7 @@ const Mirror::Snapshot* Mirror::Get(uint64_t serial) const {
+ 
+ void Mirror::StopAndDestroy() {
+     if (!api_) return;
++    if (worker_) worker_->Wait();
+     if (enabled_) {
+         api_->RequestDrawCapture(0);
+         enabled_ = false;
+@@ -963,6 +1113,7 @@ void Mirror::StopAndDestroy() {
+     if (h && h->dapi) {
+         for (Pipe& p : pipes_)
+             if (p.pipeline) h->dapi->DestroyPipeline(device_.device, p.pipeline, nullptr);
++        if (pool_) h->dapi->DestroyCommandPool(device_.device, pool_, nullptr);
+         if (pass_) h->dapi->DestroyRenderPass(device_.device, pass_, nullptr);
+         if (skyTexUnder_) h->dapi->DestroyPipeline(device_.device, skyTexUnder_, nullptr);   // HD: tranche 3
+         if (skyTexAlone_) h->dapi->DestroyPipeline(device_.device, skyTexAlone_, nullptr);
+@@ -1000,6 +1151,10 @@ void Mirror::StopAndDestroy() {
+     skyTexSets_.clear();
+     slots_.clear();
+     pipes_.clear();
++    cmds_.clear();
++    pool_ = VK_NULL_HANDLE;
++    worker_ = nullptr;
++    workerFailed_ = false;
+     api_ = nullptr;
+     device_ = {};
+     stats_ = Stats();
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.h b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.h
+index 1345f4ae..e43b1ff3 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.h
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.h
+@@ -19,6 +19,9 @@
+ #include <cstdint>
+ #include <vector>
+ 
++#include "Engine/Source/Gx/GxSeam.h"
++#include "capture/Capture.hpp"
++#include "vulkan/Loader.hpp"
+ #include "wxl/VkRenderApi.h"
+ 
+ namespace HD::CataWater {
+@@ -72,7 +75,8 @@ private:
+     void Record(const WXL_VkStageContext& ctx);
+     bool Targets(Slot& slot, VkExtent2D extent);
+     void Retire(Slot& slot);
+-    const Pipe* PipeFor(uint32_t entry);
++    const Pipe* PipeFor(uint32_t entry);        ///< built at its first use
++    const Pipe* Find(uint32_t entry) const;     ///< only what is built: for any thread
+     bool Matrix(const WXL_VkSceneConstants& scene, float height, float out[16]) const;
+     struct SkyPush {
+         float rayX[4], rayY[4], rayO[4];
+@@ -81,10 +85,42 @@ private:
+     };
+     bool SkyConstants(const WXL_VkSceneConstants& scene, VkExtent2D extent, SkyPush& out) const;
+     bool SkyPipelines();
+-    void DrawSky(VkCommandBuffer cmd, VkPipeline pipeline, const SkyPush& push);
++    void DrawSky(const wxlvk::vk::loader::Device& d, VkCommandBuffer cmd, VkPipeline pipeline, const SkyPush& push) const;
+     // HD: tranche 3, the engine's mirrored sky.
+     bool SkyTexPipelines(const VkGraphicsPipelineCreateInfo& base);
+-    void DrawSkyTex(VkCommandBuffer cmd, VkPipeline pipeline, VkDescriptorSet set, VkExtent2D extent);
++    void DrawSkyTex(const wxlvk::vk::loader::Device& d, VkCommandBuffer cmd, VkPipeline pipeline, VkDescriptorSet set,
++                    VkExtent2D extent) const;
++
++    // Zeppelin ACI-480: one frame's mirror, all that recording it needs, and what it counted.
++    struct Job {
++        const wxlvk::vk::loader::Device* device = nullptr;
++        VkCommandBuffer cmd = VK_NULL_HANDLE;
++        uint64_t serial = 0;
++        WXL_VkSceneConstants scene{};
++        GxCataPlane plane{};
++        std::vector<float> boxes;
++        VkExtent2D extent{};
++        VkFramebuffer framebuffer = VK_NULL_HANDLE, skyFramebuffer = VK_NULL_HANDLE;
++        VkClearValue clear[2]{};
++        SkyPush sky{};
++        bool hasSky = false;
++        VkDescriptorSet skyTexSet = VK_NULL_HANDLE;
++        const wxlvk::capture::Draw* draws = nullptr;
++        uint32_t count = 0;
++        float height = 0;
++        float m[16]{};
++        uint32_t drawn = 0, culled = 0, skipped = 0;
++        bool ok = false;
++    };
++    struct Worker;
++    void Passes(const wxlvk::vk::loader::Device& d, VkCommandBuffer cmd, Job& job) const;
++    bool StartWorker();
++    static bool Finished(void* self);
++    void Count(const Job& job);
++    Worker* worker_ = nullptr;
++    bool workerFailed_ = false;
++    VkCommandPool pool_ = VK_NULL_HANDLE;
++    std::vector<VkCommandBuffer> cmds_;   ///< one a frame slot
+ 
+     const WXL_VkRenderApi* api_ = nullptr;
+     WXL_VkDeviceInfo device_{};
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
+index 7172b51a..cd27b53e 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
+@@ -31,6 +31,8 @@ namespace
+         uint64_t serial   = 0;       ///< the frame the list belongs to
+         uint32_t count    = 0;
+         Draw     draws[kMaxDraws];
++        uint32_t entries[kMaxDraws];   ///< Zeppelin ACI-480: Entries()
++        uint32_t entryCount = 0;
+         wxlvk::capture::Stats stats = {};
+     };
+     State g;
+@@ -43,6 +45,7 @@ namespace
+         if (g.count) ++g.stats.frames;
+         g.serial          = now;
+         g.count           = 0;
++        g.entryCount      = 0;
+         g.closed          = false;
+         g.stats.lastFrame = 0;
+     }
+@@ -87,6 +90,7 @@ namespace wxlvk::capture
+     void Note()
+     {
+         const Draw& d = g.draws[g.count++];
++        if (!g.entryCount || g.entries[g.entryCount - 1] != d.entry) g.entries[g.entryCount++] = d.entry;
+         g.stats.lastFrame = g.count;
+         ++g.stats.taken;
+         if (d.live) ++g.stats.movers;
+@@ -98,6 +102,12 @@ namespace wxlvk::capture
+         return g.draws;
+     }
+ 
++    const uint32_t* Entries(uint32_t& count)
++    {
++        count = g.serial == native::present::Serial() ? g.entryCount : 0;
++        return g.entries;
++    }
++
+     uint64_t Serial() { return g.serial; }
+ 
+     void GetStats(Stats& out) { out = g.stats; }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
+index 43325496..eaf94f3d 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
+@@ -92,6 +92,9 @@ namespace wxlvk::capture
+     /// The frame's records; valid until the next frame opens.
+     const Draw* Draws(uint32_t& count);
+ 
++    /// Zeppelin ACI-480: every pipeline entry among those records, in their order, an entry again at each change.
++    const uint32_t* Entries(uint32_t& count);
++
+     /// The frame being captured (its serial), so a stale list is never replayed.
+     uint64_t Serial();
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
+index 1a3fe841..457c9793 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
+@@ -87,6 +87,8 @@ namespace wxlvk::native::present
+         VkCommandBufferBeginInfo begin = {};
+         begin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+         begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
++        slot.main    = slot.mains[0];   // Zeppelin ACI-480: not split
++        slot.between = nullptr;
+         r = d.BeginCommandBuffer(slot.main, &begin);
+         if (r != VK_SUCCESS)
+         {
+@@ -178,6 +180,46 @@ namespace wxlvk::native::present
+         return s.slots[s.fi].main;
+     }
+ 
++    // Zeppelin ACI-480 (Present.hpp).
++    bool SplitFrame(VkCommandBuffer between, bool (*done)(void*), void* user)
++    {
++        if (!between || !done || !s.open || s.passOpen || s.failed) return false;
++        FrameSlot& slot = s.slots[s.fi];
++        if (slot.between || !slot.mains[1]) return false;   // once a frame
++        VkCommandBufferBeginInfo begin = {};
++        begin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
++        begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
++        if (s.dapi->BeginCommandBuffer(slot.mains[1], &begin) != VK_SUCCESS) return false;   // the frame stays whole
++        const VkResult r = s.dapi->EndCommandBuffer(slot.mains[0]);
++        if (r != VK_SUCCESS)
++        {
++            Fail("vkEndCommandBuffer (the frame's first half)", r);
++            return false;
++        }
++        slot.main        = slot.mains[1];
++        slot.between     = between;
++        slot.betweenDone = done;
++        slot.betweenUser = user;
++        return true;
++    }
++
++    namespace detail
++    {
++        uint32_t FrameBuffers(FrameSlot& slot, bool pre, VkCommandBuffer out[kFrameBuffers])
++        {
++            uint32_t n = 0;
++            if (pre) out[n++] = slot.pre;
++            if (slot.between)
++            {
++                out[n++] = slot.mains[0];
++                if (slot.betweenDone(slot.betweenUser)) out[n++] = slot.between;
++                slot.between = nullptr;
++            }
++            out[n++] = slot.main;
++            return n;
++        }
++    }
++
+     VkCommandBuffer PrePass()
+     {
+         if (!EnsureFrame()) return nullptr;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
+index 221b60e5..e99b5a7c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
+@@ -171,6 +171,15 @@ namespace wxlvk::native::present
+      */
+     VkCommandBuffer Outside();
+ 
++    /**
++     * Zeppelin ACI-480: ends the frame's command buffer here and goes on in a second one; `between`, which another
++     * thread may still be recording from its own pool, is submitted between the two. Outside a pass, once a frame.
++     * `done` is called on this thread right before the submit: it waits for `between` to be ended and says whether
++     * it can be submitted. Every command buffer handle taken before this call is stale after it: ask Outside() again.
++     * False: nothing changed, record inline.
++     */
++    bool SplitFrame(VkCommandBuffer between, bool (*done)(void*), void* user);
++
+     /// The frame's pre-pass transfer command buffer, begun on first use. Null without a frame.
+     VkCommandBuffer PrePass();
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+index 3250d9e8..706feb60 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+@@ -160,7 +160,12 @@ namespace wxlvk::native::present::detail
+ 
+     struct FrameSlot
+     {
+-        VkCommandBuffer main  = nullptr;
++        VkCommandBuffer main  = nullptr;      ///< the one being recorded: mains[0], after SplitFrame mains[1]
++        // Zeppelin ACI-480 (SplitFrame): the frame's two halves, and what another thread records for between them.
++        VkCommandBuffer mains[2] = {};
++        VkCommandBuffer between  = nullptr;   ///< set while the frame is split
++        bool          (*betweenDone)(void*) = nullptr;
++        void*           betweenUser = nullptr;
+         VkCommandBuffer pre   = nullptr;
+         VkSemaphore     imageAvailable = VK_NULL_HANDLE;
+         VkFence         fence = VK_NULL_HANDLE;
+@@ -608,6 +613,10 @@ namespace wxlvk::native::present::detail
+     void EndPass();
+     VkCommandBuffer BeginPass(const present::PassClear* pending = nullptr, uint32_t* folded = nullptr);
+     void EndPrePass(FrameSlot& slot);
++    /// Zeppelin ACI-480: the frame's command buffers in submission order, slot.main's (ended) last; how many. A split
++    /// frame waits here for the one recorded on another thread.
++    constexpr uint32_t kFrameBuffers = 4;
++    uint32_t FrameBuffers(FrameSlot& slot, bool pre, VkCommandBuffer out[kFrameBuffers]);
+     void RecordPresentCopy(VkCommandBuffer cmd);
+ 
+     // Msaa.cpp (Zeppelin I-442): the multisampled back buffer and depth.
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Objects.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Objects.cpp
+index 2187136f..5b61208d 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Objects.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Objects.cpp
+@@ -48,12 +48,12 @@ namespace wxlvk::native::present::detail
+             return false;
+         }
+ 
+-        VkCommandBuffer buffers[2 * kFramesInFlight] = {};
++        VkCommandBuffer buffers[3 * kFramesInFlight] = {};
+         VkCommandBufferAllocateInfo alloc = {};
+         alloc.sType              = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+         alloc.commandPool        = s.pool;
+         alloc.level              = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+-        alloc.commandBufferCount = 2 * kFramesInFlight;
++        alloc.commandBufferCount = 3 * kFramesInFlight;
+         r = d.AllocateCommandBuffers(h.device, &alloc, buffers);
+         if (r != VK_SUCCESS)
+         {
+@@ -68,8 +68,9 @@ namespace wxlvk::native::present::detail
+         fence.flags = VK_FENCE_CREATE_SIGNALED_BIT;   // the first wait on each slot returns at once
+         for (uint32_t i = 0; i < kFramesInFlight; ++i)
+         {
+-            s.slots[i].main = buffers[2 * i];
+-            s.slots[i].pre  = buffers[2 * i + 1];
++            s.slots[i].main = s.slots[i].mains[0] = buffers[3 * i];
++            s.slots[i].mains[1] = buffers[3 * i + 2];
++            s.slots[i].pre  = buffers[3 * i + 1];
+             r = d.CreateSemaphore(h.device, &sem, nullptr, &s.slots[i].imageAvailable);
+             if (r == VK_SUCCESS) r = d.CreateFence(h.device, &fence, nullptr, &s.slots[i].fence);
+             if (r != VK_SUCCESS)
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/PresentPass.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/PresentPass.cpp
+index 9f25e0c8..6b848049 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/PresentPass.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/PresentPass.cpp
+@@ -419,18 +419,16 @@ namespace wxlvk::native::present::detail
+             s.swapLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+         }
+ 
+-        VkCommandBuffer buffers[2];
+-        uint32_t        count = 0;
++        VkCommandBuffer buffers[kFrameBuffers];
+         if (s.preBegun)
+         {
+             EndPrePass(slot);
+             VkResult r = d.EndCommandBuffer(slot.pre);
+             if (r != VK_SUCCESS) return Fail("vkEndCommandBuffer (pre-pass)", r);
+-            buffers[count++] = slot.pre;
+         }
+         VkResult r = d.EndCommandBuffer(slot.main);
+         if (r != VK_SUCCESS) return Fail("vkEndCommandBuffer", r);
+-        buffers[count++] = slot.main;
++        const uint32_t count = FrameBuffers(slot, s.preBegun, buffers);
+         FlushRings(slot);
+ 
+         // Reset right before the submit that signals it: no early return can then leave it unsignalled.
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp
+index 250836f2..2b99e073 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp
+@@ -331,8 +331,7 @@ namespace wxlvk::native::present
+             ++s.stats.passBreaks;
+             ++s.breaksThisFrame;
+         }
+-        VkCommandBuffer buffers[2];
+-        uint32_t        count = 0;
++        VkCommandBuffer buffers[kFrameBuffers];
+         if (s.preBegun)
+         {
+             EndPrePass(slot);
+@@ -342,7 +341,6 @@ namespace wxlvk::native::present
+                 Fail("vkEndCommandBuffer (pre-pass, flush)", r);
+                 return false;
+             }
+-            buffers[count++] = slot.pre;
+         }
+         // Everything the GPU wrote is made visible to the host reads that follow the wait.
+         VkMemoryBarrier m = {};
+@@ -357,7 +355,7 @@ namespace wxlvk::native::present
+             Fail("vkEndCommandBuffer (flush)", r);
+             return false;
+         }
+-        buffers[count++] = slot.main;
++        const uint32_t count = FrameBuffers(slot, s.preBegun, buffers);
+         FlushRings(slot);
+         r = d.ResetFences(s.device, 1, &slot.fence);
+         if (r != VK_SUCCESS)
+@@ -393,6 +391,7 @@ namespace wxlvk::native::present
+         VkCommandBufferBeginInfo begin = {};
+         begin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+         begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
++        slot.main = slot.mains[0];   // Zeppelin ACI-480: whole again
+         r = d.BeginCommandBuffer(slot.main, &begin);
+         if (r != VK_SUCCESS)
+         {
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp
+index 4c98c554..1ae2a98b 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp
+@@ -264,9 +264,9 @@ namespace
+ 
+     /// Every wanted stage of the point, in order; how many ran. `depthMissing` is set when one was
+     /// skipped for want of the depth.
+-    uint32_t RunStages(Point p, const Io& io, bool& depthMissing)
++    uint32_t RunStages(Point p, Io& io, bool& depthMissing)
+     {
+-        const WXL_VkStageContext ctx = Context(p, io);
++        WXL_VkStageContext ctx = Context(p, io);
+         uint32_t ran = 0;
+         for (uint32_t i = 0; i < g.count; ++i)
+         {
+@@ -279,6 +279,8 @@ namespace
+             }
+             timing::Start(io.cmd, s.lane);
+             s.desc.Run(s.desc.user, &ctx);
++            // Zeppelin ACI-480: a stage may have split the frame (present::SplitFrame): on in the second half.
++            if (VkCommandBuffer now = present::Outside()) ctx.cmd = io.cmd = now;
+             timing::Stop(io.cmd, s.lane);
+             gpu::ComputeToCompute(io.cmd);
+             ++s.runs;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+index 3f52b712..8a9e529c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+@@ -145,6 +145,8 @@ namespace wxlvk::vk::pipelines
+     // table's wrapped entry points (WrapDevice) and the render API's DeviceProcAddr.
+     void SetRecordThread(bool on);   ///< switches between draws; off = recorded inline, as before
+     bool RecordThreadOn();
++    /// Zeppelin ACI-480: the driver's own entry points, for a thread that records into its own pool (no drain).
++    const wxlvk::vk::loader::Device* RawDevice();
+     void DrainRecordThread();        ///< waits until every queued draw is recorded; a no-op off the engine thread
+     /// Wraps the device table's recording, submitting and destroying entry points in place; keeps the driver's own.
+     void WrapDevice(wxlvk::vk::loader::Device& d, PFN_vkGetDeviceProcAddr gdpa);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
+index c30ab071..f31a730d 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
+@@ -432,6 +432,8 @@ namespace wxlvk::vk::pipelines
+ 
+     bool RecordThreadOn() { return g_on; }
+ 
++    const loader::Device* RawDevice() { return g_raw.CmdDraw ? &g_raw : s.dapi; }
++
+     VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL DeviceProcAddr(VkDevice device, const char* name)
+     {
+         if (name)
+diff --git a/Engine/Source/Gx/GxSeam.cpp b/Engine/Source/Gx/GxSeam.cpp
+index af5d45dd..1940ca0a 100644
+--- a/Engine/Source/Gx/GxSeam.cpp
++++ b/Engine/Source/Gx/GxSeam.cpp
+@@ -18,6 +18,7 @@ float g_gxDrawSphere[4] = {0.0f, 0.0f, 0.0f, -1.0f};
+ uint32_t g_gxMirrorMark = 4;
+ uint32_t g_gxMirrorUse = GxMirrorUse_Both;
+ uint64_t g_gxMirrorSkipped = 0;
++int32_t g_gxMirrorThread = 1;
+ 
+ // Zeppelin F-234: the GPU frame time for the perf log (GxSeam.h).
+ bool (*g_gxGpuFrame)(GxGpuFrame* out) = nullptr;
+diff --git a/Engine/Source/Gx/GxSeam.h b/Engine/Source/Gx/GxSeam.h
+index 0b0a9833..bd5f84cb 100644
+--- a/Engine/Source/Gx/GxSeam.h
++++ b/Engine/Source/Gx/GxSeam.h
+@@ -91,6 +91,8 @@ enum GxMirrorUse : uint32_t { GxMirrorUse_Both = 0, GxMirrorUse_MirrorOnly = 1,
+ extern uint32_t g_gxMirrorMark;
+ extern uint32_t g_gxMirrorUse;
+ extern uint64_t g_gxMirrorSkipped;
++// Zeppelin ACI-480: the water's mirror is recorded on its own thread (hdCataMirrorThread, HdCataMirror.cpp).
++extern int32_t g_gxMirrorThread;
+ 
+ struct GxMirrorUseScope {
+     explicit GxMirrorUseScope(uint32_t use) { g_gxMirrorUse = use; }
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.cpp b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+index aa1f3237..df6e2517 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+@@ -448,6 +448,9 @@ void HD::CataMirrorCullBegin() {
+     s_meshBoxes.clear();
+     g_gxMirrorMark += 4; // the marks of every frame before are void
+     if (!s_split) s_split = CVar::Register("hdCataMirrorSplit", "HD: 1 = scenery off the screen is drawn into the Cataclysm water's reflection only and scenery the water cannot show into the scene only, 0 = both into both (same picture, slower)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++    static CVar* thread = nullptr;
++    if (!thread) thread = CVar::Register("hdCataMirrorThread", "HD: 1 = the Cataclysm water's reflection is recorded on its own thread, 0 = on the game's (same picture, slower)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++    g_gxMirrorThread = !thread || thread->m_intValue;
+     s_splitOn = s_split && s_split->m_intValue && g_gxCataPlane.m_wanted && s_cullPlane.valid && !CWorldScene::s_viewerMapObjDef;
+ }
+ 
+diff --git a/WoW/Source/WorldClient/HD/HdCataWater.cpp b/WoW/Source/WorldClient/HD/HdCataWater.cpp
+index 7deb84a5..093a21e3 100644
+--- a/WoW/Source/WorldClient/HD/HdCataWater.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataWater.cpp
+@@ -463,6 +463,31 @@ namespace {
+     CTexture* s_skyTarget = nullptr;
+     bool s_skyTargetFailed = false;
+ 
++    // Zeppelin ACI-480: what the mirrored sky in the target was drawn with. It depends on where the camera looks, not on
++    // where it stands; the clouds and the sun move far too slowly to show in the water within kSkyKeep frames.
++    constexpr uint32_t kSkyKeep = 4;
++    float s_skyLook[28] = {};
++    uint32_t s_skyAge = kSkyKeep, s_skyFrame = 0;   // frames the target has been used for; g_gxCataPlane.m_frame then
++
++    bool SkyStillGood(const C44Matrix& view, const C44Matrix& projection) {
++        float look[28] = {view.a0, view.a1, view.a2, view.b0, view.b1, view.b2, view.c0, view.c1, view.c2};
++        std::memcpy(look + 9, &projection, sizeof projection);
++        look[25] = CWorldScene::s_unk_ADF570.m_maxViewDepth;
++        static CVar* time = nullptr;
++        if (!time) time = CVar::LookupRegistered("hdTime");
++        look[26] = time ? time->m_floatValue : -1.0f;
++        bool same = s_skyAge < kSkyKeep && g_gxCataPlane.m_frame - s_skyFrame == 1;   // drawn or used the frame before
++        for (int i = 0; same && i < 28; i++) same = std::fabs(look[i] - s_skyLook[i]) <= 1e-6f * (1.0f + std::fabs(look[i]));
++        s_skyFrame = g_gxCataPlane.m_frame;
++        if (same) {
++            s_skyAge++;
++            return true;   // s_skyLook stays the drawn one: a slow turn adds up
++        }
++        std::memcpy(s_skyLook, look, sizeof look);
++        s_skyAge = 1;
++        return false;
++    }
++
+     void RenderMirroredSky() {
+         g_gxCataSky.m_tex = nullptr;
+         if (!g_gxCataWater.m_enabled || !HD::VulkanDevice() || s_submerged || s_skyTargetFailed || !DayNight::g_dnInfo.m_showSky ||
+@@ -481,13 +506,18 @@ namespace {
+             return;
+         }
+ 
++        C44Matrix view, projection;
++        GxXformView(view);
++        GxXformProjection(projection);
++        if (SkyStillGood(view, projection)) {
++            g_gxCataSky.m_tex = target;
++            return;
++        }
++
+         CGxTex* savedColor = nullptr;
+         g_theGxDevicePtr->DeviceGetRenderTarget(GxBuffers_Color, savedColor);
+         float minX, maxX, minY, maxY, minZ, maxZ;
+         GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
+-        C44Matrix view, projection;
+-        GxXformView(view);
+-        GxXformProjection(projection);
+ 
+         // The view mirrored in the plane z = h through the camera (h = 0 when the view is camera relative): a world
+         // point p is seen as (p.x, p.y, 2h - p.z). Row vectors: row c (world z) negated, 2h * row c added to row d.
+-- 
+2.34.1
+
