@@ -1,0 +1,403 @@
+From 3a4fdc9babc169b6fb804ad70e4ce483e7d371fd Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 13:02:25 +0800
+Subject: [PATCH] perf: scenery off the screen is drawn for the water only
+ where the water can reflect it (ACI-480)
+
+- While a water plane exists the main pass culls with a volume that holds all a mirror could show; that scenery was animated, drawn, captured and then mostly left out by the mirror
+- Chunks, doodads, units, terrain and map object groups off the screen now stay only if their mirror image touches the water on screen (this frame's listed water, this frame's camera)
+- Groups with water, unknown water and a camera indoors: as before
+- hdCataMirrorCullWater 0 = the old culling (A/B, same picture)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ WoW/Source/WorldClient/HD/HdCataMirror.cpp  |  73 +++++++++++-
+ WoW/Source/WorldClient/HD/HdCataMirror.h    |  13 +++
+ WoW/Source/WorldClient/HD/HdCataWaterView.h | 123 ++++++++++++++++++++
+ WoW/Source/WorldClient/World.cpp            |  19 +--
+ 4 files changed, 219 insertions(+), 9 deletions(-)
+ create mode 100644 WoW/Source/WorldClient/HD/HdCataWaterView.h
+
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.cpp b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+index 2d6631e6..f041b91e 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+@@ -2,6 +2,7 @@
+ // hdWaterPlanar's (HdWaterPlanar.cpp ChoosePlane): only queued outdoor procedural water, the whole instance
+ // aggregated, flat within kHeightTolerance, the camera above it.
+ #include "HdCataMirror.h"
++#include "HdCataWaterView.h"
+ #include <algorithm>
+ #include <cfloat>
+ #include <climits>
+@@ -12,12 +13,16 @@
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+ #include "Engine/Source/ConsoleBase/Types.h"
+ #include "Engine/Source/Gx/GxSeam.h"
++#include "Engine/Source/Tempest/CAaSphere.h"
+ #include "Engine/Source/Tempest/CFrustum.h"
+ #include "WoW/Source/LiquidSystem/Liquid.h"
+ #include "WoW/Source/WorldClient/CChunkLiquid.h"
+ #include "WoW/Source/WorldClient/LiquidGeomFactories.h"
+ #include "WoW/Source/WorldClient/Map.h"
++#include "WoW/Source/WorldClient/MapObj.h"
++#include "WoW/Source/WorldClient/MapObjDef.h"
+ #include "WoW/Source/WorldClient/MapObjGroup.h"
++#include "WoW/Source/WorldClient/SortTable.h"
+ #include "WoW/Source/WorldClient/World.h"
+ 
+ namespace {
+@@ -166,9 +171,18 @@ namespace {
+     const float kHeightSlack = 1.5f; // yards, up and down
+     CVar* s_waterOnly = nullptr;
+     std::vector<float> s_boxes;
++    // Map object water queued last frame, as world boxes: the part CataMirrorCullWater cannot list beforehand (groups seen
++    // only through portals).
++    std::vector<CAaBox> s_meshWater;
++    HD::CataWaterView s_cullView;
++    bool s_cullKnown = false;  // s_cullView is this frame's
++    bool s_cullListed = false; // this frame's water was asked for (once: culling takes it off the lists)
++    C3Vector s_cullEye;
++    CVar* s_cullWater = nullptr;
+ 
+     void WaterBoxes(GxCataPlane& plane, const C3Vector& camera) {
+         s_boxes.clear();
++        s_meshWater.clear();
+         plane.m_boxes = nullptr;
+         plane.m_boxCount = 0;
+         plane.m_boxesKnown = 0;
+@@ -200,6 +214,7 @@ namespace {
+                     if (!instance || !instance->m_queued || seen.count(instance)) continue;
+                     CAaBox box;
+                     if (!HD::CataMirrorMeshWaterBox(instance->m_geomFactory, instance->m_transform, box) || !add(box)) return; // unknown water: the whole mirror
++                    s_meshWater.push_back(box);
+                 }
+             }
+         }
+@@ -344,9 +359,65 @@ bool HD::CataMirrorShowsBox(const CAaBox& box) {
+     return CWorldScene::s_clipFrustum.Cull(mirrored) != WorldCull_outside;
+ }
+ 
++void HD::CataMirrorCullBegin() {
++    s_cullKnown = false;
++    s_cullListed = false;
++}
++
++void HD::CataMirrorCullWater() {
++    if (s_cullListed) return;
++    s_cullListed = true;
++    const GxCataPlane& plane = g_gxCataPlane; // last frame's
++    if (!s_cullWater) s_cullWater = CVar::Register("hdCataMirrorCullWater", "HD: 1 = scenery off the screen is drawn for the Cataclysm water's reflection only where the water on screen can show it, 0 = all that a mirror could show (same picture, slower)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++    if (!s_cullWater || !s_cullWater->m_intValue || !plane.m_wanted || !plane.m_valid || !plane.m_boxesKnown || CWorldScene::s_viewerMapObjDef) return;
++    s_cullEye = CWorldScene::s_activeWorldView;
++    if (!s_cullView.Begin(&CWorldScene::viewMatrix.a0, &CWorldScene::projMatrix.a0, plane.m_height - s_cullEye.z)) return;
++    bool known = true;
++    auto add = [&](const CAaBox& box) { // as WaterBoxes: the same heights, the same look-up
++        if (!std::isfinite(box.b.x + box.b.y + box.b.z + box.t.x + box.t.y + box.t.z)) { known = false; return; }
++        if (plane.m_height < box.b.z - 0.5f || plane.m_height > box.t.z + 0.5f) return;
++        const double low[3] = {box.b.x - s_cullEye.x - kLookup, box.b.y - s_cullEye.y - kLookup, plane.m_height - s_cullEye.z - kHeightSlack};
++        const double high[3] = {box.t.x - s_cullEye.x + kLookup, box.t.y - s_cullEye.y + kLookup, plane.m_height - s_cullEye.z + kHeightSlack};
++        s_cullView.Add(low, high);
++    };
++    for (uint32_t i = 0; i < 64; i++) {
++        CSortEntry& entry = CWorldScene::sortTable.m_table[i];
++        for (CChunkLiquid* water = entry.m_liquidList.Head(); water; water = entry.m_liquidList.Next(water)) {
++            CAaBox box;
++            water->GetAaBox(box);
++            add(box);
++        }
++        for (CMapObjDefGroup* def = entry.m_exteriorGroupList.Head(); def; def = entry.m_exteriorGroupList.Next(def)) {
++            CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(def->m_parentLinkList.Head()->m_ref);
++            const CMapObjGroup* group = mapObjDef->m_owner->GetGroup(def->m_groupNum, 0);
++            CAaBox box;
++            if (group && (group->m_flags & 0x1000) && HD::CataMirrorMeshWaterBox(group, mapObjDef->m_mat, box)) add(box);
++        }
++    }
++    for (const CAaBox& box : s_meshWater) add(box);
++    s_cullView.End();
++    s_cullKnown = known;
++}
++
++bool HD::CataMirrorNeeds(const CAaBox& box, float hang) {
++    if (!s_cullKnown || CWorldScene::s_clipFrustum.Cull(box) != WorldCull_outside) return true;
++    const float low[3] = {box.b.x - s_cullEye.x - hang, box.b.y - s_cullEye.y - hang, box.b.z - s_cullEye.z - kTightMargin};
++    const float high[3] = {box.t.x - s_cullEye.x + hang, box.t.y - s_cullEye.y + hang, box.t.z - s_cullEye.z + kTightMargin};
++    return s_cullView.ShowsBox(low, high);
++}
++
++bool HD::CataMirrorNeeds(const CAaSphere& sphere) {
++    if (!s_cullKnown || CWorldScene::s_clipFrustum.Cull(sphere) != WorldCull_outside) return true;
++    const float center[3] = {sphere.c.x - s_cullEye.x, sphere.c.y - s_cullEye.y, sphere.c.z - s_cullEye.z};
++    return s_cullView.ShowsSphere(center, sphere.r * 1.25f + 3.0f); // wind, animation and careless model bounds
++}
++
+ bool HD::CataMirrorMeshWaterBox(const Liquid::IGeomFactory* factory, const C44Matrix& transform, CAaBox& box) {
+     const auto* mesh = dynamic_cast<const Liquid::CMeshGeomFactory*>(factory);
+-    const CMapObjGroup* group = mesh ? mesh->m_mapObjGroup : nullptr;
++    return HD::CataMirrorMeshWaterBox(mesh ? mesh->m_mapObjGroup : nullptr, transform, box);
++}
++
++bool HD::CataMirrorMeshWaterBox(const CMapObjGroup* group, const C44Matrix& transform, CAaBox& box) {
+     if (!group || !group->m_liquidVertexList || !group->m_liquidTileList || group->m_liquidTiles.x <= 0 ||
+         group->m_liquidTiles.y <= 0) return false;
+     // The box of the tiles that hold water ((flags & 0xF) != 0xF, CMapObjGroup's liquid queries): the vertices of
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.h b/WoW/Source/WorldClient/HD/HdCataMirror.h
+index 10a18c43..05f88df1 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.h
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.h
+@@ -7,6 +7,8 @@
+ class C3Vector;
+ class C44Matrix;
+ class CAaBox;
++class CAaSphere;
++class CMapObjGroup;
+ namespace Liquid { class IGeomFactory; }
+ 
+ namespace HD {
+@@ -28,11 +30,22 @@ void CataMirrorWidenFrustumSet(const C3Vector* corners, float minX, float minY,
+ // mirrored in the water's plane? The widened volume is one convex box and holds more than the two together. Always
+ // true while nothing is widened.
+ bool CataMirrorShowsBox(const CAaBox& box);
++// Zeppelin ACI-480: in the view, or reflected by the water on screen? Asked of what the widened frustum let through, so
++// that only such things are animated, drawn and captured; the widened volume also holds all that an endless mirror would
++// show. CataMirrorCullBegin: once the frame's view is set up (the answer is yes to everything until the next call).
++// CataMirrorCullWater: in CullSortTable, when the map's water of this frame is listed. Yes to everything while nothing is
++// widened, when the water is not known, and with hdCataMirrorCullWater 0. hang: yards by which things reach out of the
++// bounds given (they count for the reflection only; the view's own test stays the engine's).
++void CataMirrorCullBegin();
++void CataMirrorCullWater();
++bool CataMirrorNeeds(const CAaBox& box, float hang);
++bool CataMirrorNeeds(const CAaSphere& sphere);
+ // The world box of a map object group's water (a CMeshGeomFactory instance: its vertices stay in the group's space,
+ // the instance transform places them). False for any other water (chunk water bakes its transform in). The plane
+ // choice and HdCataWater's "is this the mirrored water" test both use it: the instance's bounds are the whole
+ // group's sphere (CWorldScene liquid queueing), not the water's, so their centre is not the water height.
+ bool CataMirrorMeshWaterBox(const Liquid::IGeomFactory* factory, const C44Matrix& transform, CAaBox& box);
++bool CataMirrorMeshWaterBox(const CMapObjGroup* group, const C44Matrix& transform, CAaBox& box);
+ }
+ 
+ #endif
+diff --git a/WoW/Source/WorldClient/HD/HdCataWaterView.h b/WoW/Source/WorldClient/HD/HdCataWaterView.h
+new file mode 100644
+index 00000000..bc42436e
+--- /dev/null
++++ b/WoW/Source/WorldClient/HD/HdCataWaterView.h
+@@ -0,0 +1,123 @@
++#ifndef WOW_SOURCE_WORLDCLIENT_HD_HDCATAWATERVIEW_H
++#define WOW_SOURCE_WORLDCLIENT_HD_HDCATAWATERVIEW_H
++
++// Zeppelin ACI-480: can the water on screen reflect this? Used while culling, before a frame's water is queued; the
++// device asks the same of each captured draw (WaterView in Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp), with the
++// water that really was queued. What is left out here must be left out there too, so every margin here is the wider one.
++// Plain numbers only (no engine types), so it can be compiled and tested alone. Positions are relative to the camera,
++// axes the world's (z up); matrices are row major for row vectors, clip x, y, w in columns 0, 1, 3.
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++
++namespace HD {
++class CataWaterView {
++    public:
++    static constexpr int kGrid = 48;
++
++    // view: world axes to view (its translation is not used); height: the water's above the camera (negative: under it)
++    bool Begin(const float view[16], const float projection[16], float height) {
++        const int axes[3] = {0, 1, 3};
++        for (int a = 0; a < 3; a++) {
++            double length = 0.0;
++            for (int i = 0; i < 3; i++) {
++                m_row[a][i] = 0.0;
++                for (int k = 0; k < 3; k++) m_row[a][i] += static_cast<double>(view[4 * i + k]) * projection[4 * k + axes[a]];
++                length += m_row[a][i] * m_row[a][i];
++            }
++            m_row[a][3] = projection[12 + axes[a]];
++            m_length[a] = std::sqrt(length);
++            if (!std::isfinite(m_length[a] + m_row[a][3])) return false;
++        }
++        m_height = height;
++        for (auto& row : m_sum)
++            for (int32_t& n : row) n = 0;
++        return std::isfinite(height) && height < 0.0f && m_length[2] > 1e-6;
++    }
++
++    // One box of water (min, max). Then End() once.
++    void Add(const double low[3], const double high[3]) {
++        int c0, c1, r0, r1;
++        if (!Cover(low, high, c0, c1, r0, r1)) return;
++        for (int r = r0; r <= r1; r++)
++            for (int c = c0; c <= c1; c++) m_sum[r + 1][c + 1] = 1;
++    }
++
++    void End() {
++        for (int r = 1; r <= kGrid; r++)
++            for (int c = 1; c <= kGrid; c++) m_sum[r][c] += m_sum[r - 1][c] + m_sum[r][c - 1] - m_sum[r - 1][c - 1];
++    }
++
++    // The box, mirrored in the water, on a tile with water? (low, high: min and max, already with their margins)
++    bool ShowsBox(const float low[3], const float high[3]) const {
++        if (high[2] < m_height - kUnder) return false; // all of it under the water
++        const double a[3] = {low[0], low[1], 2.0 * m_height - high[2]};
++        const double b[3] = {high[0], high[1], 2.0 * m_height - std::max(static_cast<double>(low[2]), m_height - kUnder)};
++        int c0, c1, r0, r1;
++        return Cover(a, b, c0, c1, r0, r1) && Water(c0, c1, r0, r1);
++    }
++
++    bool ShowsSphere(const float center[3], float radius) const {
++        if (!(radius >= 0.0f)) return true;
++        if (center[2] + radius < m_height - kUnder) return false;
++        const double p[3] = {center[0], center[1], 2.0 * m_height - center[2]};
++        const double w = Clip(p, 2), rw = radius * m_length[2];
++        if (w + rw <= 0.0) return false; // behind the eye
++        if (w - rw < kNear) return true; // round the eye: no box on the screen
++        const double x = Clip(p, 0), rx = radius * m_length[0], y = Clip(p, 1), ry = radius * m_length[1];
++        auto low = [&](double e) { return e / (e < 0.0 ? w - rw : w + rw); };
++        auto high = [&](double e) { return e / (e > 0.0 ? w - rw : w + rw); };
++        int c0, c1, r0, r1;
++        return Tiles(low(x - rx), high(x + rx), low(y - ry), high(y + ry), c0, c1, r0, r1) && Water(c0, c1, r0, r1);
++    }
++
++    private:
++    static constexpr double kNear = 0.05;  // yards before the eye
++    static constexpr double kUnder = 0.5;  // yards under the water that still count
++    static constexpr double kPad = 0.02;   // of the half screen, on each side (the device's: three pixels of the mirror)
++
++    double Clip(const double p[3], int a) const { return p[0] * m_row[a][0] + p[1] * m_row[a][1] + p[2] * m_row[a][2] + m_row[a][3]; }
++
++    static bool Tiles(double x0, double x1, double y0, double y1, int& c0, int& c1, int& r0, int& r1) {
++        x0 -= kPad; x1 += kPad; y0 -= kPad; y1 += kPad;
++        if (!(x0 <= x1 && y0 <= y1) || x1 < -1.0 || x0 > 1.0 || y1 < -1.0 || y0 > 1.0) return false;
++        auto tile = [](double e) { return std::min(kGrid - 1, static_cast<int>((std::max(-1.0, std::min(1.0, e)) + 1.0) * 0.5 * kGrid)); };
++        c0 = tile(x0); c1 = tile(x1); r0 = tile(y0); r1 = tile(y1);
++        return true;
++    }
++
++    bool Water(int c0, int c1, int r0, int r1) const {
++        return m_sum[r1 + 1][c1 + 1] - m_sum[r0][c1 + 1] - m_sum[r1 + 1][c0] + m_sum[r0][c0] != 0;
++    }
++
++    // The tiles a box covers; false: none (off the screen or behind the eye).
++    bool Cover(const double low[3], const double high[3], int& c0, int& c1, int& r0, int& r1) const {
++        double corner[8][3];
++        for (int k = 0; k < 8; k++) {
++            const double p[3] = {(k & 1) ? high[0] : low[0], (k & 2) ? high[1] : low[1], (k & 4) ? high[2] : low[2]};
++            for (int a = 0; a < 3; a++) corner[k][a] = Clip(p, a);
++        }
++        double x0 = 1e30, x1 = -1e30, y0 = 1e30, y1 = -1e30;
++        auto take = [&](double x, double y, double w) {
++            x0 = std::min(x0, x / w); x1 = std::max(x1, x / w);
++            y0 = std::min(y0, y / w); y1 = std::max(y1, y / w);
++        };
++        for (int k = 0; k < 8; k++) {
++            const bool front = corner[k][2] >= kNear;
++            if (front) take(corner[k][0], corner[k][1], corner[k][2]);
++            for (int bit = 1; bit < 8; bit <<= 1) { // the box's edges, cut where they pass the eye's plane
++                const int o = k | bit;
++                if (o == k || front == (corner[o][2] >= kNear)) continue;
++                const double t = (kNear - corner[k][2]) / (corner[o][2] - corner[k][2]);
++                take(corner[k][0] + t * (corner[o][0] - corner[k][0]), corner[k][1] + t * (corner[o][1] - corner[k][1]), kNear);
++            }
++        }
++        return Tiles(x0, x1, y0, y1, c0, c1, r0, r1);
++    }
++
++    double m_row[3][4] = {}, m_length[3] = {}, m_height = 0.0;
++    int32_t m_sum[kGrid + 1][kGrid + 1] = {};
++};
++}
++
++#endif
+diff --git a/WoW/Source/WorldClient/World.cpp b/WoW/Source/WorldClient/World.cpp
+index 4b71fbb2..03c5825e 100644
+--- a/WoW/Source/WorldClient/World.cpp
++++ b/WoW/Source/WorldClient/World.cpp
+@@ -2411,7 +2411,7 @@ void CWorldScene::CullEntitys(CSortEntry* entry) {
+ 
+         CAaSphere sphere = entity->m_sphere;
+ 
+-        if (!CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(sphere) || CWorldOcclusion::QueryVolumes(&entity->m_sphere) || CWorldOcclusion::QueryBuffer(entity->m_sphere.c, entity->m_sphere.r, 0)) {
++        if (!CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(sphere) || !HD::CataMirrorNeeds(sphere) || CWorldOcclusion::QueryVolumes(&entity->m_sphere) || CWorldOcclusion::QueryBuffer(entity->m_sphere.c, entity->m_sphere.r, 0)) {
+             CWorldScene::sortTable.m_culledEntityList.LinkToTail(entity);
+             entity = next;
+             continue;
+@@ -2475,7 +2475,7 @@ void CWorldScene::CullEntitysInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
+         entity->m_culled = 1;
+ 
+         for (CWFrustum* test = frustum; test; test = test->m_link.Next()) {
+-            if (!test->Cull(entity->m_sphere.c, entity->m_sphere.r)) {
++            if (!test->Cull(entity->m_sphere.c, entity->m_sphere.r) || !HD::CataMirrorNeeds(entity->m_sphere)) {
+                 continue;
+             }
+ 
+@@ -2923,6 +2923,7 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
+     // HD: Cata water (Vulkan): the map chunks, their doodads, the map objects and the liquids are added to the sort
+     // table with this frustum (CMapArea::Update -> AddMapChunk), before Render widens its own: widen it here too, or a
+     // tree just off the screen is never drawn and its reflection pops out (the plane is last frame's, HdCataMirror.h)
++    HD::CataMirrorCullBegin(); // HD: ACI-480
+     HD::CataMirrorWidenCulling();
+ 
+     CMapChunk::farCornerIndex = 0;
+@@ -3727,7 +3728,7 @@ void CWorldScene::CullDoodads(CSortEntry* entry, uint16_t fadeLevel) {
+         doodadDef->m_cullPassStamp = CWorldScene::s_cullPassStamp;
+         doodadDef->m_culled = 1;
+ 
+-        bool visible = CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(doodadDef->m_sphere) && !CWorldOcclusion::QueryVolumes(&doodadDef->m_sphere);
++        bool visible = CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(doodadDef->m_sphere) && HD::CataMirrorNeeds(doodadDef->m_sphere) && !CWorldOcclusion::QueryVolumes(&doodadDef->m_sphere);
+ 
+         if (visible) {
+             doodadDef->m_culled = 0;
+@@ -4006,7 +4007,7 @@ void CWorldScene::CullDoodadsExterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
+                 doodadDef->m_cullPassStamp = CWorldScene::s_cullPassStamp;
+                 doodadDef->m_culled = 1;
+                 HD::CataRenderPerf::Add(HD::CataRenderPerf::Counter::CullDoodadsTested);
+-                int32_t culled = CWorldScene::FrustumCull(doodadDef->m_sphere.c, doodadDef->m_sphere.r);
++                int32_t culled = CWorldScene::FrustumCull(doodadDef->m_sphere.c, doodadDef->m_sphere.r) || !HD::CataMirrorNeeds(doodadDef->m_sphere);
+ 
+                 if (!culled) {
+                     doodadDef->m_culled = 0;
+@@ -4077,7 +4078,7 @@ void CWorldScene::CullDoodadsInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
+         }
+ 
+         for (CWFrustum* test = frustum; test; test = test->m_link.Next()) {
+-            if (test->Cull(doodadDef->m_sphere.c, doodadDef->m_sphere.r)) {
++            if (test->Cull(doodadDef->m_sphere.c, doodadDef->m_sphere.r) && HD::CataMirrorNeeds(doodadDef->m_sphere)) {
+                 doodadDef->m_culled = 0;
+ 
+                 if (interior) {
+@@ -4108,13 +4109,13 @@ void CWorldScene::CullChunks(CSortEntry* entry, uint32_t index) {
+ 
+         HD::CataRenderPerf::Add(HD::CataRenderPerf::Counter::CullChunksTested);
+ 
+-        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->m_bbox) && HD::CataMirrorShowsBox(chunk->m_bbox) && !CWorldOcclusion::QueryVolumes(&chunk->m_sphere) && !CWorldOcclusion::QueryBuffer(&chunk->m_bbox, 0)) {
++        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->m_bbox) && HD::CataMirrorShowsBox(chunk->m_bbox) && HD::CataMirrorNeeds(chunk->m_bbox, 100.0f / 3.0f) && !CWorldOcclusion::QueryVolumes(&chunk->m_sphere) && !CWorldOcclusion::QueryBuffer(&chunk->m_bbox, 0)) {
+             HD::CataRenderPerf::Add(HD::CataRenderPerf::Counter::CullChunksKept);
+             uint64_t hdPerf = HD::CataRenderPerf::Begin();
+             CWorldScene::CullDoodadsExterior(&chunk->m_doodadDefLinkList, CWorldView::GetFadeLevelForDistance(chunk->m_distToCamera));
+             HD::CataRenderPerf::End(HD::CataRenderPerf::Stage::CullChunkDoodads, hdPerf);
+ 
+-            if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->m_bbox2) && !CWorldOcclusion::QueryBuffer(&chunk->m_bbox2, 0)) {
++            if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->m_bbox2) && HD::CataMirrorNeeds(chunk->m_bbox2, 4.0f) && !CWorldOcclusion::QueryBuffer(&chunk->m_bbox2, 0)) {
+                 if (chunk->m_header->m_holes != 0xFFFF) {
+                     CWorldScene::s_chunksRendered++;
+                     hdPerf = HD::CataRenderPerf::Begin();
+@@ -4209,7 +4210,8 @@ void CWorldScene::CullMapObjDefGroups(CSortEntry* entry, CRect* rect, uint32_t i
+ 
+         CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(group->m_parentLinkList.Head()->m_ref);
+ 
+-        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(group->m_bbox) && !CWorldOcclusion::QueryVolumes(&group->m_sphere) && !CWorldOcclusion::QueryBuffer(&group->m_bbox, 0)) {
++        // HD: ACI-480: a group with water is kept: the choice of the reflection plane must not change with it
++        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(group->m_bbox) && ((mapObjDef->m_owner->GetGroupFlags(group->m_groupNum) & 0x1000) || HD::CataMirrorNeeds(group->m_bbox, 12.0f)) && !CWorldOcclusion::QueryVolumes(&group->m_sphere) && !CWorldOcclusion::QueryBuffer(&group->m_bbox, 0)) {
+             mapObjDef->CullMapObjDefGroupFromExterior(group, rect, 0);
+             CWorldScene::AddDoodadDefs(&group->m_doodadDefLinkList, index);
+         }
+@@ -4268,6 +4270,7 @@ void CWorldScene::CullSortTable(CRect* rect) {
+     CWorldScene::frustumStack[CWorldScene::frustumIndex] = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
+     CWorldScene::FrustumSet(rect);
+     HD::CataMirrorWidenCulling(); // HD: Cata water (Vulkan): FrustumSet rebuilt the planes from the corners
++    HD::CataMirrorCullWater(); // HD: ACI-480: before the loop below takes this frame's water off the lists
+ 
+     CSortEntry* entry = CWorldScene::sortTable.m_table;
+ 
+-- 
+2.34.1
+
