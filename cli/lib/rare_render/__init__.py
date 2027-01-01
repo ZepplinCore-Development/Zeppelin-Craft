@@ -321,7 +321,8 @@ def _hours(s):
 
 SLOT = {1: 'Head', 2: 'Neck', 3: 'Shoulder', 4: 'Shirt', 5: 'Chest', 6: 'Waist', 7: 'Legs', 8: 'Feet', 9: 'Wrist',
         10: 'Hands', 11: 'Finger', 12: 'Trinket', 13: 'One-Hand', 14: 'Off Hand', 15: 'Ranged', 16: 'Back',
-        17: 'Two-Hand', 19: 'Tabard', 20: 'Chest', 21: 'Main Hand', 22: 'Off Hand', 23: 'Held In Off-hand'}
+        17: 'Two-Hand', 19: 'Tabard', 20: 'Chest', 21: 'Main Hand', 22: 'Off Hand', 23: 'Held In Off-hand', 24: 'Projectile'}
+AMMO_TYPE = {2: 'Arrow', 3: 'Bullet'}
 ARMOR_TYPE = {1: 'Cloth', 2: 'Leather', 3: 'Mail', 4: 'Plate', 6: 'Shield'}
 PRIMARY = {3: 'Agility', 4: 'Strength', 5: 'Intellect', 6: 'Spirit', 7: 'Stamina'}
 EQUIP = {12: 'Increases defense rating by {}.', 13: 'Increases your dodge rating by {}.',
@@ -376,9 +377,12 @@ def item_tooltip(entry, width=None, effects=()):
             W(b)
     inv = n('InventoryType')
     if inv:
-        right = ARMOR_TYPE.get(n('subclass')) if n('class') == 4 and inv not in (2, 11, 12, 16, 4, 19) else None
+        right = ARMOR_TYPE.get(n('subclass')) if n('class') == 4 and inv not in (2, 11, 12, 16, 4, 19) else \
+            AMMO_TYPE.get(n('subclass')) if n('class') == 6 else None
         lines.append(((SLOT.get(inv, ''), qr.TEXT), (right, qr.TEXT) if right else None, f))
-    if n('dmg_max1'):
+    if n('dmg_max1') and n('class') == 6:   # ammo: the client shows the average of the two values, no range and no speed
+        W(f"Adds {(n('dmg_min1') + n('dmg_max1')) / 2:g} damage per second")
+    elif n('dmg_max1'):
         lines.append(((f"{n('dmg_min1')} - {n('dmg_max1')} Damage", qr.TEXT), (f"Speed {n('delay') / 1000:.2f}", qr.TEXT), f))
         if n('delay'):   # the game's DPS line under the damage line
             W(f"({(n('dmg_min1') + n('dmg_max1')) / 2 / (n('delay') / 1000):.1f} damage per second)")

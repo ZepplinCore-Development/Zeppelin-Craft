@@ -1,0 +1,41 @@
+{
+ "key": "ammo_crafting",
+ "kicker": "New feature",
+ "title": "Craft Your Own Arrows",
+ "opener": "Engineers can now craft arrows for hunters, 1000 at a time, from two new schematics.",
+ "blurb": "Two new schematics let Engineers craft arrows for bows and crossbows, 1000 in one go.",
+ "panels": [
+  {
+   "items": [
+    18042,
+    57208
+   ]
+  },
+  {
+   "heading": "Thorium Headed Arrows",
+   "points": [
+    "Schematic: always drops from Emperor Dagran Thaurissan in Blackrock Depths",
+    "Engineering skill 285",
+    "10 Thorium Bars and 5 Star Wood make 1000 arrows",
+    "The arrows can be traded or sold"
+   ]
+  },
+  {
+   "heading": "Fel Iron Arrows",
+   "points": [
+    "Schematic: always drops from Watchkeeper Gargolmar in Hellfire Ramparts",
+    "Engineering skill 300",
+    "8 Fel Iron Bars and 6 Star Wood make 1000 arrows"
+   ]
+  },
+  {
+   "heading": "Good to know",
+   "points": [
+    "Both schematics drop on Normal, Heroic and Mythic",
+    "Craft at an anvil with a blacksmith hammer. Thorium arrows also need an Arclight Spanner",
+    "The Adamantite schematics now make 1000 arrows or shells directly, instead of a machine"
+   ]
+  }
+ ],
+ "issue": "ACF-053"
+}
