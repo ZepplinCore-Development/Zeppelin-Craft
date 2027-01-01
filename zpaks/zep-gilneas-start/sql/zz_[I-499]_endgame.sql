@@ -17,16 +17,16 @@
 --     everyone). The clicked bird leaves (FORCE_DESPAWN, back after 30 s). 43751 JUST_SUMMONED: its summoner
 --     casts Ride Vehicle Hardcoded (46598) on it - vehicle 641 seat 0 (CAN_CONTROL, the 24920 bat's rail).
 --  2. PASSENGER_BOARDED (WHILE_CHARMED 0x200: the CAN_CONTROL seat charms the bird, ACI-545) -> actionlist
---     4375100: summon Lorna Crowley (deck) 900969 on the deck, whose JUST_SUMMONED raises the Forsaken zeppelin
---     900982 (type 33 WMO GO, transport_zeppelin.wmo display 3031, server collision in GameObjectModels.dtree)
---     over the bay; store the rider; Flight 280% (50345); fly path 437510 (26 yd/s) from the
+--     4375100: if no zeppelin is up, summon Lorna Crowley (deck) 900969 on the deck, whose JUST_SUMMONED raises the
+--     Forsaken zeppelin 900982 (type 33 WMO GO, transport_zeppelin.wmo display 3031, server collision in
+--     GameObjectModels.dtree) over the bay and mans it; store the rider; Flight 280% (50345); fly path 437510 (26 yd/s) from the
 --     dock up beside the zeppelin, then path 437511 (10 yd/s) under the balloon, between two rigging cables and
 --     over the rail down onto the fore deck, where the rider is set down: one continuous flight, no TELEPORT (ACI-546; it drew a jump and a
 --     loading screen). EXIT_VEHICLE leaves the rider at the bird's own position, so the last point IS the
 --     landing spot. The legs and the drop are TIMED (a ridden CAN_CONTROL vehicle runs PossessedAI, WAYPOINT_*
 --     events are unreliable: reference_charmed_vehicle_waypoint_events_possessedai).
---  3. The rider is handed to Lorna at take-off (SEND_TARGET_TO_TARGET list 1, she outlives the ride). On the
---     final approach the crew is summoned, held passive until the landing, so nobody pops up beside the player:
+--  3. ONE zeppelin for everybody (ACI-546): Lorna 900969 runs it, a later rider joins the one that is up. Her crew is
+--     held passive until the first landing, so it does not attack a rider in the air:
 --     Captain Moulder 43567 (retail: Korm Bonegrind) and three Forsaken Crewmen 42141 (retail: Gunship Grunts). Lorna's landing line follows. The bird goes in a
 --     puff of smoke. The bird does NOT cast it: a cast effect hangs on the caster's model and is deleted with
 --     it, so Poof 12244 on the bird never showed (ACI-546). Four invisible stalkers 17090 (stock,
@@ -34,15 +34,15 @@
 --     them before the cast, and cast Spawn Smoke x2 (4335). The client fades a despawned creature out over 1 s,
 --     longer than the smoke lasts, so 0.4 s into the smoke the bird takes the invisible display 11686: a
 --     display change swaps the model at once. The despawn follows, unseen.
---     Summons in a timed actionlist cannot use PreferUnit (`unit` is null there), so they are PersonalSpawn with the ride as summoner and inherit
---     its viewer (core ACI-312): only the rider sees Lorna and the crew. The deck is baked into the navmesh of
---     terrain swap 656, the one phase 2048 walks on (cli/data/terrain_swaps.json "swap_gameobjects"), so the crew
+--     The deck is baked into the navmesh of terrain swap 656, the one phase 2048 walks on (cli/data/terrain_swaps.json "swap_gameobjects"), so the crew
 --     and the player's pet move and fight on it (ACI-546). Moving or turning the ship, or showing it in a phase
 --     that resolves to another swap, needs that entry changed and `zep world terrain swap-navmesh 4714` run again.
 --     Lorna stays rooted, passive and IMMUNE_TO_NPC.
 --  4. The captain JUST_DIED -> SET_DATA 1 1 on the closest deck Lorna -> her list 90096900: crewmen passive, "charges
---     set" line, furnace explosions (46419 / 46225 cosmetic), KILL_CREDIT 43729. With the big explosion she
---     summons the invisible vehicle Parachute 900973 at the rider, and the rider boards it (46598).
+--     set" line, furnace explosions (46419 / 46225 cosmetic). With the big explosion every player on the deck casts
+--     the dummy 56685 on her, which makes each of them the invoker of her SPELLHIT rows: KILL_CREDIT 43729 (also for
+--     the dead) and, for the living, the invisible vehicle Parachute 900973, which its own player boards (46598).
+--     A rider still in the seat of the hippogryph gets neither.
 --     900973 PASSENGER_BOARDED -> its list 90097300: path 9009731 (28 yd/s) throws the rider up and out over the
 --     rail between two rigging cables (the balloon is right above, so out and not up), then Parachute (54168) opens and path 9009732 (17 yd/s) drifts down to the Keel Harbor dock
 --     beside Lorna 43727. No TELEPORT and no Fade to Black (ACI-546): one continuous view. The rider leaves
@@ -51,7 +51,10 @@
 --     Its seat 9574 has no CAN_CONTROL, so 900973 is not charmed and runs its own SmartAI.
 --     900973 is NOT a personal spawn: with flags 1 the rider's client never got the vehicle (ACI-546), and other
 --     players could not see the rider hanging in it. Its model is invisible.
---     The zeppelin blows up and is gone about 4 s after the launch, with Lorna and the crew.
+--     The zeppelin blows up and is gone about 4 s after the launch, with Lorna and the crew. If somebody is flying
+--     in or has landed since the launch, it stays and gets a new captain and crew for them instead.
+--  5. Nobody on the deck and nobody flying in: Lorna removes the zeppelin (first check after 60 s, then every 20 s).
+--     Players in GM mode do not count as somebody.
 --
 -- Deck coordinates: zeppelin origin (-1091, 2178, 111.4), orientation 0 (nose west, towards Keel Harbor), so a
 -- ship-local point (lx, ly, lz) is world (-1091 + lx, 2178 + ly, 111.4 + lz); the middle line is ly -7.8. Nobody
@@ -60,8 +63,7 @@
 -- sloping down to -18.1 aft. In its middle the roof of the companionway (lx -8.5..-2) and the open stairs
 -- (lx -2..0); aft of lx 7 the engine. Balloon from z -7.7 up. Kit: Zeppelin-Tools/agent-wow-i499eg/zep/.
 --
--- Limits: the zeppelin is a shared world object while it exists (AC has no personal GOs), so two players
--- doing the quest at the same moment see two ships at one spot; each Lorna owns and removes her own ship.
+-- Limits: a player who is dead when the captain dies gets the credit but no parachute.
 -- New templates (43751, 43567, 42141, 900969, 900973) and GO 900982 load at worldserver boot only. 900973 also
 -- needs vehicle 1419 / seat 9574 (dbc/[I-546]_vehicle.sql, [I-546]_vehicleseat.sql) on server and client.
 
@@ -176,17 +178,16 @@ INSERT INTO smart_scripts SET
   target_type = 1,
   comment = 'Hippogryph (ride) - On passenger removed - Despawn after 5 s (backstop: the actionlist still has to wake the crew after the exit and then despawns the ride itself)';
 
--- Actionlist (invoker passed by PASSENGER_BOARDED, but inside a timed list `unit` is null: PreferUnit summons
--- here would be skipped, so summons use flags 1 PersonalSpawn with the ride as summoner (viewer inherited
--- from the ride, ACI-312) and the rider travels to Lorna as stored target list 1). Times measured in
--- Track A (ACI-546).
+-- Actionlist (inside a timed list `unit` is null: PreferUnit summons here would be skipped). Lorna is summoned at a
+-- POSITION target, where the core ignores PersonalSpawn: she, the ship and the crew are there for everybody. The
+-- conditions of rows 0 and 5 are at the end of this file. Times measured in Track A (ACI-546).
 DELETE FROM smart_scripts WHERE entryorguid = 4375100 AND source_type = 9;
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 0, link = 0,
   event_type = 0, event_flags = 512,
-  action_type = 12, action_param1 = 900969, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
+  action_type = 12, action_param1 = 900969, action_param2 = 8,
   target_type = 8, target_x = -1107.0, target_y = 2172.5, target_z = 95.78, target_o = 5.6,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Lorna Crowley (deck) on the deck now; she raises the zeppelin (personal: viewer = the rider, ACI-312)';
+  comment = 'Hippogryph (ride) - Actionlist - No zeppelin yet (condition): summon Lorna Crowley (deck), who raises it with its crew';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 1, link = 0,
   event_type = 0, event_flags = 512,
@@ -196,125 +197,83 @@ INSERT INTO smart_scripts SET
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 2, link = 0,
   event_type = 0, event_flags = 512,
-  action_type = 100, action_param1 = 1,
-  target_type = 11, target_param1 = 900969, target_param2 = 300,
-  comment = 'Hippogryph (ride) - Actionlist - Hand the rider (list 1) to every Lorna (deck) at take-off: one left from an earlier try (5 min) must not keep the old rider, or no credit and no parachute (ACI-546)';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 3, link = 0,
-  event_type = 0, event_flags = 512,
   action_type = 75, action_param1 = 50345,
   target_type = 1,
   comment = 'Hippogryph (ride) - Actionlist - Add aura Flight 280%';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 4, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 3, link = 0,
   event_type = 0, event_flags = 512, event_param1 = 1000, event_param2 = 1000,
   action_type = 232, action_param1 = 437510,
   target_type = 1,
   comment = 'Hippogryph (ride) - Actionlist - After 1 s fly path 437510 (26 yd/s) up to the zeppelin';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 5, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 4, link = 0,
   event_type = 0, event_flags = 512, event_param1 = 7200, event_param2 = 7200,
   action_type = 232, action_param1 = 437511,
   target_type = 1,
   comment = 'Hippogryph (ride) - Actionlist - Just before leg 1 ends: glide path 437511 (10 yd/s) over the rail onto the deck';
 INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 5, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 12, action_param1 = 900969, action_param2 = 8,
+  target_type = 8, target_x = -1107.0, target_y = 2172.5, target_z = 95.78, target_o = 5.6,
+  comment = 'Hippogryph (ride) - Actionlist - The zeppelin went down just after the take-off (condition): raise a new one';
+INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 6, link = 0,
-  event_type = 0, event_flags = 512,
-  action_type = 12, action_param1 = 43567, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1086.5, target_y = 2173.5, target_z = 93.28, target_o = 3.38,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Captain Moulder aft by the engine (ship-local 4.5, -4.5, -18.12)';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 7, link = 0,
-  event_type = 0, event_flags = 512,
-  action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1096.5, target_y = 2175.2, target_z = 93.74, target_o = 3.84,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Forsaken Crewman (ship-local -5.5, -2.8, -17.66)';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 8, link = 0,
-  event_type = 0, event_flags = 512,
-  action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1096.5, target_y = 2165.0, target_z = 93.74, target_o = 2.56,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Forsaken Crewman (ship-local -5.5, -13, -17.66)';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 9, link = 0,
-  event_type = 0, event_flags = 512,
-  action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1087.5, target_y = 2165.0, target_z = 93.24, target_o = 2.86,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Forsaken Crewman (ship-local 3.5, -13, -18.16)';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 10, link = 0,
-  event_type = 0, event_flags = 512,
-  action_type = 8, action_param1 = 0,
-  target_type = 11, target_param1 = 43567, target_param2 = 150,
-  comment = 'Hippogryph (ride) - Actionlist - Hold the captain passive while the rider is in the air';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 11, link = 0,
-  event_type = 0, event_flags = 512,
-  action_type = 8, action_param1 = 0,
-  target_type = 11, target_param1 = 42141, target_param2 = 150,
-  comment = 'Hippogryph (ride) - Actionlist - Hold the crewmen passive while the rider is in the air';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 12, link = 0,
   event_type = 0, event_flags = 512, event_param1 = 7500, event_param2 = 7500,
   action_type = 203,
   target_type = 29,
   comment = 'Hippogryph (ride) - Actionlist - The bird stands on the planks - Rider exits vehicle (set down at the bird, no teleport)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 13, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 7, link = 0,
   event_type = 0, event_flags = 512,
-  action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000, action_param6 = 1,
+  action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000,
   target_type = 8, target_x = -1104.66, target_y = 2170.97, target_z = 95.29, target_o = 0,
   comment = 'Hippogryph (ride) - Actionlist - Summon invisible smoke stalker at the bird, head (5 s)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 14, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 8, link = 0,
   event_type = 0, event_flags = 512,
-  action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000, action_param6 = 1,
+  action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000,
   target_type = 8, target_x = -1102.69, target_y = 2168.84, target_z = 94.8, target_o = 0,
   comment = 'Hippogryph (ride) - Actionlist - Summon invisible smoke stalker at the bird, rear (5 s)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 15, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 9, link = 0,
   event_type = 0, event_flags = 512,
-  action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000, action_param6 = 1,
+  action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000,
   target_type = 8, target_x = -1104.67, target_y = 2168.23, target_z = 95.29, target_o = 0,
   comment = 'Hippogryph (ride) - Actionlist - Summon invisible smoke stalker at the bird, left wing (5 s)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 16, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 10, link = 0,
   event_type = 0, event_flags = 512,
-  action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000, action_param6 = 1,
+  action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000,
   target_type = 8, target_x = -1101.93, target_y = 2170.77, target_z = 94.61, target_o = 0,
   comment = 'Hippogryph (ride) - Actionlist - Summon invisible smoke stalker at the bird, right wing (5 s)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 17, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 11, link = 0,
   event_type = 0, event_flags = 512, event_param1 = 500, event_param2 = 500,
+  action_type = 100, action_param1 = 1,
+  target_type = 19, target_param1 = 900969, target_param2 = 30,
+  comment = 'Hippogryph (ride) - Actionlist - Hand the rider (list 1) to Lorna (deck) for the landing line';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 12, link = 0,
+  event_type = 0, event_flags = 512,
   action_type = 45, action_param1 = 2, action_param2 = 1,
   target_type = 19, target_param1 = 900969, target_param2 = 30,
-  comment = 'Hippogryph (ride) - Actionlist - Set data 2 1 on Lorna (deck) - landing line';
+  comment = 'Hippogryph (ride) - Actionlist - Set data 2 1 on Lorna (deck) - a rider has landed';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 18, link = 0,
-  event_type = 0, event_flags = 512,
-  action_type = 8, action_param1 = 2,
-  target_type = 11, target_param1 = 43567, target_param2 = 80,
-  comment = 'Hippogryph (ride) - Actionlist - Wake the captain (aggressive)';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 19, link = 0,
-  event_type = 0, event_flags = 512,
-  action_type = 8, action_param1 = 2,
-  target_type = 11, target_param1 = 42141, target_param2 = 80,
-  comment = 'Hippogryph (ride) - Actionlist - Wake the crewmen (aggressive)';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 20, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 13, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 86, action_param1 = 4335, action_param2 = 2, action_param3 = 11, action_param4 = 17090, action_param5 = 10,
   target_type = 1,
   comment = 'Hippogryph (ride) - Actionlist - All four smoke stalkers cast Spawn Smoke x2 (4335; must not hang on the bird, it is deleted with it)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 21, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 14, link = 0,
   event_type = 0, event_flags = 512, event_param1 = 400, event_param2 = 400,
-  action_type = 3, action_param1 = 0, action_param2 = 11686,
+  action_type = 3, action_param2 = 11686,
   target_type = 1,
   comment = 'Hippogryph (ride) - Actionlist - Smoke at its thickest - The bird takes the invisible display 11686 (gone at once; a despawn fades for over a second)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 22, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 15, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 41, action_param1 = 300,
   target_type = 1,
@@ -500,35 +459,135 @@ INSERT INTO creature_text (CreatureID, GroupID, ID, Text, Type, Language, Probab
   (43567, 0, 0, 'Living vermin on my deck? I''ll feed your bones to the furnace!', 14, 0, 100, 0, 0, 0, 0, 0, 'Captain Moulder - aggro'),
   (43567, 1, 0, 'The... engines... Dark Lady...', 14, 0, 100, 0, 0, 0, 0, 0, 'Captain Moulder - death');
 
-DELETE FROM smart_scripts WHERE entryorguid IN (900969, 43567, 42141) AND source_type = 0;
+DELETE FROM smart_scripts WHERE entryorguid = 900969 AND source_type = 0;
+DELETE FROM smart_scripts WHERE entryorguid = 43567 AND source_type = 0;
+DELETE FROM smart_scripts WHERE entryorguid = 42141 AND source_type = 0;
+-- Lorna runs the deck. Event phases: 1 manned, 2 after the launch (has somebody landed since?), 3 going down.
+-- Data: 1 1 captain dead, 2 1 a rider landed, 3 1 man the deck.
 INSERT INTO smart_scripts SET
   entryorguid = 900969, source_type = 0, id = 0, link = 0,
   event_type = 54,
-  action_type = 50, action_param1 = 900982, action_param2 = 300,
+  action_type = 50, action_param1 = 900982, action_param2 = 86400,
   target_type = 8, target_x = -1091, target_y = 2178, target_z = 111.4, target_o = 0,
-  comment = 'Lorna Crowley (deck) - On just summoned - Raise the Forsaken zeppelin over the bay (5 min; owned by her: a GO summoned by the ride died with the ride, SUMMON_GO ignores its summonType param)';
+  comment = 'Lorna Crowley (deck) - On just summoned - Raise the Forsaken zeppelin over the bay (owned by her, goes with her; SUMMON_GO ignores its summonType param)';
 INSERT INTO smart_scripts SET
   entryorguid = 900969, source_type = 0, id = 1, link = 0,
   event_type = 54,
-  action_type = 8, action_param1 = 0,
+  action_type = 8,
   target_type = 1,
   comment = 'Lorna Crowley (deck) - On just summoned - Passive';
 INSERT INTO smart_scripts SET
   entryorguid = 900969, source_type = 0, id = 2, link = 0,
-  event_type = 38, event_param1 = 1, event_param2 = 1,
+  event_type = 54,
+  action_type = 45, action_param1 = 3, action_param2 = 1,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - On just summoned - Man the deck (data 3 1)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 3, link = 0,
+  event_type = 38, event_phase_mask = 1, event_param1 = 1, event_param2 = 1,
   action_type = 80, action_param1 = 90096900, action_param2 = 2, action_param3 = 1,
   target_type = 1,
   comment = 'Lorna Crowley (deck) - On data 1 1 (the captain dead) - Run actionlist (blow the ship, credit, home)';
 INSERT INTO smart_scripts SET
-  entryorguid = 900969, source_type = 0, id = 3, link = 0,
-  event_type = 38, event_param1 = 2, event_param2 = 1,
-  action_type = 1, action_param1 = 0,
+  entryorguid = 900969, source_type = 0, id = 4, link = 5,
+  event_type = 38, event_phase_mask = 1, event_param1 = 2, event_param2 = 1,
+  action_type = 1,
   target_type = 12, target_param1 = 1,
-  comment = 'Lorna Crowley (deck) - On data 2 1 (rider landed) - Say 0 to the rider (stored list 1)';
+  comment = 'Lorna Crowley (deck) - On data 2 1 (a rider landed) - Say 0 to that rider (stored list 1)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 5, link = 6,
+  event_type = 61,
+  action_type = 8, action_param1 = 2,
+  target_type = 11, target_param1 = 43567, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Linked - Wake the captain (aggressive)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 6, link = 0,
+  event_type = 61,
+  action_type = 8, action_param1 = 2,
+  target_type = 11, target_param1 = 42141, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Linked - Wake the crewmen (aggressive)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 7, link = 8,
+  event_type = 38, event_param1 = 3, event_param2 = 1,
+  action_type = 22, action_param1 = 1,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - On data 3 1 (man the deck) - Event phase 1, manned';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 8, link = 9,
+  event_type = 61,
+  action_type = 41,
+  target_type = 11, target_param1 = 42141, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Linked - Despawn the old crewmen';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 9, link = 10,
+  event_type = 61,
+  action_type = 41,
+  target_type = 11, target_param1 = 43567, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Linked - Despawn the old captain';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 10, link = 11,
+  event_type = 61,
+  action_type = 12, action_param1 = 43567, action_param2 = 8,
+  target_type = 8, target_x = -1086.5, target_y = 2173.5, target_z = 93.28, target_o = 3.38,
+  comment = 'Lorna Crowley (deck) - Linked - Summon Captain Moulder aft by the engine (ship-local 4.5, -4.5, -18.12)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 11, link = 12,
+  event_type = 61,
+  action_type = 12, action_param1 = 42141, action_param2 = 8,
+  target_type = 8, target_x = -1096.5, target_y = 2175.2, target_z = 93.74, target_o = 3.84,
+  comment = 'Lorna Crowley (deck) - Linked - Summon Forsaken Crewman (ship-local -5.5, -2.8, -17.66)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 12, link = 13,
+  event_type = 61,
+  action_type = 12, action_param1 = 42141, action_param2 = 8,
+  target_type = 8, target_x = -1096.5, target_y = 2165.0, target_z = 93.74, target_o = 2.56,
+  comment = 'Lorna Crowley (deck) - Linked - Summon Forsaken Crewman (ship-local -5.5, -13, -17.66)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 13, link = 14,
+  event_type = 61,
+  action_type = 12, action_param1 = 42141, action_param2 = 8,
+  target_type = 8, target_x = -1087.5, target_y = 2165.0, target_z = 93.24, target_o = 2.86,
+  comment = 'Lorna Crowley (deck) - Linked - Summon Forsaken Crewman (ship-local 3.5, -13, -18.16)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 14, link = 15,
+  event_type = 61,
+  action_type = 8,
+  target_type = 11, target_param1 = 43567, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Linked - Hold the captain passive until a rider lands';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 15, link = 0,
+  event_type = 61,
+  action_type = 8,
+  target_type = 11, target_param1 = 42141, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Linked - Hold the crewmen passive until a rider lands';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 16, link = 0,
+  event_type = 8, event_param1 = 56685,
+  action_type = 33, action_param1 = 43729,
+  target_type = 7,
+  comment = 'Lorna Crowley (deck) - On spellhit 56685 (each player on the deck, cast for them by list 90096900) - Quest credit Finale Credit 43729 (Zeppelin destroyed)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 17, link = 0,
+  event_type = 8, event_param1 = 56685,
+  action_type = 12, action_param1 = 900973, action_param2 = 3, action_param3 = 40000, action_param6 = 2,
+  target_type = 7,
+  comment = 'Lorna Crowley (deck) - On spellhit 56685 - Summon a Parachute of their own where that player stands (flags 2: the player is the summoner; not personal, a personal one never reached the client)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 18, link = 0,
+  event_type = 101, event_phase_mask = 2, event_param1 = 1, event_param2 = 45, event_param3 = 200, event_param4 = 200, event_param5 = 200,
+  action_type = 80, action_param1 = 90096901, action_param2 = 2, action_param3 = 1,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - In phase 2, a player on the deck (landed after the launch) - Run actionlist (new crew, no explosion)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 19, link = 0,
+  event_type = 102, event_phase_mask = 1, event_param1 = 1, event_param2 = 60, event_param3 = 60000, event_param4 = 20000, event_param5 = 20000,
+  action_type = 80, action_param1 = 90096902, action_param2 = 2,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - In phase 1, nobody on the deck - Run actionlist (remove the zeppelin unless somebody is flying in)';
 INSERT INTO smart_scripts SET
   entryorguid = 43567, source_type = 0, id = 0, link = 0,
   event_type = 4,
-  action_type = 1, action_param1 = 0,
+  action_type = 1,
   target_type = 1,
   comment = 'Captain Moulder - On aggro - Say 0';
 INSERT INTO smart_scripts SET
@@ -548,75 +607,150 @@ DELETE FROM smart_scripts WHERE entryorguid = 90096900 AND source_type = 9;
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 0, link = 0,
   event_type = 0,
-  action_type = 8, action_param1 = 0,
-  target_type = 11, target_param1 = 42141, target_param2 = 80,
-  comment = 'Lorna Crowley (deck) - Actionlist - The crewmen stop fighting (passive)';
+  action_type = 22, action_param1 = 3,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Event phase 3: going down';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 1, link = 0,
   event_type = 0,
-  action_type = 1, action_param1 = 1,
-  target_type = 12, target_param1 = 1,
-  comment = 'Lorna Crowley (deck) - Actionlist - Say 1 to the rider';
+  action_type = 8,
+  target_type = 11, target_param1 = 42141, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Actionlist - The crewmen stop fighting (passive)';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 2, link = 0,
+  event_type = 0,
+  action_type = 1, action_param1 = 1,
+  target_type = 18, target_param1 = 50,
+  comment = 'Lorna Crowley (deck) - Actionlist - Say 1 to the players';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 3, link = 0,
   event_type = 0, event_param1 = 3000, event_param2 = 3000,
   action_type = 11, action_param1 = 46419, action_param2 = 2,
   target_type = 1,
   comment = 'Lorna Crowley (deck) - Actionlist - Furnace explosion (Cosmetic - Explosion)';
 INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 3, link = 0,
+  entryorguid = 90096900, source_type = 9, id = 4, link = 0,
   event_type = 0, event_param1 = 1500, event_param2 = 1500,
   action_type = 11, action_param1 = 46225, action_param2 = 2,
   target_type = 1,
   comment = 'Lorna Crowley (deck) - Actionlist - Ship explosion (Cosmetic - Huge Explosion)';
 INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 4, link = 0,
-  event_type = 0,
-  action_type = 33, action_param1 = 43729,
-  target_type = 12, target_param1 = 1,
-  comment = 'Lorna Crowley (deck) - Actionlist - Quest credit Finale Credit 43729 (Zeppelin destroyed)';
-INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 5, link = 0,
   event_type = 0,
-  action_type = 12, action_param1 = 900973, action_param2 = 3, action_param3 = 40000,
-  target_type = 12, target_param1 = 1,
-  comment = 'Lorna Crowley (deck) - Actionlist - Summon the Parachute vehicle where the rider stands (NOT personal: a personal one never reached the rider client)';
+  action_type = 86, action_param1 = 56685, action_param2 = 2, action_param3 = 18, action_param4 = 50,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Every player nearby casts CSA Dummy Effect 56685 on her: her spellhit rows give each one credit and a parachute';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 6, link = 0,
-  event_type = 0, event_param1 = 100, event_param2 = 100,
-  action_type = 86, action_param1 = 46598, action_param2 = 2, action_param3 = 12, action_param4 = 1,
-  target_type = 19, target_param1 = 900973, target_param2 = 100,
-  comment = 'Lorna Crowley (deck) - Actionlist - The rider casts Ride Vehicle Hardcoded on the Parachute: blown off the deck';
+  event_type = 0, event_param1 = 2300, event_param2 = 2300,
+  action_type = 22, action_param1 = 2,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Event phase 2: has anybody landed since the launch?';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 7, link = 0,
-  event_type = 0, event_param1 = 3000, event_param2 = 3000,
-  action_type = 11, action_param1 = 46225, action_param2 = 2,
+  event_type = 0, event_param1 = 700, event_param2 = 700,
+  action_type = 22, action_param1 = 3,
   target_type = 1,
-  comment = 'Lorna Crowley (deck) - Actionlist - The zeppelin blows up behind the rider';
+  comment = 'Lorna Crowley (deck) - Actionlist - Nobody has: event phase 3';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 8, link = 0,
+  event_type = 0,
+  action_type = 11, action_param1 = 46225, action_param2 = 2,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Nobody flying in (condition): the zeppelin blows up behind the riders';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 9, link = 0,
   event_type = 0, event_param1 = 800, event_param2 = 800,
   action_type = 41,
   target_type = 20, target_param1 = 900982, target_param2 = 100,
-  comment = 'Lorna Crowley (deck) - Actionlist - Despawn the zeppelin';
-INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 9, link = 0,
-  event_type = 0,
-  action_type = 41,
-  target_type = 11, target_param1 = 42141, target_param2 = 80,
-  comment = 'Lorna Crowley (deck) - Actionlist - Despawn the crewmen';
+  comment = 'Lorna Crowley (deck) - Actionlist - Nobody flying in (condition): despawn the zeppelin';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 10, link = 0,
   event_type = 0,
   action_type = 41,
-  target_type = 11, target_param1 = 43567, target_param2 = 80,
-  comment = 'Lorna Crowley (deck) - Actionlist - Despawn the captain';
+  target_type = 11, target_param1 = 42141, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Actionlist - Nobody flying in (condition): despawn the crewmen';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 11, link = 0,
   event_type = 0,
+  action_type = 41,
+  target_type = 11, target_param1 = 43567, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Actionlist - Nobody flying in (condition): despawn the captain';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 12, link = 0,
+  event_type = 0,
   action_type = 41, action_param1 = 500,
   target_type = 1,
-  comment = 'Lorna Crowley (deck) - Actionlist - Despawn';
+  comment = 'Lorna Crowley (deck) - Actionlist - Nobody flying in (condition): despawn herself';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 13, link = 0,
+  event_type = 0,
+  action_type = 45, action_param1 = 3, action_param2 = 1,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Somebody is flying in (condition): keep the zeppelin and man the deck again';
+
+DELETE FROM smart_scripts WHERE entryorguid = 90096901 AND source_type = 9;
+INSERT INTO smart_scripts SET
+  entryorguid = 90096901, source_type = 9, id = 0, link = 0,
+  event_type = 0,
+  action_type = 45, action_param1 = 3, action_param2 = 1,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Man the deck again for the player who landed late';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096901, source_type = 9, id = 1, link = 0,
+  event_type = 0, event_param1 = 2000, event_param2 = 2000,
+  action_type = 45, action_param1 = 2, action_param2 = 1,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Landing line, wake the crew';
+
+DELETE FROM smart_scripts WHERE entryorguid = 90096902 AND source_type = 9;
+INSERT INTO smart_scripts SET
+  entryorguid = 90096902, source_type = 9, id = 0, link = 0,
+  event_type = 0,
+  action_type = 41,
+  target_type = 20, target_param1 = 900982, target_param2 = 100,
+  comment = 'Lorna Crowley (deck) - Actionlist - Nobody flying in (condition): despawn the zeppelin';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096902, source_type = 9, id = 1, link = 0,
+  event_type = 0,
+  action_type = 41,
+  target_type = 11, target_param1 = 42141, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Actionlist - Nobody flying in (condition): despawn the crewmen';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096902, source_type = 9, id = 2, link = 0,
+  event_type = 0,
+  action_type = 41,
+  target_type = 11, target_param1 = 43567, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Actionlist - Nobody flying in (condition): despawn the captain';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096902, source_type = 9, id = 3, link = 0,
+  event_type = 0,
+  action_type = 41, action_param1 = 500,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Nobody flying in (condition): despawn herself';
+
+-- SourceGroup = row id + 1, SourceId = source_type; ConditionTarget 1 = the script's owner, 0 = the invoking player.
+DELETE FROM conditions WHERE SourceTypeOrReferenceId = 22 AND SourceEntry IN (4375100, 900969, 90096900, 90096901, 90096902);
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, ErrorType, ErrorTextId, ScriptName, Comment) VALUES
+(22, 1, 4375100, 9, 0, 29, 1, 900969, 300, 0, 1, 0, 0, '', 'Endgame ride - no Lorna (deck) within 300 yd: no zeppelin up'),
+(22, 6, 4375100, 9, 0, 29, 1, 900969, 300, 0, 1, 0, 0, '', 'Endgame ride - no Lorna (deck) within 300 yd: no zeppelin up'),
+(22, 9, 90096900, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame ending - no ride 43751 in the air'),
+(22, 10, 90096900, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame ending - no ride 43751 in the air'),
+(22, 11, 90096900, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame ending - no ride 43751 in the air'),
+(22, 12, 90096900, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame ending - no ride 43751 in the air'),
+(22, 13, 90096900, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame ending - no ride 43751 in the air'),
+(22, 14, 90096900, 9, 0, 29, 1, 43751, 300, 0, 0, 0, 0, '', 'Endgame ending - a ride 43751 in the air'),
+(22, 1, 90096902, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame empty deck - no ride 43751 in the air'),
+(22, 2, 90096902, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame empty deck - no ride 43751 in the air'),
+(22, 3, 90096902, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame empty deck - no ride 43751 in the air'),
+(22, 4, 90096902, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame empty deck - no ride 43751 in the air'),
+(22, 17, 900969, 0, 0, 35, 0, 1, 50, 4, 0, 0, 0, '', 'Endgame launch - player within 50 yd of Lorna in 3D (not swimming under the ship)'),
+(22, 17, 900969, 0, 0, 29, 0, 43751, 2, 0, 1, 0, 0, '', 'Endgame launch - player not in the seat of a ride 43751'),
+(22, 18, 900969, 0, 0, 35, 0, 1, 50, 4, 0, 0, 0, '', 'Endgame launch - player within 50 yd of Lorna in 3D (not swimming under the ship)'),
+(22, 18, 900969, 0, 0, 29, 0, 43751, 2, 0, 1, 0, 0, '', 'Endgame launch - player not in the seat of a ride 43751'),
+(22, 18, 900969, 0, 0, 36, 0, 0, 0, 0, 0, 0, 0, '', 'Endgame launch - player alive'),
+(22, 19, 900969, 0, 0, 35, 0, 1, 45, 4, 0, 0, 0, '', 'Endgame late landing - player within 45 yd of Lorna in 3D'),
+(22, 19, 900969, 0, 0, 29, 0, 900973, 3, 0, 1, 0, 0, '', 'Endgame late landing - player not hanging in a parachute 900973, still close 2 s after the launch');
 
 -- ============================================================
 -- Parachute 900973: the way off the zeppelin (ACF-242 hand creature block)
@@ -689,6 +823,12 @@ INSERT INTO smart_scripts SET
   action_type = 80, action_param1 = 90097300, action_param2 = 2, action_param3 = 1,
   target_type = 1,
   comment = 'Parachute - On passenger boarded - Run actionlist (blast, parachute, landing)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900973, source_type = 0, id = 1, link = 0,
+  event_type = 60, event_flags = 1, event_param1 = 100, event_param2 = 100,
+  action_type = 86, action_param1 = 46598, action_param2 = 2, action_param3 = 23,
+  target_type = 1,
+  comment = 'Parachute - Once, 0.1 s after the summon - Its player (summoner) casts Ride Vehicle Hardcoded on it: blown off the deck';
 
 -- Times are measured, not event-driven (ACI-548: WAYPOINT_ENDED is unreliable on smooth paths).
 DELETE FROM smart_scripts WHERE entryorguid = 90097300 AND source_type = 9;
