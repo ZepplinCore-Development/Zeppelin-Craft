@@ -51,6 +51,10 @@ def announce():
     columns   {"columns": [{"image": "/abs/x.png", "title": "Mining", "text": "...", "items": [2770]}, ...]}: 2 or 3
               pictures side by side (`zep model render` PNGs), each with a title, a line of text and items as
               icon + name (example creature_gathering)
+    pairs     {"pairs": [[{"spell": 458, "race": "Human", "image": "/abs/a.png"}, {"spell": 6654, "race": "Orc",
+              "image": "/abs/b.png"}], ...], "caption": "..."}: Alliance / Horde swaps as two pictures with a two-headed
+              arrow, race names underneath; refuses a pair that is no account_bound_factionchange_spells row
+              (example shared_mounts_pets)
     chat      {"chat": [{"type": ".gps", "reply": ["line", ...]}, ...], "caption": "..."}: chat commands and the
               server's answers in a chat box; copy the reply from a real run (example player_commands)
     Numbers of spell panels come from the spell rows through the talent browser's token resolver, so they match the game.

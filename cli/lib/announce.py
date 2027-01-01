@@ -35,6 +35,9 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             {columns: [{image, title, text, items: [entry, ...]}, ...], caption} = 2 or 3 pictures side by side: each a
             picture file (`zep model render` PNG; flat background), a gold title, one grey line of text and the items it gives as icons
             with their names. Example creature_gathering.
+            {pairs: [[{spell, race, image}, {spell, race, image}], ...], caption} = faction swaps: Alliance picture,
+            two-headed arrow, Horde picture, the race names underneath, two pairs in a row. Every pair must be a row of
+            account_bound_factionchange_spells (auth DB). Pictures: `zep model render` PNGs. Example shared_mounts_pets.
   card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
@@ -99,7 +102,8 @@ def payload(key: str) -> tuple[dict, Path]:
                   *((Path(__file__).parent / f).stat().st_mtime
                     for f in ('spell_card.py', 'quest_render.py', 'rare_render/__init__.py'))] +
                  [Path(sh['file']).stat().st_mtime for sh in s['shots']] +
-                 [Path(c['image']).stat().st_mtime for p in s['panels'] for c in p.get('columns', [])])
+                 [Path(c['image']).stat().st_mtime for p in s['panels'] for c in p.get('columns', [])] +
+                 [Path(m['image']).stat().st_mtime for p in s['panels'] for pair in p.get('pairs', []) for m in pair])
     if not png.exists() or png.stat().st_mtime < newest:
         card(key)
     if png.stat().st_size / 1e6 > UPLOAD_MB:
@@ -344,6 +348,55 @@ def columns_panel(pn: dict, width: int):
     return out
 
 
+PAIRS_PER_ROW = 2
+SIDES = (('Alliance', (88, 150, 240)), ('Horde', (226, 74, 62)))
+
+
+def pairs_panel(pn: dict, width: int):
+    """Faction swaps: per pair the Alliance picture, a two-headed arrow and the Horde picture, race names underneath."""
+    from PIL import Image, ImageDraw, ImageFont
+    from lib import quest_render as qr
+    S, pairs = qr.SCALE, pn['pairs']
+    swaps = {(int(r['alliance_id']), int(r['horde_id'])) for r in qr._dicts(
+        'SELECT alliance_id, horde_id FROM account_bound_factionchange_spells', 'acore_auth')}
+    for pair in pairs:
+        if len(pair) != 2:
+            raise ValueError('pairs panel: a pair is [Alliance mount, Horde mount]')
+        if (ids := tuple(int(m['spell']) for m in pair)) not in swaps:
+            raise ValueError(f'pairs panel: {ids} is no (Alliance, Horde) row of account_bound_factionchange_spells')
+    font = lambda n: ImageFont.truetype(str(qr.FONT), n * S)  # noqa: E731
+    f_race, f_side = font(18), font(14)
+    pad, gap, arrow = 16 * S, 24 * S, 52 * S                        # gap = between two pairs, arrow = between two pictures
+    pic = ((width - 2 * pad - gap * (PAIRS_PER_ROW - 1)) // PAIRS_PER_ROW - arrow) // 2
+    top, side_h, row_h = (46 if pn.get('caption') else 14) * S, 24 * S, pic + 40 * S
+    n_rows = -(-len(pairs) // PAIRS_PER_ROW)
+    out = Image.new('RGB', (width, top + side_h + n_rows * row_h + 4 * S), qr.BOX)
+    d = ImageDraw.Draw(out)
+    if pn.get('caption'):
+        d.text((pad, 12 * S), pn['caption'], font=font(16), fill=qr.GOLD)
+    line, head = 3 * S, 8 * S
+    for n, pair in enumerate(pairs):
+        x0 = pad + (n % PAIRS_PER_ROW) * (2 * pic + arrow + gap)
+        y = top + side_h + (n // PAIRS_PER_ROW) * row_h
+        for k, (m, (side, colour)) in enumerate(zip(pair, SIDES)):
+            x = x0 + k * (pic + arrow)
+            if n < PAIRS_PER_ROW:                                      # the side names head the first row's columns
+                d.text((x + pic // 2, top), side, font=f_side, fill=colour, anchor='ma')
+            im = Image.open(m['image']).convert('RGB')
+            bg = im.getpixel((0, 0))
+            im.thumbnail((pic - 2 * S, pic - 2 * S), Image.LANCZOS)
+            d.rectangle([x, y, x + pic - 1, y + pic - 1], fill=bg, outline=colour, width=S)
+            out.paste(im, (x + (pic - im.width) // 2, y + (pic - im.height) // 2))
+            if d.textlength(m['race'], font=f_race) > pic + arrow // 2:
+                raise ValueError(f"pairs panel: {m['race']!r} is wider than its picture")
+            d.text((x + pic // 2, y + pic + 7 * S), m['race'], font=f_race, fill=qr.TEXT, anchor='ma')
+        a, b, mid = x0 + pic + 7 * S, x0 + pic + arrow - 7 * S, y + pic // 2
+        d.rectangle([a + head, mid - line // 2, b - head, mid + line // 2], fill=ACCENT)
+        for tip, way in ((a, 1), (b, -1)):
+            d.polygon([(tip, mid), (tip + way * head * 3 // 2, mid - head), (tip + way * head * 3 // 2, mid + head)], fill=ACCENT)
+    return out
+
+
 def _bullets(d, y: int, heading: str, points, width: int) -> int:
     """A gold heading with its bullets; returns the y under them."""
     from PIL import ImageFont
@@ -452,6 +505,8 @@ def card(key: str) -> Path:
                 parts.append(icons_panel(pn, W))
             elif pn.get('columns'):
                 parts.append(columns_panel(pn, W))
+            elif pn.get('pairs'):
+                parts.append(pairs_panel(pn, W))
             elif pn.get('heading'):
                 parts.append(text_panel(pn, W))
             elif pn.get('family'):
