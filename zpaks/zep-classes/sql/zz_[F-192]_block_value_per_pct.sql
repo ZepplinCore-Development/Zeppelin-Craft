@@ -1,7 +1,7 @@
 -- [F-192] Block Mitigation Rework — level-scaled 'block value per 1% DR' table.
 -- Read by Core CalcBlockDamageReductionPct (Unit.cpp) ONLY when Block.PercentMode=1.
 -- value_per_pct = block value needed for +1% block DR at that level (grows with level,
--- crit-rating style). Tune freely; worldserver restart/reload picks it up (no recompile).
+-- crit-rating style). Tune freely; `.reload zep_block_value_per_pct` picks it up (no restart).
 -- Curve: value_per_pct = level * 0.4898 (L70 ~= 34.3 BV/%). With a 15% floor / 50% cap,
 -- block value spans +35%, so ~1200 BV at L70 reaches the block cap (35 * 34.3 ~= 1200).
 CREATE TABLE IF NOT EXISTS `zep_block_value_per_pct` (

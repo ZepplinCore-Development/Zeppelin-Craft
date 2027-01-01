@@ -1,0 +1,204 @@
+From 1d1affe7b3f7663896324c852028d85c6b82d58b Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 04:23:52 +0800
+Subject: [PATCH] WIP: ACF-192 - .reload zep_block_value_per_pct
+
+- The level table is read at startup and by the new reload command, no longer on the first block
+- Invalid rows are skipped and logged; an empty table keeps the values in use
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ src/server/game/Entities/Unit/Unit.cpp        | 72 ++++++++++---------
+ src/server/game/Entities/Unit/ZepBlockValue.h | 14 ++++
+ src/server/game/World/World.cpp               |  5 ++
+ src/server/scripts/Commands/cs_reload.cpp     | 14 ++++
+ 4 files changed, 73 insertions(+), 32 deletions(-)
+ create mode 100644 src/server/game/Entities/Unit/ZepBlockValue.h
+
+diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
+index 6643099b6c..b62314f4d6 100644
+--- a/src/server/game/Entities/Unit/Unit.cpp
++++ b/src/server/game/Entities/Unit/Unit.cpp
+@@ -76,6 +76,7 @@
+ #include "Vehicle.h"
+ #include "World.h"
+ #include "WorldPacket.h"
++#include "ZepBlockValue.h"
+ #include "Config.h"
+ #include "DatabaseEnv.h"
+ #include <algorithm>
+@@ -89,39 +90,10 @@
+ namespace
+ {
+     constexpr uint8 ZEP_BLOCK_MAX_LEVEL = 100;
+-    std::array<float, ZEP_BLOCK_MAX_LEVEL + 1> sBlockValuePerPct;
+-    bool sBlockValuePerPctLoaded = false;
+-
+-    void LoadBlockValuePerPctTable()
+-    {
+-        sBlockValuePerPct.fill(0.0f);
+-        if (QueryResult result = WorldDatabase.Query("SELECT level, value_per_pct FROM zep_block_value_per_pct ORDER BY level"))
+-        {
+-            do
+-            {
+-                Field* fields = result->Fetch();
+-                uint32 lvl = fields[0].Get<uint8>();
+-                float perPct = fields[1].Get<float>();
+-                if (lvl <= ZEP_BLOCK_MAX_LEVEL)
+-                    sBlockValuePerPct[lvl] = perPct;
+-            } while (result->NextRow());
+-        }
+-        // Carry the last defined value forward so every level resolves (sparse tables OK).
+-        float last = 1.0f;
+-        for (uint8 i = 1; i <= ZEP_BLOCK_MAX_LEVEL; ++i)
+-        {
+-            if (sBlockValuePerPct[i] > 0.0f)
+-                last = sBlockValuePerPct[i];
+-            else
+-                sBlockValuePerPct[i] = last;
+-        }
+-        sBlockValuePerPctLoaded = true;
+-    }
++    std::array<float, ZEP_BLOCK_MAX_LEVEL + 1> sBlockValuePerPct{};
+ 
+     float GetBlockValuePerPct(uint8 level)
+     {
+-        if (!sBlockValuePerPctLoaded)
+-            LoadBlockValuePerPctTable();
+         if (level > ZEP_BLOCK_MAX_LEVEL)
+             level = ZEP_BLOCK_MAX_LEVEL;
+         float const v = sBlockValuePerPct[level];
+@@ -144,9 +116,45 @@ namespace
+             pct *= critMult;
+         return pct;
+     }
++}
++
++uint32 LoadBlockValuePerPctTable()
++{
++    QueryResult result = WorldDatabase.Query("SELECT level, value_per_pct FROM zep_block_value_per_pct ORDER BY level");
++    if (!result)
++        return 0;
++
++    std::array<float, ZEP_BLOCK_MAX_LEVEL + 1> values{};
++    uint32 count = 0;
++    do
++    {
++        Field* fields = result->Fetch();
++        uint8 const level = fields[0].Get<uint8>();
++        float const perPct = fields[1].Get<float>();
++        if (!level || level > ZEP_BLOCK_MAX_LEVEL || perPct <= 0.0f)
++        {
++            LOG_ERROR("sql.sql", "Table `zep_block_value_per_pct` has an invalid row (level {}, value_per_pct {}), skipped.", level, perPct);
++            continue;
++        }
++        values[level] = perPct;
++        ++count;
++    } while (result->NextRow());
++
++    if (!count)
++        return 0;
++
++    // Carry the last defined value forward so every level resolves (sparse tables OK).
++    float last = 1.0f;
++    for (uint8 i = 1; i <= ZEP_BLOCK_MAX_LEVEL; ++i)
++    {
++        if (values[i] > 0.0f)
++            last = values[i];
++        else
++            values[i] = last;
++    }
+ 
+-    // Reload hook (wire to a .reload command later): forces table re-read on next block.
+-    [[maybe_unused]] void InvalidateBlockValuePerPctTable() { sBlockValuePerPctLoaded = false; }
++    sBlockValuePerPct = values;
++    return count;
+ }
+ 
+ // Speeds at Rate.MoveSpeed.NPC/Player = 1
+diff --git a/src/server/game/Entities/Unit/ZepBlockValue.h b/src/server/game/Entities/Unit/ZepBlockValue.h
+new file mode 100644
+index 0000000000..3919ca1dd8
+--- /dev/null
++++ b/src/server/game/Entities/Unit/ZepBlockValue.h
+@@ -0,0 +1,14 @@
++/*
++ * ACF-192 Block Mitigation Rework: block value needed for 1% block damage reduction, per level.
++ */
++
++#ifndef ZEP_BLOCK_VALUE_H
++#define ZEP_BLOCK_VALUE_H
++
++#include "Define.h"
++
++// Reads `zep_block_value_per_pct`. Called at startup and by `.reload zep_block_value_per_pct`, both outside
++// map updates. Returns the number of levels read; 0 = table empty, the values in use are kept.
++uint32 LoadBlockValuePerPctTable();
++
++#endif
+diff --git a/src/server/game/World/World.cpp b/src/server/game/World/World.cpp
+index 5a53984c66..1b16e8cbd6 100644
+--- a/src/server/game/World/World.cpp
++++ b/src/server/game/World/World.cpp
+@@ -90,6 +90,7 @@
+ #include "Util.h"
+ #include "VMapFactory.h"
+ #include "VMapMgr2.h"
++#include "ZepBlockValue.h"
+ #include "Warden.h"
+ #include "WardenCheckMgr.h"
+ #include "WaypointMovementGenerator.h"
+@@ -561,6 +562,10 @@ void World::SetInitialWorldSettings()
+     LOG_INFO("server.loading", "Loading Spell Bonus Data...");
+     sSpellMgr->LoadSpellBonuses();
+ 
++    LOG_INFO("server.loading", "Loading Block Value Per Percent Data...");
++    LOG_INFO("server.loading", ">> Loaded {} Levels Of Block Value Per Percent", LoadBlockValuePerPctTable());
++    LOG_INFO("server.loading", " ");
++
+     LOG_INFO("server.loading", "Loading Aggro Spells Definitions...");
+     sSpellMgr->LoadSpellThreats();
+ 
+diff --git a/src/server/scripts/Commands/cs_reload.cpp b/src/server/scripts/Commands/cs_reload.cpp
+index a0d31b5049..7d35e3bce1 100644
+--- a/src/server/scripts/Commands/cs_reload.cpp
++++ b/src/server/scripts/Commands/cs_reload.cpp
+@@ -49,6 +49,7 @@
+ #include "WaypointMgr.h"
+ #include "WorldGlobals.h"
+ #include "WorldSessionMgr.h"
++#include "ZepBlockValue.h"
+ 
+ using namespace Acore::ChatCommands;
+ 
+@@ -181,6 +182,7 @@ public:
+             { "waypoint_data",                 HandleReloadWpCommand,                         rbac::RBAC_PERM_COMMAND_RELOAD_WAYPOINT_DATA, Console::Yes },
+             { "vehicle_accessory",             HandleReloadVehicleAccessoryCommand,           rbac::RBAC_PERM_COMMAND_RELOAD_VEHICLE_ACCESSORY, Console::Yes },
+             { "vehicle_template_accessory",    HandleReloadVehicleTemplateAccessoryCommand,   rbac::RBAC_PERM_COMMAND_RELOAD_VEHICLE_TEMPLATE_ACCESSORY, Console::Yes },
++            { "zep_block_value_per_pct",       HandleReloadBlockValuePerPctCommand,           rbac::RBAC_PERM_COMMAND_RELOAD, Console::Yes },
+         };
+         static ChatCommandTable commandTable =
+         {
+@@ -1257,6 +1259,18 @@ public:
+         return true;
+     }
+ 
++    // ACF-192: block value needed for 1% block damage reduction; the next block uses the new values.
++    static bool HandleReloadBlockValuePerPctCommand(ChatHandler* handler)
++    {
++        LOG_INFO("server.loading", "Reloading `zep_block_value_per_pct`...");
++        if (uint32 const count = LoadBlockValuePerPctTable())
++            handler->SendGlobalGMSysMessage(Acore::StringFormat("DB table `zep_block_value_per_pct` reloaded: {} levels.", count).c_str());
++        else
++            handler->SendGlobalGMSysMessage("DB table `zep_block_value_per_pct` has no valid rows: the values in use were kept.");
++
++        return true;
++    }
++
+     // F-194: reloads the zone phasing rows and re-phases everyone online. Conditions are a separate
+     // table: run `.reload conditions` first when those changed too.
+     static bool HandleReloadPhaseDefinitionsCommand(ChatHandler* handler)
+-- 
+2.34.1
+
