@@ -9,14 +9,15 @@
 -- with Rally Fatigue. zz_[F-016]_warbanners.sql links Rally Fatigue to every target it hits
 -- (spell_linked_spell type 1), so a fatigued member is skipped and their debuff is not refreshed.
 
--- Rally Fatigue (from 57723 Exhaustion: survives death, cannot be cancelled or dispelled)
+-- Rally Fatigue (from 57723 Exhaustion: cannot be cancelled or dispelled)
+-- attributes_ex_3 = Exhaustion's 0x40000000 + 0x00100000 (stays through death, which Exhaustion itself does not)
 DELETE FROM `spell` WHERE `id` = 901020;
 INSERT INTO `spell` SET
     `id` = 901020,
     `attributes` = 603979776,
     `attributes_ex_1` = 131208,
     `attributes_ex_2` = 4,
-    `attributes_ex_3` = 1073741824,
+    `attributes_ex_3` = 1074790400,
     `attributes_ex_4` = 132,
     `attributes_ex_5` = 4,
     `cast_time_index` = 1,
