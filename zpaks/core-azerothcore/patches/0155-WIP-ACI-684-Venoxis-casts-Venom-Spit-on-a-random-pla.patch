@@ -1,0 +1,30 @@
+From ef4cc273c9e11573d295d02cf87afe555571ce8e Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 18:19:00 +0800
+Subject: [PATCH] WIP: ACI-684 - Venoxis casts Venom Spit on a random player
+ within 30 yards
+
+He cast it on himself, which the core refuses: the spell takes an enemy as its target.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
+---
+ src/server/scripts/EasternKingdoms/ZulGurub/boss_venoxis.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/server/scripts/EasternKingdoms/ZulGurub/boss_venoxis.cpp b/src/server/scripts/EasternKingdoms/ZulGurub/boss_venoxis.cpp
+index c4575fd81..939e4db0e 100644
+--- a/src/server/scripts/EasternKingdoms/ZulGurub/boss_venoxis.cpp
++++ b/src/server/scripts/EasternKingdoms/ZulGurub/boss_venoxis.cpp
+@@ -135,7 +135,7 @@ public:
+ 
+             scheduler.Schedule(5s, PHASE_TWO, [this](TaskContext context)
+             {
+-                DoCastSelf(SPELL_VENOM_SPIT);
++                DoCastRandomTarget(SPELL_VENOM_SPIT, 0, 30.0f);
+                 context.Repeat(5s, 15s);
+             }).Schedule(10s, PHASE_TWO, [this](TaskContext context)
+             {
+-- 
+2.34.1
+
