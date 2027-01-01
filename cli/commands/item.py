@@ -335,9 +335,11 @@ def item_analyze_weapon_dps(ctx):
 @click.option('--only', multiple=True, metavar='CLASS:SUBCLASS',
               help='Rewrite only these item types in the existing files (repeatable, e.g. '
                    '--only 2:7 --only 2:10); other rows and the loot wiring stay untouched')
+@click.option('--keep-stats', is_flag=True,
+              help='With --only: keep the stats the rewritten rows have now, rebuild the rest')
 @click.option('--quiet', '-q', is_flag=True, help='Suppress per-item output')
 @click.pass_context
-def item_scale_existing(ctx, tier, difficulty, seed, only, quiet):
+def item_scale_existing(ctx, tier, difficulty, seed, only, keep_stats, quiet):
     """F-179 — clone stock BOP dungeon items into heroic/mythic scaled
     versions. Anchors come from creature_loot_template inside the tier's
     dungeon maps, filtered to BOP equippable weapons/armor (no sets, no
@@ -350,6 +352,7 @@ def item_scale_existing(ctx, tier, difficulty, seed, only, quiet):
     Scaled IDs are pinned in cli/lib/item/data/f179_anchor_ids.json and never
     move. A run without --only rebuilds EVERY item with today's budget curves,
     which rebalances gear players already own; use --only for a targeted fix.
+    --only rerolls the stats of the rows it rewrites too, unless --keep-stats.
     """
     from lib.item.scaler_existing import (
         run, run_loot_wiring, rewrite_only, F179_RESERVATIONS)
@@ -360,6 +363,9 @@ def item_scale_existing(ctx, tier, difficulty, seed, only, quiet):
         raise click.BadParameter('use CLASS:SUBCLASS, e.g. 2:7', param_hint='--only')
     if any(len(o) != 2 for o in only_set):
         raise click.BadParameter('use CLASS:SUBCLASS, e.g. 2:7', param_hint='--only')
+
+    if keep_stats and not only_set:
+        raise click.UsageError('--keep-stats needs --only')
 
     craft_root = ctx.obj['craft_root']
     difficulties = [difficulty] if difficulty else ['heroic', 'mythic']
@@ -378,7 +384,7 @@ def item_scale_existing(ctx, tier, difficulty, seed, only, quiet):
         try:
             if only_set:
                 path, count = rewrite_only(craft_root, tier, d, only_set, seed=seed,
-                                           verbose=not quiet)
+                                           verbose=not quiet, keep_stats=keep_stats)
             else:
                 path, count = run(craft_root, tier, d, seed=seed, verbose=not quiet)
         except Exception as e:

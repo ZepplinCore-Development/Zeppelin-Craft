@@ -16,6 +16,7 @@ own these items (I-627).
 A plain run rebuilds EVERY row with today's budget curves, so it also
 rebalances items nobody asked about. To fix one kind of item, limit the
 rewrite with `--only CLASS:SUBCLASS`; all other rows stay byte-identical.
+Add `--keep-stats` when the fix is not about stats, or they are rerolled (I-682).
 
 CLI: `zep world item scale-existing [--tier azeroth] [--difficulty heroic|mythic]
                                     [--seed N] [--only 2:7 ...] [--quiet]`
@@ -42,7 +43,7 @@ from .role_classifier import (
 )
 from .scaler import (
     compute_budget, compute_weapon_damage, compute_weapon_dps,
-    compute_armor, distribute_stats, DPS_BUDGET_WEIGHT,
+    compute_armor, compute_shield_block, distribute_stats, DPS_BUDGET_WEIGHT,
 )
 
 
@@ -384,6 +385,10 @@ def scale_anchor(anchor: Dict, tier: str, difficulty: str,
             armor = 0
         if armor and armor > 0:
             row["armor"] = armor
+        # A shield with block 0 never blocks, whatever the sheet says (I-682).
+        block = compute_shield_block(anchor["subclass"], item_level)
+        if block > 0:
+            row["block"] = block
 
     # Stat slots.
     for i, (sid, val) in enumerate(stats, start=1):
@@ -725,10 +730,11 @@ def _read_blocks(path: Path) -> Dict[int, str]:
 
 def rewrite_only(craft_root: Path, tier: str, difficulty: str,
                  only: Set[Tuple[int, int]], seed: int = 0,
-                 verbose: bool = True) -> Tuple[Path, int]:
+                 verbose: bool = True, keep_stats: bool = False) -> Tuple[Path, int]:
     """Rebuild only the rows whose (class, subclass) is in `only`, in place.
     Every other row, the IDs, the relic spells and the loot wiring stay as
-    they are. Returns (output_path, rewritten_count)."""
+    they are. With `keep_stats` the rewritten rows keep the stats they have in
+    the file (everything else is rebuilt). Returns (output_path, rewritten_count)."""
     if any(c == 4 and s in RELIC_SUBCLASSES for c, s in only):
         raise ValueError("relics carry cloned spells; rebuild them with a full run")
     path = (craft_root / "zpaks" / "zep-dungeons" / "sql"
@@ -749,6 +755,12 @@ def rewrite_only(craft_root: Path, tier: str, difficulty: str,
         if (anchor["class"], anchor["subclass"]) not in only:
             continue
         row, bucket = scale_anchor(anchor, tier, difficulty, entry, seed)
+        if keep_stats:
+            kept = {k: int(v) for k, v in re.findall(
+                r"`(stat_(?:type|value)\d+)` = (-?\d+)", old[entry])}
+            row = {k: v for k, v in row.items() if not re.match(r"stat_(type|value)\d+$", k)}
+            row.update(kept)
+            row["_stat_count"] = sum(k.startswith("stat_type") for k in kept)
         text = text.replace(old[entry], _format_row(row), 1)
         count += 1
         if verbose:
