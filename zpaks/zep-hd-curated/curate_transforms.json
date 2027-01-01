@@ -20044,5 +20044,165 @@
    }
   ],
   "result_sha256": "0f41d51c4604a0736f11bcc8929af6ca93467f98475a42685bc7ce8e2a199d99"
+ },
+ "creature/valkier/valkier00.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-687: the two light shells round the Val'kyr declare 0 vertices, so the client never uploads them and their triangles stretch. Real counts from their triangles.",
+  "base_sha256": "f18251c043f150d8213f0efc154e86701ac96e5bbf59c10805ac9b87eb3e4cda",
+  "result_sha256": "92a87d0f4f885de166ac48828f042a1f6bf2bafdb4eaabc010a5f62ccc5db3fc",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     3,
+     4
+    ]
+   }
+  ],
+  "base_winner": true
+ },
+ "creature/valkier/valkier01.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-687: the two light shells round the Val'kyr declare 0 vertices, so the client never uploads them and their triangles stretch. Real counts from their triangles.",
+  "base_sha256": "33f754583a02e9f6056ca2015653b648092e87c283686c224fdfc0c40a37b811",
+  "result_sha256": "e6ddd1b8bb1b934b949142643c41e2531b15133bc378a0f7484645b1a9926404",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     3,
+     4
+    ]
+   }
+  ],
+  "base_winner": true
+ },
+ "creature/valkier/valkier02.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-687: the two light shells round the Val'kyr declare 0 vertices, so the client never uploads them and their triangles stretch. Real counts from their triangles.",
+  "base_sha256": "f9f6e4bdb8be9ef98b7e12cb3c5323e3f1b5a6bc2c21571ec1201591106ca3f3",
+  "result_sha256": "4b8cce222760496a21a442e8eaea4f596ac8fae0676d765bc3bfe0f05cdf965c",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     4,
+     5
+    ]
+   }
+  ],
+  "base_winner": true
+ },
+ "creature/valkier/valkier03.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-687: the two light shells round the Val'kyr declare 0 vertices, so the client never uploads them and their triangles stretch. Real counts from their triangles.",
+  "base_sha256": "25d4f7164b7069daccd24281e54f021f345af003c78da777c7d0f21ca2dda779",
+  "result_sha256": "691c5b3523bd49a60b324f59a807800b515900e1d27f5671e52c886a2979a92f",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     6,
+     7
+    ]
+   }
+  ],
+  "base_winner": true
+ },
+ "creature/valkierdark/valkierdark00.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-687: the two light shells round the dark Val'kyr declare 0 vertices, so the client never uploads them and their triangles stretch. Real counts from their triangles.",
+  "base_sha256": "0ee956c4cd0e6917c54fdb9c774b1b389996c9d2e0e9aac25f8e2d16430b13ec",
+  "result_sha256": "230e57f158a1f200b6d4197a0b0bd66a8398037e1986d693c9bd2ec089c4e2e4",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     3,
+     4
+    ]
+   }
+  ],
+  "base_winner": true
+ },
+ "creature/valkierdark/valkierdark01.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-687: the two light shells round the dark Val'kyr declare 0 vertices, so the client never uploads them and their triangles stretch. Real counts from their triangles.",
+  "base_sha256": "6f8f81571c6ba273cb4dd74d0400a4b1bf76c32ff4afe58d4b4ae7d681aac2bb",
+  "result_sha256": "b1db2beb839d060c0e6d7cc66ef74a82f475e95e5bdede7471bc4336fa4cdd43",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     3,
+     4
+    ]
+   }
+  ],
+  "base_winner": true
+ },
+ "creature/valkierdark/valkierdark02.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-687: the two light shells round the dark Val'kyr declare 0 vertices, so the client never uploads them and their triangles stretch. Real counts from their triangles.",
+  "base_sha256": "42c834ce3f1c0f5cc6819954d19eab9338b85284e841692f2d463016da70623e",
+  "result_sha256": "c6270932fce625eafb319b97e387cb4e75ad69e1f029e5aa0e4deebd4a595e7e",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     4,
+     5
+    ]
+   }
+  ],
+  "base_winner": true
+ },
+ "creature/valkierdark/valkierdark03.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-687: the two light shells round the dark Val'kyr declare 0 vertices, so the client never uploads them and their triangles stretch. Real counts from their triangles.",
+  "base_sha256": "f55fb36391f55ea705749f3e2a79cdd683aace7597769cb3fb689750602885e2",
+  "result_sha256": "86338360668655103465fc0c142a5eed14b271eb7095a4520a0e36b70f26733b",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     5,
+     6
+    ]
+   }
+  ],
+  "base_winner": true
+ },
+ "creature/shivanpriestessfire/shivanpriestessfire00.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-687: the two fire orb shells over her head declare 0 vertices, so the client never uploads them and their triangles stretch. Real counts from their triangles.",
+  "base_sha256": "70030bf03a43373659d027c0202e2a20814d6c3608f5a4099f3e0b7662b7f9d8",
+  "result_sha256": "bf4a0ffa126162c79d1bf81f4db674682580aaacd20144daca0f3ad2280a5d4f",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     1,
+     2
+    ]
+   }
+  ],
+  "base_winner": true
+ },
+ "creature/shivanpriestessfire/shivanpriestessfire01.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-687: the two fire orb shells over her head declare 0 vertices, so the client never uploads them and their triangles stretch. Real counts from their triangles.",
+  "base_sha256": "8a3041dfae542b4e85b1648df1a5c97ece9edcb4981ed67c77af43703f535ffd",
+  "result_sha256": "0852276859985fce654f5444ad17b932c2a422648614ca82b6dbe0d5f87600a3",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     2,
+     3
+    ]
+   }
+  ],
+  "base_winner": true
  }
 }
