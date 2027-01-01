@@ -613,7 +613,8 @@ def _other_entries_events(region: str, entry: int, values: Dict[str, int]) -> Se
     return {ev for ev, npcs in whose.items() if entry not in npcs}
 
 
-def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
+def _regions(db, entries: Set[int]):
+    """(entry, ScriptName, file, its text, the part that is this script) for each creature with a C++ script."""
     ids = ','.join(map(str, sorted(entries)))
     names = {r['entry']: r['ScriptName'] for r in
              db.w(f"SELECT entry, ScriptName FROM creature_template WHERE entry IN ({ids}) AND ScriptName <> ''")}
@@ -628,50 +629,54 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
     for e, n in names.items():
         for f, txt in where.get(n, []):
             region = _script_region(txt, n)
-            if region is None:
-                continue
-            enums = {k: int(v) for k, v in ENUM_VALUE.findall(txt)}
-            for h in _includes(f, txt):
-                enums.update({k: int(v) for k, v in ENUM_VALUE.findall(_strip_comments(h.read_text(errors='ignore')))})
-            values = dict(enums)
-            for x in [txt] + [_strip_comments(h.read_text(errors='ignore')) for h in _includes(f, txt)]:
-                values.update({k: int(v) for k, v in re.findall(r'\b(NPC_\w+)\s*=\s*(\d+)\b', x)})
-            others = _other_entries_events(region, e, values)
-            partners = ('me', 'this') + tuple(_config()['partners'].get(n, ()))
-            chosen = {}                                 # uint32 id = RAND(SPELL_A, SPELL_B); ... DoCast(id)
-            for v, rhs in re.findall(r'\b(\w+)\s*=\s*(RAND\([^;()]*\)|SPELL_\w+|[^;=(){}]*(?:\(\))?\s*\?\s*SPELL_\w+\s*:\s*SPELL_\w+)\s*;', region):
-                chosen.setdefault(v, []).extend(SPELL_IDENT.findall(rhs))
-            for v, ids in re.findall(r'\bfor\s*\([^;:()]*?(\w+)\s*:\s*\{([^{}]*)\}\s*\)', region):    # for (spell : { A, B })
-                chosen.setdefault(v, []).extend(SPELL_IDENT.findall(ids))
-            modes = _modes(region)
-            for call in CAST_CALL.finditer(region):
-                caster = re.search(r'(\w+)\s*->\s*$', region[max(0, call.start() - 40):call.start()])
-                if caster and caster.group(1) not in partners:
-                    continue                        # another unit casts it (Annhylde's beam on Ingvar)
-                if _case_of(region, call.start()) in others:
-                    continue                        # the event of another creature that shares the script
-                args = call.group(1)
-                args += ' ' + ' '.join(i for w in set(re.findall(r'\b[a-z]\w*', args)) for i in chosen.get(w, []))
-                when = _cpp_when(region, call.start())
-                mode = _mode_at(region, call.start(), modes)
-                for ident in SPELL_IDENT.findall(args):
-                    if ident in enums:
-                        _add(out[e], enums[ident], 'cpp', when, mode=mode)
-                for lit in LITERAL_ID.findall(SPELLVALUE.sub('', _call_args(args))):
-                    _add(out[e], int(lit), 'cpp', when, mode=mode)
-            for m in re.finditer(r'\bScheduleEnrageTimer\s*\(\s*(SPELL_\w+)\s*,\s*' + DURATION, region):
-                if m.group(1) in enums:
-                    _add(out[e], enums[m.group(1)], 'cpp', _after(_ms(m.group(2), m.group(3), '')),
-                         mode=_mode_at(region, m.start(), modes))
-            # the spell id used as the event id (`case SPELL_HEAL:` + a helper call taking SPELL_HEAL): Moira's heals
-            for cm in re.finditer(r'\bcase\s+(SPELL_\w+)\s*:', region):
-                ident = cm.group(1)
-                nxt = re.compile(r'\bcase\s+\w+\s*:|\bdefault\s*:').search(region, cm.end())
-                block = region[cm.end(): nxt.start() if nxt else len(region)]
-                if (ident in enums and enums[ident] not in out[e] and
-                        re.search(r'\b(?!(?:Re[sS]|S)cheduleEvent\b)\w+\s*\([^;]*\b' + ident + r'\b', block)):
-                    _add(out[e], enums[ident], 'cpp', _cpp_when(region, cm.end()),
-                         mode=_mode_at(region, cm.end(), modes))
+            if region is not None:
+                yield e, n, f, txt, region
+
+
+def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
+    for e, n, f, txt, region in _regions(db, entries):
+        enums = {k: int(v) for k, v in ENUM_VALUE.findall(txt)}
+        for h in _includes(f, txt):
+            enums.update({k: int(v) for k, v in ENUM_VALUE.findall(_strip_comments(h.read_text(errors='ignore')))})
+        values = dict(enums)
+        for x in [txt] + [_strip_comments(h.read_text(errors='ignore')) for h in _includes(f, txt)]:
+            values.update({k: int(v) for k, v in re.findall(r'\b(NPC_\w+)\s*=\s*(\d+)\b', x)})
+        others = _other_entries_events(region, e, values)
+        partners = ('me', 'this') + tuple(_config()['partners'].get(n, ()))
+        chosen = {}                                 # uint32 id = RAND(SPELL_A, SPELL_B); ... DoCast(id)
+        for v, rhs in re.findall(r'\b(\w+)\s*=\s*(RAND\([^;()]*\)|SPELL_\w+|[^;=(){}]*(?:\(\))?\s*\?\s*SPELL_\w+\s*:\s*SPELL_\w+)\s*;', region):
+            chosen.setdefault(v, []).extend(SPELL_IDENT.findall(rhs))
+        for v, ids in re.findall(r'\bfor\s*\([^;:()]*?(\w+)\s*:\s*\{([^{}]*)\}\s*\)', region):    # for (spell : { A, B })
+            chosen.setdefault(v, []).extend(SPELL_IDENT.findall(ids))
+        modes = _modes(region)
+        for call in CAST_CALL.finditer(region):
+            caster = re.search(r'(\w+)\s*->\s*$', region[max(0, call.start() - 40):call.start()])
+            if caster and caster.group(1) not in partners:
+                continue                        # another unit casts it (Annhylde's beam on Ingvar)
+            if _case_of(region, call.start()) in others:
+                continue                        # the event of another creature that shares the script
+            args = call.group(1)
+            args += ' ' + ' '.join(i for w in set(re.findall(r'\b[a-z]\w*', args)) for i in chosen.get(w, []))
+            when = _cpp_when(region, call.start())
+            mode = _mode_at(region, call.start(), modes)
+            for ident in SPELL_IDENT.findall(args):
+                if ident in enums:
+                    _add(out[e], enums[ident], 'cpp', when, mode=mode)
+            for lit in LITERAL_ID.findall(SPELLVALUE.sub('', _call_args(args))):
+                _add(out[e], int(lit), 'cpp', when, mode=mode)
+        for m in re.finditer(r'\bScheduleEnrageTimer\s*\(\s*(SPELL_\w+)\s*,\s*' + DURATION, region):
+            if m.group(1) in enums:
+                _add(out[e], enums[m.group(1)], 'cpp', _after(_ms(m.group(2), m.group(3), '')),
+                     mode=_mode_at(region, m.start(), modes))
+        # the spell id used as the event id (`case SPELL_HEAL:` + a helper call taking SPELL_HEAL): Moira's heals
+        for cm in re.finditer(r'\bcase\s+(SPELL_\w+)\s*:', region):
+            ident = cm.group(1)
+            nxt = re.compile(r'\bcase\s+\w+\s*:|\bdefault\s*:').search(region, cm.end())
+            block = region[cm.end(): nxt.start() if nxt else len(region)]
+            if (ident in enums and enums[ident] not in out[e] and
+                    re.search(r'\b(?!(?:Re[sS]|S)cheduleEvent\b)\w+\s*\([^;]*\b' + ident + r'\b', block)):
+                _add(out[e], enums[ident], 'cpp', _cpp_when(region, cm.end()),
+                     mode=_mode_at(region, cm.end(), modes))
 
 
 def _extra(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
@@ -777,6 +782,137 @@ def absent_difficulties(db, entries) -> Dict[int, Set[int]]:
             if r['event_chance'] >= 100:
                 out[r['entryorguid']] |= _diffs(r['event_flags']) or {0, 1, 2, 3}
     return dict(out)
+
+
+# what a SmartAI action puts into the fight although it is no cast: label, and the parameter that says which one
+MECHANIC_ACTIONS = {12: ('summon', 1), 50: ('summon object', 1), 107: ('summon group', 1), 131: ('spawn group', 1),
+                    219: ('summon', 1), 221: ('summon', 1), 226: ('summon', 1), 228: ('summon', 1),
+                    241: ('summon object group', 1), 75: ('aura', 1), 218: ('cast', 1), 97: ('jump', 0), 39: ('call for help', 0),
+                    142: ('set health', 0), 208: ('immunity', 1)}
+# events that prepare or clean up: JUST_CREATED, AI_INIT, RESPAWN, OOC, EVADE, REACHED_HOME, RESET
+SETUP_EVENTS = {63, 37, 11, 1, 7, 21, 25}
+PULL_HOOKS = {'JustEngagedWith', 'EnterCombat', 'ScheduleTasks'}
+
+
+def _sai_mechanics(db, entries: Set[int], out: Dict[int, Dict[tuple, Set[int]]]):
+    """The MECHANIC_ACTIONS of the rows and of the action lists they run, each with the difficulties it happens on. A
+    linked row happens only where the row that links to it does too."""
+    cols = ("entryorguid, id, link, event_type, event_flags, action_type, action_param1, action_param2, action_param3, "
+            "action_param4, action_param5, action_param6")
+    every = {0, 1, 2, 3}
+    by_entry, calls = defaultdict(dict), []                 # calls = (entry, list id, difficulties)
+    for r in db.w(f"SELECT {cols} FROM smart_scripts WHERE source_type = 0 AND entryorguid IN "
+                  f"({','.join(map(str, sorted(entries)))}) ORDER BY entryorguid, id"):
+        by_entry[r['entryorguid']][r['id']] = r
+
+    def note(e, r, ds):
+        if r['action_type'] in MECHANIC_ACTIONS and ds:
+            label, k = MECHANIC_ACTIONS[r['action_type']]
+            key = (label, r['action_param1'] if k else 0)
+            out[e][key] = out[e].get(key, set()) | ds
+
+    for e, rows in by_entry.items():
+        parent = {r['link']: r for r in rows.values() if r['link']}
+        for r in rows.values():
+            ds, top, seen = _diffs(r['event_flags']) or every, r, {r['id']}
+            while top['event_type'] == 61 and top['id'] in parent and parent[top['id']]['id'] not in seen:
+                top = parent[top['id']]
+                seen.add(top['id'])
+                ds = ds & (_diffs(top['event_flags']) or every)
+            if top['event_type'] in SETUP_EVENTS:
+                continue
+            note(e, r, ds)
+            ps = [r[f'action_param{k}'] for k in range(1, 7)]
+            lists = {80: ps[:1], 87: ps, 88: range(ps[0], ps[1] + 1)}.get(r['action_type'], ())
+            calls += [(e, x, ds) for x in lists if x]
+    if calls:
+        steps = defaultdict(list)
+        for r in db.w(f"SELECT {cols} FROM smart_scripts WHERE source_type = 9 AND entryorguid IN "
+                      f"({','.join(map(str, sorted({x for _, x, _ in calls})))}) ORDER BY entryorguid, id"):
+            steps[r['entryorguid']].append(r)
+        for e, x, ds in calls:
+            for r in steps[x]:
+                note(e, r, ds & (_diffs(r['event_flags']) or every))
+
+
+def _gates(region: str, raid: bool) -> List[Tuple[int, int, Set[int]]]:
+    """(start, end, difficulties) of the code behind IsHeroic() / IsMythic() / Is25ManRaid(), and of its else.
+    `if (IsHeroic() && x)` limits its own block only; a test with || limits nothing."""
+    every = {0, 1, 2, 3}
+    on = {'IsHeroic': {2, 3} if raid else {1, 2, 3}, 'IsMythic': {2}, 'Is25ManRaid': {1, 3}}
+    out = []
+    for m in re.finditer(r'\bif\s*\(', region):
+        c = _close(region, m.end() - 1)
+        cond = region[m.end():c]
+        if '||' in cond:
+            continue
+        ds = every
+        for no, fn in re.findall(r'(!?)\s*(?:\w+(?:\(\))?(?:->|\.))*\b(IsHeroic|IsMythic|Is25ManRaid)\(\)', cond):
+            ds = ds & (every - on[fn] if no else on[fn])
+        if ds == every or '?' in cond:
+            continue
+        s, e = _statement(region, c + 1)
+        out.append((s, e, ds))
+        other = re.compile(r'\s*else\b').match(region, e + 1 if region[e:e + 1] == '}' else e)
+        if other and '&&' not in cond:
+            s, e = _statement(region, other.end())
+            out.append((s, e, every - ds))
+    return out
+
+
+def _cpp_mechanics(region: str, raid: bool) -> Dict[tuple, Set[int]]:
+    """{('event', EVENT_X) or ('summon', NPC_X): difficulties} of a script class. An event counts where it is started: on
+    the pull if it is started there, else anywhere but in its own case block (that only repeats it) and in OnSpellFailed
+    (he tries again: Mr. Smite stunned at his keg)."""
+    gates = _gates(region, raid)
+    if not gates:
+        return {}                                           # the same on every difficulty
+
+    def at(pos):
+        ds = {0, 1, 2, 3}
+        for s, e, on in gates:
+            if s <= pos < e:
+                ds = ds & on
+        return ds
+
+    starts = defaultdict(list)
+    for m in re.finditer(r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(EVENT_\w+)', region):
+        fn = _function_of(region, m.start())
+        if _case_of(region, m.start()) != m.group(1) and not (fn and fn.group(1) == 'OnSpellFailed'):
+            starts[m.group(1)].append(m.start())
+    out = {}
+    for ev, pos in starts.items():
+        pull = [p for p in pos if (fn := _function_of(region, p)) and fn.group(1) in PULL_HOOKS]
+        out['event', ev] = set().union(*map(at, pull or pos))
+    for m in re.finditer(r'\b(?:\w*Summon\w*|DoSpawnCreature)\s*\(\s*((?:NPC|GO)_\w+)', region):
+        key = ('summon', m.group(1))
+        out[key] = out.get(key, set()) | at(m.start())
+    return out
+
+
+def other_mechanics(db, entries, raid: bool = False) -> Dict[int, Dict[str, Set[int]]]:
+    """What a creature's script does besides casting: {entry: {name: difficulties it happens on}}, for the gap report (a
+    Heroic that calls in adds is not the Normal fight, although he casts the same). SmartAI: MECHANIC_ACTIONS. C++: events and
+    summons, only of scripts that ask for the difficulty. Difficulty clones run the base entry's AI, as in
+    boss_abilities. Not seen: `if (!IsHeroic()) return;`, and the spawns and instance script around the boss."""
+    entries = {e for e in entries if e}
+    if not entries:
+        return {}
+    base = base_entries(db, entries)
+    found: Dict[int, Dict[tuple, Set[int]]] = defaultdict(dict)
+    _sai_mechanics(db, set(base.values()), found)
+    for e, _, _, _, region in _regions(db, set(base.values())):
+        found[e].update(_cpp_mechanics(region, raid))
+    ids = {k[1] for d in found.values() for k in d if k[0] == 'summon' and isinstance(k[1], int)}
+    names = {r['entry']: r['name'] for r in db.w(
+        f"SELECT entry, name FROM creature_template WHERE entry IN ({','.join(map(str, ids))})")} if ids else {}
+    out: Dict[int, Dict[str, Set[int]]] = defaultdict(dict)
+    for e, d in found.items():
+        for (kind, x), ds in d.items():
+            # by name: another entry of the same creature on another difficulty is the same mechanic
+            name = f"{kind} {names.get(x, x)}" if x else kind
+            out[e][name] = out[e].get(name, set()) | ds
+    return {e: out[b] for e, b in base.items() if b in out}
 
 
 def spell_variants(db) -> Dict[int, List[int]]:

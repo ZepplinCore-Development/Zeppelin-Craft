@@ -10,10 +10,11 @@ Per boss and difficulty (Trash entries are skipped):
   NO_MECHANICS  the boss casts nothing we can find (no script casts, SmartAI casts or template auras).
   SAME_MECHANICS  (instances built from casts) a harder difficulty uses exactly the abilities of the easier one
                 (SmartAI event_flags 0x02-0x10 and C++ IsHeroic() are what differ); stronger spelldifficulty
-                variants are named in the detail but are not a new mechanic. Dungeons with a stock Heroic mode (every
+                variants are named in the detail but are not a new mechanic. What its script does on that difficulty only
+                without casting (summons, action lists, C++ events: boss_spells.other_mechanics) is one. Dungeons with a stock Heroic mode (every
                 TBC and WotLK 5-man) are exempt: a stock Heroic that only swaps in stronger variants stays as is.
   NO_MECHANICS  per difficulty too (instances built from casts): the creature exists there but casts nothing
-                (every SmartAI ability row flagged for other difficulties only).
+                (every SmartAI ability row flagged for other difficulties only) and its script adds nothing else.
   WEAK_VARIANT  a harder difficulty casts a weaker spell version than the one below it: spelldifficulty_dbc has no
                 spell for 5-man Mythic, so the core falls back two steps to the Normal spell (Ingvar's Smash).
   NO_TEXT       no description and no ability sections.
@@ -85,6 +86,15 @@ def report(db, collected: dict) -> List[dict]:
                 want.add(c)
                 want |= {ct.get(c, {}).get(f'difficulty_entry_{k}') or 0 for k in (1, 2, 3)} - {0}
     casts = boss_casts(db, want)
+    from lib import boss_spells
+    whose = {}                            # id(encounter) -> the creatures its page is written from, as in journal.build
+    for inst in insts:
+        for e in [] if inst.get('zone') else [encs[i - 1] for i in inst['enc']]:
+            by = boss_spells.casters(boss_spells.page_key(inst['map'], inst['exp']) or inst['map'], e['name'])
+            whose[id(e)] = (inst.get('raid'), set(by.values()) or set(e.get('group') or []) or
+                            {next((c for _, c in sorted((e.get('cres') or {}).items()) if c), e['creature'])} - {0, None})
+    others = {raid: boss_spells.other_mechanics(db, set().union(*(v for r, v in whose.values() if bool(r) == raid)), raid)
+              for raid in (False, True)}
     spell_names = {}
     out = []
     for inst in insts:
@@ -131,8 +141,12 @@ def report(db, collected: dict) -> List[dict]:
             if mine and len(inst['diffs']) > 1 and 'retail_only' in e and not e.get('chest'):
                 leaves = [x for x in e['sections'] if x[1] == 2 and (x[4] or x[5])]
                 on = lambda d: frozenset(_norm(x[2]) for x in leaves if not (len(x) > 7 and x[7]) or d in x[7])
-                order = [x for x, _, _ in inst['diffs'] if x in cres and cres[x] and x not in (e.get('only') or ())]
+                order = [x for x, _, _ in inst['diffs'] if x in cres and cres[x] and (not e.get('only') or x in e['only'])]
+                extra = [others[bool(inst.get('raid'))].get(c, {}) for c in whose[id(e)][1]]
+                does = lambda d: {n for o in extra for n, ds in o.items() if d in ds}
                 for a, b in zip(order, order[1:]):
+                    if does(b) - does(a):
+                        continue                              # its script adds something there that is no cast
                     if not on(b):
                         row(b, 'NO_MECHANICS', 'casts nothing on this difficulty (its ability rows are flagged '
                                                'for other difficulties only)')
