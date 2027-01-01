@@ -384,8 +384,8 @@ INSERT INTO creature_template SET
   `ArmorModifier` = 1,
   `ExperienceModifier` = 1,
   `RegenHealth` = 1,
-  `mingold` = 46,
-  `maxgold` = 46,
+  `mingold` = 0,
+  `maxgold` = 0,
   `flags_extra` = 69206016,  -- NO_PLAYER_DAMAGE_REQ (ACI-531) | IGNORE_ALL_ASSISTANCE_CALLS: the crewmen's pull does not bring him
   `ScriptName` = '';
 

@@ -96,8 +96,8 @@ INSERT INTO `creature_template` SET
     `lootid` = 3784,
     `type_flags` = 256,       -- herbable, like the Shadethicket (F-032 zz_mobs_herbable)
     `skinloot` = 100042,      -- F-032 Azeroth 26-35 herbalism table, same as Bark Ripper 3784
-    `mingold` = 900,
-    `maxgold` = 1400,
+    `mingold` = 0,
+    `maxgold` = 0,
     `AIName` = 'SmartAI',
     `MovementType` = 1,
     `HoverHeight` = 1,
