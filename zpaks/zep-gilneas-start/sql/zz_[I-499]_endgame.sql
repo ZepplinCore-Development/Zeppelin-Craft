@@ -53,6 +53,13 @@
 --     players could not see the rider hanging in it. Its model is invisible.
 --     The zeppelin blows up and is gone about 4 s after the launch, with Lorna and the crew. If somebody is flying
 --     in or has landed since the launch, it stays and gets a new captain and crew for them instead.
+--     The zeppelin, Lorna and the crew are in a phase bit of their own, 4194304 (0x400000). phase_definitions row 9 (end of
+--     this file) adds it to a player with 26706 in progress or wearing the hidden marker 67673, which the hippogryph
+--     gives its rider and the parachute takes 3.1 s after the launch, just after the big explosion. So it vanishes for
+--     the player who was blown off it and stays for the others. The marker also carries a rider whose quest a group
+--     member finished while they were still in the air. It must be a phase aura (261): only those make PhaseMgr look
+--     again. Not object visibility conditions (type 30): a type 33 GO is always visible and ignores them.
+--     That explosion (46225) comes from a stalker 32780 of each launched player's own, which nobody else sees.
 --  5. Nobody on the deck and nobody flying in: Lorna removes the zeppelin (first check after 60 s, then every 20 s).
 --     Players in GM mode do not count as somebody.
 --
@@ -177,6 +184,12 @@ INSERT INTO smart_scripts SET
   action_type = 41, action_param1 = 5000,
   target_type = 1,
   comment = 'Hippogryph (ride) - On passenger removed - Despawn after 5 s (backstop: the actionlist still has to wake the crew after the exit and then despawns the ride itself)';
+INSERT INTO smart_scripts SET
+  entryorguid = 43751, source_type = 0, id = 3, link = 0,
+  event_type = 27, event_flags = 512,
+  action_type = 75, action_param1 = 67673,
+  target_type = 23,
+  comment = 'Hippogryph (ride) - On passenger boarded (while charmed) - Rider gets the hidden marker 67673: keeps seeing the zeppelin even if a group member finishes the quest for them';
 
 -- Actionlist (inside a timed list `unit` is null: PreferUnit summons here would be skipped). Lorna is summoned at a
 -- POSITION target, where the core ignores PersonalSpawn: she, the ship and the crew are there for everybody. The
@@ -467,11 +480,17 @@ DELETE FROM smart_scripts WHERE entryorguid = 42141 AND source_type = 0;
 INSERT INTO smart_scripts SET
   entryorguid = 900969, source_type = 0, id = 0, link = 0,
   event_type = 54,
+  action_type = 44, action_param1 = 4194304,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - On just summoned - First: only in the zeppelin phase 4194304 (the ship and crew she summons inherit it)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 1, link = 0,
+  event_type = 54,
   action_type = 50, action_param1 = 900982, action_param2 = 86400,
   target_type = 8, target_x = -1091, target_y = 2178, target_z = 111.4, target_o = 0,
   comment = 'Lorna Crowley (deck) - On just summoned - Raise the Forsaken zeppelin over the bay (owned by her, goes with her; SUMMON_GO ignores its summonType param)';
 INSERT INTO smart_scripts SET
-  entryorguid = 900969, source_type = 0, id = 1, link = 0,
+  entryorguid = 900969, source_type = 0, id = 21, link = 0,
   event_type = 54,
   action_type = 8,
   target_type = 1,
@@ -585,6 +604,12 @@ INSERT INTO smart_scripts SET
   target_type = 1,
   comment = 'Lorna Crowley (deck) - In phase 1, nobody on the deck - Run actionlist (remove the zeppelin unless somebody is flying in)';
 INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 20, link = 0,
+  event_type = 8, event_param1 = 56685,
+  action_type = 12, action_param1 = 32780, action_param2 = 3, action_param3 = 8000, action_param6 = 3,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - On spellhit 56685 - Summon an invisible stalker for that player alone (flags 3), for the explosion behind them';
+INSERT INTO smart_scripts SET
   entryorguid = 43567, source_type = 0, id = 0, link = 0,
   event_type = 4,
   action_type = 1,
@@ -643,21 +668,21 @@ INSERT INTO smart_scripts SET
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 6, link = 0,
   event_type = 0, event_param1 = 2300, event_param2 = 2300,
+  action_type = 86, action_param1 = 46225, action_param2 = 2, action_param3 = 11, action_param4 = 32780, action_param5 = 20,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - The personal stalkers cast Cosmetic - Huge Explosion: the zeppelin blows up behind each launched player, for them only (before phase 2, whose late landing cuts this list off)';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 7, link = 0,
+  event_type = 0,
   action_type = 22, action_param1 = 2,
   target_type = 1,
   comment = 'Lorna Crowley (deck) - Actionlist - Event phase 2: has anybody landed since the launch?';
 INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 7, link = 0,
+  entryorguid = 90096900, source_type = 9, id = 8, link = 0,
   event_type = 0, event_param1 = 700, event_param2 = 700,
   action_type = 22, action_param1 = 3,
   target_type = 1,
   comment = 'Lorna Crowley (deck) - Actionlist - Nobody has: event phase 3';
-INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 8, link = 0,
-  event_type = 0,
-  action_type = 11, action_param1 = 46225, action_param2 = 2,
-  target_type = 1,
-  comment = 'Lorna Crowley (deck) - Actionlist - Nobody flying in (condition): the zeppelin blows up behind the riders';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 9, link = 0,
   event_type = 0, event_param1 = 800, event_param2 = 800,
@@ -734,7 +759,6 @@ DELETE FROM conditions WHERE SourceTypeOrReferenceId = 22 AND SourceEntry IN (43
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, ErrorType, ErrorTextId, ScriptName, Comment) VALUES
 (22, 1, 4375100, 9, 0, 29, 1, 900969, 300, 0, 1, 0, 0, '', 'Endgame ride - no Lorna (deck) within 300 yd: no zeppelin up'),
 (22, 6, 4375100, 9, 0, 29, 1, 900969, 300, 0, 1, 0, 0, '', 'Endgame ride - no Lorna (deck) within 300 yd: no zeppelin up'),
-(22, 9, 90096900, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame ending - no ride 43751 in the air'),
 (22, 10, 90096900, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame ending - no ride 43751 in the air'),
 (22, 11, 90096900, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame ending - no ride 43751 in the air'),
 (22, 12, 90096900, 9, 0, 29, 1, 43751, 300, 0, 1, 0, 0, '', 'Endgame ending - no ride 43751 in the air'),
@@ -750,7 +774,30 @@ INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, Sourc
 (22, 18, 900969, 0, 0, 29, 0, 43751, 2, 0, 1, 0, 0, '', 'Endgame launch - player not in the seat of a ride 43751'),
 (22, 18, 900969, 0, 0, 36, 0, 0, 0, 0, 0, 0, 0, '', 'Endgame launch - player alive'),
 (22, 19, 900969, 0, 0, 35, 0, 1, 45, 4, 0, 0, 0, '', 'Endgame late landing - player within 45 yd of Lorna in 3D'),
-(22, 19, 900969, 0, 0, 29, 0, 900973, 3, 0, 1, 0, 0, '', 'Endgame late landing - player not hanging in a parachute 900973, still close 2 s after the launch');
+(22, 19, 900969, 0, 0, 29, 0, 900973, 3, 0, 1, 0, 0, '', 'Endgame late landing - player not hanging in a parachute 900973, still close 2 s after the launch'),
+(22, 21, 900969, 0, 0, 35, 0, 1, 50, 4, 0, 0, 0, '', 'Endgame launch - player within 50 yd of Lorna in 3D (not swimming under the ship)'),
+(22, 21, 900969, 0, 0, 29, 0, 43751, 2, 0, 1, 0, 0, '', 'Endgame launch - player not in the seat of a ride 43751'),
+(22, 21, 900969, 0, 0, 36, 0, 0, 0, 0, 0, 0, 0, '', 'Endgame launch - player alive');
+
+-- ============================================================
+-- Who sees the zeppelin: phase bit 4194304 (used by nothing else)
+-- ============================================================
+-- Row 9 adds the bit to the player's 2048 (flags 0 = OR). Its swap map 656 also gives the crew, who are in this bit alone,
+-- the navmesh with the deck. Row 27 sits behind the terminator row 20: terrain only, for a player in 2050 | 4194304.
+DELETE FROM phase_definitions WHERE zoneId = 4714 AND entry IN (9, 27);
+INSERT INTO phase_definitions (`zoneId`, `entry`, `phaseMask`, `phaseId`, `originmap`, `terrainswapmap`, `flags`, `comment`) VALUES
+  (4714, 9, 4194304, 0, 654, 656, 0, 'Endgame 26706: the Forsaken Zeppelin (ACI-546)'),
+  (4714, 27, 4196354, 0, 654, 656, 0, 'ACI-546 terrain-only rule mask 2050 + Endgame zeppelin');
+
+DELETE FROM conditions WHERE SourceTypeOrReferenceId = 26 AND SourceGroup = 4714 AND SourceEntry = 9;
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, ErrorType, ErrorTextId, ScriptName, Comment) VALUES
+(26, 4714, 9, 0, 0, 9, 0, 26706, 0, 0, 0, 0, 0, '', 'Endgame zeppelin phase - 26706 in progress, not complete'),
+(26, 4714, 9, 0, 1, 1, 0, 67673, 0, 0, 0, 0, 0, '', 'Endgame zeppelin phase - or wearing the marker 67673 (on the way, on the deck, just launched)');
+
+-- The marker 67673 "Gate Phase" (stock, hidden, endless, used by nothing else) ends outside Gilneas and with the hand-in.
+DELETE FROM spell_area WHERE spell = 67673;
+INSERT INTO spell_area (spell, area, quest_start, quest_end, aura_spell, racemask, gender, autocast, quest_start_status, quest_end_status) VALUES
+(67673, 4714, 0, 26706, 0, 0, 2, 0, 64, 11);
 
 -- ============================================================
 -- Parachute 900973: the way off the zeppelin (ACF-242 hand creature block)
@@ -864,24 +911,30 @@ INSERT INTO smart_scripts SET
   comment = 'Parachute - Actionlist - Fly path 9009732 (17 yd/s): drift down to Keel Harbor';
 INSERT INTO smart_scripts SET
   entryorguid = 90097300, source_type = 9, id = 5, link = 0,
-  event_type = 0, event_param1 = 15400, event_param2 = 15400,
+  event_type = 0, event_param1 = 1400, event_param2 = 1400,
+  action_type = 28, action_param1 = 67673,
+  target_type = 12, target_param1 = 1,
+  comment = 'Parachute - Actionlist - 3.1 s after the launch, 0.8 s into the big explosion: remove the marker 67673, the zeppelin is gone for this player';
+INSERT INTO smart_scripts SET
+  entryorguid = 90097300, source_type = 9, id = 6, link = 0,
+  event_type = 0, event_param1 = 14000, event_param2 = 14000,
   action_type = 203,
   target_type = 29,
   comment = 'Parachute - Actionlist - Just above the planks: the rider leaves the seat and lands under the parachute';
 INSERT INTO smart_scripts SET
-  entryorguid = 90097300, source_type = 9, id = 6, link = 0,
+  entryorguid = 90097300, source_type = 9, id = 7, link = 0,
   event_type = 0, event_param1 = 2000, event_param2 = 2000,
   action_type = 28, action_param1 = 54168,
   target_type = 12, target_param1 = 1,
   comment = 'Parachute - Actionlist - Landed: remove the parachute';
 INSERT INTO smart_scripts SET
-  entryorguid = 90097300, source_type = 9, id = 7, link = 0,
+  entryorguid = 90097300, source_type = 9, id = 8, link = 0,
   event_type = 0,
   action_type = 28, action_param1 = 45472,
   target_type = 12, target_param1 = 1,
   comment = 'Parachute - Actionlist - Landed: remove the parachute the core gives on leaving a flying vehicle';
 INSERT INTO smart_scripts SET
-  entryorguid = 90097300, source_type = 9, id = 8, link = 0,
+  entryorguid = 90097300, source_type = 9, id = 9, link = 0,
   event_type = 0,
   action_type = 41,
   target_type = 1,

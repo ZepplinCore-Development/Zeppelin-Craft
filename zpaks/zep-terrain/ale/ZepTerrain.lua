@@ -41,6 +41,7 @@ local TERRAIN = {
         { 2     , false },
         { 2     , false },
         { 16    , "GilneasPhase2" },
+        { 4194304, "GilneasPhase2" },
         { 0     , false },
         { 6     , "GilneasPhase1" },
         { 10    , "GilneasPhase2" },
@@ -48,6 +49,7 @@ local TERRAIN = {
         { 26    , "GilneasPhase2" },
         { 1026  , "GilneasPhase2" },
         { 2050  , "GilneasPhase2" },
+        { 4196354, "GilneasPhase2" },
     },
     [4720] = {   -- Lost Isles
         { 2     , false },
