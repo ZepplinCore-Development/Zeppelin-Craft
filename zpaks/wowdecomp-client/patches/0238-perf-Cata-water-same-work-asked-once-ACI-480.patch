@@ -1,0 +1,906 @@
+From d7b2bbf013e4bb33b63f8b0ec5fd945f2f16e9af Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 02:17:01 +0800
+Subject: [PATCH] perf: Cata water, same work asked once (ACI-480)
+
+- Map object water boxes are kept over the frames (renewed every one or two seconds)
+- Culling: one test of a model against the view and the water, not two; one for a map chunk; the widened box once per view
+- The chunks of one sea keep their render states and shared constants between their draws
+- Alpha to coverage draws: one mirror slice for all draws of a slice, none for what the water cannot show or off screen
+- Scenery off screen that the water cannot show is left out as a whole model; a creature that shows by one bone needs no more
+- The mirror's pipeline list holds each entry once
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
+---
+ .../wxl/src/capture/Capture.cpp               |  10 +-
+ .../wxl/src/capture/Capture.hpp               |   2 +-
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |   6 +
+ .../wxl/src/vulkan/pipelines/Record.cpp       |  58 +++++---
+ .../wxl/src/vulkan/pipelines/RecordInputs.cpp |   8 +-
+ Engine/Source/Model2/M2Model.h                |   3 +-
+ Engine/Source/Model2/M2Scene.cpp              |  37 ++++-
+ WoW/Source/LiquidSystem/LiquidRenderer.cpp    |   3 +
+ WoW/Source/WorldClient/HD/HdCataMirror.cpp    | 129 +++++++++++++-----
+ WoW/Source/WorldClient/HD/HdCataMirror.h      |  15 +-
+ WoW/Source/WorldClient/HD/HdCataWater.cpp     |  65 +++++++--
+ WoW/Source/WorldClient/HD/HdCataWater.h       |   4 +
+ WoW/Source/WorldClient/HD/HdCataWaterView.h   |  24 +++-
+ WoW/Source/WorldClient/World.cpp              |  29 ++--
+ 14 files changed, 299 insertions(+), 94 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
+index 6dbe2fef..8675f600 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
+@@ -19,6 +19,8 @@
+ #include "native/Present.hpp"
+ #include "vulkan/Pipelines.hpp"   // Zeppelin ACI-480: DrainRecordThread
+ 
++#include <vector>
++
+ namespace
+ {
+     using wxlvk::capture::Draw;
+@@ -34,6 +36,7 @@ namespace
+         Draw     draws[kMaxDraws];
+         uint32_t entries[kMaxDraws];   ///< Zeppelin ACI-480: Entries()
+         uint32_t entryCount = 0;
++        std::vector<uint64_t> seen;    ///< Zeppelin ACI-480: by entry: the last frame (serial + 1) it was listed in
+         wxlvk::capture::Stats stats = {};
+     };
+     State g;
+@@ -89,7 +92,12 @@ namespace wxlvk::capture
+     Draw* Take(uint32_t entry, bool mover)
+     {
+         Draw* d = &g.draws[g.count++];
+-        if (!g.entryCount || g.entries[g.entryCount - 1] != entry) g.entries[g.entryCount++] = entry;
++        if (entry >= g.seen.size()) g.seen.resize(entry + 256u, 0);
++        if (g.seen[entry] != g.serial + 1)
++        {
++            g.seen[entry] = g.serial + 1;
++            g.entries[g.entryCount++] = entry;
++        }
+         g.stats.lastFrame = g.count;
+         ++g.stats.taken;
+         if (mover) ++g.stats.movers;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
+index 8f3c0122..c1962e6f 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
+@@ -90,7 +90,7 @@ namespace wxlvk::capture
+     /// The frame's records, all filled (it waits for the record thread); valid until the next frame opens.
+     const Draw* Draws(uint32_t& count);
+ 
+-    /// Zeppelin ACI-480: every pipeline entry among those records, in their order, an entry again at each change.
++    /// Zeppelin ACI-480: every pipeline entry among those records, once each.
+     const uint32_t* Entries(uint32_t& count);
+ 
+     /// The frame being captured (its serial), so a stale list is never replayed.
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index 1b9af120..89e347f3 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -685,6 +685,11 @@ namespace wxlvk::vk::pipelines::detail
+             uint32_t vconst   = 0;
+             uint32_t highRows = 0;
+             uint32_t vertexRows = 0; ///< how many of the first 64 vertex rows it holds; the copy's others are older
++            /// Zeppelin ACI-480: its copy with the alpha test put back (Capture): the offset, and what was put back.
++            bool     hardValid = false;
++            uint32_t hardAt    = 0;
++            uint32_t hardRows  = 0;
++            float    hardMisc  = 0.0f, hardTest = 0.0f;
+         };
+         LastSlice lastSlice[kRingSlots];
+         float     lastSliceData[kRingSlots][kRingRange / 16][4] = {};
+@@ -977,6 +982,7 @@ namespace wxlvk::vk::pipelines::detail
+ 
+         // the ring slice (PlanSlice, WriteSlice)
+         float        misc[4];
++        bool         hard     = false;             ///< Zeppelin ACI-480: a coverage draw for the mirror alone: written with its alpha test
+         float        coverPixel[Cmd::kPixelRegs][4];   ///< Zeppelin ACI-442: the pixel rows with the shader's own alpha test lifted; written only for the coverage draws that need it
+         uint32_t     highRows = 0;
+         uint32_t     padded   = 0;                 ///< the slice's size at the ring's alignment
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+index 24cdfcf3..6b7c69fe 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+@@ -448,27 +448,6 @@ namespace
+         e.recEntry     = static_cast<uint32_t>(entry - s.pipelines);
+         e.recOffset    = dr.dynamicOffset;
+         e.recAlphaTest = (key.blend == 1u || c.alphaRef != 0u) ? 1u : 0u;
+-        if (key.bones & kKeyAlphaCoverage)
+-        {
+-            // Zeppelin I-442: the draw's own slice has misc.x zeroed for alpha to coverage, but the replays
+-            // (the Cata water's mirror, the shadow cut-outs) run its pixel module single-sampled and need the hard
+-            // test back: they get a copy of the slice with the reference restored, or not this draw at all.
+-            const uint32_t fs = dr.ringSlot;
+-            if (s.ringCursor[fs] + kRingRange > kRingBytes) return true;
+-            // Zeppelin ACI-480: straight from the CPU copy, its two values changed for the copy's length.
+-            float (*rows)[4] = s.lastSliceData[fs];
+-            const float    misc = rows[Cmd::kPixelRegs][0], test = rows[2][3];
+-            const uint32_t count = Cmd::kPixelRegs + 1u + entry->vertexRows + dr.highRows;
+-            rows[Cmd::kPixelRegs][0] = c.alphaRef >= 1u ? static_cast<float>(c.alphaRef) / 255.0f : 0.0f;
+-            rows[2][3] = c.pixelConst[2][3];   // Zeppelin ACI-442: the shader's own test, lifted by PlanSlice
+-            const uint32_t at = s.ringCursor[fs];
+-            s.ringCursor[fs] += dr.padded;
+-            wxlvk::simd::CopyRows(static_cast<char*>(RingBuffer(fs).block.mapped) + at, rows, count);
+-            memory::FlushHost(RingBuffer(fs).block);
+-            rows[Cmd::kPixelRegs][0] = misc;
+-            rows[2][3] = test;
+-            e.recOffset = at;
+-        }
+         // A mover: a model draw (its vertex layout carries bone weights, which the terrain and the map
+         // objects have not) of a UNIT -- a model one of whose draws wears a character's, a creature's or
+         // an item's texture, which vulkan/Wind.cpp reads off every file texture's path (a body's own skin
+@@ -501,6 +480,43 @@ namespace
+         }
+         else if (e.recMapobj && c.vertexRows) wxlvk::native::render::wmogroups::DrawBound(c.vertexRows, e.recBound);
+         else if (e.recTerrain && g_gxDrawSphere[3] > 0.0f) std::memcpy(e.recBound, g_gxDrawSphere, sizeof e.recBound);   // Zeppelin ACI-480
++        if ((key.bones & kKeyAlphaCoverage) && !dr.hard)
++        {
++            // Zeppelin I-442: the draw's own slice has misc.x zeroed for alpha to coverage, but the replays
++            // (the Cata water's mirror, the shadow cut-outs) run its pixel module single-sampled and need the hard
++            // test back: they get a copy of the slice with the reference restored, or not this draw at all.
++            // Zeppelin ACI-480: none for what the mirror's thread would leave out (as Nowhere), and one copy for all the
++            // draws of the same slice.
++            if (g_gxMirrorShows && g_gxModelReach > 0.0f && !g_gxMirrorTested && (e.recLive || e.recDoodad || entry->wind)
++                && e.recBound[3] > 0.0f && !g_gxMirrorShows(e.recBound))
++                return true;
++            const uint32_t fs = dr.ringSlot;
++            State::LastSlice& ls = s.lastSlice[fs];
++            const float    hardMisc = c.alphaRef >= 1u ? static_cast<float>(c.alphaRef) / 255.0f : 0.0f;
++            const float    hardTest = c.pixelConst[2][3];   // Zeppelin ACI-442: the shader's own test, lifted by PlanSlice
++            const uint32_t count = Cmd::kPixelRegs + 1u + entry->vertexRows + dr.highRows;
++            if (!ls.hardValid || ls.hardMisc != hardMisc || ls.hardTest != hardTest || ls.hardRows < count)
++            {
++                if (s.ringCursor[fs] + kRingRange > kRingBytes) return true;
++                // Zeppelin ACI-480: straight from the CPU copy, its two values changed for the copy's length.
++                float (*rows)[4] = s.lastSliceData[fs];
++                const float misc = rows[Cmd::kPixelRegs][0], test = rows[2][3];
++                rows[Cmd::kPixelRegs][0] = hardMisc;
++                rows[2][3] = hardTest;
++                const uint32_t at = s.ringCursor[fs];
++                s.ringCursor[fs] += dr.padded;
++                wxlvk::simd::CopyRows(static_cast<char*>(RingBuffer(fs).block.mapped) + at, rows, count);
++                memory::FlushHost(RingBuffer(fs).block);
++                rows[Cmd::kPixelRegs][0] = misc;
++                rows[2][3] = test;
++                ls.hardValid = true;
++                ls.hardAt    = at;
++                ls.hardRows  = count;
++                ls.hardMisc  = hardMisc;
++                ls.hardTest  = hardTest;
++            }
++            e.recOffset = ls.hardAt;
++        }
+         e.record = wxlvk::capture::Take(e.recEntry, e.recLive != 0u);
+         return true;
+     }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
+index b8214326..1f3e8792 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
+@@ -16,6 +16,8 @@
+ // along with this program. If not, see <https://www.gnu.org/licenses/>.
+ 
+ #include "vulkan/pipelines/Internal.hpp"
++#include "capture/Capture.hpp"   // Zeppelin ACI-480
++#include "Engine/Source/Gx/GxSeam.h"   // Zeppelin ACI-480: g_gxMirrorUse
+ 
+ #include <cstdlib>
+ #include <cstring>
+@@ -255,7 +257,10 @@ namespace wxlvk::vk::pipelines::detail
+             else ++s.alphaAAMissed;
+         }
+         const float (*pixelRows)[4] = c.pixelConst;
+-        if (entry->key.bones & kKeyAlphaCoverage)
++        // Zeppelin ACI-480: off the screen, there for the water's mirror alone: never drawn with coverage, so its slice is
++        // written for the mirror at once (Capture made a second one).
++        dr.hard = (entry->key.bones & kKeyAlphaCoverage) && g_gxMirrorUse == GxMirrorUse_MirrorOnly && wxlvk::capture::Open();
++        if ((entry->key.bones & kKeyAlphaCoverage) && !dr.hard)
+         {
+             float ref = c.alphaRef >= 1u ? static_cast<float>(c.alphaRef) / 255.0f : 0.5f;
+             // Zeppelin ACI-442: a permutation that tests its alpha itself (OwnAlphaTest) gets the reference in c2.w, not
+@@ -486,6 +491,7 @@ namespace wxlvk::vk::pipelines::detail
+         wxlvk::simd::CopyRows(static_cast<char*>(RingBuffer(ringSlot).block.mapped) + dr.dynamicOffset, copy, at);
+         memory::FlushHost(RingBuffer(ringSlot).block);
+         ls.valid    = true;
++        ls.hardValid = false;   // Zeppelin ACI-480
+         ls.offset   = dr.dynamicOffset;
+         ls.ring     = s.ringActive[ringSlot];
+         ls.vconst   = dr.entry->vconst;
+diff --git a/Engine/Source/Model2/M2Model.h b/Engine/Source/Model2/M2Model.h
+index 3667fd51..3ec992e8 100644
+--- a/Engine/Source/Model2/M2Model.h
++++ b/Engine/Source/Model2/M2Model.h
+@@ -261,7 +261,8 @@ class CM2Model {
+     // Zeppelin ACI-480: for this model's own batches: the exact answer where there is one.
+     bool ZepMirrorTested() const { return (this->m_hdMirrorDraw & ~3u) == g_gxMirrorMark; }
+     uint32_t ZepMirrorDrawUse() const { return this->ZepMirrorTested() ? this->m_hdMirrorDraw & 3 : this->ZepMirrorUse(); }
+-    bool ZepViewSphere(float* sphere) const; // round its bones as they are now, in view space; false: not known
++    bool ZepViewPoint(float* sphere) const; // a quarter yard round one of its bones: always inside ZepViewSphere's
++    bool ZepViewSphere(float* sphere, float sway = 0.0f) const; // round its bones as they are now, in view space, and sway yards (by its scale) more; false: not known
+ 
+     static void (*s_transformVertices[5])(CM2Model*, M2SkinSection*, uint8_t*, int32_t);
+     static TSGrowableArray<M2ModelCallback> s_sequenceCallbacks;
+diff --git a/Engine/Source/Model2/M2Scene.cpp b/Engine/Source/Model2/M2Scene.cpp
+index 26d08490..1a9c4250 100644
+--- a/Engine/Source/Model2/M2Scene.cpp
++++ b/Engine/Source/Model2/M2Scene.cpp
+@@ -1642,9 +1642,29 @@ CM2Scene::~CM2Scene() {
+     delete[] this->m_hitVerts;
+ }
+ 
++// Zeppelin ACI-480: what the water shows of this it shows of the whole model, so the other bones need not be looked at.
++bool CM2Model::ZepViewPoint(float* sphere) const {
++    const uint32_t count = this->m_boneMatrices ? this->m_shared->m_data->m_bones.m_count : 0;
++
++    for (uint32_t i = 0; i < count; i++) {
++        const C44Matrix& bone = this->m_boneMatrices[i];
++        const float x = bone.a0 * bone.a0 + bone.b0 * bone.b0 + bone.c0 * bone.c0;
++
++        if (x > 4.0e-4f) { // not one scaled to nothing, as below
++            sphere[0] = bone.d0;
++            sphere[1] = bone.d1;
++            sphere[2] = bone.d2;
++            sphere[3] = 0.25f;
++            return std::isfinite(x + bone.d0 + bone.d1 + bone.d2);
++        }
++    }
++
++    return false;
++}
++
+ // Zeppelin ACI-480: as the Vulkan device's ModelBound (vulkan/pipelines/Record.cpp), over the whole model: the box of the bones'
+ // places, and the farthest vertex through the largest stretch of any bone (the products of its columns bound it).
+-bool CM2Model::ZepViewSphere(float* sphere) const {
++bool CM2Model::ZepViewSphere(float* sphere, float sway) const {
+     const float reach = this->m_shared->ZepReach();
+     const uint32_t count = this->m_shared->m_data->m_bones.m_count;
+ 
+@@ -1690,7 +1710,8 @@ bool CM2Model::ZepViewSphere(float* sphere) const {
+         half2 += half * half;
+     }
+ 
+-    sphere[3] = sqrtf(half2) + reach * sqrtf(std::max(most[0], std::max(most[1], most[2]))) + 0.25f;
++    const float scale = sqrtf(std::max(most[0], std::max(most[1], most[2])));
++    sphere[3] = sqrtf(half2) + reach * scale + sway * std::max(scale, 1.0f) + 0.25f;
+     return sphere[3] < 250.0f; // nothing visible (the empty box) included: not known
+ }
+ 
+@@ -2077,7 +2098,9 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
+             const uint32_t use = model->ZepMirrorUse();
+             float sphere[4];
+ 
+-            if (use != GxMirrorUse_SceneOnly && model->ZepViewSphere(sphere)) {
++            if (use != GxMirrorUse_SceneOnly && model->ZepViewPoint(sphere) && g_gxMirrorShows(sphere)) {
++                model->m_hdMirrorDraw = g_gxMirrorMark + use;
++            } else if (use != GxMirrorUse_SceneOnly && model->ZepViewSphere(sphere)) {
+                 const bool shown = g_gxMirrorShows(sphere);
+                 model->m_hdMirrorDraw = g_gxMirrorMark + (shown ? use : static_cast<uint32_t>(GxMirrorUse_SceneOnly));
+ 
+@@ -2085,6 +2108,14 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
+                     batchCount = 0;
+                 }
+             }
++        } else if (g_gxMirrorShows && mirrorOnly) {
++            // Anything else off the screen: with the yards a tree may sway beyond its bones (the device's kWindReach, which
++            // asks again for each draw that is left).
++            float sphere[4];
++
++            if (model->ZepViewSphere(sphere, 8.0f) && !g_gxMirrorShows(sphere)) {
++                batchCount = 0;
++            }
+         }
+ 
+         for (uint32_t i = 0; i < batchCount; i++) {
+diff --git a/WoW/Source/LiquidSystem/LiquidRenderer.cpp b/WoW/Source/LiquidSystem/LiquidRenderer.cpp
+index 481d2ecf..db504e89 100644
+--- a/WoW/Source/LiquidSystem/LiquidRenderer.cpp
++++ b/WoW/Source/LiquidSystem/LiquidRenderer.cpp
+@@ -3,6 +3,7 @@
+ #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+ #include "Engine/Source/Gx/CGxLight.h"
+ #include "Engine/Source/Storm/H/storm.h"
++#include "WoW/Source/WorldClient/HD/HdCataWater.h" // HD: Cata water
+ 
+ // STATIC: 0x00B23F6C
+ Liquid::CRenderer::DrawListSorter Liquid::CRenderer::s_drawListSorter[2] = {
+@@ -122,10 +123,12 @@ void Liquid::CRenderer::Flush(const C3Vector& cameraPos, uint32_t pass) {
+ 
+     for (uint32_t i = 0; i < count; i++) {
+         Liquid::CInstance* instance = instances.m_data[i];
++        HD::CataWaterLeave(instance->m_settings); // HD: ACI-480
+         instance->m_material->Render(instance->m_environment, instance->m_geomFactory, instance->m_waveManager, cameraPos, &instance->m_transform, &instance->m_bounds, instance->m_settings);
+         instance->m_queued = 0;
+     }
+ 
++    HD::CataWaterLeave(nullptr); // HD: ACI-480
+     instances.Clear();
+ 
+     for (uint32_t i = 0; i < 4; i++) {
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.cpp b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+index f7e6e927..27d37e43 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+@@ -8,6 +8,7 @@
+ #include <climits>
+ #include <cmath>
+ #include <cstring>
++#include <unordered_map>
+ #include <vector>
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+ #include "Engine/Source/ConsoleBase/Types.h"
+@@ -284,15 +285,22 @@ namespace {
+     };
+     std::vector<Range> s_ranges;
+ 
+-    // Zeppelin ACI-480: the boxes of the map objects' water, worked out once a frame (CataMirrorCullBegin) instead of four
+-    // times: each walks all the tiles of the group.
++    // Zeppelin ACI-480: the boxes of the map objects' water, kept over the frames (each walks all the tiles of the group,
++    // some thirty groups in Gilneas City) and worked out again every one or two seconds, or when the group's water is another.
+     struct MeshBox {
+-        const CMapObjGroup* group;
++        const void* vertices = nullptr;
++        const void* tiles = nullptr;
++        int32_t tilesX = 0, tilesY = 0, vertsX = 0, vertsY = 0;
++        C3Vector corner;
++        uint32_t until = 0;  // s_meshFrame; 0: not worked out yet
++        bool water = false;  // local is known
++        bool known = false;  // box is, for transform
++        CAaBox local;        // in the group's space
+         C44Matrix transform;
+         CAaBox box;
+-        bool known;
+     };
+-    std::vector<MeshBox> s_meshBoxes;
++    std::unordered_map<const CMapObjGroup*, MeshBox> s_meshBoxes;
++    uint32_t s_meshFrame = 1, s_meshSpread = 0;
+     CVar* s_split = nullptr;
+     bool s_splitOn = false; // this frame
+ }
+@@ -425,9 +433,29 @@ void HD::CataMirrorChoosePlane() {
+ void HD::CataMirrorWidenCulling() {
+     const CullPlane& plane = s_cullPlane;
+     if (!g_gxCataPlane.m_wanted || !plane.valid || CWorldScene::s_viewerMapObjDef) return;
+-    C3Vector box[8];
+-    if (!WidenedBox(CWorldScene::s_frustumCorners, CWorldScene::camVec.x, CWorldScene::camVec.y, plane.height, box)) return;
+-    CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(box);
++    // Zeppelin ACI-480: every FrustumSet of the whole screen asks again, with the same view: the last answer is kept.
++    struct Input {
++        C3Vector corners[8];
++        float x, y, height;
++        int32_t tight;
++    };
++    static Input s_last;
++    static C3Vector s_box[8];
++    static bool s_have = false, s_found = false;
++    Input now;
++    memset(static_cast<void*>(&now), 0, sizeof(now));
++    memcpy(static_cast<void*>(now.corners), CWorldScene::s_frustumCorners, sizeof(now.corners));
++    now.x = CWorldScene::camVec.x;
++    now.y = CWorldScene::camVec.y;
++    now.height = plane.height;
++    now.tight = s_tight ? s_tight->m_intValue : 1;
++    if (!s_have || memcmp(&now, &s_last, sizeof(now))) {
++        s_found = WidenedBox(CWorldScene::s_frustumCorners, now.x, now.y, now.height, s_box);
++        memcpy(static_cast<void*>(&s_last), &now, sizeof(now));
++        s_have = true;
++    }
++    if (!s_found) return;
++    CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(s_box);
+ }
+ 
+ void HD::CataMirrorWidenFrustumSet(const C3Vector* corners, float minX, float minY, float maxX, float maxY) {
+@@ -436,10 +464,9 @@ void HD::CataMirrorWidenFrustumSet(const C3Vector* corners, float minX, float mi
+     HD::CataMirrorWidenCulling();
+ }
+ 
+-bool HD::CataMirrorShowsBox(const CAaBox& box) {
++namespace {
++bool InMirroredView(const CAaBox& box) {
+     const CullPlane& plane = s_cullPlane;
+-    if (!g_gxCataPlane.m_wanted || !plane.valid || CWorldScene::s_viewerMapObjDef) return true;
+-    if (CWorldScene::s_clipFrustum.Cull(box) != WorldCull_outside) return true; // the view itself (s_frustumCorners)
+     // The box against the mirrored view = the mirrored box (z = 2h - z) against the view. One chunk wider: doodads
+     // only raise the top of a chunk's box, and what hangs over its side must not pop out of the reflection.
+     const float over = 100.0f / 3.0f;
+@@ -450,12 +477,19 @@ bool HD::CataMirrorShowsBox(const CAaBox& box) {
+     mirrored.t.z = 2.0f * plane.height - box.b.z + kTightMargin;
+     return CWorldScene::s_clipFrustum.Cull(mirrored) != WorldCull_outside;
+ }
++}
++
++bool HD::CataMirrorNeedsChunk(const CAaBox& box) {
++    if (!g_gxCataPlane.m_wanted || !s_cullPlane.valid || CWorldScene::s_viewerMapObjDef) return true;
++    if (CWorldScene::s_clipFrustum.Cull(box) != WorldCull_outside) return true; // the view itself (s_frustumCorners)
++    return InMirroredView(box) && (!s_cullKnown || Reflected(box, 100.0f / 3.0f));
++}
+ 
+ void HD::CataMirrorCullBegin() {
+     s_cullKnown = false;
+     g_gxMirrorShows = nullptr;
+     s_cullListed = false;
+-    s_meshBoxes.clear();
++    s_meshFrame++;
+     g_gxMirrorMark += 4; // the marks of every frame before are void
+     if (!s_split) s_split = CVar::Register("hdCataMirrorSplit", "HD: 1 = scenery off the screen is drawn into the Cataclysm water's reflection only and scenery the water cannot show into the scene only, 0 = both into both (same picture, slower)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     static CVar* thread = nullptr;
+@@ -476,9 +510,11 @@ uint32_t HD::CataMirrorUse(const CAaSphere& sphere) {
+     return s_cullKnown && !Reflected(sphere) ? GxMirrorUse_SceneOnly : GxMirrorUse_Both;
+ }
+ 
+-void HD::CataMirrorMark(CM2Model* model, const CAaSphere& sphere) {
++void HD::CataMirrorMark(CM2Model* model, const CAaSphere& sphere, CataMirrorSight sight) {
+     if (!model || !s_splitOn) return;
+-    const uint32_t use = HD::CataMirrorUse(sphere);
++    const uint32_t use = sight == CataMirrorSight_Beside ? GxMirrorUse_MirrorOnly
++                       : sight == CataMirrorSight_View   ? (Reflected(sphere) ? GxMirrorUse_Both : GxMirrorUse_SceneOnly)
++                                                         : HD::CataMirrorUse(sphere);
+     model->m_hdMirrorMark = g_gxMirrorMark + use;
+     if (use != GxMirrorUse_Both) {
+         HD::CataRenderPerf::Add(use == GxMirrorUse_MirrorOnly ? HD::CataRenderPerf::Counter::MirrorModels : HD::CataRenderPerf::Counter::MirrorUnseenModels);
+@@ -525,8 +561,14 @@ bool HD::CataMirrorNeeds(const CAaBox& box, float hang) {
+     return !s_cullKnown || CWorldScene::s_clipFrustum.Cull(box) != WorldCull_outside || Reflected(box, hang);
+ }
+ 
+-bool HD::CataMirrorNeeds(const CAaSphere& sphere) {
+-    return !s_cullKnown || CWorldScene::s_clipFrustum.Cull(sphere) != WorldCull_outside || Reflected(sphere);
++bool HD::CataMirrorNeeds(const CAaSphere& sphere, CataMirrorSight& sight) {
++    if (!s_cullKnown) return true; // sight: not known
++    if (CWorldScene::s_clipFrustum.Cull(sphere) != WorldCull_outside) {
++        sight = CataMirrorSight_View;
++        return true;
++    }
++    sight = CataMirrorSight_Beside;
++    return Reflected(sphere);
+ }
+ 
+ bool HD::CataMirrorMeshWaterBox(const Liquid::IGeomFactory* factory, const C44Matrix& transform, CAaBox& box) {
+@@ -535,12 +577,11 @@ bool HD::CataMirrorMeshWaterBox(const Liquid::IGeomFactory* factory, const C44Ma
+ }
+ 
+ namespace {
+-bool MeshWaterBox(const CMapObjGroup* group, const C44Matrix& transform, CAaBox& box) {
+-    if (!group || !group->m_liquidVertexList || !group->m_liquidTileList || group->m_liquidTiles.x <= 0 ||
++// The box of the tiles that hold water ((flags & 0xF) != 0xF, CMapObjGroup's liquid queries), in the group's space: the
++// vertices of the empty tiles carry any height.
++bool LocalWaterBox(const CMapObjGroup* group, CAaBox& box) {
++    if (!group->m_liquidVertexList || !group->m_liquidTileList || group->m_liquidTiles.x <= 0 ||
+         group->m_liquidTiles.y <= 0) return false;
+-    // The box of the tiles that hold water ((flags & 0xF) != 0xF, CMapObjGroup's liquid queries): the vertices of
+-    // the empty tiles carry any height. Its 8 corners into the world: a tilted map object comes out thick and is
+-    // not mirrored (the mirror is horizontal).
+     const int32_t vertsX = group->m_liquidVerts.x;
+     if (vertsX != group->m_liquidTiles.x + 1 || group->m_liquidVerts.y != group->m_liquidTiles.y + 1) return false;
+     float low = FLT_MAX, high = -FLT_MAX;
+@@ -558,32 +599,52 @@ bool MeshWaterBox(const CMapObjGroup* group, const C44Matrix& transform, CAaBox&
+     }
+     if (maxX < 0) return false;
+     const C3Vector& corner = group->m_liquidCorner;
++    box.b = C3Vector(corner.x + minX * 4.1666665f, corner.y + minY * 4.1666665f, low);
++    box.t = C3Vector(corner.x + (maxX + 1) * 4.1666665f, corner.y + (maxY + 1) * 4.1666665f, high);
++    return true;
++}
++
++// Its 8 corners into the world: a tilted map object comes out thick and is not mirrored (the mirror is horizontal).
++bool WorldWaterBox(const CAaBox& local, const C44Matrix& transform, CAaBox& box) {
+     box.b = C3Vector(FLT_MAX, FLT_MAX, FLT_MAX);
+     box.t = C3Vector(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+     for (uint32_t i = 0; i < 8; i++) {
+-        C3Vector local(corner.x + ((i & 1) ? maxX + 1 : minX) * 4.1666665f, corner.y + ((i & 2) ? maxY + 1 : minY) * 4.1666665f,
+-                       (i & 4) ? high : low);
+-        C3Vector world = local * transform;
++        C3Vector world = C3Vector((i & 1) ? local.t.x : local.b.x, (i & 2) ? local.t.y : local.b.y, (i & 4) ? local.t.z : local.b.z) * transform;
+         box.b.x = std::min(box.b.x, world.x); box.b.y = std::min(box.b.y, world.y); box.b.z = std::min(box.b.z, world.z);
+         box.t.x = std::max(box.t.x, world.x); box.t.y = std::max(box.t.y, world.y); box.t.z = std::max(box.t.z, world.z);
+     }
+     return std::isfinite(box.b.z) && std::isfinite(box.t.z);
+ }
++
++bool SameWater(const MeshBox& entry, const CMapObjGroup* group) {
++    return entry.vertices == group->m_liquidVertexList && entry.tiles == group->m_liquidTileList &&
++           entry.tilesX == group->m_liquidTiles.x && entry.tilesY == group->m_liquidTiles.y && entry.vertsX == group->m_liquidVerts.x &&
++           entry.vertsY == group->m_liquidVerts.y && !memcmp(&entry.corner, &group->m_liquidCorner, sizeof(entry.corner));
++}
+ }
+ 
+ bool HD::CataMirrorMeshWaterBox(const CMapObjGroup* group, const C44Matrix& transform, CAaBox& box) {
+     if (!group) return false;
+-    for (const MeshBox& entry : s_meshBoxes) {
+-        if (entry.group == group && !memcmp(&entry.transform, &transform, sizeof(transform))) {
+-            box = entry.box;
+-            return entry.known;
+-        }
++    if (s_meshBoxes.size() > 1024) s_meshBoxes.clear(); // groups long unloaded (never read through)
++    MeshBox& entry = s_meshBoxes[group];
++    const bool fresh = entry.until && static_cast<int32_t>(entry.until - s_meshFrame) > 0 && SameWater(entry, group);
++    if (!fresh) {
++        entry.vertices = group->m_liquidVertexList;
++        entry.tiles = group->m_liquidTileList;
++        entry.tilesX = group->m_liquidTiles.x;
++        entry.tilesY = group->m_liquidTiles.y;
++        entry.vertsX = group->m_liquidVerts.x;
++        entry.vertsY = group->m_liquidVerts.y;
++        entry.corner = group->m_liquidCorner;
++        entry.water = LocalWaterBox(group, entry.local);
++        entry.until = s_meshFrame + 64 + (s_meshSpread++ & 63); // not all in one frame again
++        if (!entry.until) entry.until = 1;
++    }
++    if (!entry.water) return false;
++    if (!fresh || memcmp(&entry.transform, &transform, sizeof(transform))) {
++        entry.transform = transform;
++        entry.known = WorldWaterBox(entry.local, transform, entry.box);
+     }
+-    MeshBox entry;
+-    entry.group = group;
+-    entry.transform = transform;
+-    entry.known = MeshWaterBox(group, transform, entry.box);
+     box = entry.box;
+-    s_meshBoxes.push_back(entry);
+     return entry.known;
+ }
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.h b/WoW/Source/WorldClient/HD/HdCataMirror.h
+index 773878b0..0341f422 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.h
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.h
+@@ -27,10 +27,6 @@ void CataMirrorWidenCulling();
+ // through them (map object groups, their batches through the group frustum lists, the sort table); a portal's
+ // sub-rectangle and the horizon's own corners keep their frustum.
+ void CataMirrorWidenFrustumSet(const C3Vector* corners, float minX, float minY, float maxX, float maxY);
+-// CWorldScene::CullChunks, after the widened frustum let a map chunk through: is its box in the view, or in the view
+-// mirrored in the water's plane? The widened volume is one convex box and holds more than the two together. Always
+-// true while nothing is widened.
+-bool CataMirrorShowsBox(const CAaBox& box);
+ // Zeppelin ACI-480: in the view, or reflected by the water on screen? Asked of what the widened frustum let through, so
+ // that only such things are animated, drawn and captured; the widened volume also holds all that an endless mirror would
+ // show. CataMirrorCullBegin: once the frame's view is set up (the answer is yes to everything until the next call).
+@@ -40,14 +36,21 @@ bool CataMirrorShowsBox(const CAaBox& box);
+ void CataMirrorCullBegin();
+ void CataMirrorCullWater();
+ bool CataMirrorNeeds(const CAaBox& box, float hang);
+-bool CataMirrorNeeds(const CAaSphere& sphere);
++// What CataMirrorNeeds found of a sphere, for CataMirrorMark of the same sphere: neither test is made twice.
++enum CataMirrorSight { CataMirrorSight_Unknown, CataMirrorSight_View, CataMirrorSight_Beside };
++bool CataMirrorNeeds(const CAaSphere& sphere, CataMirrorSight& sight);
++// CWorldScene::CullChunks, after the widened frustum let a map chunk through: is its box in the view, or in the view
++// mirrored in the water's plane? The widened volume is one convex box and holds more than the two together. Always
++// true while nothing is widened.
++// Zeppelin ACI-480: and, where the water is known, reflected by it (CataMirrorNeeds, one chunk wider).
++bool CataMirrorNeedsChunk(const CAaBox& box);
+ // Zeppelin ACI-480: of what the culling kept, what is needed where (GxSeam.h GxMirrorUse)? Off the screen: for the reflection
+ // alone; without the water it would not be drawn at all, so it goes to the mirror and not into the scene, and its transparent
+ // parts, which no mirror holds, are left out. Nowhere in the reflection: not captured. Both while nothing is widened, and
+ // with hdCataMirrorSplit 0. CataMirrorMark: the answer for a model the culling just took (CM2Model::m_hdMirrorMark).
+ uint32_t CataMirrorUse(const CAaBox& box, float hang);
+ uint32_t CataMirrorUse(const CAaSphere& sphere);
+-void CataMirrorMark(CM2Model* model, const CAaSphere& sphere);
++void CataMirrorMark(CM2Model* model, const CAaSphere& sphere, CataMirrorSight sight);
+ // The world box of a map object group's water (a CMeshGeomFactory instance: its vertices stay in the group's space,
+ // the instance transform places them). False for any other water (chunk water bakes its transform in). The plane
+ // choice and HdCataWater's "is this the mirrored water" test both use it: the instance's bounds are the whole
+diff --git a/WoW/Source/WorldClient/HD/HdCataWater.cpp b/WoW/Source/WorldClient/HD/HdCataWater.cpp
+index 093a21e3..a2d6bcd5 100644
+--- a/WoW/Source/WorldClient/HD/HdCataWater.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataWater.cpp
+@@ -48,6 +48,7 @@ namespace {
+     constexpr uint32_t kRippleMaps = 2;       // HD: tranche 2, Cata's dynamic displacement maps (CataRipples.cpp)
+     constexpr float kPlaneMatch = 0.25f;   // yards: an instance this close to the mirror's plane takes its reflection
+     constexpr uint32_t kVertexRows = 53;
++    constexpr uint32_t kLightingRows = 5;     // SetLighting's, in both
+     constexpr uint32_t kPixelRows = 32;
+     constexpr uint32_t kPixelLowRows = 13;    // the translated pixel modules read c0..c12 from the pixel slice
+     constexpr uint32_t kPixelHighRow = 64;    // and c13.. from vertex rows 64.. (HdGxShader.h)
+@@ -362,6 +363,18 @@ namespace {
+         cw::MaterialConstants k;   // the model matrix: none (a chunk's vertices carry it)
+     };
+     std::vector<PassWater> s_passWater;
++
++    // Zeppelin ACI-480: the water whose states are still set (one RsPush open), and whether its shared constants are too.
++    struct OpenWater {
++        const Liquid::CMaterialSettings* settings = nullptr;   // null: nothing is open
++        bool rippled = false, constants = false;
++    };
++    OpenWater s_open;
++    void CloseStates() {
++        if (!s_open.settings) return;
++        s_open = OpenWater();
++        g_theGxDevicePtr->RsPop();
++    }
+     uint32_t s_passTime = 0;
+ 
+     // hdCataWaterInfo: one line a pass, the mirrored water's if there is any. Set by the next pass: two kinds of water in
+@@ -590,8 +603,25 @@ void HD::CataWaterBeginLiquidPass() {
+     if (!g_gxCataWater.m_enabled) SetInfo("off");
+ }
+ 
++void HD::CataWaterLeave(const Liquid::CMaterialSettings* next) {
++    if (s_open.settings != next) CloseStates();
++}
++
++namespace {
++bool DrawCataWater(Liquid::IEnvironment* environment, Liquid::IGeomFactory* geomFactory, const C3Vector& cameraPos,
++                   const C44Matrix* transform, const CAaSphere* bounds, Liquid::CMaterialSettings* settings);
++}
++
+ bool HD::CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory* geomFactory, const C3Vector& cameraPos,
+                          const C44Matrix* transform, const CAaSphere* bounds, Liquid::CMaterialSettings* settings) {
++    if (DrawCataWater(environment, geomFactory, cameraPos, transform, bounds, settings)) return true;
++    CloseStates();   // the 3.3.5 material draws it: on its own states
++    return false;
++}
++
++namespace {
++bool DrawCataWater(Liquid::IEnvironment* environment, Liquid::IGeomFactory* geomFactory, const C3Vector& cameraPos,
++                   const C44Matrix* transform, const CAaSphere* bounds, Liquid::CMaterialSettings* settings) {
+     if (!g_gxCataWater.m_enabled || !HD::VulkanDevice() || !environment || !geomFactory || !transform || !bounds || !settings) return false;
+     if (!LoadOnce()) return KeepOld(Kept_Files);
+     // HD: tranche 4, Cata's Below shader when the camera is in a liquid (CMaterialWater::SetupRender, CameraSubmerged).
+@@ -650,7 +680,7 @@ bool HD::CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory
+ 
+     // The water's height: a map object's from its group (the bounds are the whole group's sphere), a chunk's from them.
+     CAaBox meshBox;
+-    const bool mesh = HD::CataMirrorMeshWaterBox(geomFactory, *transform, meshBox);
++    const bool mesh = !identity && HD::CataMirrorMeshWaterBox(geomFactory, *transform, meshBox);
+     const float height = mesh ? (meshBox.b.z + meshBox.t.z) * 0.5f : bounds->c.z;
+     const bool mirrored = !s_submerged && g_gxCataWater.m_mirror && g_gxCataPlane.m_valid && fabsf(height - g_gxCataPlane.m_height) < kPlaneMatch;
+ 
+@@ -666,6 +696,7 @@ bool HD::CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory
+         memcmp(&pass->projection, &g_theGxDevicePtr->m_projNative, sizeof(pass->projection)) || memcmp(pass->viewport, viewport, sizeof(viewport)) ||
+         memcmp(&pass->camera, &cameraPos, sizeof(pass->camera))) {
+         pass->constants = false;
++        s_open.constants = false;
+         pass->k = cw::MaterialConstants();
+         cw::SetTransformConstants(pass->k, cw::Identity(), ToMatrix(view), ToMatrix(g_theGxDevicePtr->m_projNative), camera, relative);
+         std::string error;
+@@ -695,7 +726,9 @@ bool HD::CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory
+         pass->relative = relative;
+         pass->constants = true;
+     }
+-    cw::MaterialConstants k = pass->k;
++    static cw::MaterialConstants own;   // Zeppelin ACI-480: a chunk changes the lighting rows only, and every one sets them all
++    if (!identity) own = pass->k;
++    cw::MaterialConstants& k = identity ? pass->k : own;
+     if (!identity) cw::SetTransformConstants(k, ToMatrix(*transform), ToMatrix(view), ToMatrix(g_theGxDevicePtr->m_projNative), camera, relative);
+     CM2Lighting lighting(*bounds);
+     environment->SelectLights(&lighting);
+@@ -707,7 +740,15 @@ bool HD::CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory
+         return KeepOld(Kept_Constants);
+     }
+ 
+-    g_theGxDevicePtr->RsPush();
++    // HD: tranche 2, Cata (CMaterialWater::SetupRender, HasDynamicDisplMap): s4 and s8 the maps, the shaders that read them.
++    const bool rippled = pass->rippled && (!s_submerged || s_ripplePixelBelow);
++    if (s_open.settings != settings || s_open.rippled != rippled) CloseStates();
++    if (!s_open.settings) {
++        g_theGxDevicePtr->RsPush();
++        s_open.settings = settings;
++        s_open.rippled = rippled;
++        s_open.constants = false;
++    }
+ 
+     CGxBuf* vertexBuf = nullptr;
+     CGxBuf* indexBuf = nullptr;
+@@ -720,7 +761,6 @@ bool HD::CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory
+     // Cata draws GxVBF_PNCT2 (its enum 7; 6 here): position, normal, colour, the 0.06-yard UVs and (0, depth).
+     geomFactory->GetBuffers(GxVBF_PNCT2, &vertexBuf, &indexBuf, &batch);
+     if (!vertexBuf || !indexBuf || !batch.m_count) {
+-        g_theGxDevicePtr->RsPop();
+         SetInfo("LiquidType %u: the chunk gave no vertices in Cata's format", liquidType);
+         return KeepOld(Kept_Buffers);
+     }
+@@ -747,8 +787,6 @@ bool HD::CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory
+     g_theGxDevicePtr->RsSet(GxRs_Texture6, static_cast<CGxTex*>(g_gxCataWater.m_proxy[2]));
+     g_theGxDevicePtr->RsSet(GxRs_Texture7, foam);
+ 
+-    // HD: tranche 2, Cata (CMaterialWater::SetupRender, HasDynamicDisplMap): s4 and s8 the maps, the shaders that read them.
+-    const bool rippled = pass->rippled && (!s_submerged || s_ripplePixelBelow);
+     if (rippled) {
+         g_theGxDevicePtr->RsSet(GxRs_Texture4, static_cast<CGxTex*>(ripples.m_proxy[0]));
+         g_theGxDevicePtr->RsSet(GxRs_Texture8, static_cast<CGxTex*>(ripples.m_proxy[1]));
+@@ -761,13 +799,17 @@ bool HD::CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory
+ 
+     // The vertex rows first, then the pixel ones: c0..c12 in the pixel slice, c13..c31 in vertex rows 64.. (the
+     // translated modules' contract). The pixel slice's c13 and up are left alone: the device keeps its fog there.
+-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(k.vertex.data()), kVertexRows);
+-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, reinterpret_cast<const float*>(k.pixel.data()), kPixelLowRows);
+-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, kPixelHighRow, reinterpret_cast<const float*>(k.pixel.data() + kPixelLowRows),
+-                                         kPixelRows - kPixelLowRows);
++    // Zeppelin ACI-480: between the chunks of one water only the lighting rows (SetLighting) change.
++    const bool rest = !identity || !s_open.constants;
++    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(k.vertex.data()), rest ? kVertexRows : kLightingRows);
++    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, reinterpret_cast<const float*>(k.pixel.data()), rest ? kPixelLowRows : kLightingRows);
++    if (rest) {
++        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, kPixelHighRow, reinterpret_cast<const float*>(k.pixel.data() + kPixelLowRows),
++                                             kPixelRows - kPixelLowRows);
++    }
++    s_open.constants = identity;
+ 
+     g_theGxDevicePtr->Draw(&batch, 1);
+-    g_theGxDevicePtr->RsPop();
+     g_gxCataWater.m_drawn++;
+ 
+     // Zeppelin F-234: what the maps carry (ripples and their strength, the FFT waves and their reach).
+@@ -782,6 +824,7 @@ bool HD::CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory
+     }
+     return true;
+ }
++}
+ 
+ // HD: Cata's procedural magma (lava and slime) under Vulkan, hdCataMagma 1 (HdCataWater.h). Cata 4.3.4's
+ // CMaterialMagma::SetupRender at water detail > 0 (wowdecomp15595-w15595, LiquidMaterial.cpp): its shaders ProcMagma,
+diff --git a/WoW/Source/WorldClient/HD/HdCataWater.h b/WoW/Source/WorldClient/HD/HdCataWater.h
+index f1cc4d6d..314b4e8c 100644
+--- a/WoW/Source/WorldClient/HD/HdCataWater.h
++++ b/WoW/Source/WorldClient/HD/HdCataWater.h
+@@ -33,6 +33,10 @@ namespace HD {
+     // frame's inputs (the device's bridge stage sets them again) and notes whether the camera is in a liquid.
+     void CataWaterBeginLiquidPass();
+ 
++    // Zeppelin ACI-480: the chunks of one sea are drawn one after another with the same states: they are left set between
++    // them. Liquid::CRenderer::Flush calls this before each instance with its settings, and with none after the last: the
++    // states go back to what they were as soon as the next one is not the same water.
++    void CataWaterLeave(const Liquid::CMaterialSettings* next);
+     // Liquid::CMaterialProcWater::Render, first thing: draws the instance with the Cata material and returns true,
+     // or returns false and the 3.3.5 material draws it.
+     bool CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory* geomFactory, const C3Vector& cameraPos,
+diff --git a/WoW/Source/WorldClient/HD/HdCataWaterView.h b/WoW/Source/WorldClient/HD/HdCataWaterView.h
+index bc42436e..170d5046 100644
+--- a/WoW/Source/WorldClient/HD/HdCataWaterView.h
++++ b/WoW/Source/WorldClient/HD/HdCataWaterView.h
+@@ -65,8 +65,9 @@ class CataWaterView {
+         if (w + rw <= 0.0) return false; // behind the eye
+         if (w - rw < kNear) return true; // round the eye: no box on the screen
+         const double x = Clip(p, 0), rx = radius * m_length[0], y = Clip(p, 1), ry = radius * m_length[1];
+-        auto low = [&](double e) { return e / (e < 0.0 ? w - rw : w + rw); };
+-        auto high = [&](double e) { return e / (e > 0.0 ? w - rw : w + rw); };
++        const double front = 1.0 / (w - rw), back = 1.0 / (w + rw);
++        auto low = [&](double e) { return e * (e < 0.0 ? front : back); };
++        auto high = [&](double e) { return e * (e > 0.0 ? front : back); };
+         int c0, c1, r0, r1;
+         return Tiles(low(x - rx), high(x + rx), low(y - ry), high(y + ry), c0, c1, r0, r1) && Water(c0, c1, r0, r1);
+     }
+@@ -92,12 +93,27 @@ class CataWaterView {
+ 
+     // The tiles a box covers; false: none (off the screen or behind the eye).
+     bool Cover(const double low[3], const double high[3], int& c0, int& c1, int& r0, int& r1) const {
++        double part[3][2][3]; // what each side of the box adds to clip x, y, w
++        for (int i = 0; i < 3; i++)
++            for (int a = 0; a < 3; a++) {
++                part[i][0][a] = low[i] * m_row[a][i];
++                part[i][1][a] = high[i] * m_row[a][i];
++            }
+         double corner[8][3];
++        bool all = true;
+         for (int k = 0; k < 8; k++) {
+-            const double p[3] = {(k & 1) ? high[0] : low[0], (k & 2) ? high[1] : low[1], (k & 4) ? high[2] : low[2]};
+-            for (int a = 0; a < 3; a++) corner[k][a] = Clip(p, a);
++            for (int a = 0; a < 3; a++) corner[k][a] = part[0][k & 1][a] + part[1][(k >> 1) & 1][a] + part[2][k >> 2][a] + m_row[a][3];
++            all = all && corner[k][2] >= kNear;
+         }
+         double x0 = 1e30, x1 = -1e30, y0 = 1e30, y1 = -1e30;
++        if (all) { // the usual case: no edge passes the eye
++            for (int k = 0; k < 8; k++) {
++                const double inverse = 1.0 / corner[k][2], x = corner[k][0] * inverse, y = corner[k][1] * inverse;
++                x0 = std::min(x0, x); x1 = std::max(x1, x);
++                y0 = std::min(y0, y); y1 = std::max(y1, y);
++            }
++            return Tiles(x0, x1, y0, y1, c0, c1, r0, r1);
++        }
+         auto take = [&](double x, double y, double w) {
+             x0 = std::min(x0, x / w); x1 = std::max(x1, x / w);
+             y0 = std::min(y0, y / w); y1 = std::max(y1, y / w);
+diff --git a/WoW/Source/WorldClient/World.cpp b/WoW/Source/WorldClient/World.cpp
+index 2efc6ac5..ce4819aa 100644
+--- a/WoW/Source/WorldClient/World.cpp
++++ b/WoW/Source/WorldClient/World.cpp
+@@ -2410,8 +2410,9 @@ void CWorldScene::CullEntitys(CSortEntry* entry) {
+         entity->m_culled = 1;
+ 
+         CAaSphere sphere = entity->m_sphere;
++        HD::CataMirrorSight sight = HD::CataMirrorSight_Unknown; // HD: ACI-480
+ 
+-        if (!CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(sphere) || !HD::CataMirrorNeeds(sphere) || CWorldOcclusion::QueryVolumes(&entity->m_sphere) || CWorldOcclusion::QueryBuffer(entity->m_sphere.c, entity->m_sphere.r, 0)) {
++        if (!CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(sphere) || !HD::CataMirrorNeeds(sphere, sight) || CWorldOcclusion::QueryVolumes(&entity->m_sphere) || CWorldOcclusion::QueryBuffer(entity->m_sphere.c, entity->m_sphere.r, 0)) {
+             CWorldScene::sortTable.m_culledEntityList.LinkToTail(entity);
+             entity = next;
+             continue;
+@@ -2421,7 +2422,7 @@ void CWorldScene::CullEntitys(CSortEntry* entry) {
+         CM2Model* model = entity->m_model;
+ 
+         if (model) {
+-            HD::CataMirrorMark(model, entity->m_sphere); // HD: ACI-480
++            HD::CataMirrorMark(model, entity->m_sphere, sight); // HD: ACI-480
+             model->SetAnimating(1);
+ 
+             uint32_t lit = !(entity->m_staticFlags & 0x4);
+@@ -2476,7 +2477,9 @@ void CWorldScene::CullEntitysInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
+         entity->m_culled = 1;
+ 
+         for (CWFrustum* test = frustum; test; test = test->m_link.Next()) {
+-            if (!test->Cull(entity->m_sphere.c, entity->m_sphere.r) || !HD::CataMirrorNeeds(entity->m_sphere)) {
++            HD::CataMirrorSight sight = HD::CataMirrorSight_Unknown; // HD: ACI-480
++
++            if (!test->Cull(entity->m_sphere.c, entity->m_sphere.r) || !HD::CataMirrorNeeds(entity->m_sphere, sight)) {
+                 continue;
+             }
+ 
+@@ -2492,7 +2495,7 @@ void CWorldScene::CullEntitysInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
+             CM2Model* model = entity->m_model;
+ 
+             if (model) {
+-                HD::CataMirrorMark(model, entity->m_sphere); // HD: ACI-480
++                HD::CataMirrorMark(model, entity->m_sphere, sight); // HD: ACI-480
+                 model->SetAnimating(1);
+ 
+                 uint32_t lit = !(entity->m_staticFlags & 0x4);
+@@ -3732,7 +3735,8 @@ void CWorldScene::CullDoodads(CSortEntry* entry, uint16_t fadeLevel) {
+         doodadDef->m_cullPassStamp = CWorldScene::s_cullPassStamp;
+         doodadDef->m_culled = 1;
+ 
+-        bool visible = CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(doodadDef->m_sphere) && HD::CataMirrorNeeds(doodadDef->m_sphere) && !CWorldOcclusion::QueryVolumes(&doodadDef->m_sphere);
++        HD::CataMirrorSight sight = HD::CataMirrorSight_Unknown; // HD: ACI-480
++        bool visible = CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(doodadDef->m_sphere) && HD::CataMirrorNeeds(doodadDef->m_sphere, sight) && !CWorldOcclusion::QueryVolumes(&doodadDef->m_sphere);
+ 
+         if (visible) {
+             doodadDef->m_culled = 0;
+@@ -3740,7 +3744,7 @@ void CWorldScene::CullDoodads(CSortEntry* entry, uint16_t fadeLevel) {
+         }
+ 
+         if (visible) {
+-            HD::CataMirrorMark(doodadDef->m_model, doodadDef->m_sphere); // HD: ACI-480
++            HD::CataMirrorMark(doodadDef->m_model, doodadDef->m_sphere, sight); // HD: ACI-480
+             CWorldScene::AddDoodadDefModelToModelScene(doodadDef);
+             CWorldScene::nDoodadsRendered++;
+         } else if ((doodadDef->m_staticFlags & 0x400) || (doodadDef->m_sphere.c.x - CWorldScene::s_activeWorldView.x) * (doodadDef->m_sphere.c.x - CWorldScene::s_activeWorldView.x) + ((doodadDef->m_sphere.c.y - CWorldScene::s_activeWorldView.y) * (doodadDef->m_sphere.c.y - CWorldScene::s_activeWorldView.y) + (doodadDef->m_sphere.c.z - CWorldScene::s_activeWorldView.z) * (doodadDef->m_sphere.c.z - CWorldScene::s_activeWorldView.z)) < 100.0f) {
+@@ -4015,14 +4019,15 @@ void CWorldScene::CullDoodadsExterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
+                 doodadDef->m_cullPassStamp = CWorldScene::s_cullPassStamp;
+                 doodadDef->m_culled = 1;
+                 HD::CataRenderPerf::Add(HD::CataRenderPerf::Counter::CullDoodadsTested);
+-                int32_t culled = CWorldScene::FrustumCull(doodadDef->m_sphere.c, doodadDef->m_sphere.r) || !HD::CataMirrorNeeds(doodadDef->m_sphere);
++                HD::CataMirrorSight sight = HD::CataMirrorSight_Unknown; // HD: ACI-480
++                int32_t culled = CWorldScene::FrustumCull(doodadDef->m_sphere.c, doodadDef->m_sphere.r) || !HD::CataMirrorNeeds(doodadDef->m_sphere, sight);
+ 
+                 if (!culled) {
+                     doodadDef->m_culled = 0;
+                 }
+ 
+                 if (!culled && CWorldOcclusion::QueryBuffer(doodadDef->m_sphere.c, doodadDef->m_sphere.r, 0x10) < 2) {
+-                    HD::CataMirrorMark(doodadDef->m_model, doodadDef->m_sphere); // HD: ACI-480
++                    HD::CataMirrorMark(doodadDef->m_model, doodadDef->m_sphere, sight); // HD: ACI-480
+                     CWorldScene::AddDoodadDefModelToModelScene(doodadDef);
+                     CWorldScene::nDoodadsRendered++;
+                 } else {
+@@ -4087,7 +4092,9 @@ void CWorldScene::CullDoodadsInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
+         }
+ 
+         for (CWFrustum* test = frustum; test; test = test->m_link.Next()) {
+-            if (test->Cull(doodadDef->m_sphere.c, doodadDef->m_sphere.r) && HD::CataMirrorNeeds(doodadDef->m_sphere)) {
++            HD::CataMirrorSight sight = HD::CataMirrorSight_Unknown; // HD: ACI-480
++
++            if (test->Cull(doodadDef->m_sphere.c, doodadDef->m_sphere.r) && HD::CataMirrorNeeds(doodadDef->m_sphere, sight)) {
+                 doodadDef->m_culled = 0;
+ 
+                 if (interior) {
+@@ -4096,7 +4103,7 @@ void CWorldScene::CullDoodadsInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
+                     doodadDef->m_flags = static_cast<MapObjFlag>(doodadDef->m_flags & ~MAPOBJ_FLAG_INT_FOG);
+                 }
+ 
+-                HD::CataMirrorMark(doodadDef->m_model, doodadDef->m_sphere); // HD: ACI-480
++                HD::CataMirrorMark(doodadDef->m_model, doodadDef->m_sphere, sight); // HD: ACI-480
+                 CWorldScene::AddDoodadDefModelToModelScene(doodadDef);
+                 CWorldScene::nDoodadsRendered++;
+                 break;
+@@ -4119,7 +4126,7 @@ void CWorldScene::CullChunks(CSortEntry* entry, uint32_t index) {
+ 
+         HD::CataRenderPerf::Add(HD::CataRenderPerf::Counter::CullChunksTested);
+ 
+-        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->m_bbox) && HD::CataMirrorShowsBox(chunk->m_bbox) && HD::CataMirrorNeeds(chunk->m_bbox, 100.0f / 3.0f) && !CWorldOcclusion::QueryVolumes(&chunk->m_sphere) && !CWorldOcclusion::QueryBuffer(&chunk->m_bbox, 0)) {
++        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->m_bbox) && HD::CataMirrorNeedsChunk(chunk->m_bbox) && !CWorldOcclusion::QueryVolumes(&chunk->m_sphere) && !CWorldOcclusion::QueryBuffer(&chunk->m_bbox, 0)) {
+             HD::CataRenderPerf::Add(HD::CataRenderPerf::Counter::CullChunksKept);
+             uint64_t hdPerf = HD::CataRenderPerf::Begin();
+             CWorldScene::CullDoodadsExterior(&chunk->m_doodadDefLinkList, CWorldView::GetFadeLevelForDistance(chunk->m_distToCamera));
+-- 
+2.34.1
+
