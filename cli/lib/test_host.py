@@ -63,7 +63,7 @@ class Remote:
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             raise click.ClickException(f'{self.name} agent unreachable at {self.url}: {e}')
 
-    def health(self, timeout=3):
+    def health(self, timeout=10):   # 3 s was too short for a busy host: auto fell back to local
         return self._req('/health', timeout=timeout)
 
     def call(self, fn, slot, args, kwargs, timeout=1800):
@@ -131,7 +131,7 @@ def choose(mode, owner, launching):
         h = r.health()
     except click.ClickException as e:
         return None, f'fallback to local: {e.message}'
-    if not any(not s.get('running') and s.get('set_up') for s in h.get('slots', [])):
+    if not any(not s.get('busy', s.get('running')) and s.get('set_up') for s in h.get('slots', [])):
         return None, 'fallback to local: every Starscream slot is busy'
     return r, 'starscream has a free slot'
 

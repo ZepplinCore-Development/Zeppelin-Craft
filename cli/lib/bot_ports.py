@@ -26,6 +26,9 @@ RANGE = range(8100, 8400)
 PERSONA_RANGES = {                  # testers with their own block: the first one is full, and its kits lend each other ports
     'ac-tester2': range(8400, 8500),
     'ac-tester3': range(8500, 8600),
+    'ac-tester4': range(8600, 8700),
+    'ac-tester5': range(8700, 8800),
+    'ac-tester6': range(8800, 8900),
 }
 RESERVED = {8086: 'agent-wow-run (ZEPPKT, the shared single bot)'}
 

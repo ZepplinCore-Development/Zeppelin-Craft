@@ -25,7 +25,7 @@ Without --slot a command uses the slot this session holds, and start/drive take 
 type/key/click/burst/scene/shot/log/login/stop act only on a slot this session holds (ACI-509): with none held
 they refuse instead of falling through to slot 0; `zep client --slot N --force CMD` is the deliberate override.
 Each slot has its own client.lock: start/drive refuse while another session's client is live there
-(--force overrides; a lock with no live client is stale and taken over), and refuse an account the
+(--force overrides; a lock with no live client is stale and taken over once it is 3 minutes old), and refuse an account the
 server reports online - a second login kicks the first client. Character choice =
 lastCharacterIndex written to the slot's Config.wtf before launch.
 Test builds: `drive --exe FILE --overlay PATCH-ZZ-X.MPQ --cvar NAME=VALUE` stages them into the slot AFTER the lock
@@ -53,6 +53,8 @@ Captures use XGetImage. NEVER xwd (I-380): with a private-colormap window open -
 one - xwd writes 24bpp, and a 32bpp decode looks like a grey, vertically striped, 3/4-width render.
 """
 import colorsys
+import contextlib
+import fcntl
 import math
 import ctypes
 import ctypes.util
@@ -218,8 +220,11 @@ def _gpu_env(env):
         # the GPU down (Xid 120 GSP kernel panic, 2026-12-06; only a reboot clears it). The MX550 is also the
         # Pokemon session's ComfyUI card.
         icd = os.getenv('ZEP_CLIENT_VK_ICD') or 'intel_icd.json'
-        if 'nvidia' in icd.lower():
-            raise click.ClickException(f'ZEP_CLIENT_VK_ICD={icd}: the NVIDIA GPU is off limits to test clients (F-241)')
+        # A host whose NVIDIA card is meant for the clients (the Linux VM Soundwave) says so itself with
+        # ZEP_CLIENT_NVIDIA_OK=1 in its agent's unit; the variable is not passed on from the caller (ACT-241).
+        if 'nvidia' in icd.lower() and os.getenv('ZEP_CLIENT_NVIDIA_OK') != '1':
+            raise click.ClickException(f'ZEP_CLIENT_VK_ICD={icd}: the NVIDIA GPU is off limits to test clients (F-241); '
+                                       f'a host that may use it sets ZEP_CLIENT_NVIDIA_OK=1 in zep-agent.service')
         env['VK_ICD_FILENAMES'] = icd if '/' in icd else f'/usr/share/vulkan/icd.d/{icd}'
         env.setdefault('MESA_VK_WSI_DEBUG', 'sw')   # Xvfb has no DRI3
     if mode in ('radv', 'all'):
@@ -600,6 +605,7 @@ def _refresh_one():
 # -- commands -------------------------------------------------------------------------------------
 
 LAUNCHING = ('start', 'drive')
+SLOT_FIXED = False   # --slot / WOWTEST_SLOT given: _take_lock takes that slot or refuses, never another one
 # Commands that send input to a slot's client or read its screen/logs: only on a slot this session holds (ACI-509).
 # Without --slot and with no slot held they refuse (they used to fall through to slot 0, typing into another
 # session's client); `--slot N --force` is the deliberate override.
@@ -618,7 +624,7 @@ HOSTLESS = ('account', 'chars', 'measure', 'host', 'perflog', 'cpuprofile')   # 
 @click.pass_context
 def client(ctx, slot, host_mode, force_slot):
     """Offscreen test client: run, drive and screenshot the real patched client (F-219, F-241)."""
-    global HOST, MAX_SLOTS
+    global HOST, MAX_SLOTS, SLOT_FIXED
     sub = ctx.invoked_subcommand
     if sys.argv[-1] == '--help' and '--' not in sys.argv:
         return   # `zep client stop --help` needs no slot
@@ -635,7 +641,7 @@ def client(ctx, slot, host_mode, force_slot):
             MAX_SLOTS = _slot_count()
         if sub in LAUNCHING or HOST:
             click.echo(click.style(f'client host: {_host_name()} ({why})', fg='cyan'), err=True)
-    explicit = slot is not None
+    explicit = SLOT_FIXED = slot is not None
     if slot is None:
         held = None
         if sub not in HOSTLESS:
@@ -1025,6 +1031,81 @@ def _read_lock_at(path):
         return None
 
 
+def _write_lock_at(path, data):
+    tmp = path.with_name(f'{path.name}.{os.getpid()}.tmp')
+    tmp.write_text(json.dumps(data))
+    tmp.replace(path)   # whole or not at all: a reader never sees an empty lock
+
+
+# A start needs up to a minute or two between taking the lock and its client process (stopping the old client,
+# staging, the test host's launcher sync). Until then the fresh lock alone says the slot is taken (ACT-241).
+START_GRACE = 180
+
+
+def _lock_age(path):
+    try:
+        return time.time() - path.stat().st_mtime
+    except OSError:
+        return None
+
+
+def _slot_busy(n):
+    """Slot n of this machine has a live client, or a lock written so recently that its client may be starting."""
+    d, prefix, _ = _slot_paths(n)
+    age = _lock_age(d / 'client.lock')
+    return (age is not None and age < START_GRACE) or _client_running_in(str(prefix))
+
+
+@contextlib.contextmanager
+def _claims():
+    """One claim at a time on this machine."""
+    BASE_DIR.mkdir(parents=True, exist_ok=True)
+    with open(BASE_DIR / 'slots.lock', 'a') as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        yield
+
+
+@hostcall
+def _claim_slot(owner, purpose, only=None, force=False):
+    """Pick a slot and put this session's lock on it in one step, so two starts at the same moment never share one
+    (they used to, and both wrote its WTF/Config.wtf: a black 1x1 window, ACT-241).
+
+    only=N: that slot or nothing. Else the slot this session holds, else the first free set-up one. force takes a
+    busy slot too (only, else 0). Returns {'slot': N or None, 'prev': the lock that was there, 'prev_mtime'}.
+    The claim keeps the old lock's account and staged record: _take_lock still has to clean those up."""
+    with _claims():
+        slots = [only] if only is not None else list(range(MAX_SLOTS))
+        locks = {n: _read_lock_at(_slot_paths(n)[0] / 'client.lock') for n in slots}
+        pick = next((n for n in slots if (locks[n] or {}).get('owner') == owner), None)
+        if pick is None:
+            pick = next((n for n in slots if (only is not None or not n or _slot_set_up(n)) and not _slot_busy(n)), None)
+        if pick is None and force:
+            pick = slots[0]
+        if pick is None:
+            return {'slot': None}
+        path = _slot_paths(pick)[0] / 'client.lock'
+        prev, age = locks[pick], _lock_age(path)
+        if not path.parent.is_dir():
+            raise click.ClickException(f'slot {pick} is not set up - run: zep client --slot {pick} setup')
+        _write_lock_at(path, {**(prev or {}), 'owner': owner, 'purpose': purpose,
+                              'since': time.strftime('%Y-%m-%d %H:%M:%S')})
+        return {'slot': pick, 'prev': prev, 'prev_mtime': None if age is None else time.time() - age}
+
+
+@hostcall
+def _unclaim_slot(owner, prev, prev_mtime):
+    """Undo _claim_slot on the current slot after a start that was refused: the old lock back, at its old age."""
+    with _claims():
+        if (_read_lock_at(LOCK_FILE) or {}).get('owner') != owner:
+            return   # taken over with --force meanwhile
+        if prev is None:
+            LOCK_FILE.unlink(missing_ok=True)
+            return
+        _write_lock_at(LOCK_FILE, prev)
+        if prev_mtime:
+            os.utime(LOCK_FILE, (prev_mtime, prev_mtime))
+
+
 @hostcall
 def _read_lock():
     return _read_lock_at(LOCK_FILE)
@@ -1032,7 +1113,7 @@ def _read_lock():
 
 @hostcall
 def _write_lock(data):
-    LOCK_FILE.write_text(json.dumps(data))
+    _write_lock_at(LOCK_FILE, data)
 
 
 @hostcall
@@ -1063,14 +1144,16 @@ def _slots_overview():
     out = []
     for n in range(MAX_SLOTS):
         lock, running = _slot_state(n)
-        out.append({'n': n, 'set_up': (_slot_paths(n)[0] / EXE_NAME).exists(), 'running': running, 'lock': lock})
+        out.append({'n': n, 'set_up': (_slot_paths(n)[0] / EXE_NAME).exists(), 'running': running, 'lock': lock,
+                    'busy': _slot_busy(n)})
     return out
 
 
 def _default_slot(launching, fallback=False):
     """The slot this session holds; else, when launching, the first slot nobody is using; else slot 0 when
     `fallback` (setup/status/release...). Input/screen commands pass fallback=False and get an error instead
-    of slot 0, which may be another session's client (ACI-509)."""
+    of slot 0, which may be another session's client (ACI-509). When launching this is only the slot to look at
+    first: _take_lock claims one atomically (_claim_slot)."""
     states = [_slot_state(n) for n in range(MAX_SLOTS)]
     for n, (lock, running) in enumerate(states):
         if lock and lock.get('owner') == _owner():
@@ -1175,19 +1258,53 @@ def _unstage_files(lock):
         refresh_files(force_exe=True)
 
 
-def _take_lock(purpose, force, account=None):
-    """The client is shared and single-instance. Refuse to (re)launch over another session's live
-    client; a lock whose client is gone is stale and simply taken over."""
-    lock = _read_lock()
-    if lock and lock.get('owner') != _owner() and _client_running() and not force:
-        raise click.ClickException(
-            f"test client is in use by session {lock.get('owner')} since {lock.get('since')} "
+def _slot_refused(lock):
+    """Why this session may not start in the current slot."""
+    if not lock:
+        return ('a client is running with no lock (started outside `zep client`?) - '
+                'find out whose it is first; --force takes it over')
+    return (f"test client slot {SLOT} is in use by session {lock.get('owner')} since {lock.get('since')} "
             f"({lock.get('purpose') or 'no purpose given'}).\n"
             f"  Wait for it, or ask that session to release it (ListAgents -> SendMessage).\n"
             f"  `zep client status` shows the holder; --force takes it over (kills their run).")
-    if not lock and _client_running() and not force:
-        raise click.ClickException('a client is running with no lock (started outside `zep client`?) - '
-                                   'find out whose it is first; --force takes it over')
+
+
+def _claim(purpose, force):
+    """_claim_slot for this command: --slot N or any slot; points the module at the slot it got."""
+    try:
+        got = _claim_slot(_owner(), purpose, SLOT if SLOT_FIXED else None, force)
+    except click.ClickException as e:
+        if HOST is None or 'unknown host call' not in e.message:
+            raise
+        # The host's agent predates _claim_slot: the old, not atomic check until its /update.
+        lock = _read_lock()
+        if (lock or {}).get('owner') != _owner() and _client_running() and not force:
+            raise click.ClickException(_slot_refused(lock))
+        return {'slot': SLOT, 'prev': lock, 'old_agent': True}
+    if got['slot'] is None:
+        if SLOT_FIXED:
+            raise click.ClickException(_slot_refused(_read_lock()))
+        raise click.ClickException(f'every client slot on {_host_name()} is in use or starting - '
+                                   f'`zep client status` shows the holders')
+    if got['slot'] != SLOT:
+        _use_slot(got['slot'])
+    return got
+
+
+def _take_lock(purpose, force, account=None):
+    """Take a slot for this session: another session's live or starting client is refused (--force takes it
+    over), a lock whose client is gone is stale and simply taken over."""
+    got = _claim(purpose, force)
+    try:
+        _check_and_lock(got['prev'], purpose, force, account)
+    except BaseException:
+        if not got.get('old_agent'):
+            _unclaim_slot(_owner(), got['prev'], got.get('prev_mtime'))
+        raise
+
+
+def _check_and_lock(lock, purpose, force, account):
+    """The rest of _take_lock on the claimed slot; `lock` is the lock that was there before the claim."""
     # One login per account: a second login KICKS the first client (verified 2026-10-04). Trust
     # the server's account.online, not just lock files - a lock may predate the account field.
     account = (account or _creds()[0]).upper()
