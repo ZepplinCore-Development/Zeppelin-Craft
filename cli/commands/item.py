@@ -5,6 +5,7 @@ Commands:
     zep world item generate --tier azeroth           Limit to one tier
     zep world item generate --difficulty heroic      Limit to one difficulty
     zep world item generate --tier outland --difficulty mythic
+    zep world item class-loot                        Outland Heroic boss loot by class (ACF-008)
 """
 
 from pathlib import Path
@@ -407,6 +408,49 @@ def item_scale_existing(ctx, tier, difficulty, seed, only, keep_stats, quiet):
 
     click.echo()
     click.echo(f"Wrote {total_items} items across {len(difficulties)} files.")
+
+
+@item.command('class-loot')
+@click.option('--show', metavar='CLASS', help='Also list the items of one class (e.g. mage, or "nobody")')
+@click.option('--dry-run', is_flag=True, help='Print the counts, write nothing')
+@click.pass_context
+def item_class_loot(ctx, show, dry_run):
+    """ACF-008 — Outland Heroic boss loot sorted into one table per class.
+
+    Reads the live loot of every Outland Heroic boss and writes
+    zz_[AUTO,F-008]_outland_heroic_class_loot.sql (reference loot tables
+    9100600-9100609 with class conditions). A class gets every item that suits
+    any of its roles, off-spec included. Run it again after boss loot changed,
+    then apply it with `zep world sql changed` (too big for `modify -f`).
+
+    The run stops on a drop with an unknown item spell: say who wants it in
+    SPELL_ITEMS (cli/lib/loot/class_loot.py).
+    """
+    from collections import Counter
+    from lib.loot import class_loot as cl
+
+    try:
+        tables, nobody = cl.build()
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    if show and show != 'nobody' and show not in tables:
+        raise click.BadParameter(f"one of {', '.join(tables)}, nobody", param_hint='--show')
+
+    for place, (_, name) in enumerate(cl.CLASSES):
+        n = Counter(cl.kind(i) for i in tables[name])
+        click.echo(f"  {cl.REF_BASE + place}  {name:<12} {len(tables[name]):>4} items  " +
+                   ', '.join(f"{n[k]} {k}" for k in ('armor', 'weapon', 'accessory', 'off-hand/relic')))
+    used = {i['entry'] for items in tables.values() for i in items}
+    click.echo(f"  {len(used)} different items; suits nobody: " +
+               (', '.join(f"{i['entry']} {i['name']}" for i in nobody) or 'none'))
+    if show:
+        for i in sorted(nobody if show == 'nobody' else tables[show], key=lambda i: (i['bucket'], i['entry'])):
+            click.echo(f"    {i['entry']}  {i['bucket']:<20} {i['name']}  ({', '.join(i['sources'])})")
+    if dry_run:
+        return
+    path = cl.output_path(ctx.obj['craft_root'])
+    path.write_text(cl.render(tables), encoding='utf-8')
+    click.echo(click.style(f"  Wrote {path.name}", fg='green'))
 
 
 @item.command('stack-sizes')

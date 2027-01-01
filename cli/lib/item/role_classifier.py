@@ -244,6 +244,127 @@ def classify(entry: int, stats: List[Tuple[int, int]], item_class: int,
     return f"FALLBACK:cls{item_class}/sub{subclass}/inv{inv_type}"
 
 
+# ---------------------------------------------------------------------------
+# Class fit (ACF-008): which classes an item is relevant to, off-spec included.
+# classify() above puts an item in ONE bucket (random on a tie) for restatting;
+# class loot tables need EVERY class that has a role for it.
+# ---------------------------------------------------------------------------
+# TBC-era stat ids that still sit on stock items; they only help spells.
+SPELL_HIT, SPELL_CRIT, SPELL_HASTE = 18, 21, 30
+
+_PHYSICAL = {STR, AGI, AP, RAP, EXP, ARMORPEN}
+_SPELL = {SP, SPI, SPELLPEN, SPELL_HIT, SPELL_CRIT, SPELL_HASTE}
+_TANK = {DEF, DODGE, PARRY, BLOCK_R, BLOCK_V}
+_RATINGS = {HIT, CRIT, HASTE}
+
+_RELIC_CLASS = {7: "paladin", 8: "druid", 9: "shaman", 10: "deathknight"}
+
+# Gear a role uses on top of class_loadout.json, which lists what the F-013
+# generator MAKES per role, not everything the role wears.
+_EXTRA_WEAPONS = {
+    ("warrior", "tank"):   {"bow", "gun", "crossbow", "thrown"},
+    ("paladin", "healer"): {"shield"},
+    ("druid", "caster"):   {"held"},
+    ("druid", "healer"):   {"held"},
+}
+
+
+def _tank_fits(cls: str, has: set, is_body_armor: bool) -> bool:
+    if has & _PHYSICAL - {STR, AGI, AP, EXP}:
+        return False
+    if has & (_SPELL | {INT, MP5}) and not (cls == "paladin" and has & _TANK):
+        return False
+    if not has & _TANK:
+        return has == {STA}          # stamina and armor only
+    if cls == "druid":               # no parry or block; defense alone does nothing
+        return DODGE in has
+    if cls == "deathknight":
+        return not has & {BLOCK_R, BLOCK_V}
+    return True
+
+
+def _melee_fits(cls: str, has: set, is_body_armor: bool, is_ranged: bool) -> bool:
+    if has & _SPELL or not has & (_PHYSICAL | _RATINGS):
+        return False
+    if has & _TANK and not (is_body_armor and cls in ("rogue", "druid")):
+        return False
+    if has & {INT, MP5} and cls in ("warrior", "deathknight", "rogue"):
+        return False
+    if is_ranged:                    # a stat stick for warrior and rogue
+        return True
+    if cls == "hunter":
+        return not has & {STR, EXP}
+    if STR in has and AGI not in has:
+        return cls in ("warrior", "paladin", "deathknight", "druid")
+    if AGI in has and STR not in has:
+        return cls in ("rogue", "shaman", "druid")
+    return True
+
+
+def _spell_fits(cls: str, role: str, has: set, is_body_armor: bool) -> bool:
+    if has & (_PHYSICAL | _TANK) or not has & (_SPELL | {INT, MP5}):
+        return False
+    if SPI in has and cls in ("paladin", "shaman"):
+        return False
+    if role == "caster":
+        return MP5 not in has or SPELL_HIT in has   # mana regeneration alone = healer gear
+    # Healers cannot miss; plate with spell hit has no other taker than paladins.
+    return SPELL_HIT not in has or (cls == "paladin" and is_body_armor)
+
+
+def suitable_classes(stats: List[Tuple[int, int]], item_class: int, subclass: int,
+                     inv_type: int) -> Dict[str, List[str]]:
+    """Every class that has a role for this item: {class name: [roles]}.
+
+    Uses the armor type and weapon types per role from class_loadout.json and
+    the item's stats. Items whose value sits in a spell (trinkets, feral
+    weapons, fire/frost/shadow gear) need the caller to say who wants them.
+    """
+    from .matrix import WEAPON_TOKEN_CONFIG, _load_loadout
+
+    has = {s for s, v in stats if v > 0 and s > 0}
+    if item_class == 4 and inv_type in INV_RELIC:
+        return {_RELIC_CLASS[subclass]: ["relic"]}
+
+    is_body = item_class == 4 and inv_type in INV_REAL_ARMOR
+    is_accessory = item_class == 4 and inv_type in INV_ACCESSORY
+    token = None
+    if not (is_body or is_accessory):
+        token = next((t for t, (_, ic, sc) in WEAPON_TOKEN_CONFIG.items()
+                      if (ic, sc) == (item_class, subclass)), None)
+        if token is None:
+            return {}
+    is_ranged = token in ("bow", "gun", "crossbow", "thrown")
+    if item_class == 2 and not has:  # only a chance-on-hit effect
+        has = {AP}
+    everyone = is_accessory and RESIL in has and has <= {STA, RESIL}
+    if item_class == 2 and has <= {STA, RESIL}:
+        has = has | {AP}
+
+    out: Dict[str, List[str]] = {}
+    for cls, roles in _load_loadout()[1].items():
+        for role, spec in roles.items():
+            if is_body and ARMOR_SUBCLASS.get(subclass) != spec["armor_type"]:
+                continue
+            if token and token not in set(spec["weapons"]) | _EXTRA_WEAPONS.get((cls, role), set()):
+                continue
+            if everyone:
+                fits = True
+            elif role == "tank":
+                fits = _tank_fits(cls, has, is_body)
+            elif role == "melee":
+                fits = _melee_fits(cls, has, is_body, is_ranged)
+            else:
+                fits = _spell_fits(cls, role, has, is_body)
+            if fits:
+                out.setdefault(cls, []).append(role)
+        # Druid leather carrying melee and spell stats at once (Moonglade)
+        if cls == "druid" and is_body and ARMOR_SUBCLASS.get(subclass) == "leather" \
+                and has & _PHYSICAL and has & _SPELL:
+            out.setdefault(cls, []).append("hybrid")
+    return out
+
+
 def stat_pool_for(bucket: str) -> Dict[str, List[int]]:
     """Return the primary + secondary stat allowlist for a bucket. Missing
     buckets (e.g. PLATE-CASTER had no Phase 1 hits but is wired for forward
