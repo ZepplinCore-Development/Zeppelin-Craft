@@ -82,9 +82,15 @@ INSERT INTO spell SET
 -- target cap, so one throw into a stalker group rounded up 12-27 at once. One stalker per
 -- throw (max_affected_targets 1, AC picks one at random from the area) and a 2.5 s cooldown
 -- (was 1.5 s): 30 needs at least 75 s of the ~105 s ride, with ~14 throws of slack.
+-- ACI-540 (2027-01-02, "trouble collecting all 30", "only a single Worgen instead of multiple"): up
+-- to 3 stalkers per throw in 10 yd (radius index 13 on all three effects, so they share one target
+-- list); cooldown kept. A rider still short of 30 laps on (zz_[I-499]_sacrifices.sql).
 UPDATE spell SET
   `attributes_ex_6` = 4096,      -- was 266240 (0x41000)
-  `max_affected_targets` = 1,    -- was 0 (every stalker in 5 yd)
+  `max_affected_targets` = 3,    -- was 0 (every stalker in the area)
+  `effect_radius_index_1` = 13,  -- 10 yd, was 8 (5 yd)
+  `effect_radius_index_2` = 13,
+  `effect_radius_index_3` = 13,
   `recovery_time` = 2500         -- was 1500
 WHERE id = 67063;
 

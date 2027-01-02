@@ -45,6 +45,10 @@
 --     cathedral cannon fires a final barrage at the end of the ride (section 7);
 --   * the pack ran faster than the horse (1.6 vs 1.3), reached its slot, stood, ran again: run
 --     speed 1.3 = the horse's, wider slots 5-13 yd (SmartAI::SetFollow never inherits speed).
+-- ACI-540 (2027-01-02 user report, "trouble collecting all 30 ... keep running till players get all 30"):
+--   * the torch takes up to 3 stalkers in 10 yd per throw (dbc/[I-499]_spell.sql 67063);
+--   * the horse laps the east blocks (waypoints 352313) until the rider's quest is no longer
+--     incomplete, and only then turns into the cathedral yard (352314). Sections 4 and 5.
 -- This file sorts after the AUTO files, so it overrides two AUTO-owned sets by DELETE-by-id
 -- + INSERT: the 35229 Bloodfang Stalker SAI (AUTO 65_smart_scripts) and the 67063 Throw
 -- Torch target conditions (AUTO 70_conditions). Regenerating the AUTO files keeps this
@@ -85,7 +89,7 @@ UPDATE creature_template SET `KillCredit1` = 0 WHERE entry = 35229;  -- was 3558
 --   * scatter: the horse SET_DATAs 2 1 to stalkers within 100 yd at the cathedral and when the
 --     rider gets off (horse rows 19/20); burning ones stop following, run off and despawn 3 s
 --     later (FORCE_DESPAWN = normal 300 s respawn). Stall net: the follow actionlist despawns
---     the stalker 150 s after the hit if no horse ever releases it;
+--     the stalker 300 s after the hit if no horse ever releases it;
 --   * respawn puts a stalker back to normal: flags, speed 1.14, wander; and DEFENSIVE (also at
 --     the first spawn: the ACI-338 core change runs RESPAWN rows at AI init), so a stalker never
 --     runs at the horse on its own; Northgate Rebels still pull it into fights (row 12);
@@ -105,7 +109,7 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (35229, 0, 10, 11, 61, 0, 100, 0, 0, 0, 0, 0, 136, 1, 1, 14286, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - respawn -> template run speed 1.14286'),
   (35229, 0, 11, 0, 61, 0, 100, 0, 0, 0, 0, 0, 89, 5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - respawn -> wander (AUTO row 4)'),
   (35229, 0, 12, 0, 38, 0, 100, 0, 1, 1, 0, 0, 49, 0, 0, 0, 0, 0, 0, 19, 36057, 35, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - Northgate Rebel nearby (data 1 1) -> attack it (AUTO row 5; not when burning)'),
-  (35229, 0, 13, 0, 38, 0, 100, 0, 2, 1, 0, 0, 80, 3522906, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - horse released the pack (data 2 1) -> scatter (burning only; allowOverride 1: the pack-slot list is still running its 150 s stall net)'),
+  (35229, 0, 13, 0, 38, 0, 100, 0, 2, 1, 0, 0, 80, 3522906, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - horse released the pack (data 2 1) -> scatter (burning only; allowOverride 1: the pack-slot list is still running its 300 s stall net)'),
   (35229, 0, 14, 15, 38, 0, 30, 0, 3, 1, 0, 0, 142, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - Rebel Cannon volley (data 3 1, invoker = the cannon; burning only, 30 % per volley) -> 1 % health: the cannonball kills it'),
   (35229, 0, 15, 16, 61, 0, 100, 0, 0, 0, 0, 0, 19, 768, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - cannon target -> drop IMMUNE_TO_PC|NPC (else the cannon cannot hit it)'),
   (35229, 0, 16, 17, 61, 0, 100, 0, 0, 0, 0, 0, 134, 6252, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - the cannon fires 6252 Southsea Cannon Fire at it (stock flaming cannonball + explosion, triggered)'),
@@ -126,17 +130,17 @@ INSERT INTO conditions (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`,
 DELETE FROM smart_scripts WHERE source_type = 9 AND entryorguid BETWEEN 3522900 AND 3522906;
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
   (3522900, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 5, 180, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 5 yd, 180 deg'),
-  (3522900, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
+  (3522900, 9, 1, 0, 0, 0, 100, 0, 300000, 300000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
   (3522901, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 7, 150, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 7 yd, 150 deg'),
-  (3522901, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
+  (3522901, 9, 1, 0, 0, 0, 100, 0, 300000, 300000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
   (3522902, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 7, 210, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 7 yd, 210 deg'),
-  (3522902, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
+  (3522902, 9, 1, 0, 0, 0, 100, 0, 300000, 300000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
   (3522903, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 10, 165, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 10 yd, 165 deg'),
-  (3522903, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
+  (3522903, 9, 1, 0, 0, 0, 100, 0, 300000, 300000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
   (3522904, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 10, 195, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 10 yd, 195 deg'),
-  (3522904, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
+  (3522904, 9, 1, 0, 0, 0, 100, 0, 300000, 300000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
   (3522905, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 13, 180, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 13 yd, 180 deg'),
-  (3522905, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
+  (3522905, 9, 1, 0, 0, 0, 100, 0, 300000, 300000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
   (3522906, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - scatter: stop following'),
   (3522906, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 89, 15, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - scatter: run off (wanders back toward its spawn)'),
   (3522906, 9, 2, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - scatter: gone (normal respawn)');
@@ -185,7 +189,12 @@ INSERT INTO creature_text (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Langu
 --    Point z = .map heightmap. Point ids are not referenced by SAI (WAYPOINT_ENDED uses 0 =
 --    any point of the path).
 -- ============================================================
-DELETE FROM waypoints WHERE entry IN (352310, 352311, 352312);
+-- Leg 3 is three paths (ACI-540, 2027-01-02): 352312 ends at the gap in the cathedral-yard wall, the
+-- fork. Straight on = 352313, a 343 yd / ~38 s lap north up the street and round the east blocks
+-- back to the same fork (147 stalker spawns within 20 yd); left = 352314, through the gap to the
+-- steps. Without a lap the ride is the old one. The lap's new street points were sampled like the
+-- rest and against the server collision (vmaps, 1.5 yd to each side): clear.
+DELETE FROM waypoints WHERE entry IN (352310, 352311, 352312, 352313, 352314);
 INSERT INTO waypoints (`entry`, `pointid`, `position_x`, `position_y`, `position_z`, `point_comment`) VALUES
   (352310, 1, -1736.61, 1658.84, 20.48, 'Sacrifices leg 1, 1/2 - donor 1/2'),
   (352310, 2, -1731.24, 1659.45, 20.48, 'Sacrifices leg 1, 2/2 - donor 2/2, jump next'),
@@ -207,29 +216,45 @@ INSERT INTO waypoints (`entry`, `pointid`, `position_x`, `position_y`, `position
   (352311, 16, -1613.37, 1711.46, 22.68, 'Sacrifices leg 2, 16/18 - donor 13/15'),
   (352311, 17, -1596.80, 1711.54, 20.48, 'Sacrifices leg 2, 17/18 - donor 14/15'),
   (352311, 18, -1589.77, 1711.36, 20.48, 'Sacrifices leg 2, 18/18 - donor 15/15, jump next'),
-  (352312, 1, -1560.38, 1707.39, 20.485, 'Sacrifices leg 3, 1/23 - donor 1/23'),
-  (352312, 2, -1545.91, 1704.00, 20.485, 'Sacrifices leg 3, 2/23 - donor 2/23'),
-  (352312, 3, -1545.61, 1667.73, 20.486, 'Sacrifices leg 3, 3/23 - donor 3/23'),
-  (352312, 4, -1541.53, 1641.19, 20.484, 'Sacrifices leg 3, 4/23 - donor 4/23'),
-  (352312, 5, -1528.36, 1623.41, 20.485, 'Sacrifices leg 3, 5/23 - donor 5/23'),
-  (352312, 6, -1493.87, 1641.12, 20.485, 'Sacrifices leg 3, 6/23 - donor 6/23'),
-  (352312, 7, -1472.26, 1649.06, 20.485, 'Sacrifices leg 3, 7/23 - donor 7/23'),
-  (352312, 8, -1458.14, 1650.80, 20.485, 'Sacrifices leg 3, 8/23 - donor 8/23'),
-  (352312, 9, -1434.93, 1622.39, 20.485, 'Sacrifices leg 3, 9/23 - donor 9/23'),
-  (352312, 10, -1412.84, 1577.23, 20.481, 'Sacrifices leg 3, 10/23 - donor 10/23'),
-  (352312, 11, -1410.55, 1557.72, 20.472, 'Sacrifices leg 3, 11/23 - donor 11/23'),
-  (352312, 12, -1428.58, 1545.91, 20.598, 'Sacrifices leg 3, 12/23 - donor 12/23'),
-  (352312, 13, -1456.51, 1524.52, 20.596, 'Sacrifices leg 3, 13/23 - donor 13/23'),
-  (352312, 14, -1473.89, 1520.94, 20.632, 'Sacrifices leg 3, 14/23 - donor 14/23'),
-  (352312, 15, -1487.81, 1528.81, 20.744, 'Sacrifices leg 3, 15/23 - donor 15/23'),
-  (352312, 16, -1486.06, 1537.53, 20.621, 'Sacrifices leg 3, 16/23 - donor 16/23'),
-  (352312, 17, -1484.54, 1555.14, 20.878, 'Sacrifices leg 3, 17/23 - donor 17/23'),
-  (352312, 18, -1481.00, 1576.10, 20.49, 'Sacrifices leg 3, 18/23 - new: to the gap in the cathedral-yard wall (donor 18 sat on the wall)'),
-  (352312, 19, -1487.80, 1583.50, 20.49, 'Sacrifices leg 3, 19/23 - new: through the gap (donor 19 was across the wall)'),
-  (352312, 20, -1505.43, 1577.94, 20.663, 'Sacrifices leg 3, 20/23 - donor 20/23'),
-  (352312, 21, -1515.92, 1575.88, 26.085, 'Sacrifices leg 3, 21/23 - donor 21/23'),
-  (352312, 22, -1533.57, 1580.88, 26.739, 'Sacrifices leg 3, 22/23 - donor 22/23'),
-  (352312, 23, -1541.82, 1574.20, 29.204, 'Sacrifices leg 3, 23/23 - donor 23/23, cathedral steps beside Tobias');
+  (352312, 1, -1560.38, 1707.39, 20.485, 'Sacrifices leg 3, 1/18 - donor 1/23'),
+  (352312, 2, -1545.91, 1704.00, 20.485, 'Sacrifices leg 3, 2/18 - donor 2/23'),
+  (352312, 3, -1545.61, 1667.73, 20.486, 'Sacrifices leg 3, 3/18 - donor 3/23'),
+  (352312, 4, -1541.53, 1641.19, 20.484, 'Sacrifices leg 3, 4/18 - donor 4/23'),
+  (352312, 5, -1528.36, 1623.41, 20.485, 'Sacrifices leg 3, 5/18 - donor 5/23'),
+  (352312, 6, -1493.87, 1641.12, 20.485, 'Sacrifices leg 3, 6/18 - donor 6/23'),
+  (352312, 7, -1472.26, 1649.06, 20.485, 'Sacrifices leg 3, 7/18 - donor 7/23'),
+  (352312, 8, -1458.14, 1650.80, 20.485, 'Sacrifices leg 3, 8/18 - donor 8/23'),
+  (352312, 9, -1434.93, 1622.39, 20.485, 'Sacrifices leg 3, 9/18 - donor 9/23'),
+  (352312, 10, -1412.84, 1577.23, 20.481, 'Sacrifices leg 3, 10/18 - donor 10/23'),
+  (352312, 11, -1410.55, 1557.72, 20.472, 'Sacrifices leg 3, 11/18 - donor 11/23'),
+  (352312, 12, -1428.58, 1545.91, 20.598, 'Sacrifices leg 3, 12/18 - donor 12/23'),
+  (352312, 13, -1456.51, 1524.52, 20.596, 'Sacrifices leg 3, 13/18 - donor 13/23'),
+  (352312, 14, -1473.89, 1520.94, 20.632, 'Sacrifices leg 3, 14/18 - donor 14/23'),
+  (352312, 15, -1487.81, 1528.81, 20.744, 'Sacrifices leg 3, 15/18 - donor 15/23'),
+  (352312, 16, -1486.06, 1537.53, 20.621, 'Sacrifices leg 3, 16/18 - donor 16/23'),
+  (352312, 17, -1484.54, 1555.14, 20.878, 'Sacrifices leg 3, 17/18 - donor 17/23'),
+  (352312, 18, -1481.00, 1576.10, 20.49, 'Sacrifices leg 3, 18/18 - new: to the gap in the cathedral-yard wall (donor 18 sat on the wall) = the fork: lap 352313 or cathedral 352314'),
+  (352313, 1, -1486.00, 1582.00, 20.49, 'Sacrifices lap, 1/16 - new: past the gap, straight on'),
+  (352313, 2, -1488.30, 1602.00, 20.49, 'Sacrifices lap, 2/16 - new: north up the street'),
+  (352313, 3, -1490.50, 1630.00, 20.49, 'Sacrifices lap, 3/16 - new: north up the street'),
+  (352313, 4, -1484.00, 1643.00, 20.49, 'Sacrifices lap, 4/16 - new: into leg 3 again'),
+  (352313, 5, -1472.26, 1649.06, 20.485, 'Sacrifices lap, 5/16 - = leg 3 point 7'),
+  (352313, 6, -1458.14, 1650.80, 20.485, 'Sacrifices lap, 6/16 - = leg 3 point 8'),
+  (352313, 7, -1434.93, 1622.39, 20.485, 'Sacrifices lap, 7/16 - = leg 3 point 9'),
+  (352313, 8, -1412.84, 1577.23, 20.481, 'Sacrifices lap, 8/16 - = leg 3 point 10'),
+  (352313, 9, -1410.55, 1557.72, 20.472, 'Sacrifices lap, 9/16 - = leg 3 point 11'),
+  (352313, 10, -1428.58, 1545.91, 20.598, 'Sacrifices lap, 10/16 - = leg 3 point 12'),
+  (352313, 11, -1456.51, 1524.52, 20.596, 'Sacrifices lap, 11/16 - = leg 3 point 13'),
+  (352313, 12, -1473.89, 1520.94, 20.632, 'Sacrifices lap, 12/16 - = leg 3 point 14'),
+  (352313, 13, -1487.81, 1528.81, 20.744, 'Sacrifices lap, 13/16 - = leg 3 point 15'),
+  (352313, 14, -1486.06, 1537.53, 20.621, 'Sacrifices lap, 14/16 - = leg 3 point 16'),
+  (352313, 15, -1484.54, 1555.14, 20.878, 'Sacrifices lap, 15/16 - = leg 3 point 17'),
+  (352313, 16, -1481.00, 1576.10, 20.49, 'Sacrifices lap, 16/16 - = leg 3 point 18 = the fork'),
+  (352314, 1, -1487.80, 1583.50, 20.49, 'Sacrifices last leg, 1/5 - new: through the gap (donor 19 was across the wall)'),
+  (352314, 2, -1505.43, 1577.94, 20.663, 'Sacrifices last leg, 2/5 - donor 20/23'),
+  (352314, 3, -1515.92, 1575.88, 26.085, 'Sacrifices last leg, 3/5 - donor 21/23'),
+  (352314, 4, -1533.57, 1580.88, 26.739, 'Sacrifices last leg, 4/5 - donor 22/23'),
+  (352314, 5, -1541.82, 1574.20, 29.204, 'Sacrifices last leg, 5/5 - donor 23/23, cathedral steps beside Tobias');
 
 -- ============================================================
 -- 5. Crowley's Horse 35231
@@ -250,10 +275,10 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (35231, 0, 3, 0, 27, 1, 100, 0, 0, 0, 0, 0, 80, 3523100, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - rider aboard -> fetch Crowley, ride'),
   (35231, 0, 4, 0, 27, 1, 100, 0, 0, 0, 0, 0, 75, 900954, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - rider aboard -> rider bar 900954 (Throw Torch)'),
   (35231, 0, 5, 0, 17, 0, 100, 0, 35230, 0, 0, 0, 64, 1, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - remember Crowley (stored target 1)'),
-  (35231, 0, 6, 0, 58, 0, 100, 0, 0, 352312, 0, 0, 45, 4, 1, 0, 0, 0, 0, 9, 900970, 0, 60, 1, 0, 0, 0, 0, 'Sacrifices - at the cathedral: the Rebel Cannon there fires the final barrage at the pack (ACI-540). Own row, not in the row 10 chain: a row SmartAIMgr skips (e.g. 900970 not loaded yet) would cut the eject off; id 6 runs before row 10''s scatter'),
+  (35231, 0, 6, 0, 58, 0, 100, 0, 0, 352314, 0, 0, 45, 4, 1, 0, 0, 0, 0, 9, 900970, 0, 60, 1, 0, 0, 0, 0, 'Sacrifices - at the cathedral: the Rebel Cannon there fires the final barrage at the pack (ACI-540). Own row, not in the row 10 chain: a row SmartAIMgr skips (e.g. 900970 not loaded yet) would cut the eject off; id 6 runs before row 10''s scatter'),
   (35231, 0, 8, 0, 58, 0, 100, 0, 0, 352310, 0, 0, 80, 3523101, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - leg 1 done -> jump, leg 2'),
   (35231, 0, 9, 0, 58, 0, 100, 0, 0, 352311, 0, 0, 80, 3523102, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - leg 2 done -> jump, leg 3'),
-  (35231, 0, 10, 11, 58, 0, 100, 0, 0, 352312, 0, 0, 28, 900954, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - at the cathedral: strip the rider bar before the eject'),
+  (35231, 0, 10, 11, 58, 0, 100, 0, 0, 352314, 0, 0, 28, 900954, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - at the cathedral: strip the rider bar before the eject'),
   (35231, 0, 11, 12, 61, 0, 100, 0, 0, 0, 0, 0, 86, 88467, 2, 29, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - the rider casts Sanctuary on himself (drops the chasing pack)'),
   (35231, 0, 12, 19, 61, 0, 100, 0, 0, 0, 0, 0, 22, 3, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - phase 3: ride over'),
   (35231, 0, 13, 14, 61, 0, 100, 0, 0, 0, 0, 0, 11, 50630, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - set the riders down'),
@@ -263,7 +288,20 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (35231, 0, 17, 18, 61, 0, 100, 0, 0, 0, 0, 0, 41, 1000, 0, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - rider got off mid-ride -> Crowley goes'),
   (35231, 0, 18, 20, 61, 0, 100, 0, 0, 0, 0, 0, 41, 1000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - rider got off mid-ride -> horse goes'),
   (35231, 0, 19, 13, 61, 0, 100, 0, 0, 0, 0, 0, 45, 2, 1, 0, 0, 0, 0, 9, 35229, 0, 100, 1, 0, 0, 0, 0, 'Sacrifices - at the cathedral: the chasing pack scatters (burning stalkers only, ACI-540); BEFORE the eject: the owner leaving a minion vehicle dismisses it'),
-  (35231, 0, 20, 0, 61, 0, 100, 0, 0, 0, 0, 0, 45, 2, 1, 0, 0, 0, 0, 9, 35229, 0, 100, 1, 0, 0, 0, 0, 'Sacrifices - rider got off mid-ride: the chasing pack scatters (ACI-540)');
+  (35231, 0, 20, 0, 61, 0, 100, 0, 0, 0, 0, 0, 45, 2, 1, 0, 0, 0, 0, 9, 35229, 0, 100, 1, 0, 0, 0, 0, 'Sacrifices - rider got off mid-ride: the chasing pack scatters (ACI-540)'),
+  (35231, 0, 21, 0, 58, 2, 100, 0, 0, 352312, 0, 0, 86, 56685, 2, 29, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - at the fork: the rider casts the dummy 56685 on the horse = "how many have I got?" (rows 23/24)'),
+  (35231, 0, 22, 0, 58, 2, 100, 0, 0, 352313, 0, 0, 86, 56685, 2, 29, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - lap done, at the fork again: ask the rider again'),
+  (35231, 0, 23, 0, 8, 2, 100, 0, 56685, 0, 0, 0, 80, 3523103, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - rider still short of 30 (quest incomplete) -> another lap'),
+  (35231, 0, 24, 0, 8, 2, 100, 0, 56685, 0, 0, 0, 80, 3523104, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - rider has 30/30 (or dropped the quest) -> to the cathedral');
+
+-- The fork (ACI-540, 2027-01-02). ESCORT_ENDED has no invoker, so a condition on it cannot read the
+-- rider's quest. The rider casting 56685 (stock dummy, no visual, no script) on the horse gives a
+-- SPELLHIT event with him as invoker (ConditionTarget 0). 9 QUESTTAKEN = status INCOMPLETE. The
+-- next leg starts from an actionlist, never from the event that ended the last one.
+DELETE FROM conditions WHERE SourceTypeOrReferenceId = 22 AND SourceEntry = 35231 AND SourceId = 0;
+INSERT INTO conditions (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+  (22, 24, 35231, 0, 0, 9, 0, 14212, 0, 0, 0, 0, 0, '', 'Crowley''s Horse - another lap while Sacrifices is incomplete (ACI-540)'),
+  (22, 25, 35231, 0, 0, 9, 0, 14212, 0, 0, 1, 0, 0, '', 'Crowley''s Horse - to the cathedral once Sacrifices is not incomplete (ACI-540)');
 
 -- Actionlists: event_param1/2 = delay BEFORE the row. The 600 s FORCE_DESPAWN is a stall
 -- net (never strand a rider); the earliest armed despawn wins, so the end rows still rule.
@@ -272,7 +310,7 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 -- over the ~13 yd gaps in 0.9 s ("very vertical"); 12/10 is a 2.6 yd arc over ~1.1 s, which is
 -- what gravity gives for that flight time (apex = g T^2 / 8). The horse leaves 0.25 s after the
 -- leg ends (was 1 s standing still) and the next leg starts 1.3 s after take-off.
-DELETE FROM smart_scripts WHERE source_type = 9 AND entryorguid IN (3523000, 3523100, 3523101, 3523102);
+DELETE FROM smart_scripts WHERE source_type = 9 AND entryorguid IN (3523000, 3523100, 3523101, 3523102, 3523103, 3523104);
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
   (3523100, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 22, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - phase 2: riding (next boarding is Crowley)'),
   (3523100, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 35230, 8, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - summon Lord Darius Crowley (boards seat 5107 himself)'),
@@ -282,6 +320,8 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (3523101, 9, 1, 0, 0, 0, 100, 0, 1300, 1300, 0, 0, 53, 2, 352311, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - leg 2'),
   (3523102, 9, 0, 0, 0, 0, 100, 0, 250, 250, 0, 0, 97, 12, 10, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1576.42, 1713.106, 20.484, 0, 'Sacrifices - jump 2 (donor target; speeds 12/10: 2.6 yd arc over 1.1 s, ACI-540)'),
   (3523102, 9, 1, 0, 0, 0, 100, 0, 1300, 1300, 0, 0, 53, 2, 352312, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - leg 3'),
+  (3523103, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 53, 2, 352313, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - another lap of the east blocks (ACI-540)'),
+  (3523104, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 53, 2, 352314, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - last leg, to the cathedral steps (ACI-540)'),
   (3523000, 9, 0, 0, 0, 0, 100, 0, 500, 500, 0, 0, 11, 46598, 2, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Crowley (horse) - ride his summoner, the horse (46598, triggered; seat 5107)'),
   (3523000, 9, 1, 0, 0, 0, 100, 0, 1500, 1500, 0, 0, 11, 46598, 2, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Crowley (horse) - once more (no-op when already aboard)'),
   (3523000, 9, 2, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Crowley (horse) - Let''s round up as many of them as we can');
