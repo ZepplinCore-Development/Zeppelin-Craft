@@ -10,6 +10,8 @@ retail paints their skins in the same layout as the base race's HD skins, which 
   underwear  retail nakedpelvisskin / nakedtorsoskin as they are (256x128). Lightforged have none: the nearest colour's
              garment laid on the new colour's own body skin (garment_on_body)
   _Extra     the skin row's texture_2: the nearest existing colour's (retail has no counterpart for most races)
+  orc        faces and _Extra both come from one stock colour through one tone curve (whole_head), so the ears, the
+             scalp, the neck and both face halves are one skin (ACI-458)
 
 A retail colour whose body is (nearly) the same as one we already offer is not added again; it is reported as the
 existing colour. New colours take the next free color_index; their numbers are written to
@@ -21,6 +23,9 @@ Writes <Race><Sex>{Skin00,FaceUpper,FaceLower,NakedPelvisSkin00,NakedTorsoSkin00
   python3 "Scripts/Character Skins/retail_subrace_colours.py"
   python3 "Scripts/Character Skins/retail_subrace_colours.py" --underwear    # only the Lightforged underwear files of the
                                                                              # colours already in the DBC; no SQL change
+  python3 "Scripts/Character Skins/retail_subrace_colours.py" --heads 2:0:47,50,53 2:1:50,53    # race:sex:colours; only the
+                                                                             # face and _Extra files; no SQL change; out=/abs/dir
+                                                                             # writes there for a look first
 """
 import collections
 import importlib.util
@@ -263,6 +268,119 @@ def borrowed_underwear(ours, files, dist, stem, c):
     return under
 
 
+WHOLE_HEAD = {2: (4, (0, 1, 3, 4, 6))}            # race -> (stock colour the head comes from, stock colours of the same art)
+
+
+def head_curve(old_body, new_body):
+    """Lightness -> Lab of the new skin, and the old skin's own hue, measured between two bodies of the same art pixel by
+    pixel without the face box."""
+    size = (256, 256)
+    old, new = (clean_skin.lab(np.asarray(b.convert('RGB').resize(size, Image.BOX)).astype(np.float32)) for b in (old_body, new_body))
+    keep = np.ones(size, bool)
+    keep[160:, :128] = False
+    old, new = old[keep], new[keep]
+    ncc = float(np.corrcoef(old[:, 0], new[:, 0])[0, 1])
+    if ncc < 0.97:
+        raise SystemExit(f'the two bodies are not the same art (lightness correlation {ncc:.2f})')
+    knots, out, hue = [], [], []
+    for lo in range(0, 100, 3):
+        m = (old[:, 0] >= lo) & (old[:, 0] < lo + 3)
+        if m.sum() >= 150:
+            knots.append(np.median(old[m, 0]))
+            out.append(np.median(new[m], axis=0))
+            hue.append(np.median(old[m, 1:], axis=0))
+    knots, out, hue = np.array(knots), np.array(out), np.array(hue)
+    out[:, 0] = np.maximum.accumulate(out[:, 0])
+    return knots, out, hue
+
+
+def through_curve(rgb, curve, detail=0.1):
+    """rgb in the new skin. Past the measured range the lightness keeps the curve's overall contrast and the hue its end
+    value (light) or fades to black (dark). `detail` of the texture's own hue variation stays; more of it turned
+    the lips and inner ears wine red, because they are brown on a green orc."""
+    knots, out, hue = curve
+    src = clean_skin.lab(rgb)
+    L = src[..., 0]
+    new = np.stack([np.interp(L, knots, out[:, k]) for k in range(3)], axis=-1)
+    slope = (out[-1, 0] - out[0, 0]) / (knots[-1] - knots[0])
+    new[..., 0] += np.clip(L - knots[-1], 0, None) * slope
+    new *= np.clip(L / knots[0], 0, 1)[..., None]
+    for k in (1, 2):
+        new[..., k] += detail * np.clip(src[..., k] - np.interp(L, knots, hue[:, k - 1]), -12, 12)
+    return clean_skin.rgb_of(new)
+
+
+def whole_head(files, ours, race, g, new_body, eyeball):
+    """(face type -> (upper, lower) images, _Extra image) of a new colour, all from one stock colour through one curve.
+    Recoloured one by one (transfer), each texture was scaled to its own brightness: a line across the forehead between
+    the face halves, and ears, scalp and neck (_Extra) in another tone than the face. Skin = what differs between the
+    stock colours; teeth, metal, eyes and paint stay as they are (ACI-458)."""
+    base, same_art = WHOLE_HEAD[race]
+    curve = head_curve(read_blp(files.find(ours[(SKIN, 0, base)]['texture_1'])), new_body)
+
+    def load(row, col, size=None):
+        im = read_blp(files.find(row[col])).convert('RGBA')
+        return np.asarray(im if size in (None, im.size) else im.resize(size, Image.LANCZOS)).astype(np.float32)
+
+    def moved(section, typ, col):
+        a = load(ours[(section, typ, base)], col)
+        size = (a.shape[1], a.shape[0])
+        labs = np.stack([clean_skin.lab(load(ours[(section, typ, c)], col, size)[..., :3]) for c in same_art])
+        d = np.linalg.norm(labs.max(axis=0) - labs.min(axis=0), axis=2)
+        w = np.clip((ndimage.median_filter(d, 3, mode='nearest') - 6) / 8, 0, 1)
+        w = ndimage.gaussian_filter(w, 0.7, mode='nearest')[..., None]
+        return a, a[..., :3] + w * (through_curve(a[..., :3], curve) - a[..., :3])
+
+    def image_of(a, rgb):
+        return Image.fromarray(np.dstack([rgb, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')
+
+    faces = {}
+    for f in sorted(t for (s, t, c) in ours if s == FACE and c == base):
+        if not all((FACE, f, c) in ours for c in same_art):
+            continue
+        halves = []
+        for col, y0, h in (('texture_2', 0, 64), ('texture_1', 64, 128)):
+            a, rgb = moved(FACE, f, col)
+            eye = Image.fromarray((eyeball[y0:y0 + h] * 255).astype(np.uint8)).resize((a.shape[1], a.shape[0]), Image.BILINEAR)
+            k = np.asarray(eye).astype(np.float32)[..., None] / 255
+            halves.append(image_of(a, rgb + k * (a[..., :3] - rgb)))
+        faces[f] = halves
+    return faces, image_of(*moved(SKIN, 0, 'texture_2'))
+
+
+def redo_heads(specs, out=None):
+    """--heads race:sex:colours: the face and _Extra BLPs of shipped colours again (WHOLE_HEAD races). Paths and rows stay.
+    Written to source- and parsed-assets, or under `out` for a look first."""
+    files, query = resolver(), _dbc_query_fn('live')
+    for spec in specs:
+        race, g, colours = spec.split(':')
+        race, g = int(race), int(g)
+        ours = {}
+        for row in sorted(query(f'SELECT id, base_section, type, color_index, texture_1, texture_2 FROM charsections WHERE '
+                                f'race = {race} AND gender = {g} AND base_section IN ({SKIN}, {FACE})'), key=lambda x: x['id']):
+            ours[(row['base_section'], row['type'], row['color_index'])] = row
+        for c in map(int, colours.split(',')):
+            skin = ours[(SKIN, 0, c)]
+            faces, extra = whole_head(files, ours, race, g, read_blp(files.find(skin['texture_1'])), island(race, g))
+            todo = {skin['texture_2']: extra}
+            for f, (up, lo) in faces.items():
+                row = ours.get((FACE, f, c))
+                if row:
+                    todo[row['texture_2']], todo[row['texture_1']] = up, lo
+            bad = [p for p in todo if f'_zs{c:02d}' not in p]
+            if bad:
+                raise SystemExit(f'colour {c} uses files that are not its own: {bad[:3]}')
+            for p, im in todo.items():
+                rel = p.replace('\\', '/')
+                dst = (Path(out) if out else ASSETS) / rel
+                icons.write_blp_rgba(dst, im, kmeans=3)
+                if not out:
+                    packed = ASSETS.with_name('parsed-assets') / rel.upper()
+                    packed.parent.mkdir(parents=True, exist_ok=True)
+                    packed.write_bytes(dst.read_bytes())
+            print(f'race {race} sex {g} colour {c}: {len(todo)} files')
+
+
 def resolver():
     first = [ASSETS, CURATED] + [p for p in COMMUNITY if p.is_dir()]
     return FileResolver(first + [p for p in EXTERNAL_ROOTS if Path(p).resolve() not in {f.resolve() for f in first}])
@@ -338,7 +456,11 @@ def main():
                 donor_extra = next((files.find(ours[(SKIN, 0, c2)]['texture_2']) and (c2, files.find(ours[(SKIN, 0, c2)]['texture_2']))
                                     for c2 in sorted(dist, key=dist.get) if ours[(SKIN, 0, c2)]['texture_2']
                                     and files.find(ours[(SKIN, 0, c2)]['texture_2'])), None)
-                if donor_extra:
+                head = whole_head(files, ours, base, g, skin.resize(size, Image.LANCZOS), eyeball) if base in WHOLE_HEAD else None
+                if head:
+                    extra = f'{stem}Skin00_zs{c:02d}_Extra.blp'
+                    icons.write_blp_rgba(ASSETS / extra.replace('\\', '/'), head[1], kmeans=3)
+                elif donor_extra:
                     c2, path = donor_extra
                     extra = f'{stem}Skin00_zs{c:02d}_Extra.blp'
                     icons.write_blp_rgba(ASSETS / extra.replace('\\', '/'), transfer_skin(read_blp(path), body[c2], small))
@@ -369,7 +491,7 @@ def main():
                         eye = Image.fromarray((eyeball[y0:y0 + half.height] * 255).astype(np.uint8))
                         half.paste(own, (0, 0), eye)
                         halves.append(half)
-                    up, lo = halves
+                    up, lo = head[0].get(f, halves) if head else halves
                     pu, pl = f'{stem}FaceUpper{f:02d}_zs{c:02d}.blp', f'{stem}FaceLower{f:02d}_zs{c:02d}.blp'
                     icons.write_blp_rgba(ASSETS / pu.replace('\\', '/'), up)
                     icons.write_blp_rgba(ASSETS / pl.replace('\\', '/'), lo)
@@ -409,4 +531,10 @@ def _insert(rid, race, g, section, t1, t2, flags, kind, colour):
 
 
 if __name__ == '__main__':
-    redo_underwear() if '--underwear' in sys.argv[1:] else main()
+    if '--heads' in sys.argv[1:]:
+        args = [a for a in sys.argv[1:] if not a.startswith('--')]
+        redo_heads([a for a in args if ':' in a], next((a[4:] for a in args if a.startswith('out=')), None))
+    elif '--underwear' in sys.argv[1:]:
+        redo_underwear()
+    else:
+        main()
