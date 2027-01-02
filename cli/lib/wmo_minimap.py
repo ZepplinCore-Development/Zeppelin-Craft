@@ -65,6 +65,11 @@ Traps:
     cropped to the quad and shipped; re-pointing alone would draw it squeezed.
     Render the rest with `zep build minimap-gen`, or accept the black. NOROW without a want is
     normal: Cata itself ships no tile for many quads.
+  * A Cataclysm building that was added without rows has no picture at all (ACI-726: 57 of them,
+    Vashj'ir, Uldum, Hyjal, Kezan ...). Its Cata 4.3.4 tiles fit as they are, same group numbers
+    and sizes: add_cata marks them, --cata --fix ships them. Thin-framed ones (chains, lofts,
+    glass floors) have a low fit on Blizzard's own WMO too, so the Cata WMO's floor box decides
+    first and the fit only where that file is missing or differs.
 """
 import functools
 import hashlib
@@ -241,7 +246,7 @@ class WmoMinimapAudit:
         else:
             self.trs = parse_trs(self.fs.read('TEXTURES\\MINIMAP\\MD5TRANSLATE.TRS'))
         self.maps, self._ms = parse_wdbc(self.fs.read('DBFilesClient\\Map.dbc'))
-        self._cata = None
+        self._cata = self._cata_wmo = None
         self._by_name = None
         # the stock layer: what the client had before our (PATCH-*) archives
         self._stock = {}
@@ -356,6 +361,35 @@ class WmoMinimapAudit:
         if self._cata is None:
             self._cata = _cata_index()
         return self._cata.get(norm('WORLD\\MINIMAPS\\' + src))
+
+    def cata_box(self, wmo: str, g: int) -> Optional[tuple]:
+        """MOGP bbox of a group in the Cata 4.3.4 WMO, None when that file is not extracted."""
+        if self._cata_wmo is None:
+            self._cata_wmo = {}
+            for dp, _dn, fns in os.walk(WHITEMANE_MINIMAPS.parent / 'wmo'):
+                for f in fns:
+                    p = Path(dp) / f
+                    self._cata_wmo[norm('WORLD\\' + str(p.relative_to(WHITEMANE_MINIMAPS.parent)))] = p
+        p = self._cata_wmo.get(norm('%s_%03d.WMO' % (wmo[:-4], g)))
+        for m, o, _sz in chunks(p.read_bytes()) if p else ():
+            if m == 'MOGP':
+                return struct.unpack_from('<6f', p.read_bytes(), o + 12)
+        return None
+
+    def add_cata(self, recs: List[dict]) -> None:
+        """Set 'cata_ok' on the NOROW quads whose Cata tile shows this very room, in buildings
+        none of whose rooms has a row (a partly mapped one is left as its maker mapped it)."""
+        mapped = {r['wmo'] for r in recs if r['status'] not in ('NOROW', 'NOWMO')}
+        for r in recs:
+            if r['status'] != 'NOROW' or not r.get('cata') or r.get('want') or r['wmo'] in mapped:
+                continue
+            gd, tile = self.fs.read('%s_%03d.WMO' % (r['wmo'][:-4], r['group'])), Path(r['cata']).read_bytes()
+            bbox = next(struct.unpack_from('<6f', gd, o + 12) for m, o, _s in chunks(gd) if m == 'MOGP')
+            box = self.cata_box(r['wmo'], r['group'])
+            fit = tile_fit(tile, gd, r['x'], r['y'], *r['texels'])
+            r['fit'] = fit[0] if fit else None
+            r['cata_ok'] = blp_layout(tile) in ('ok', 'mixed') and (
+                bool(box and same_room(box, bbox)) or bool(fit and fit[0] >= MIN_FIT))
 
     def classify(self, row) -> dict:
         """Status of one trs row (src, dst, dir) as the client will see it."""
@@ -520,6 +554,7 @@ def repair(records: List[dict], fs, zpak_dir: Path, sql_path: Path, task: str,
     Textures/Minimap/<md5(src)>.blp in zpak_dir source-assets and re-point src at it. Tile
     source: the file the row names (load order, full name), else the Cata 4.3.4 original.
     WRONG / NOROW quad with a fitting stock tile ('want'): row only, src -> that tile's file.
+    NOROW quad with 'cata_ok' (add_cata): the Cata tile under the stock name, and its row.
     'want_crop' (the stock tile is one pow2 size larger than the quad): ship the cropped tile.
     Rows an earlier run left in sql_path are kept, so a second run on what is left over (or
     on another zone, same task) adds to the file."""
@@ -556,7 +591,7 @@ def repair(records: List[dict], fs, zpak_dir: Path, sql_path: Path, task: str,
                     out.write_bytes(crop_tile(fs.read('TEXTURES\\MINIMAP\\' + r['want_dst']), *r['texels']))
             rows.append((src, dst, r['want_dir']))
             continue
-        if r['status'] not in GREEN:
+        if r['status'] not in GREEN and not r.get('cata_ok'):
             continue
         seen.add(r['src'].lower())
         data = fs.read('TEXTURES\\MINIMAP\\' + r['dst']) if r.get('dst') else None
@@ -572,7 +607,11 @@ def repair(records: List[dict], fs, zpak_dir: Path, sql_path: Path, task: str,
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(data)
         log('  %-9s %-7s %s -> %s' % (r['status'], how, r['src'], dst))
-        rows.append((r['src'], dst, r.get('dir') or ''))
+        src, sdir = r['src'], r.get('dir') or ''
+        if r.get('cata_ok'):                            # Blizzard's spelling, section = its folder
+            src = str(Path(r['cata']).relative_to(WHITEMANE_MINIMAPS)).replace('/', '\\')
+            sdir = src.rsplit('\\', 1)[0]
+        rows.append((src, dst, sdir))
     if rows and not dry:
         hdr = ['-- ' + '=' * 70,
                '-- %s  minimap tiles the client drew wrong or not at all, re-pointed' % task,

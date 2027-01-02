@@ -2306,7 +2306,10 @@ def cinematic_fetch_retail(movie_id, out_dir):
 @click.option('--trs-from-db', is_flag=True,
               help="Judge rows from the live dbc.md5translate table (what the next PATCH-Z build "
                    "ships) instead of the served .trs. Use for --fix.")
-def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter, show_all, report, trs_from_db):
+@click.option('--cata', is_flag=True,
+              help="Also find buildings without any picture whose tiles exist in Cataclysm 4.3.4; "
+                   "--fix ships those tiles with their rows")
+def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter, show_all, report, trs_from_db, cata):
     """Audit (and --fix) minimap tiles the client cannot draw (ACF-217, ACI-595).
 
     Reads the SERVED MPQs in client load order. For each WMO on ZONES' base-map tiles and on
@@ -2335,6 +2338,8 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
         `zep dbc db apply --changed` + `zep build patch-mpq -p Z --parse-build`.
       * NOROW is fixed only where a stock tile of the room exists ("wants"); Cata ships no
         tile for many others. Render one with minimap-gen where the black is a problem.
+      * --cata: a Cataclysm building added without rows (all black inside) gets Blizzard's
+        own tiles. Partly mapped buildings are left alone. Without ZONES: every map (1 min).
       * All zones, terrain tiles and grain: `zep build minimap-survey`.
 
     \b
@@ -2342,6 +2347,7 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
       zep build wmo-minimap-check 1497                       # Undercity (interior-only zone)
       zep build wmo-minimap-check 4714                       # Gilneas incl. GilneasPhase1/2
       zep build wmo-minimap-check 1497 --trs-from-db --fix --zpak zep-legacy --task ACI-651
+      zep build wmo-minimap-check --cata --trs-from-db --fix --zpak zep-legacy --task ACI-726
       zep build wmo-minimap-check --all-rows                 # every too-long trs row
       zep build wmo-minimap-check --all-rows --fix --zpak zep-legacy --task ACI-595
       zep dbc db apply --changed && zep build patch-mpq -p Z --parse-build
@@ -2353,15 +2359,28 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
 
     if fix and not zpak_name:
         raise click.UsageError('--fix needs --zpak')
-    if not zones and not all_rows:
-        raise click.UsageError('give ZONES and/or --all-rows')
+    if not zones and not all_rows and not cata:
+        raise click.UsageError('give ZONES, --all-rows or --cata')
     w = WmoMinimapAudit(trs_from_db=trs_from_db)
     recs = [r for r in w.scan(list(zones)) if not wmo_filter or wmo_filter.upper() in r['wmo']]
+    if cata:
+        from lib.minimap_survey import run
+        known = {r['src'].lower() for r in recs}
+        rooms = [r for r in run(list(zones), trs_from_db)[1] if r['kind'] == 'wmo' and not r.get('whole')]
+        bare = {r['wmo'] for r in rooms if r['status'] == 'NOMAP' and not r.get('stock')}
+        # the same building under two name sets comes twice
+        more = {r['src'].lower(): dict(r, status='NOROW', map='') for r in rooms
+                if r['wmo'] in bare and not r.get('dst')
+                and (not wmo_filter or wmo_filter.upper() in r['wmo'])}
+        recs += [r for k, r in more.items() if k not in known]
+        w.add_cata(recs)
     for r in recs:
-        if show_all or r['status'] in BAD:
+        if show_all or r['status'] in BAD or 'cata_ok' in r:
             extra = '' if r.get('fit') is None else ' fit %.2f' % r['fit']
             if r['status'] == 'WRONG':
                 extra += '  ' + r['why']
+            if 'cata_ok' in r:
+                extra += ', Cataclysm tile %s' % ('fits' if r['cata_ok'] else 'shows another room')
             if r['status'] == 'WRONG' or r.get('want'):
                 extra += ', wants %s' % (r['want'] or 'a new tile').split('\\')[-1]
                 if r.get('want_fit') is not None:
