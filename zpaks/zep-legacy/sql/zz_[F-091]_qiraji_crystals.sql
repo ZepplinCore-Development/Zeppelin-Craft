@@ -315,6 +315,13 @@ SET @BLUE_CRYSTAL = 21218,
                 `RewardAmount1` = 1,
                 `VerifiedBuild` = '12340';
 
+            DELETE FROM `quest_request_items` WHERE `ID` = @BLUE_CRYSTAL_QUEST_1;
+            INSERT INTO `quest_request_items` SET
+                `ID` = @BLUE_CRYSTAL_QUEST_1,
+                `EmoteOnComplete` = 1,
+                `CompletionText` = 'Have you recovered the ten Blue Qiraji Crystal Fragments, $N? With any fewer, the crystal cannot be made whole.',
+                `VerifiedBuild` = 12340;
+
             DELETE FROM `quest_offer_reward` WHERE `ID` = @BLUE_CRYSTAL_QUEST_1;
             INSERT INTO `quest_offer_reward` SET
                 `ID` = @BLUE_CRYSTAL_QUEST_1,
@@ -355,6 +362,13 @@ SET @BLUE_CRYSTAL = 21218,
                 `RequiredItemId1` = @BLUE_CRYSTAL_FRAGMENT,
                 `RequiredItemCount1` = @FRAGMENT_QUANTITY,
                 `VerifiedBuild` = '12340';     
+
+            DELETE FROM `quest_request_items` WHERE `ID` = @BLUE_CRYSTAL_QUEST_N;
+            INSERT INTO `quest_request_items` SET
+                `ID` = @BLUE_CRYSTAL_QUEST_N,
+                `EmoteOnComplete` = 1,
+                `CompletionText` = 'You have returned, $N. Do you carry more Blue Qiraji Crystal Fragments? I need ten at a time to continue my research.',
+                `VerifiedBuild` = 12340;
 
             DELETE FROM `quest_offer_reward` WHERE `ID` = @BLUE_CRYSTAL_QUEST_N;
             INSERT INTO `quest_offer_reward` SET
@@ -403,6 +417,13 @@ SET @BLUE_CRYSTAL = 21218,
                 `RewardAmount1` = 1,
                 `VerifiedBuild` = '12340';
 
+            DELETE FROM `quest_request_items` WHERE `ID` = @RED_CRYSTAL_QUEST_1;
+            INSERT INTO `quest_request_items` SET
+                `ID` = @RED_CRYSTAL_QUEST_1,
+                `EmoteOnComplete` = 1,
+                `CompletionText` = 'Have you recovered the ten Red Qiraji Crystal Fragments, $N? With any fewer, the crystal cannot be made whole.',
+                `VerifiedBuild` = 12340;
+
             DELETE FROM `quest_offer_reward` WHERE `ID` = @RED_CRYSTAL_QUEST_1;
             INSERT INTO `quest_offer_reward` SET
                 `ID` = @RED_CRYSTAL_QUEST_1,
@@ -444,6 +465,13 @@ SET @BLUE_CRYSTAL = 21218,
                 `RequiredItemId1` = @RED_CRYSTAL_FRAGMENT,
                 `RequiredItemCount1` = @FRAGMENT_QUANTITY,
                 `VerifiedBuild` = '12340';     
+
+            DELETE FROM `quest_request_items` WHERE `ID` = @RED_CRYSTAL_QUEST_N;
+            INSERT INTO `quest_request_items` SET
+                `ID` = @RED_CRYSTAL_QUEST_N,
+                `EmoteOnComplete` = 1,
+                `CompletionText` = 'You have returned, $N. Do you carry more Red Qiraji Crystal Fragments? I need ten at a time to continue my research.',
+                `VerifiedBuild` = 12340;
 
             DELETE FROM `quest_offer_reward` WHERE `ID` = @RED_CRYSTAL_QUEST_N;
             INSERT INTO `quest_offer_reward` SET
@@ -492,6 +520,13 @@ SET @BLUE_CRYSTAL = 21218,
                 `RewardAmount1` = 1,
                 `VerifiedBuild` = '12340';
 
+            DELETE FROM `quest_request_items` WHERE `ID` = @YELLOW_CRYSTAL_QUEST_1;
+            INSERT INTO `quest_request_items` SET
+                `ID` = @YELLOW_CRYSTAL_QUEST_1,
+                `EmoteOnComplete` = 1,
+                `CompletionText` = 'Have you recovered the ten Yellow Qiraji Crystal Fragments, $N? With any fewer, the crystal cannot be made whole.',
+                `VerifiedBuild` = 12340;
+
             DELETE FROM `quest_offer_reward` WHERE `ID` = @YELLOW_CRYSTAL_QUEST_1;
             INSERT INTO `quest_offer_reward` SET
                 `ID` = @YELLOW_CRYSTAL_QUEST_1,
@@ -532,6 +567,13 @@ SET @BLUE_CRYSTAL = 21218,
                 `RequiredItemId1` = @YELLOW_CRYSTAL_FRAGMENT,
                 `RequiredItemCount1` = @FRAGMENT_QUANTITY,
                 `VerifiedBuild` = '12340';     
+
+            DELETE FROM `quest_request_items` WHERE `ID` = @YELLOW_CRYSTAL_QUEST_N;
+            INSERT INTO `quest_request_items` SET
+                `ID` = @YELLOW_CRYSTAL_QUEST_N,
+                `EmoteOnComplete` = 1,
+                `CompletionText` = 'You have returned, $N. Do you carry more Yellow Qiraji Crystal Fragments? I need ten at a time to continue my research.',
+                `VerifiedBuild` = 12340;
 
             DELETE FROM `quest_offer_reward` WHERE `ID` = @YELLOW_CRYSTAL_QUEST_N;
             INSERT INTO `quest_offer_reward` SET
@@ -580,6 +622,13 @@ SET @BLUE_CRYSTAL = 21218,
                 `RewardAmount1` = 1,
                 `VerifiedBuild` = '12340';
 
+            DELETE FROM `quest_request_items` WHERE `ID` = @GREEN_CRYSTAL_QUEST_1;
+            INSERT INTO `quest_request_items` SET
+                `ID` = @GREEN_CRYSTAL_QUEST_1,
+                `EmoteOnComplete` = 1,
+                `CompletionText` = 'Have you recovered the ten Green Qiraji Crystal Fragments, $N? With any fewer, the crystal cannot be made whole.',
+                `VerifiedBuild` = 12340;
+
             DELETE FROM `quest_offer_reward` WHERE `ID` = @GREEN_CRYSTAL_QUEST_1;
             INSERT INTO `quest_offer_reward` SET
                 `ID` = @GREEN_CRYSTAL_QUEST_1,
@@ -620,6 +669,13 @@ SET @BLUE_CRYSTAL = 21218,
                 `RequiredItemId1` = @GREEN_CRYSTAL_FRAGMENT,
                 `RequiredItemCount1` = @FRAGMENT_QUANTITY,
                 `VerifiedBuild` = '12340';     
+
+            DELETE FROM `quest_request_items` WHERE `ID` = @GREEN_CRYSTAL_QUEST_N;
+            INSERT INTO `quest_request_items` SET
+                `ID` = @GREEN_CRYSTAL_QUEST_N,
+                `EmoteOnComplete` = 1,
+                `CompletionText` = 'You have returned, $N. Do you carry more Green Qiraji Crystal Fragments? I need ten at a time to continue my research.',
+                `VerifiedBuild` = 12340;
 
             DELETE FROM `quest_offer_reward` WHERE `ID` = @GREEN_CRYSTAL_QUEST_N;
             INSERT INTO `quest_offer_reward` SET
