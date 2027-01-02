@@ -7,6 +7,28 @@
       { "op": "m2.camera.fov", "index": 0, "value": 0.75 }
     ]
   },
+  "CHARACTER/GOBLIN/MALE/GOBLINMALE.M2": {
+    "note": "I-490: portrait camera (camera 0) zoomed out, seen from 24 degrees to the side and 12 above, so the ElvUI 3D portrait shows the whole head with chin and both ears. Framed by hand on Grinkle (display 15237) and 20 other male goblins.",
+    "base_sha256": "efeb5657e3a734e761846dee90b8056357d17be41c2b0b1c818de7891e8b7935",
+    "result_sha256": "6ea93e9c2a243da154b8de4781b8a7ff379f5f9e9f0bc161b0eb5033c4a49dcd",
+    "ops": [
+      {
+        "op": "m2.camera.set",
+        "index": 0,
+        "pos": [
+          0.9165,
+          -0.4324,
+          1.2501
+        ],
+        "target": [
+          0.035,
+          -0.04,
+          1.045
+        ],
+        "fov": 0.8285
+      }
+    ]
+  },
   "CHARACTER/GOBLIN/MALE/GOBLINMALE00.SKIN": {
     "note": "F-230: the male goblin earrings / nose rings (texture type 6) shared their geoset id with the ear / nose mesh they hang on; moved to their own groups 14xx / 16xx so a geoset slot picks them on their own. NPC looks kept by the imply lines in Zeppelin\\\\CharCustomizations.txt.",
     "base_sha256": "2f551c69d9cf80a4e802afaa8437c5abf4fa072be439dfc42bb3e86af3fad3e4",
