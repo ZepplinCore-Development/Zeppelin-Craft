@@ -1259,8 +1259,8 @@
       "36819": "above 50% health, every 50 sec three in a row",
       "36091": "at 50% health",
       "35941": "below 50% health, every 90 sec",
-      "35869": "during Gravity Lapse, every 4 sec",
-      "35865": null,
+      "35869": "during Gravity Lapse, every 3.6 sec",
+      "35865": "5 sec after each Gravity Lapse starts",
       "39497": null,
       "36376": null,
       "36184": null,
@@ -11356,6 +11356,11 @@
     },
     "35412": {
       "text": "Charges a random player within 50 yards and deals $35412s2 Fire damage."
+    },
+    "35865": {
+      "name": "Nether Vapor",
+      "text": "Four clouds appear around him in the air and drift about for 30 sec, now and then towards a random player. Each cloud deals $35859s1 Shadow damage every 2 sec to everyone within 8 yards and lowers their maximum health by 10% for $35859d, up to 9 times.",
+      "like": 35859
     },
     "35869": {
       "text": "Strikes five random players for $35873s1 Arcane damage each. Each beam jumps on to allies nearby, up to 10 targets in all.",
