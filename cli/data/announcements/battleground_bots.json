@@ -1,0 +1,50 @@
+{
+ "key": "battleground_bots",
+ "kicker": "New feature",
+ "title": "Battlegrounds Start for One Player",
+ "opener": "One player in the queue is now enough to start a battleground: bots join on both teams.",
+ "blurb": "Queue alone at any hour and the match starts. Bots of your level range join both teams, so there is always someone to fight.",
+ "points": [
+  "Queue as usual; the invitation normally comes within half a minute",
+  "More bots arrive in the first minute, about the same number on each side",
+  "Players come first: when your side is full, a bot leaves to make room for you",
+  "You can tell the bots by their guild, Battleground Bots",
+  "Strand of the Ancients has no bots and still needs a player on each side"
+ ],
+ "panels": [
+  {
+   "columns": [
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/ws8.png",
+     "title": "Warsong Gulch",
+     "text": "From level 10, 10 a side"
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/ab4.png",
+     "title": "Arathi Basin",
+     "text": "From level 20, 15 a side"
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/av2.png",
+     "title": "Alterac Valley",
+     "text": "From level 51, about 20 a side"
+    }
+   ]
+  },
+  {
+   "columns": [
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/ey3_big.png",
+     "title": "Eye of the Storm",
+     "text": "From level 61, 15 a side"
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf077-card/ic_big.png",
+     "title": "Isle of Conquest",
+     "text": "From level 71, about 20 a side"
+    }
+   ]
+  }
+ ],
+ "issue": "ACF-221"
+}
