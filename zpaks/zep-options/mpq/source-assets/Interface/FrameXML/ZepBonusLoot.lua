@@ -5,6 +5,10 @@
 --   GetLootSlotZepBonus(slot)                           tool spell for a loot-window slot, or nil
 -- Here: a centre-screen notice + sound, a chat line, and a "Bonus" mark on the slot in the loot
 -- window (ElvUI's ElvLootSlotN or the stock LootButtonN).
+-- Crafting bonuses (ACF-001P) come as an addon message from the server, prefix ZEPBONUS, body type:spell:item:count:
+--   F = free craft, no materials used (spell = the tool's buff, item = the tool, count 0)
+--   E = extra items made (spell = the mastery, item = what was made, count = the extras only)
+-- Same notice, sound and chat line; a new bonus only needs its line in CRAFT below.
 -- A client without the extension (an older exe) has no GetLootSlotZepBonus and gets nothing.
 
 if ( not GetLootSlotZepBonus ) then
@@ -15,6 +19,7 @@ local NOTICE_COLOR = { r = 1, g = 0.82, b = 0 };
 local CHAT_PREFIX = "|cffffd100Bonus yield|r";
 local SOUND = "Sound\\Interface\\LootCoinLarge.wav";
 local LINK_WAIT = 2;          -- seconds to wait for an uncached item's link before printing its name
+local SOUND_GAP = 0.5;        -- seconds between two crafting bonus sounds (a free craft with extras sends two messages)
 local NAME_WAIT = 1;          -- seconds the notice waits for uncached item names (first loot of an item)
 local MARK_COLOR = { 1, 0.82, 0 };
 
@@ -71,7 +76,8 @@ end
 
 -- Chat lines carry item links; an item the client has not cached yet gets a short wait.
 local function FlushChat (elapsed, force)
-	for i = #waitLinks, 1, -1 do
+	local i = 1;
+	while ( waitLinks[i] ) do
 		local line = waitLinks[i];
 		line.age = line.age + elapsed;
 		local texts, ready = {}, true;
@@ -84,9 +90,90 @@ local function FlushChat (elapsed, force)
 			tinsert(texts, text);
 		end
 		if ( ready or force or line.age >= LINK_WAIT ) then
-			DEFAULT_CHAT_FRAME:AddMessage(CHAT_PREFIX.." from "..ToolName(line.tool)..": "..table.concat(texts, ", "), 1, 1, 1);
+			DEFAULT_CHAT_FRAME:AddMessage((line.prefix or (CHAT_PREFIX.." from "..ToolName(line.tool)))..": "..table.concat(texts, ", "), 1, 1, 1);
 			tremove(waitLinks, i);
+		else
+			i = i + 1;
 		end
+	end
+end
+
+-- Crafting bonuses ------------------------------------------------------------------------
+
+-- title = the notice's first words; source = name the spell in front of the item (the tool names itself)
+local CRAFT = {
+	F = { title = "No materials used!", chat = "No materials used" },
+	E = { title = "Bonus craft!", chat = "Bonus craft", source = true },
+};
+
+local craftPending = {};      -- messages waiting for their item's name
+local craftShown = {};        -- key -> { text, count }: the last notice of each bonus, to count up while it is on screen
+local lastCraftSound = 0;
+
+-- Crafting in a row: the same bonus counts up in the line it already has instead of pushing the other lines out.
+local function ShowNotice (key, count, build)
+	local notice = RaidWarningFrame;
+	local shown = craftShown[key];
+	if ( shown ) then
+		for _, name in ipairs({ "slot1", "slot2" }) do
+			local slot = notice[name];
+			if ( slot:IsShown() and notice[name.."_text"] == shown.text ) then
+				shown.count = shown.count + count;
+				shown.text = build(shown.count);
+				notice[name.."_text"] = shown.text;
+				slot:SetText(shown.text);
+				slot.startTime = GetTime() - slot.fadeInTime;   -- full hold time again, without a new fade-in
+				slot.scrollTime = 0;
+				return;
+			end
+		end
+	end
+	craftShown[key] = { text = build(count), count = count };
+	RaidNotice_AddMessage(notice, craftShown[key].text, NOTICE_COLOR);
+end
+
+local function AnnounceCraft (entry)
+	local kind = CRAFT[entry.kind];
+	local source = GetSpellInfo(entry.spell) or "Profession";
+	local name = entry.item > 0 and GetItemInfo(entry.item);
+	if ( kind.source ) then
+		name = source..": "..(name or "extra items");
+	else
+		name = name or source;
+	end
+	ShowNotice(entry.kind..":"..entry.spell..":"..entry.item, max(entry.count, 1), function (count)
+		return kind.title.."  "..name..(count > 1 and (" x"..count) or "");
+	end);
+
+	local prefix = "|cffffd100"..kind.chat.."|r"..(kind.source and (" from "..source) or "");
+	if ( entry.item > 0 ) then
+		tinsert(waitLinks, { prefix = prefix, items = { { item = entry.item, count = entry.count } }, age = 0 });
+	else
+		DEFAULT_CHAT_FRAME:AddMessage(prefix..": "..source, 1, 1, 1);
+	end
+
+	if ( GetTime() - lastCraftSound >= SOUND_GAP ) then
+		lastCraftSound = GetTime();
+		PlaySoundFile(SOUND);
+	end
+end
+
+local function ReadCraft (body)
+	local kind, spell, item, count = strmatch(body or "", "^(%a+):(%d+):(%d+):(%d+)$");
+	if ( kind and CRAFT[kind] ) then
+		tinsert(craftPending, { kind = kind, spell = tonumber(spell), item = tonumber(item), count = tonumber(count), age = 0 });
+	end
+end
+
+local function FlushCraft (elapsed)
+	while ( craftPending[1] ) do
+		local entry = craftPending[1];
+		entry.age = entry.age + elapsed;
+		if ( entry.item > 0 and not GetItemInfo(entry.item) and entry.age < NAME_WAIT ) then
+			return;
+		end
+		tremove(craftPending, 1);
+		AnnounceCraft(entry);
 	end
 end
 
@@ -161,6 +248,12 @@ frame:SetScript("OnEvent", function (self, event, ...)
 	if ( event == "ZEP_BONUS_LOOT" ) then
 		local tool, item, count = ...;
 		tinsert(pending, { tool = tool, item = item, count = count or 1 });
+	elseif ( event == "CHAT_MSG_ADDON" ) then
+		-- the server writes in the player's own name: nobody else can fake a bonus
+		local prefix, body, channel, sender = ...;
+		if ( prefix == "ZEPBONUS" and channel == "WHISPER" and sender == UnitName("player") ) then
+			ReadCraft(body);
+		end
 	else
 		-- ElvUI fills its slots in its own LOOT_OPENED / LOOT_SLOT_* handlers, which may run after
 		-- this one: mark on the next frame.
@@ -176,6 +269,9 @@ frame:SetScript("OnUpdate", function (self, elapsed)
 			Announce();
 		end
 	end
+	if ( #craftPending > 0 ) then
+		FlushCraft(elapsed);
+	end
 	if ( #waitLinks > 0 ) then
 		FlushChat(elapsed);
 	end
@@ -186,6 +282,7 @@ frame:SetScript("OnUpdate", function (self, elapsed)
 end);
 
 frame:RegisterEvent("ZEP_BONUS_LOOT");
+frame:RegisterEvent("CHAT_MSG_ADDON");
 frame:RegisterEvent("LOOT_OPENED");
 frame:RegisterEvent("LOOT_SLOT_CLEARED");
 frame:RegisterEvent("LOOT_SLOT_CHANGED");
