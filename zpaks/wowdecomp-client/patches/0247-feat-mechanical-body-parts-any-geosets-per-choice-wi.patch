@@ -1,0 +1,372 @@
+From 240e7113fc84dc1a8038a29293835ceb1aab249b Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 04:49:26 +0800
+Subject: [PATCH] feat: mechanical body parts, any geosets per choice, with
+ paint (ACF-230G)
+
+- CharCustomizations.txt: "parts" / "part" lines, a slot whose choices show, hide and (under a robe) swap any
+  geosets, after every other geoset rule; hidden under a helm that hides the group the slot follows
+- M2 texture type 20 takes texture_2 of the accessory row (CharSections section 9), else the first paint
+- nothing changes for a race and sex without a "parts" line
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ .../ComponentCore/CharacterComponent.cpp      | 121 +++++++++++++++++-
+ WoW/Common/ComponentCore/CharacterComponent.h |   4 +
+ .../ComponentCore/ZepCustomizations.cpp       |  70 +++++++++-
+ WoW/Common/ComponentCore/ZepCustomizations.h  |  16 ++-
+ 4 files changed, 208 insertions(+), 3 deletions(-)
+
+diff --git a/WoW/Common/ComponentCore/CharacterComponent.cpp b/WoW/Common/ComponentCore/CharacterComponent.cpp
+index 976e4631..50f32a54 100644
+--- a/WoW/Common/ComponentCore/CharacterComponent.cpp
++++ b/WoW/Common/ComponentCore/CharacterComponent.cpp
+@@ -1957,6 +1957,7 @@ void CCharacterComponent::LoadFaceLayers(const char* debug) {
+     }
+ 
+     this->m_flags |= 0x4;   // geosets: the eye glow may come or go
++    this->LoadZepPaint();   // ACF-230G: the accessory may be the paint of mechanical parts
+ 
+     if (this->m_data.m_model) {
+         this->ReplaceExtraSkinTexture(debug);   // ACI-461: a face marking may paint the extra texture too
+@@ -3953,6 +3954,8 @@ void CCharacterComponent::GeosRenderPrep() {
+         this->m_data.m_model->SetGeometryVisible(rec.m_geosetGroup[0] + 1801, rec.m_geosetGroup[0] + 1801, 1);
+     }
+ 
++    this->ApplyZepParts(robe || dress);     // Not in the original (ACF-230G)
++
+     this->m_data.m_model->OptimizeVisibleGeometry();
+     this->m_flags &= ~0x4;
+ }
+@@ -4413,9 +4416,123 @@ void CCharacterComponent::ApplyZepCustomizations() {
+         }
+     }
+ 
++    this->LoadZepPaint();   // ACF-230G: the first mechanical part needs its paint
+     this->m_flags |= 0x4;
+ }
+ 
++// Not in the original (ACF-230G): the "parts" slots (Zeppelin\CharCustomizations.txt), last of all geoset rules, so a
++// mechanical limb also replaces the gloves, sleeves, boots and trouser legs that would draw over it. `skirt`: a robe or
++// dress skirt is drawn. The helm is read from the item worn, not from m_geosets: it holds whatever set those last.
++void CCharacterComponent::ApplyZepParts(bool skirt) {
++    const CharacterPreferences& prefs = this->m_data.m_preferences;
++    const ZepRaceDef* def = ZepCustomizationsGet(prefs.m_raceID, prefs.m_sexID);
++
++    if (!def || !def->hasParts) {
++        return;
++    }
++
++    CM2Model* model = this->m_data.m_model;
++
++    // geosets above 2000 draw by default and GeosRenderPrep never touches them: undo what an earlier choice hid
++    for (const ZepSlotDef* slot : def->slots) {
++        if (!slot) {
++            continue;
++        }
++
++        for (const ZepParts& part : slot->parts) {
++            for (const auto& range : part.hide) {
++                if (range.second > 2000) {
++                    model->SetGeometryVisible(range.first > 2000 ? range.first : 2001, range.second, 1);
++                }
++            }
++        }
++    }
++
++    const int32_t* hideGeoset = nullptr;
++    ItemDisplayInfoRec rec;
++
++    if (this->m_itemDisplayID[ITEMSLOT_HEAD] && g_itemDisplayInfoDB.GetRecord(this->m_itemDisplayID[ITEMSLOT_HEAD], &rec)) {
++        HelmetGeosetVisDataRec* visRec = g_helmetGeosetVisDataDB.GetRecord(rec.m_helmetGeosetVisID[prefs.m_sexID]);
++        hideGeoset = visRec ? visRec->m_hideGeoset : nullptr;
++    }
++
++    const ZepParts* worn[6] = {};
++
++    for (uint32_t s = 0; s < 6; s++) {
++        const ZepSlotDef* slot = def->slots[s];
++        uint32_t v = ZepSlotValue(def, prefs, s);
++
++        if (!slot || !slot->isParts || !v) {
++            continue;
++        }
++
++        int32_t bit = ZepFollowBit(slot->follow);
++
++        if (bit >= 0 && hideGeoset && ((1 << prefs.m_raceID) & hideGeoset[bit])) {
++            continue;
++        }
++
++        worn[s] = &slot->parts[v - 1];
++
++        for (const auto& range : worn[s]->hide) {
++            model->SetGeometryVisible(range.first, range.second, 0);
++        }
++    }
++
++    for (const ZepParts* part : worn) {
++        if (!part) {
++            continue;
++        }
++
++        for (uint16_t geoset : skirt && part->hasRobe ? part->robe : part->show) {
++            model->SetGeometryVisible(geoset, geoset, 1);
++        }
++    }
++}
++
++// Not in the original (ACF-230G): the paint of the "parts" meshes: texture_2 of the chosen accessory row (CharSections
++// base_section 9) goes on the model's texture type 20. A character without such a row (an accessory of 0, or one that is
++// no paint) gets the first paint of its race and sex, so the metal is never untextured.
++void CCharacterComponent::LoadZepPaint() {
++    const CharacterPreferences& prefs = this->m_data.m_preferences;
++    const ZepRaceDef* def = ZepCustomizationsGet(prefs.m_raceID, prefs.m_sexID);
++
++    if (!def || !def->hasParts || !this->m_data.m_model) {
++        return;
++    }
++
++    bool set = false;
++
++    for (uint32_t s = 0; s < 6 && !set; s++) {
++        uint32_t v = ZepSlotValue(def, prefs, s);
++        set = v && def->slots[s]->isParts && !def->slots[s]->parts[v - 1].show.empty();
++    }
++
++    if (!set) {
++        return;
++    }
++
++    CharSectionsRec* rec = ComponentGetSectionsRecord(CCharacterComponent::s_chrVarArray, prefs.m_raceID, prefs.m_sexID, VARIATION_JEWELLERY, prefs.m_jewelleryId, 0, nullptr);
++    int32_t numVariations = ComponentGetNumVariations(CCharacterComponent::s_chrVarArray, prefs.m_raceID, prefs.m_sexID, VARIATION_JEWELLERY);
++
++    for (int32_t i = 1; (!rec || !*rec->m_textureName[1]) && i < numVariations; i++) {
++        rec = ComponentGetSectionsRecord(CCharacterComponent::s_chrVarArray, prefs.m_raceID, prefs.m_sexID, VARIATION_JEWELLERY, i, 0, nullptr);
++    }
++
++    if (!rec || !*rec->m_textureName[1] || rec == this->m_zepPaint) {
++        return;
++    }
++
++    strcpy(s_pathEnd, rec->m_textureName[1]);
++    CTexture* texture = CreateTexture(s_path, &s_status);
++
++    if (texture) {
++        this->m_data.m_model->ReplaceTexture(20, texture);
++        HandleClose(reinterpret_cast<HOBJECT>(texture));
++        this->m_zepPaint = rec;
++    }
++}
++
+ // Not in the original (ACI-661): the geoset that stands for "hidden" in a slot's group. Variant 00, except in group 16:
+ // 1600 is the human and blood elf males' own eyebrow mesh (ACI-457, ACI-661), and no race has a mesh on 1601.
+ static uint32_t ZepHiddenGeoset(uint32_t group) {
+@@ -4539,7 +4656,7 @@ bool CCharacterComponent::ZepPiecesReplaceFacial() const {
+     }
+ 
+     for (uint32_t s = 0; s < 6; s++) {
+-        if (ZepSlotValue(def, prefs, s) && def->slots[s]->models.empty()) {     // a posture alone says nothing about hair
++        if (ZepSlotValue(def, prefs, s) && def->slots[s]->models.empty() && !def->slots[s]->isParts) {     // a posture or mechanical parts alone say nothing about hair
+             return true;
+         }
+     }
+@@ -4861,6 +4978,7 @@ inline CharacterBaseVariation::~CharacterBaseVariation() {
+ CCharacterComponent::CCharacterComponent() {
+     memset(this->m_baseVariation, 0, sizeof(this->m_baseVariation));
+     memset(this->m_zepPiece, 0, sizeof(this->m_zepPiece));     // Not in the original (F-230)
++    this->m_zepPaint = nullptr;     // Not in the original (ACF-230G)
+     this->m_flags |= 0x7;
+     this->m_dirtySections = 0xFFFFFFFF;
+     this->m_request = nullptr;
+@@ -6248,6 +6366,7 @@ bool CCharacterComponent::Init(ComponentData* data, const char* debug) {
+     memcpy(&this->m_data, data, sizeof(this->m_data));
+     memset(this->m_baseVariation, 0, sizeof(this->m_baseVariation));
+     memset(this->m_zepPiece, 0, sizeof(this->m_zepPiece));     // Not in the original (F-230)
++    this->m_zepPaint = nullptr;     // Not in the original (ACF-230G)
+     memset(this->m_section, 0, sizeof(this->m_section));
+     this->m_handItemDisplayID[0] = 0;
+     this->m_handItemDisplayID[1] = 0;
+diff --git a/WoW/Common/ComponentCore/CharacterComponent.h b/WoW/Common/ComponentCore/CharacterComponent.h
+index 5313a0bb..8896b6d1 100644
+--- a/WoW/Common/ComponentCore/CharacterComponent.h
++++ b/WoW/Common/ComponentCore/CharacterComponent.h
+@@ -15,6 +15,7 @@
+ class CCharacterComponent;
+ class CComponentMipBits;
+ class CComponentRequest;
++class CharSectionsRec;
+ class CM2Model;
+ class ChrRacesRec;
+ class CreatureDisplayInfoRec;
+@@ -167,6 +168,7 @@ class CCharacterComponent {
+     // Not in the original (F-230): the facial-hair piece textures of the set geoset slots (CharCustomizations.txt
+     // "tex="), m_texture[0] FaceLower, [1] FaceUpper
+     CharacterBaseVariation m_zepPiece [6];
++    const CharSectionsRec* m_zepPaint;      // Not in the original (ACF-230G): the accessory row whose texture_2 is on the model's type 20
+ 
+     CCharacterComponent();
+     ~CCharacterComponent();
+@@ -209,6 +211,8 @@ class CCharacterComponent {
+     bool ItemsLoaded(int32_t wait);
+     void LoadBaseVariation(COMPONENT_VARIATIONS variation, int32_t textureIndex, int32_t variationIndex, int32_t colorIndex, COMPONENT_SECTIONS section, const char* debug);
+     void LoadFaceLayers(const char* debug); // Not in the original (F-151)
++    void LoadZepPaint();                    // Not in the original (ACF-230G)
++    void ApplyZepParts(bool skirt);         // Not in the original (ACF-230G)
+     void PasteFullLayers(COMPONENT_SECTIONS section); // Not in the original (F-151)
+     void LoadZepFacialPieces(const char* debug); // Not in the original (F-230)
+     bool ZepPiecesReplaceFacial() const; // Not in the original (F-230)
+diff --git a/WoW/Common/ComponentCore/ZepCustomizations.cpp b/WoW/Common/ComponentCore/ZepCustomizations.cpp
+index b2f7df94..022a3e5b 100644
+--- a/WoW/Common/ComponentCore/ZepCustomizations.cpp
++++ b/WoW/Common/ComponentCore/ZepCustomizations.cpp
+@@ -9,6 +9,11 @@
+ //   link   <race> <sex> <slot> <type> <follow> <dest>:<src>[,<dest>:<src>...]
+ //   model  <race> <sex> <slot> <type> <file> <file> [...]
+ //          one character model per choice, "-" = the race's own (ACI-458: posture); no spaces in a file name
++//   parts  <race> <sex> <slot> <type> <follow>|-
++//   part   <race> <sex> <slot> [show=<geoset>,...] [hide=<geoset>|<first>-<last>,...] [robe=<geoset>,...]
++//          ACF-230G: one choice per "part" line, any number of geosets of any id. hide first, then show; robe replaces
++//          show while a robe or dress skirt is drawn. Hidden (neither list applies) under a helm that hides <follow>.
++//          Metal draws M2 texture type 20 = texture_2 of the accessory row (CharSections base_section 9).
+ //   imply  <race> <sex> <srcGeoset> <dstGeoset>
+ //   exclude <race> <sex> <keepGeoset> <dropGeoset>[,<dropGeoset>...]
+ //   eyeglow <race> <sex> eyerow
+@@ -69,6 +74,20 @@ uint32_t Num(const std::string& token) {
+     return static_cast<uint32_t>(std::strtoul(token.c_str(), nullptr, 10));
+ }
+ 
++std::vector<uint16_t> GeosetList(const std::string& text) {
++    std::vector<uint16_t> out;
++
++    for (const std::string& item : Split(text, ',')) {
++        uint32_t geoset = Num(item);
++
++        if (geoset && geoset <= 0xFFFF) {
++            out.push_back(static_cast<uint16_t>(geoset));
++        }
++    }
++
++    return out;
++}
++
+ void Parse(const std::string& text) {
+     std::istringstream lines(text);
+     std::string line;
+@@ -115,7 +134,7 @@ void Parse(const std::string& text) {
+ 
+         const std::string& kw = t[0];
+ 
+-        if (kw != "facial" && kw != "slot" && kw != "choice" && kw != "link" && kw != "model" && kw != "imply" && kw != "exclude"
++        if (kw != "facial" && kw != "slot" && kw != "choice" && kw != "link" && kw != "model" && kw != "parts" && kw != "part" && kw != "imply" && kw != "exclude"
+             && kw != "eyeglow") {
+             continue;   // forward compatible
+         }
+@@ -281,6 +300,55 @@ void Parse(const std::string& text) {
+             }
+ 
+             def->slots[slot] = s;
++        } else if (kw == "parts") {
++            uint32_t slot = Num(t[3]);
++            bool follows = t.size() >= 6 && t[5] != "-";
++
++            if (t.size() < 6 || slot >= 6 || def->slots[slot] || (follows && !FollowOk(Num(t[5])))) {
++                sExtensionMgr->Log("F-230: CharCustomizations.txt line %u: parts slot %u rejected", lineNo, slot);
++                continue;
++            }
++
++            ZepSlotDef* s = new ZepSlotDef();
++            s->slot = static_cast<uint8_t>(slot);
++            s->type = static_cast<uint8_t>(Num(t[4]));
++            s->group = 0;
++            s->follow = static_cast<uint8_t>(follows ? Num(t[5]) : 0xFF);   // 0xFF has no helm bit
++            s->link = true;
++            s->isParts = true;
++            def->slots[slot] = s;
++            def->hasParts = true;
++        } else if (kw == "part") {
++            uint32_t slot = Num(t[3]);
++            ZepSlotDef* s = slot < 6 ? def->slots[slot] : nullptr;
++
++            if (!s || !s->isParts) {
++                sExtensionMgr->Log("F-230: CharCustomizations.txt line %u: part for slot %u, which is no parts slot", lineNo, slot);
++                continue;
++            }
++
++            ZepParts p;
++
++            for (size_t i = 4; i < t.size(); i++) {
++                if (t[i].compare(0, 5, "show=") == 0) {
++                    p.show = GeosetList(t[i].substr(5));
++                } else if (t[i].compare(0, 5, "robe=") == 0) {
++                    p.robe = GeosetList(t[i].substr(5));
++                    p.hasRobe = true;
++                } else if (t[i].compare(0, 5, "hide=") == 0) {
++                    for (const std::string& range : Split(t[i].substr(5), ',')) {
++                        size_t dash = range.find('-');
++                        uint32_t first = Num(range);
++                        uint32_t last = dash == std::string::npos ? first : Num(range.substr(dash + 1));
++
++                        if (first && first <= last && last <= 0xFFFF) {
++                            p.hide.emplace_back(static_cast<uint16_t>(first), static_cast<uint16_t>(last));
++                        }
++                    }
++                }
++            }
++
++            s->parts.push_back(p);      // kept even when empty: "none" is a choice, and values are positions
+         } else if (kw == "imply") {
+             uint32_t src = Num(t[3]);
+             uint32_t dst = t.size() >= 5 ? Num(t[4]) : 0;
+diff --git a/WoW/Common/ComponentCore/ZepCustomizations.h b/WoW/Common/ComponentCore/ZepCustomizations.h
+index 2f32dffe..accf97ff 100644
+--- a/WoW/Common/ComponentCore/ZepCustomizations.h
++++ b/WoW/Common/ComponentCore/ZepCustomizations.h
+@@ -20,21 +20,34 @@ struct ZepChoice {
+     int16_t piece = -1;     // tex=<piece>: CharSections base_section 10 type painted under this choice (-1 none)
+ };
+ 
++// ACF-230G, one choice of a "parts" slot (mechagnome limbs, ears, eyewear): any geosets, on top of everything else the
++// character wears. `hide` goes first, then `show`, or `robe` instead of `show` while a robe or dress skirt is drawn.
++struct ZepParts {
++    std::vector<uint16_t> show;
++    std::vector<uint16_t> robe;
++    std::vector<std::pair<uint16_t, uint16_t>> hide;    // first, last
++    bool hasRobe = false;                               // false: `show` counts under a robe too
++};
++
+ struct ZepSlotDef {
+     uint8_t slot;
+     uint8_t type;           // option type id (label), §1 of the F-230 spec
+     uint8_t group;          // geoset group owned (non-link slots)
+     uint8_t follow;         // the stock helmet-hide group this slot obeys
+     bool link;              // on/off slot: value 1 off, 2 on
++    bool isParts = false;   // ACF-230G: `parts` holds the choices
+     std::vector<ZepChoice> choices;
+     std::vector<std::pair<uint8_t, uint8_t>> linkPairs;    // dest group, src group
+     // ACI-458, a "model" slot (posture): the character model of each choice, "" = the race's own. It shows no geoset;
+     // link is set as well (without pairs), so every geoset / paint consumer of `choices` passes it by.
+     std::vector<std::string> models;
++    // ACF-230G, a "parts" slot: the geosets of each choice. link is set as well (without pairs), as for a model slot.
++    std::vector<ZepParts> parts;
+ 
+     // choices the creator cycles through (a link slot has off / on)
+     uint32_t Count() const {
+-        return !this->models.empty() ? static_cast<uint32_t>(this->models.size()) : this->link ? 2 : static_cast<uint32_t>(this->choices.size());
++        return !this->models.empty() ? static_cast<uint32_t>(this->models.size())
++            : this->isParts ? static_cast<uint32_t>(this->parts.size()) : this->link ? 2 : static_cast<uint32_t>(this->choices.size());
+     }
+ };
+ 
+@@ -56,6 +69,7 @@ struct ZepRaceDef {
+     // a choice carries tex=: a player with set slots draws the choices' painted parts instead of the legacy
+     // facial-hair texture (CCharacterComponent::ZepPiecesReplaceFacial)
+     bool pieceTextures = false;
++    bool hasParts = false;      // ACF-230G: a "parts" slot exists
+ };
+ 
+ // Lazy-loads the file on the first call. nullptr when the file is missing or the race/sex has no lines.
+-- 
+2.34.1
+
