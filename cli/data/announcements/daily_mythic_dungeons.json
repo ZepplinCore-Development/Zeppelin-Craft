@@ -1,0 +1,22 @@
+{
+ "key": "daily_mythic_dungeons",
+ "kicker": "New feature",
+ "title": "Daily Mythic Dungeon Quests",
+ "meta": "Classic dungeons - levels 60 to 63",
+ "opener": "Orgrimmar and Stormwind now post a daily bounty on a Mythic dungeon boss.",
+ "blurb": "A new bounty every day sends you after the boss of a classic dungeon on its hardest difficulty.",
+ "points": [
+  "Horde and Alliance each get their own, next to the Normal dungeon dailies",
+  "Each day's boss is drawn from 31, from Ragefire Chasm to Upper Blackrock Spire",
+  "The quest comes with a one-use orb that lands you inside the dungeon",
+  "Got the Normal daily for the same boss too? One Mythic kill drops both quest items",
+  "Pays three times the badges of a Normal daily"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/Zeppelin-Tools/f219-runs/acf018a/card/both_panels.png",
+   "caption": "Two examples: a Horde bounty from Orgrimmar, an Alliance one from Stormwind"
+  }
+ ],
+ "issue": "ACF-018A"
+}
