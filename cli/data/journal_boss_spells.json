@@ -11618,7 +11618,7 @@
       "text": "A cyclone appears near a random player and wanders about for $38337d. It throws players within 4 yards into the air and makes them cast more slowly."
     },
     "38358": {
-      "text": "Deals $38358s1 Frost damage to all enemies within 10 yards."
+      "text": "Deals $38358s1 Frost damage to all enemies within 10 yards, throws them into the air and stuns them for $38357d."
     },
     "38366": {
       "text": "Deals $38366s1 Physical damage to a random enemy and up to two others near them."
