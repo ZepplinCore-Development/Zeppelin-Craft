@@ -385,6 +385,7 @@ class Survey:
                     r['grain'] = grain(*pic)
                     if r['yd2'] >= MIN_ROOM and r['lit'] < 0.15:
                         r['status'] = 'EMPTY'
+                        r['stock'] = r['stock'] or bool(r.get('own'))   # Blizzard's thin roof frame
                     elif (r['grain'] or 0) >= GRAIN_SHARE:
                         r.update(status='GRAIN', stock=self.stock_path(path))
             out.append(r)

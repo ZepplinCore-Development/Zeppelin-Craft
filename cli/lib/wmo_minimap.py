@@ -47,11 +47,17 @@ Traps:
         geometry seen from above. Undercity, stock tiles on the stock WMO: 0.8-1.0; the same
         tiles on the served WMO: almost all under 0.7. Works for any WMO, stock or not.
         A tile rendered with neighbours (minimap-gen --composite) covers more than its own
-        group, so only the group's uncovered part counts against it when the row is not stock.
+        group, so only the group's uncovered part counts against it when the row is not stock;
+        it is WRONG all the same when a stock tile of this very room fits and it does not
+        (Orgrimmar: 13 rooms were hidden by a larger room's picture, ACI-371).
+    A row that points at the stock tile of the same room is right WHATEVER its fit ('own'):
+    Blizzard draws roofs and lofts as a thin frame (fit 0.1-0.6) on purpose. The client draws
+    the quads from low to high with the current group last (RenderInsideSortQuads), so a solid
+    roof picture would cover the room under it. Never render those "better" with minimap-gen.
   * NOROW quads also name the stock tile of that room when the stock WMO had it ('want').
   * --fix re-points WRONG and NOROW quads at the stock tile named by 'want' (a row only, the
     stock file already ships). It leaves alone what has no usable stock tile: want None (new
-    geometry) or want_fit under MIN_FIT (Undercity's throne dome: the stock tile is blank).
+    geometry) or want_fit under MIN_INK (Undercity's throne dome: the stock tile is blank).
     A stock tile one pow2 size too large (Stormwind 169-172: room 15.98 yd, stock 16.03) is
     cropped to the quad and shipped; re-pointing alone would draw it squeezed.
     Render the rest with `zep build minimap-gen`, or accept the black. NOROW without a want is
@@ -75,6 +81,7 @@ SWAPS_JSON = Path(__file__).resolve().parent.parent / 'data' / 'terrain_swaps.js
 GREEN = ('MISSING', 'TRUNCATED', 'BROKEN')
 BAD = GREEN + ('WRONG',)
 MIN_FIT = 0.70              # tile / room overlap below this = another room's picture
+MIN_INK = 0.10              # a stock tile of the same room with less than this is blank
 FIT_N = 64                  # both shapes are compared on a 64 x 64 grid
 SAME_ROOM = 2.0             # yards a floor box may differ between two builds of one room
 
@@ -283,12 +290,24 @@ class WmoMinimapAudit:
         is_stock = bool(srow) and srow[1].lower() == rec['dst'].lower()
         fit = tile_fit(self.fs.read('TEXTURES\\MINIMAP\\' + rec['dst']), gd, rec['x'], rec['y'], *rec['texels'])
         rec['fit'] = fit[0] if fit else None
+        home = next((g for g, b in boxes.items() if same_room(b, bbox)), None)
+        hrow = home is not None and self.stock_trs.get(
+            ('%s_%03d_%02d_%02d.blp' % (stem, home, rec['x'], rec['y'])).lower())
+        if hrow and hrow[1].lower() == rec['dst'].lower() and not (fit and fit[0] < MIN_INK):
+            rec['own'] = True
+            return
         if is_stock and rec['group'] in boxes:
             if same_room(boxes[rec['group']], bbox):
                 return
             rec.update(status='WRONG', why='tile of another room (stock numbering)')
         elif fit and fit[0 if is_stock else 1] < MIN_FIT:
             rec.update(status='WRONG', why='picture does not fit the room')
+        elif fit and fit[0] < MIN_FIT and hrow:
+            q = dict(rec)
+            self.find_want(q, bbox, gd, boxes, stem)
+            if (q.get('want_fit') or 0) >= MIN_FIT:
+                rec.update(q, status='WRONG', why='picture of a larger room')
+            return
         else:
             return
         self.find_want(rec, bbox, gd, boxes, stem)
@@ -308,6 +327,8 @@ class WmoMinimapAudit:
                 cf = cut and tile_fit(cut, gd, rec['x'], rec['y'], *rec['texels'])
                 if cf and cf[0] >= MIN_FIT:
                     rec.update(want_crop=True, want_fit=cf[0])
+                elif cut and wf[0] < MIN_FIT:
+                    rec['want_squeezed'] = True
                 break
 
     def cata_tile(self, src: str) -> Optional[Path]:
@@ -487,7 +508,8 @@ def repair(records: List[dict], fs, zpak_dir: Path, sql_path: Path, task: str,
         if r['status'] == 'WRONG' or (r['status'] == 'NOROW' and r.get('want')):
             seen.add(r['src'].lower())
             fit = r.get('want_fit')         # None = quad (nearly) empty in the room itself
-            if not r.get('want') or (fit is not None and fit < MIN_FIT):
+            least = MIN_FIT if r.get('want_squeezed') else MIN_INK
+            if not r.get('want') or (fit is not None and fit < least):
                 log('  SKIP %s (%s): %s, render one with minimap-gen' % (
                     r['src'], r['status'], 'stock tile does not fit (%.2f)' % fit if r.get('want')
                     else 'no stock tile'))
