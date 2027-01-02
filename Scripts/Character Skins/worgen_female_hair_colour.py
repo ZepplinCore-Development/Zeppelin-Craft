@@ -27,7 +27,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import worgen_male_hair_colour as H  # noqa: E402
-from worgen_male_hair_colour import COLOURS, CRAFT, _at, _fur, _low, _raster, _smooth, _spread, read_blp  # noqa: E402
+from worgen_male_hair_colour import COLOURS, CRAFT, STRAND_GAIN, _at, _fur, _low, _raster, _smooth, _spread, read_blp  # noqa: E402
 from subrace_icons import write_blp_rgba  # noqa: E402
 
 FEMALE = H.MALE.parent / 'female'
@@ -37,14 +37,18 @@ NECK_FADE = (0.006, 0.10)            # the same behind the jaw and on the throat
 NECK_Z = (2.20, 2.14)                # height over which HEAD_FADE turns into NECK_FADE
 BODY_FADE = (0.0, 0.045)             # yards from the throat's weld with the body: nothing at .., untouched from ..
 STRANDS = 0.011                      # yards the fur's light and dark strands move the fade, so it ends in tufts
+RIM = (0.015, 0.05)                  # yards from the mane over which the forehead's own strands replace the mane's, which run
+                                     # on past the weld: the hood edge painted on the face (a dark strip with a row of
+                                     # tufts) drew a line there
+RIM_GRAIN = 0.45                     # share of the strands' contrast the finest grain keeps in that strip
 EAR_PX = 3.0                         # px over which a layer ends at the painted ear
 
 
-def _detail(img):
+def _detail(img, sigma=5.0):
     """Lightness detail of a fur texture: spread 1, mean 0."""
     from worgen_mane_colour import lab
     L = lab(np.asarray(img.convert('RGB')).astype(float))[..., 0]
-    d = L - ndimage.gaussian_filter(L, 5.0)
+    d = L - ndimage.gaussian_filter(L, sigma)
     return np.clip(d / max(np.median(np.abs(d)) * 1.48, 1e-3), -1.8, 1.8)
 
 
@@ -74,6 +78,15 @@ class Geometry:
         ears = np.concatenate([t for t, tt, _, g in m.parts if tt == 1 and 202 <= g <= 213])
         self.ear = _raster(m, ears, 512, FACE_BOX)[1][320:, :256]
 
+        # for every face texel the mane texels at its mirror image over the weld
+        at, cov = _raster(m, mane, 256, ((0, 256, 0, 256),))
+        y, x = np.nonzero(cov)
+        edge = self.mane_head[0][cKDTree(self.mane_head[0]).query(self.face_pos)[1]]
+        d, i = cKDTree(at[y, x]).query(2 * edge - self.face_pos, k=4)
+        self.mirror_px = y[i], x[i]
+        self.mirror_w = 1 / (d + 1e-3) ** 2
+        self.mirror_w /= self.mirror_w.sum(-1, keepdims=True)
+
         pos, self.throat_cov = _raster(m, throat, 256, ((0, 256, 0, 256),))
         _, (self.throat_pos,) = _spread(self.throat_cov, [pos])
         hair = np.concatenate([t for t, tt, s, _ in m.parts if tt == 6 and s not in m.blended])
@@ -95,13 +108,24 @@ def _mane_low(colour):
 
 def scalp(colour, geo):
     """(upper, lower) RGBA face layers."""
+    from worgen_mane_colour import face_fur, lab, mane_base, rgb_of
     face = Image.new('RGB', (256, 192))
     for part, y in (('upper', 0), ('lower', 64)):
         face.paste(read_blp(str(FEMALE / f'worgenfemaleface{part}00_00.blp')).convert('RGB'), (0, y))
     detail = _detail(face)
     alpha = geo.fade(geo.face_pos, -detail * STRANDS) * geo.face_near
     alpha *= _smooth(ndimage.distance_transform_edt(~geo.ear), 0.0, EAR_PX)
-    rgb = _fur(detail, H._tone(geo.face_pos, geo.mane_head, _mane_low(colour), colour), colour)
+    low = _mane_low(colour)
+    tone = H._tone(geo.face_pos, geo.mane_head, low, colour)
+    rgb = _fur(detail, tone, colour)
+    # at the brow: the mane mirrored over the weld, so its strands run on and both sides have one tone
+    base = lab(np.asarray(mane_base('female', colour)).astype(float)[..., :3])
+    own = tone + ((base - low)[geo.mirror_px] * geo.mirror_w[..., None]).sum(-2)
+    d = geo.root.query(geo.face_pos)[0]
+    own[..., 0] += _detail(face, 1.2) * _smooth(d, 0.0, RIM[0]) * RIM_GRAIN * STRAND_GAIN * face_fur(colour)[1][0]
+    brow = _smooth(geo.face_pos[..., 2], NECK_Z[1], NECK_Z[0])
+    k = (brow * (1 - _smooth(d, *RIM)))[..., None]
+    rgb = rgb * (1 - k) + rgb_of(own) * k
     px = np.dstack([rgb, alpha * 255]).round().astype(np.uint8)
     return Image.fromarray(px[:64], 'RGBA'), Image.fromarray(px[64:], 'RGBA')
 
