@@ -1,0 +1,187 @@
+From a77974ba979646ac950635ce57c8f3334e8b54fc Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 22:41:56 +0800
+Subject: [PATCH] WIP: ACI-757 - GM commands no longer stop the server on a
+ value without a name
+
+- Races and Mechanics name tables regenerated: goblin, worgen and mechanics 32-36 added
+- .lookup player account, .cast and .spellinfo check the value before asking for its name
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJT5SFMLiW2CqAJSEAZ
+---
+ src/server/scripts/Commands/cs_cast.cpp      |  2 +-
+ src/server/scripts/Commands/cs_lookup.cpp    |  2 +-
+ src/server/scripts/Commands/cs_spellinfo.cpp | 10 ++++--
+ src/server/shared/SharedDefines.h            |  2 +-
+ src/server/shared/enuminfo_SharedDefines.cpp | 33 ++++++++++++++++----
+ 5 files changed, 38 insertions(+), 11 deletions(-)
+
+diff --git a/src/server/scripts/Commands/cs_cast.cpp b/src/server/scripts/Commands/cs_cast.cpp
+index bad72c98f0..fc03362c9b 100644
+--- a/src/server/scripts/Commands/cs_cast.cpp
++++ b/src/server/scripts/Commands/cs_cast.cpp
+@@ -53,7 +53,7 @@ public:
+     {
+         if (result != SPELL_CAST_OK)
+         {
+-            handler->PSendSysMessage(LANG_CMD_CAST_ERROR_CODE, EnumUtils::ToTitle(SpellCastResult(result)), result);
++            handler->PSendSysMessage(LANG_CMD_CAST_ERROR_CODE, EnumUtils::IsValid(result) ? EnumUtils::ToTitle(result) : "unknown", result);
+             return false;
+         }
+ 
+diff --git a/src/server/scripts/Commands/cs_lookup.cpp b/src/server/scripts/Commands/cs_lookup.cpp
+index 485a868a19..90c992007a 100644
+--- a/src/server/scripts/Commands/cs_lookup.cpp
++++ b/src/server/scripts/Commands/cs_lookup.cpp
+@@ -1672,7 +1672,7 @@ public:
+                         pclass = gpd->Class;
+                     }
+ 
+-                    if (plevel > 0 && prace > 0 && prace <= RACE_DRAENEI && pclass > 0 && pclass <= CLASS_DRUID)
++                    if (plevel > 0 && EnumUtils::IsValid(Races(prace)) && EnumUtils::IsValid(Classes(pclass)))
+                     {
+                         handler->PSendSysMessage("  {} (GUID {}) - {} - {} - {}{}", name, guid, EnumUtils::ToTitle(Races(prace)), EnumUtils::ToTitle(Classes(pclass)), plevel, (online ? " - [ONLINE]" : ""));
+                     }
+diff --git a/src/server/scripts/Commands/cs_spellinfo.cpp b/src/server/scripts/Commands/cs_spellinfo.cpp
+index 176f726eaa..0894d88308 100644
+--- a/src/server/scripts/Commands/cs_spellinfo.cpp
++++ b/src/server/scripts/Commands/cs_spellinfo.cpp
+@@ -741,6 +741,12 @@ public:
+         }
+     }
+ 
++    // The value comes straight from Spell.dbc: EnumUtils throws on one it has no name for
++    static char const* GetMechanicName(Mechanics mechanic)
++    {
++        return EnumUtils::IsValid(mechanic) ? EnumUtils::ToConstant(mechanic) : "UNKNOWN_MECHANIC";
++    }
++
+     template <typename EnumType>
+     static void PrintSpellAttrFlags(ChatHandler* handler, char const* label, uint32 flags)
+     {
+@@ -760,7 +766,7 @@ public:
+             handler->PSendSysMessage("Rank: {}", spell->Rank[locale]);
+ 
+         handler->PSendSysMessage("Dispel: {} ({})", spell->Dispel, GetDispelName(spell->Dispel));
+-        handler->PSendSysMessage("Mechanic: {} ({})", spell->Mechanic, EnumUtils::ToConstant(static_cast<Mechanics>(spell->Mechanic)));
++        handler->PSendSysMessage("Mechanic: {} ({})", spell->Mechanic, GetMechanicName(static_cast<Mechanics>(spell->Mechanic)));
+     }
+ 
+     static void PrintAttributes(ChatHandler* handler, SpellInfo const* spell)
+@@ -836,7 +842,7 @@ public:
+             handler->PSendSysMessage("  BonusMultiplier: {:.4f}", eff.BonusMultiplier);
+             handler->PSendSysMessage("  MiscValue: {}", eff.MiscValue);
+             handler->PSendSysMessage("  MiscValueB: {}", eff.MiscValueB);
+-            handler->PSendSysMessage("  Mechanic: {} ({})", static_cast<uint32>(eff.Mechanic), EnumUtils::ToConstant(eff.Mechanic));
++            handler->PSendSysMessage("  Mechanic: {} ({})", static_cast<uint32>(eff.Mechanic), GetMechanicName(eff.Mechanic));
+             handler->PSendSysMessage("  TriggerSpell: {}", eff.TriggerSpell);
+             handler->PSendSysMessage("  Amplitude: {}", eff.Amplitude);
+             handler->PSendSysMessage("  ItemType: {}", eff.ItemType);
+diff --git a/src/server/shared/SharedDefines.h b/src/server/shared/SharedDefines.h
+index 47fb4a9b52..7164474fab 100644
+--- a/src/server/shared/SharedDefines.h
++++ b/src/server/shared/SharedDefines.h
+@@ -79,7 +79,7 @@ enum Races
+     RACE_GOBLIN             = 9,  // TITLE Goblin
+     RACE_BLOODELF           = 10, // TITLE Blood Elf
+     RACE_DRAENEI            = 11, // TITLE Draenei
+-    RACE_WORGEN             = 12 //, TITLE Worgen
++    RACE_WORGEN             = 12, // TITLE Worgen
+     //RACE_FEL_ORC        = 13,
+     //RACE_NAGA           = 13,
+     //RACE_BROKEN         = 14,
+diff --git a/src/server/shared/enuminfo_SharedDefines.cpp b/src/server/shared/enuminfo_SharedDefines.cpp
+index bb68abfb00..de35cc2ec1 100644
+--- a/src/server/shared/enuminfo_SharedDefines.cpp
++++ b/src/server/shared/enuminfo_SharedDefines.cpp
+@@ -40,14 +40,16 @@ AC_API_EXPORT EnumText EnumUtils<Races>::ToString(Races value)
+         case RACE_TAUREN: return { "RACE_TAUREN", "Tauren", "" };
+         case RACE_GNOME: return { "RACE_GNOME", "Gnome", "" };
+         case RACE_TROLL: return { "RACE_TROLL", "Troll", "" };
++        case RACE_GOBLIN: return { "RACE_GOBLIN", "Goblin", "" };
+         case RACE_BLOODELF: return { "RACE_BLOODELF", "Blood Elf", "" };
+         case RACE_DRAENEI: return { "RACE_DRAENEI", "Draenei", "" };
++        case RACE_WORGEN: return { "RACE_WORGEN", "Worgen", "" };
+         default: throw std::out_of_range("value");
+     }
+ }
+ 
+ template <>
+-AC_API_EXPORT std::size_t EnumUtils<Races>::Count() { return 10; }
++AC_API_EXPORT std::size_t EnumUtils<Races>::Count() { return 12; }
+ 
+ template <>
+ AC_API_EXPORT Races EnumUtils<Races>::FromIndex(std::size_t index)
+@@ -62,8 +64,10 @@ AC_API_EXPORT Races EnumUtils<Races>::FromIndex(std::size_t index)
+         case 5: return RACE_TAUREN;
+         case 6: return RACE_GNOME;
+         case 7: return RACE_TROLL;
+-        case 8: return RACE_BLOODELF;
+-        case 9: return RACE_DRAENEI;
++        case 8: return RACE_GOBLIN;
++        case 9: return RACE_BLOODELF;
++        case 10: return RACE_DRAENEI;
++        case 11: return RACE_WORGEN;
+         default: throw std::out_of_range("index");
+     }
+ }
+@@ -81,8 +85,10 @@ AC_API_EXPORT std::size_t EnumUtils<Races>::ToIndex(Races value)
+         case RACE_TAUREN: return 5;
+         case RACE_GNOME: return 6;
+         case RACE_TROLL: return 7;
+-        case RACE_BLOODELF: return 8;
+-        case RACE_DRAENEI: return 9;
++        case RACE_GOBLIN: return 8;
++        case RACE_BLOODELF: return 9;
++        case RACE_DRAENEI: return 10;
++        case RACE_WORGEN: return 11;
+         default: throw std::out_of_range("value");
+     }
+ }
+@@ -1909,12 +1915,17 @@ AC_API_EXPORT EnumText EnumUtils<Mechanics>::ToString(Mechanics value)
+         case MECHANIC_IMMUNE_SHIELD: return { "MECHANIC_IMMUNE_SHIELD", "MECHANIC_IMMUNE_SHIELD", "Divine (Blessing) Shield/Protection and Ice Block" };
+         case MECHANIC_SAPPED: return { "MECHANIC_SAPPED", "MECHANIC_SAPPED", "" };
+         case MECHANIC_ENRAGED: return { "MECHANIC_ENRAGED", "MECHANIC_ENRAGED", "" };
++        case MECHANIC_WOUNDED: return { "MECHANIC_WOUNDED", "MECHANIC_WOUNDED", "" };
++        case MECHANIC_INFECTED_2: return { "MECHANIC_INFECTED_2", "MECHANIC_INFECTED_2", "" };
++        case MECHANIC_INFECTED_3: return { "MECHANIC_INFECTED_3", "MECHANIC_INFECTED_3", "" };
++        case MECHANIC_INFECTED_4: return { "MECHANIC_INFECTED_4", "MECHANIC_INFECTED_4", "" };
++        case MECHANIC_TAUNTED: return { "MECHANIC_TAUNTED", "MECHANIC_TAUNTED", "" };
+         default: throw std::out_of_range("value");
+     }
+ }
+ 
+ template <>
+-AC_API_EXPORT std::size_t EnumUtils<Mechanics>::Count() { return 32; }
++AC_API_EXPORT std::size_t EnumUtils<Mechanics>::Count() { return 37; }
+ 
+ template <>
+ AC_API_EXPORT Mechanics EnumUtils<Mechanics>::FromIndex(std::size_t index)
+@@ -1953,6 +1964,11 @@ AC_API_EXPORT Mechanics EnumUtils<Mechanics>::FromIndex(std::size_t index)
+         case 29: return MECHANIC_IMMUNE_SHIELD;
+         case 30: return MECHANIC_SAPPED;
+         case 31: return MECHANIC_ENRAGED;
++        case 32: return MECHANIC_WOUNDED;
++        case 33: return MECHANIC_INFECTED_2;
++        case 34: return MECHANIC_INFECTED_3;
++        case 35: return MECHANIC_INFECTED_4;
++        case 36: return MECHANIC_TAUNTED;
+         default: throw std::out_of_range("index");
+     }
+ }
+@@ -1994,6 +2010,11 @@ AC_API_EXPORT std::size_t EnumUtils<Mechanics>::ToIndex(Mechanics value)
+         case MECHANIC_IMMUNE_SHIELD: return 29;
+         case MECHANIC_SAPPED: return 30;
+         case MECHANIC_ENRAGED: return 31;
++        case MECHANIC_WOUNDED: return 32;
++        case MECHANIC_INFECTED_2: return 33;
++        case MECHANIC_INFECTED_3: return 34;
++        case MECHANIC_INFECTED_4: return 35;
++        case MECHANIC_TAUNTED: return 36;
+         default: throw std::out_of_range("value");
+     }
+ }
+-- 
+2.34.1
+
