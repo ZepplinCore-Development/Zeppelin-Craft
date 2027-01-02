@@ -1,0 +1,34 @@
+{
+ "key": "black_diamond_dragonling",
+ "kicker": "New feature",
+ "title": "Black Diamond Dragonling",
+ "opener": "Jewelcrafters can now craft a Black Diamond Dragonling, a trinket that calls a dragonling to fight at their side.",
+ "blurb": "A new trinket for Jewelcrafters. Win the design in Blackrock Depths, craft the dragonling and call it into your fights.",
+ "panels": [
+  {
+   "columns": [
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf057/card/emperor_large.png",
+     "title": "Win the design",
+     "text": "Emperor Dagran Thaurissan always drops it, on Normal, Heroic and Mythic"
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf057/card/dragonling_side.png",
+     "title": "Call the dragonling",
+     "text": "It bites, breathes fire, and its Flame Buffet makes the target take more Fire damage"
+    }
+   ]
+  },
+  {
+   "item": 57503
+  },
+  {
+   "heading": "How to craft it",
+   "points": [
+    "Learning the design and wearing the trinket both need Jewelcrafting 300",
+    "8 Black Diamonds, 4 Pristine Black Diamonds and 4 Arcanite Bars"
+   ]
+  }
+ ],
+ "issue": "ACF-057"
+}
