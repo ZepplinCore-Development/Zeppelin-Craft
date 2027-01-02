@@ -13,8 +13,9 @@ CIE Lab statistics transfer (the atlas fur's brightness detail scaled to the fac
 the atlas's own tint mostly dropped), never a per-channel gain. The female has no face fur; she gets the same five
 colours so a hair colour reads the same on both sexes.
 
-The male's alpha is not decoration: the throat ruff draws this texture a second time, blended (model_transforms.json
-`skin.overlay`, ACI-460), and worgen_male_hair_colour.throat_layer paints that patch and its fade. All other mane
+The alpha is not decoration: the throat ruff draws this texture a second time, blended (model_transforms.json
+`skin.overlay`, ACI-460), and throat_layer in worgen_male_hair_colour / worgen_female_hair_colour paints that patch and
+its fade. All other mane
 batches are opaque and ignore it.
 
   python3 "Scripts/Character Skins/worgen_mane_colour.py"
@@ -40,7 +41,9 @@ PARSED = ZPAK / 'parsed-assets' / 'CHARACTER' / 'WORGEN'
 COLOURS = 5
 CHROMA_KEEP = 0.35          # how much of the atlas's own tint survives (its grey-blue cast would tint every colour)
 # atlas regions (u0, v0, u1, v1) that are not fur: the model recipe keeps them on _Extra, so they are copied as they are
-NOT_FUR = {'male': [(0.0, 0.10, 0.18, 0.66)], 'female': [(0.80, 0.10, 1.0, 0.66)]}
+NOT_FUR = {'male': [(0.0, 0.10, 0.18, 0.66)],
+           # the brow tip of the female mane and a fringe reach u 0.845 above v 0.24: left out, it kept the skin's dark tint
+           'female': [(0.85, 0.10, 1.0, 0.25), (0.80, 0.25, 1.0, 0.66)]}
 BANDS = [(0.44, 0.90, 0.72, 1.0), (0.72, 0.86, 0.84, 1.0)]
 SEXES = {'male': ('male', 'worgenmaleskin00_00_extra.blp', 'WorgenMaleMane00_{:02d}.blp'),
          'female': ('female', 'worgenfemaleskin00_00_extra.blp', 'WorgenFemaleMane00_{:02d}.blp')}
@@ -100,9 +103,10 @@ def mane_base(sex, colour):
 
 
 def mane(sex, colour, geo=None):
-    """What ships: the male's alpha over the throat patch is the fade of its throat overlay pass (ACI-460)."""
+    """What ships: the alpha over the throat patch is the fade of the throat overlay pass (ACI-460)."""
     if sex == 'female':
-        return mane_base(sex, colour)
+        from worgen_female_hair_colour import Geometry, throat_layer
+        return throat_layer(mane_base(sex, colour), colour, geo or Geometry())
     from worgen_male_hair_colour import Geometry, throat_layer
     return throat_layer(mane_base(sex, colour), colour, geo or Geometry())
 
