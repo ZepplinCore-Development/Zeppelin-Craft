@@ -2481,7 +2481,7 @@
     },
     "34453": {
       "65926": "after 5-10 sec, then every 6-8 sec",
-      "65947": "after 20 sec, then every 90 sec, while three players stand within 8 yards",
+      "65947": "after 20 sec, then every 99 sec, while three players stand within 8 yards",
       "68764": "after 3 sec, then every 10 sec",
       "65930": "after 14 sec, then every 2 min",
       "65935": "after 15-25 sec, then every min",
@@ -2659,7 +2659,7 @@
     "39747": {
       "74403": "after 10 sec, then every 20-30 sec",
       "78722": "after 15 sec, then every 15-20 sec",
-      "74452": "after 30 sec, then every 50 sec"
+      "74452": "after 30 sec, then every 65 sec"
     },
     "39751": {
       "40504": "after 11 sec, then every 24 sec",
@@ -10312,7 +10312,7 @@
         }
       },
       "74452": {
-        "text": "Flies up to the middle of her room and marks three random players. 5 sec later each of them and everyone within 10 yards takes $74456s1 Fire damage and runs around confused for 5 sec, and every sec each of them takes $74457s1 Fire damage and deals as much to allies within 8 yards. She lands again after about 7 sec.",
+        "text": "Flies up to the middle of her room and marks three random players. 5 sec later each of them and everyone within 10 yards takes $74456s1 Fire damage and runs around confused for 5 sec, and every sec each of them takes $74457s1 Fire damage and deals as much to allies within 8 yards. She lands again after about 7 sec. Each flight also holds back her next Enrage and Flame Breath by 15 sec.",
         "like": 74452,
         "only": [
           0,
@@ -10322,11 +10322,11 @@
         ],
         "by": {
           "1": {
-            "text": "Flies up to the middle of her room and marks six random players. 5 sec later each of them and everyone within 10 yards takes $74456s1 Fire damage and runs around confused for 5 sec, and every sec each of them takes $74457s1 Fire damage and deals as much to allies within 8 yards. She lands again after about 7 sec.",
+            "text": "Flies up to the middle of her room and marks six random players. 5 sec later each of them and everyone within 10 yards takes $74456s1 Fire damage and runs around confused for 5 sec, and every sec each of them takes $74457s1 Fire damage and deals as much to allies within 8 yards. She lands again after about 7 sec. Each flight also holds back her next Enrage and Flame Breath by 15 sec.",
             "like": 74452
           },
           "3": {
-            "text": "Flies up to the middle of her room and marks six random players. 5 sec later each of them and everyone within 10 yards takes $74456s1 Fire damage and runs around confused for 5 sec, and every sec each of them takes $74457s1 Fire damage and deals as much to allies within 8 yards. She lands again after about 7 sec.",
+            "text": "Flies up to the middle of her room and marks six random players. 5 sec later each of them and everyone within 10 yards takes $74456s1 Fire damage and runs around confused for 5 sec, and every sec each of them takes $74457s1 Fire damage and deals as much to allies within 8 yards. She lands again after about 7 sec. Each flight also holds back her next Enrage and Flame Breath by 15 sec.",
             "like": 74452
           }
         }
