@@ -79,7 +79,7 @@
       "encounter_label": "Vazruden the Herald (Normal)",
       "encounter_bosses": [],
       "f074_in_scope": false,
-      "atlasloot_section_type": "tbc_gameobject"
+      "atlasloot_section_type": null
     },
     {
       "key": "HCRampReinforcedChestHEROIC",
@@ -91,7 +91,7 @@
       "encounter_label": "Vazruden the Herald (Heroic)",
       "encounter_bosses": [],
       "f074_in_scope": false,
-      "atlasloot_section_type": "tbc_gameobject"
+      "atlasloot_section_type": null
     },
     {
       "key": "AuchSethekkTalonKingCoffer",

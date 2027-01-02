@@ -1077,6 +1077,9 @@ end
 	AtlasLoot_TableNames["SMGIronspine"] = { BabbleBoss["Ironspine"], "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["SMGAzshir"] = { BabbleBoss["Azshir the Sleepless"], "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["SMGFallenChampion"] = { BabbleBoss["Fallen Champion"], "AtlasLootOriginalWoW" };
+	AtlasLoot_TableNames["SMCScorn"] = { AL["Scorn"].." ("..AL["Scourge Invasion"]..")", "AtlasLootOriginalWoW" };
+	AtlasLoot_TableNames["SMCScornMYTHIC"] = { "Mythic Scorn (Mythic)", "AtlasLootOriginalWoW" };
+	AtlasLoot_TableNames["SMCScornHEROIC"] = { "Heroic Scorn (Heroic)", "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["SMLLoksey"] = { BabbleBoss["Houndmaster Loksey"], "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["SMLLokseyMYTHIC"] = { "Mythic Houndmaster Loksey (Mythic)", "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["SMLLokseyHEROIC"] = { "Heroic Houndmaster Loksey (Heroic)", "AtlasLootOriginalWoW" };
@@ -1156,6 +1159,9 @@ end
 	AtlasLoot_TableNames["SFKArugal"] = { BabbleBoss["Archmage Arugal"], "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["SFKArugalMYTHIC"] = { "Mythic Archmage Arugal (Mythic)", "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["SFKArugalHEROIC"] = { "Heroic Archmage Arugal (Heroic)", "AtlasLootOriginalWoW" };
+	AtlasLoot_TableNames["SFKSever"] = { AL["Sever"].." ("..AL["Scourge Invasion"]..")", "AtlasLootOriginalWoW" };
+	AtlasLoot_TableNames["SFKSeverMYTHIC"] = { "Mythic Sever (Mythic)", "AtlasLootOriginalWoW" };
+	AtlasLoot_TableNames["SFKSeverHEROIC"] = { "Heroic Sever (Heroic)", "AtlasLootOriginalWoW" };
   -- The Stockade
 	AtlasLoot_TableNames["StockTargorr"] = { BabbleBoss["Targorr the Dread"], "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["StockTargorrMYTHIC"] = { "Mythic Targorr the Dread (Mythic)", "AtlasLootOriginalWoW" };

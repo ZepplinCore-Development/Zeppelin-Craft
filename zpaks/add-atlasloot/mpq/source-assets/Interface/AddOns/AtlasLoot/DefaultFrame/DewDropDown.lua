@@ -545,6 +545,7 @@ AtlasLoot_DewDropDown_SubTables = {
 		{ BabbleBoss["Ironspine"], "SMGIronspine" },
 		{ BabbleBoss["Azshir the Sleepless"], "SMGAzshir" },
 		{ BabbleBoss["Fallen Champion"], "SMGFallenChampion" },
+		{ AtlasLoot_TableNames["SMCScorn"][1], "SMCScorn" },
 	},
 	["SMLibrary"] = {
 		{ BabbleBoss["Houndmaster Loksey"], "SMLLoksey" },
@@ -599,6 +600,7 @@ AtlasLoot_DewDropDown_SubTables = {
 		{ BabbleBoss["Fenrus the Devourer"], "SFKFenrus" },
 		{ BabbleBoss["Wolf Master Nandos"], "SFKNandos" },
 		{ BabbleBoss["Archmage Arugal"], "SFKArugal" },
+		{ AtlasLoot_TableNames["SFKSever"][1], "SFKSever" },
 	},
 	["TheStockade"] = {
 		{ BabbleBoss["Targorr the Dread"], "StockTargorr" },
