@@ -7537,7 +7537,7 @@
         }
       },
       "66528": {
-        "text": "Strikes a random player who has not been hit in melee in the last 10 sec for $66528s1 damage and jumps on, to $66528x1 players in all.",
+        "text": "Strikes a random player not hit by a blow or one of these spells in the last 10 sec for $66528s1 damage and jumps on, to $66528x1 players in all.",
         "like": 66528,
         "only": [
           0,
@@ -7547,21 +7547,21 @@
         ],
         "by": {
           "1": {
-            "text": "Strikes a random player who has not been hit in melee in the last 10 sec for $67029s1 damage and jumps on, to $67029x1 players in all.",
+            "text": "Strikes a random player not hit by a blow or one of these spells in the last 10 sec for $67029s1 damage and jumps on, to $67029x1 players in all.",
             "like": 67029
           },
           "2": {
-            "text": "Strikes a random player who has not been hit in melee in the last 10 sec for $67030s1 damage and jumps on, to $67030x1 players in all.",
+            "text": "Strikes a random player not hit by a blow or one of these spells in the last 10 sec for $67030s1 damage and jumps on, to $67030x1 players in all.",
             "like": 67030
           },
           "3": {
-            "text": "Strikes a random player who has not been hit in melee in the last 10 sec for $67031s1 damage and jumps on, to $67031x1 players in all.",
+            "text": "Strikes a random player not hit by a blow or one of these spells in the last 10 sec for $67031s1 damage and jumps on, to $67031x1 players in all.",
             "like": 67031
           }
         }
       },
       "66237": {
-        "text": "Marks a random player who has not been hit in melee in the last 10 sec for 15 sec: they deal 50% less damage, and the next $66237s1 healing on them is swallowed. If it is not healed away in time, all players take $66242s1 Fire damage every sec for 5 sec.",
+        "text": "Marks a random player not hit by a blow or one of these spells in the last 10 sec for 15 sec: they deal 50% less damage, and the next $66237s1 healing on them is swallowed. If it is not healed away in time, all players take $66242s1 Fire damage every sec for 5 sec.",
         "like": 66237,
         "only": [
           0,
@@ -7571,21 +7571,21 @@
         ],
         "by": {
           "1": {
-            "text": "Marks a random player who has not been hit in melee in the last 10 sec for 15 sec: they deal 50% less damage, and the next $67049s1 healing on them is swallowed. If it is not healed away in time, all players take $67059s1 Fire damage every sec for 5 sec.",
+            "text": "Marks a random player not hit by a blow or one of these spells in the last 10 sec for 15 sec: they deal 50% less damage, and the next $67049s1 healing on them is swallowed. If it is not healed away in time, all players take $67059s1 Fire damage every sec for 5 sec.",
             "like": 67049
           },
           "2": {
-            "text": "Marks a random player who has not been hit in melee in the last 10 sec for 12 sec: they deal 50% less damage, and the next $67050s1 healing on them is swallowed. If it is not healed away in time, all players take $67060s1 Fire damage every sec for 5 sec.",
+            "text": "Marks a random player not hit by a blow or one of these spells in the last 10 sec for 12 sec: they deal 50% less damage, and the next $67050s1 healing on them is swallowed. If it is not healed away in time, all players take $67060s1 Fire damage every sec for 5 sec.",
             "like": 67050
           },
           "3": {
-            "text": "Marks a random player who has not been hit in melee in the last 10 sec for 12 sec: they deal 50% less damage, and the next $67051s1 healing on them is swallowed. If it is not healed away in time, all players take $67061s1 Fire damage every sec for 5 sec.",
+            "text": "Marks a random player not hit by a blow or one of these spells in the last 10 sec for 12 sec: they deal 50% less damage, and the next $67051s1 healing on them is swallowed. If it is not healed away in time, all players take $67061s1 Fire damage every sec for 5 sec.",
             "like": 67051
           }
         }
       },
       "66197": {
-        "text": "Sets a random player who has not been hit in melee in the last 10 sec on fire. After 2 sec they take $66199s2 Fire damage every sec for 6 sec and leave a flame behind each time. The flames burn for 1 min and deal $66877s1 Fire damage every sec within 3 yards.",
+        "text": "Sets a random player not hit by a blow or one of these spells in the last 10 sec on fire. After 2 sec they take $66199s2 Fire damage every sec for 6 sec and leave a flame behind each time. The flames burn for 1 min and deal $66877s1 Fire damage every sec within 3 yards.",
         "like": 66197,
         "only": [
           0,
@@ -7595,15 +7595,15 @@
         ],
         "by": {
           "1": {
-            "text": "Sets a random player who has not been hit in melee in the last 10 sec on fire. After 2 sec they take $68126s2 Fire damage every sec for 6 sec and leave a flame behind each time. The flames burn for 1 min and deal $67070s1 Fire damage every sec within 3 yards.",
+            "text": "Sets a random player not hit by a blow or one of these spells in the last 10 sec on fire. After 2 sec they take $68126s2 Fire damage every sec for 6 sec and leave a flame behind each time. The flames burn for 1 min and deal $67070s1 Fire damage every sec within 3 yards.",
             "like": 68123
           },
           "2": {
-            "text": "Sets a random player who has not been hit in melee in the last 10 sec on fire. After 2 sec they take $68127s2 Fire damage every sec for 6 sec and leave a flame behind each time. The flames burn for 1 min and deal $67071s1 Fire damage every sec within 3 yards.",
+            "text": "Sets a random player not hit by a blow or one of these spells in the last 10 sec on fire. After 2 sec they take $68127s2 Fire damage every sec for 6 sec and leave a flame behind each time. The flames burn for 1 min and deal $67071s1 Fire damage every sec within 3 yards.",
             "like": 68124
           },
           "3": {
-            "text": "Sets a random player who has not been hit in melee in the last 10 sec on fire. After 2 sec they take $68128s2 Fire damage every sec for 6 sec and leave a flame behind each time. The flames burn for 1 min and deal $67072s1 Fire damage every sec within 3 yards.",
+            "text": "Sets a random player not hit by a blow or one of these spells in the last 10 sec on fire. After 2 sec they take $68128s2 Fire damage every sec for 6 sec and leave a flame behind each time. The flames burn for 1 min and deal $67072s1 Fire damage every sec within 3 yards.",
             "like": 68125
           }
         }
@@ -7739,7 +7739,7 @@
         }
       },
       "66283": {
-        "text": "Leaps at a random player who has not been hit in melee in the last 10 sec, grabs them, and after 3 sec deals half of their maximum health as Physical damage and throws everyone within 15 yards back.",
+        "text": "Leaps at a random player not hit by a blow or one of these spells in the last 10 sec, grabs them, and after 3 sec deals half of their maximum health as Physical damage and throws everyone within 15 yards back.",
         "like": 66283,
         "only": [
           0,
