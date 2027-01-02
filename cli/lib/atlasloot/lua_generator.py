@@ -215,17 +215,7 @@ class LuaGenerator:
                 group_id = item['group_id']
                 drop_chance = 100.0 / group_counts[group_id]
 
-            item_line = get_lua_item_line(
-                line_num=self.current_line_num,
-                item_id=item['item_id'],
-                item_name=item['item_name'],
-                quality=item['quality'],
-                item_class=item['item_class'],
-                item_subclass=item['item_subclass'],
-                inventory_type=item['inventory_type'],
-                drop_chance=drop_chance,
-                required_skill=item.get('required_skill', 0)
-            )
+            item_line = get_lua_item_line(self.current_line_num, dict(item, drop_chance=drop_chance))
             self.lines.append(item_line)
             self.current_line_num += 1
             i += 1
@@ -403,17 +393,7 @@ class LuaGenerator:
                 group_id = item['group_id']
                 drop_chance = 100.0 / group_counts.get(group_id, 1)
 
-            item_line = get_lua_item_line(
-                line_num=self.current_line_num,
-                item_id=item['item_id'],
-                item_name=item['item_name'],
-                quality=item['quality'],
-                item_class=item['item_class'],
-                item_subclass=item['item_subclass'],
-                inventory_type=item['inventory_type'],
-                drop_chance=drop_chance,
-                required_skill=item.get('required_skill', 0)
-            )
+            item_line = get_lua_item_line(self.current_line_num, dict(item, drop_chance=drop_chance))
             self.lines.append(item_line)
             self.current_line_num += 1
 

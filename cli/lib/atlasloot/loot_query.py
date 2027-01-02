@@ -6,11 +6,14 @@ Handles all database operations for fetching boss loot data
 import logging
 import pymysql
 import os
+import re
 import json
 from pathlib import Path
 from typing import List, Dict, Optional, Set
 
 from dotenv import load_dotenv
+
+from .mappings import ITEM_FACTS_SQL
 
 logger = logging.getLogger('atlasloot_generator')
 
@@ -164,6 +167,7 @@ class LootDatabase:
             return []
 
         results = []
+        creature_id = self._loot_id(creature_id)
 
         # Step 1: Get direct loot items
         # Build whitelist condition if we have items
@@ -181,7 +185,7 @@ class LootDatabase:
                 it.InventoryType as inventory_type,
                 it.class as item_class,
                 it.subclass as item_subclass,
-                it.RequiredSkill as required_skill,
+                {ITEM_FACTS_SQL},
                 clt.Chance as drop_chance,
                 clt.GroupId as group_id
             FROM creature_loot_template clt
@@ -264,6 +268,14 @@ class LootDatabase:
             results = [item for item in results if item['item_id'] not in ITEM_BLACKLIST]
 
         return results
+
+    def _loot_id(self, creature_id: int) -> int:
+        """creature_template.lootid: the loot table a creature uses, which need not be its own entry."""
+        cursor = self.connection.cursor()
+        cursor.execute("SELECT lootid FROM creature_template WHERE entry = %s", (creature_id,))
+        row = cursor.fetchone()
+        cursor.close()
+        return row[0] if row and row[0] else creature_id
 
     def _resolve_reference_loot(self, creature_id: int) -> List[Dict]:
         """
@@ -361,7 +373,7 @@ class LootDatabase:
             return []
 
         # First, get ALL items in the reference to calculate group probabilities
-        all_items_query = """
+        all_items_query = f"""
             SELECT
                 rlt.Entry as creature_id,
                 rlt.Item as item_id,
@@ -370,7 +382,7 @@ class LootDatabase:
                 it.InventoryType as inventory_type,
                 it.class as item_class,
                 it.subclass as item_subclass,
-                it.RequiredSkill as required_skill,
+                {ITEM_FACTS_SQL},
                 rlt.Chance as drop_chance,
                 rlt.GroupId as group_id
             FROM reference_loot_template rlt
@@ -498,7 +510,7 @@ class LootDatabase:
                 it.InventoryType as inventory_type,
                 it.class as item_class,
                 it.subclass as item_subclass,
-                it.RequiredSkill as required_skill,
+                {ITEM_FACTS_SQL},
                 clt.Chance as drop_chance,
                 clt.GroupId as group_id
             FROM creature_loot_template clt
@@ -623,7 +635,8 @@ class LootDatabase:
             cursor.close()
 
             if result:
-                return result['name']
+                # Heroic / Mythic copies are named "Murmur (1)", "Omor the Unscarred (2)"
+                return re.sub(r' \([1-3]\)$', '', result['name'])
             else:
                 logger.warning(f"Creature ID {creature_id} not found")
                 return None
@@ -764,7 +777,7 @@ class LootDatabase:
             return []
 
         # Step 2: Query gameobject_loot_template
-        loot_items_query = """
+        loot_items_query = f"""
             SELECT
                 glt.Entry as gameobject_id,
                 glt.Item as item_id,
@@ -773,7 +786,7 @@ class LootDatabase:
                 it.InventoryType as inventory_type,
                 it.class as item_class,
                 it.subclass as item_subclass,
-                it.RequiredSkill as required_skill,
+                {ITEM_FACTS_SQL},
                 glt.Chance as drop_chance,
                 glt.GroupId as group_id
             FROM gameobject_loot_template glt

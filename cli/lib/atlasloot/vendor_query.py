@@ -11,6 +11,8 @@ from typing import List, Dict, Optional
 
 from dotenv import load_dotenv
 
+from .mappings import ITEM_FACTS_SQL
+
 logger = logging.getLogger('atlasloot_generator')
 
 # Load CLI .env
@@ -87,7 +89,7 @@ class VendorDatabase:
             return {}
 
         if primary_vendor_id:
-            query = """
+            query = f"""
                 SELECT DISTINCT
                     it.entry AS item_id,
                     it.name AS item_name,
@@ -96,7 +98,8 @@ class VendorDatabase:
                     it.subclass AS item_subclass,
                     it.InventoryType AS inventory_type,
                     it.RequiredReputationRank AS rep_rank,
-                    it.RequiredLevel AS required_level
+                    it.RequiredLevel AS required_level,
+                    {ITEM_FACTS_SQL}
                 FROM npc_vendor nv
                 JOIN item_template it ON it.entry = nv.item
                 WHERE nv.entry = %s
@@ -107,7 +110,7 @@ class VendorDatabase:
             """
             params = (primary_vendor_id, faction_id)
         else:
-            query = """
+            query = f"""
                 SELECT DISTINCT
                     it.entry AS item_id,
                     it.name AS item_name,
@@ -116,7 +119,8 @@ class VendorDatabase:
                     it.subclass AS item_subclass,
                     it.InventoryType AS inventory_type,
                     it.RequiredReputationRank AS rep_rank,
-                    it.RequiredLevel AS required_level
+                    it.RequiredLevel AS required_level,
+                    {ITEM_FACTS_SQL}
                 FROM npc_vendor nv
                 JOIN item_template it ON it.entry = nv.item
                 WHERE it.RequiredReputationFaction = %s
@@ -149,16 +153,7 @@ class VendorDatabase:
             if rank not in items_by_rank:
                 items_by_rank[rank] = []
 
-            items_by_rank[rank].append({
-                'item_id': item_id,
-                'item_name': row['item_name'],
-                'quality': row['quality'],
-                'item_class': row['item_class'],
-                'item_subclass': row['item_subclass'],
-                'inventory_type': row['inventory_type'],
-                'rep_rank': rank,
-                'required_level': row['required_level'],
-            })
+            items_by_rank[rank].append(row)
 
         total = sum(len(items) for items in items_by_rank.values())
         ranks_str = ', '.join(f"{REP_RANK_NAMES.get(r, r)}: {len(items)}"

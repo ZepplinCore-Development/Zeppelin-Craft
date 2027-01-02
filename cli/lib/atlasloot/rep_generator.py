@@ -23,18 +23,11 @@ def _build_item_description(item: Dict) -> str:
     Handles equipment slots, armor types, weapon types, and recipes/patterns.
     Matches the format used in hand-authored faction tables.
     """
-    quality_code, type_code = get_item_codes(
-        item['item_class'], item['item_subclass'],
-        item['inventory_type'], item['quality']
-    )
+    _, type_code = get_item_codes(item)
 
     item_class = item['item_class']
     item_subclass = item['item_subclass']
     inventory_type = item['inventory_type']
-
-    # Recipe items (class 9) — check item name for profession hints
-    if item_class == 9:
-        return _build_recipe_description(item)
 
     # Weapons — add hand type + weapon type
     if item_class == 2:
@@ -56,7 +49,7 @@ def _build_item_description(item: Dict) -> str:
             return f"=ds={weapon_code}"
         elif hand_code:
             return f"=ds={hand_code}"
-        return '""'
+        return ''
 
     # Armor — slot + armor type
     if item_class == 4:
@@ -69,79 +62,13 @@ def _build_item_description(item: Dict) -> str:
             return f"=ds={slot_code}"
         elif armor_code:
             return f"=ds={armor_code}"
-        return '""'
+        return ''
 
     # Everything else — use type_code from mappings
     if type_code:
         return f"=ds={type_code}"
 
-    return '""'
-
-
-def _build_recipe_description(item: Dict) -> str:
-    """Build description for recipe/pattern/plan items.
-
-    Format: "=ds=#p1# (300)" where #p1# is profession code and (300) is skill level.
-    """
-    name = item['item_name']
-    required_level = item.get('required_level', 0)
-
-    # Map recipe name prefixes to profession codes
-    profession_map = {
-        'Recipe:': '#p1#',           # Alchemy (default for Recipe:)
-        'Plans:': '#p2#',            # Blacksmithing
-        'Recipe: Savory': '#p3#',    # Cooking
-        'Recipe: Stormchops': '#p3#',
-        'Recipe: Spicy': '#p3#',
-        'Recipe: Broiled': '#p3#',
-        'Recipe: Crunchy': '#p3#',
-        'Recipe: Grilled': '#p3#',
-        'Recipe: Roasted': '#p3#',
-        'Recipe: Poached': '#p3#',
-        'Recipe: Blackened': '#p3#',
-        'Recipe: Charred': '#p3#',
-        'Formula:': '#p4#',          # Enchanting
-        'Schematic:': '#p5#',        # Engineering
-        'Manual:': '#p6#',           # First Aid
-        'Pattern:': '#p7#',          # Leatherworking (default for Pattern:)
-        'Design:': '#p12#',          # Jewelcrafting
-    }
-
-    # Check longer prefixes first (more specific matches)
-    prof_code = '#e2#'  # Default recipe icon
-    for prefix, code in sorted(profession_map.items(), key=lambda x: -len(x[0])):
-        if name.startswith(prefix):
-            prof_code = code
-            break
-
-    # Pattern: could be Tailoring or Leatherworking
-    # Tailoring patterns often mention Bag, Spellthread, Cloth, Robe, etc.
-    if name.startswith('Pattern:'):
-        tailoring_keywords = ['Bag', 'Spellthread', 'Spellcloth', 'Primal Mooncloth',
-                              'Shadowcloth', 'Soulcloth', 'Netherweave', 'Imbued Netherweave',
-                              'Battlecast', 'Whitemend', 'Frozen Shadoweave',
-                              'Bolt', 'Cloth', 'Robe', 'Vestment']
-        for kw in tailoring_keywords:
-            if kw.lower() in name.lower():
-                prof_code = '#p8#'  # Tailoring
-                break
-
-    # Recipe: could be Alchemy or Cooking — check for cooking keywords
-    if name.startswith('Recipe:') and prof_code == '#p1#':
-        cooking_keywords = ['Savory', 'Stormchops', 'Spicy', 'Broiled', 'Crunchy',
-                           'Grilled', 'Roasted', 'Poached', 'Blackened', 'Charred',
-                           'Delicious', 'Ravager', 'Buzzard', 'Clam', 'Feltail',
-                           'Hot', 'Mok', 'Soup', 'Stew', 'Kabob', 'Pie']
-        for kw in cooking_keywords:
-            if kw.lower() in name.lower():
-                prof_code = '#p3#'  # Cooking
-                break
-
-    # Try to extract required skill level from item's RequiredSkill
-    # For now, don't include skill level — it's not reliably available
-    # from item_template alone. The hand-authored tables include it, but
-    # the auto-generator can add it later if needed.
-    return f"=ds={prof_code}"
+    return ''
 
 
 def _format_rep_item_line(line_num: int, item: Dict) -> str:

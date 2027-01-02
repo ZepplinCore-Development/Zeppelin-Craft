@@ -57,6 +57,10 @@ ARMOR_TYPE_CODES = {
     3: "#a3#",   # Mail
     4: "#a4#",   # Plate
     6: "#w8#",   # Shield (AL uses #w8# for shields, NOT #e16#)
+    7: "#w16#",  # Libram
+    8: "#w14#",  # Idol
+    9: "#w15#",  # Totem
+    10: "#w21#", # Sigil
 }
 
 # Weapon type codes (item_template.subclass for class=2 Weapon)
@@ -81,25 +85,52 @@ WEAPON_TYPE_CODES = {
     16: "#w11#", # Thrown → Thrown
     18: "#w3#",  # Crossbow → Crossbow
     19: "#w12#", # Wand → Wand
-    20: "",      # Fishing Pole (no specific code)
+    20: "#e20#", # Fishing Pole
 }
 
-# Item class codes (for consumables, quest items, etc.)
+# Codes named after what AtlasLoot/Core/TextParsing.lua prints for them (ACI-060: the old table
+# took WoW class numbers for AtlasLoot codes, so caches showed "Book" and keys "Bandage").
+BAG, POTION, FOOD, BANDAGE, TRADE_GOODS, GEM = '#e1#', '#e2#', '#e3#', '#e5#', '#e6#', '#e7#'
+REAGENT, KEY, BOOK, MOUNT, PET, TOKEN = '#e8#', '#e9#', '#e10#', '#e12#', '#e13#', '#e15#'
+CONTAINER = '#e25#'  # our addition to TextParsing.lua: lockboxes and caches that are opened
+ARROW, BULLET, QUIVER, AMMO_POUCH = '#w17#', '#w18#', '#w19#', '#w20#'
+QUEST_ITEM, CURRENCY, MISC = '#m3#', '#m17#', '#m20#'
+
+# Item class -> code, or {subclass: code} with None = every other subclass.
+# Weapons (2), armor (4), recipes (9) and miscellaneous (15) have their own rules in get_item_codes.
 ITEM_CLASS_CODES = {
-    0: "#e0#",   # Consumable
-    1: "#e1#",   # Container (Bag)
-    2: "",       # Weapon (handled by WEAPON_TYPE_CODES)
-    4: "",       # Armor (handled by ARMOR_TYPE_CODES)
-    5: "#e3#",   # Reagent
-    6: "#e6#",   # Projectile
-    7: "#e7#",   # Trade Goods
-    9: "",       # Recipe (handled by RECIPE_SKILL_CODES)
-    11: "#e11#", # Quiver
-    12: "#m3#",  # Quest Item
-    13: "#e5#",  # Key
-    15: "#e10#", # Miscellaneous
-    16: "#e12#", # Glyph
+    0: {1: POTION, 2: POTION, 3: POTION, 5: FOOD, 7: BANDAGE, None: MISC},  # Consumable
+    1: BAG,
+    3: GEM,
+    5: REAGENT,
+    6: {2: ARROW, 3: BULLET, None: MISC},                                   # Projectile
+    7: TRADE_GOODS,
+    10: CURRENCY,
+    11: {3: AMMO_POUCH, None: QUIVER},
+    12: QUEST_ITEM,
+    13: KEY,
+    16: MISC,                                                               # Glyph: AtlasLoot has no word for it
 }
+MISC_SUBCLASS_CODES = {1: REAGENT, 2: PET, 5: MOUNT}
+
+# Items whose database class does not tell what they are
+ITEM_CODE_OVERRIDES = {
+    23720: MOUNT,  # Riding Turtle (subclass 0)
+    58100: MOUNT,  # Giant Murloc (subclass 0)
+}
+
+FLAG_HAS_LOOT = 0x4           # item_template.Flags: can be opened
+BAG_FAMILY_KEYS = 0x100
+ALL_CLASSES = 0x5FF           # every playable class bit
+GENERIC_LEARN_SPELL = 483     # spellid_1 of every recipe; also of recipes saved with item class 0
+
+ITEM_FACTS = ('required_skill', 'spell_1', 'bag_family', 'item_flags', 'allowable_class', 'quest_item')
+# What get_item_codes reads besides class, subclass and slot; `it` = item_template
+ITEM_FACTS_SQL = """it.RequiredSkill AS required_skill, it.spellid_1 AS spell_1, it.BagFamily AS bag_family,
+                it.Flags AS item_flags, it.AllowableClass AS allowable_class,
+                (it.startquest > 0 OR (it.class = 15 AND it.subclass = 0 AND EXISTS (SELECT 1 FROM quest_template q
+                 WHERE it.entry IN (q.RequiredItemId1, q.RequiredItemId2, q.RequiredItemId3,
+                                    q.RequiredItemId4, q.RequiredItemId5, q.RequiredItemId6)))) AS quest_item"""
 
 # Profession codes for recipes (item_template.RequiredSkill -> AtlasLoot code).
 # The skill decides, not the subclass: custom recipes sit in subclass 0 (Technique: ...) and
@@ -118,44 +149,56 @@ RECIPE_SKILL_CODES = {
     755: "#p12#",  # Jewelcrafting
     773: "#p25#",  # Inscription (our addition to TextParsing.lua)
 }
-RECIPE_BOOK_CODE = "#e10#"  # Book: class tomes and codices need no profession
+RECIPE_BOOK_CODE = BOOK  # class tomes and codices need no profession
 
 
-def get_item_codes(item_class, item_subclass, inventory_type, quality, required_skill=0):
+def _misc_code(item):
+    """Class 15: the database calls mounts, pets, tier tokens, caches and quest heads all Miscellaneous."""
+    if item['item_subclass'] in MISC_SUBCLASS_CODES:
+        return MISC_SUBCLASS_CODES[item['item_subclass']]
+    if item.get('bag_family', 0) & BAG_FAMILY_KEYS:
+        return KEY
+    if item.get('quest_item'):
+        return QUEST_ITEM
+    if item.get('item_flags', 0) & FLAG_HAS_LOOT:
+        return CONTAINER
+    classes = item.get('allowable_class', -1)
+    if classes > 0 and classes & ALL_CLASSES != ALL_CLASSES and not item.get('spell_1'):
+        return TOKEN  # armor token traded in by some classes
+    return MISC
+
+
+def get_item_codes(item):
     """
-    Generate AtlasLoot codes for an item based on its database properties.
-
-    Args:
-        item_class: item_template.class
-        item_subclass: item_template.subclass
-        inventory_type: item_template.InventoryType
-        quality: item_template.Quality
-        required_skill: item_template.RequiredSkill (names the profession of a recipe)
+    AtlasLoot codes for an item row: item_id, item_class, item_subclass, inventory_type, quality and the
+    ITEM_FACTS_SQL columns.
 
     Returns:
         tuple: (quality_code, type_code) for AtlasLoot Lua format
     """
-    quality_code = QUALITY_CODES.get(quality, "=q0=")
+    item_class, subclass = item['item_class'], item['item_subclass']
+    slot_code = SLOT_CODES.get(item['inventory_type'], "")
+    skill_code = RECIPE_SKILL_CODES.get(item.get('required_skill', 0))
 
-    # Determine type code based on item class
-    type_code = ""
-
-    if item_class == 2:  # Weapon
-        type_code = WEAPON_TYPE_CODES.get(item_subclass, "")
-    elif item_class == 4:  # Armor
-        if item_subclass == 0:  # Miscellaneous armor (rings, trinkets, necks, etc.)
-            # Use slot code based on inventory_type instead of generic "Miscellaneous"
-            type_code = SLOT_CODES.get(inventory_type, "")
-        else:
-            # Cloth/Leather/Mail/Plate/Shield - use armor type code
-            type_code = ARMOR_TYPE_CODES.get(item_subclass, "")
-    elif item_class == 9:  # Recipe
-        type_code = RECIPE_SKILL_CODES.get(required_skill, RECIPE_BOOK_CODE)
+    if item.get('item_id') in ITEM_CODE_OVERRIDES:
+        type_code = ITEM_CODE_OVERRIDES[item['item_id']]
+    elif item_class == 2:
+        type_code = WEAPON_TYPE_CODES.get(subclass, "")
+    elif item_class == 4:
+        # Rings, trinkets, necks (subclass 0) have only a slot; one without a slot is a toy
+        type_code = ARMOR_TYPE_CODES.get(subclass) or slot_code or MISC
+    elif item_class == 9:
+        type_code = skill_code or RECIPE_BOOK_CODE
+    elif item_class == 0 and skill_code and item.get('spell_1') == GENERIC_LEARN_SPELL:
+        type_code = skill_code
+    elif item_class == 15:
+        type_code = _misc_code(item)
     else:
-        # For other item classes (consumables, quest items, etc.)
-        type_code = ITEM_CLASS_CODES.get(item_class, "")
+        type_code = ITEM_CLASS_CODES.get(item_class, MISC)
+        if isinstance(type_code, dict):
+            type_code = type_code.get(subclass, type_code[None])
 
-    return quality_code, type_code
+    return QUALITY_CODES.get(item['quality'], "=q0="), type_code
 
 
 def format_drop_chance(chance):
@@ -180,28 +223,22 @@ def format_drop_chance(chance):
         return f"{chance:.2f}%"
 
 
-def get_lua_item_line(line_num, item_id, item_name, quality, item_class,
-                      item_subclass, inventory_type, drop_chance, icon="", required_skill=0):
+def get_lua_item_line(line_num, item, item_name=None, icon=""):
     """
     Generate a complete AtlasLoot Lua table entry for an item.
 
     Args:
         line_num: Line number in the AtlasLoot table
-        item_id: Item ID from database
-        item_name: Item name from database
-        quality: Item quality (0-7)
-        item_class: Item class
-        item_subclass: Item subclass
-        inventory_type: Inventory slot type
-        drop_chance: Drop percentage
+        item: item row as in get_item_codes, with item_name and drop_chance
+        item_name: Name as it goes into the Lua string, when it differs from the row's
         icon: Optional icon override (usually empty)
-        required_skill: item_template.RequiredSkill (recipes)
 
     Returns:
         str: Formatted Lua table entry
     """
-    quality_code, type_code = get_item_codes(item_class, item_subclass,
-                                              inventory_type, quality, required_skill)
+    quality_code, type_code = get_item_codes(item)
+    item_id, drop_chance = item['item_id'], item['drop_chance']
+    item_name = item['item_name'] if item_name is None else item_name
     chance_str = format_drop_chance(drop_chance)
 
     # Build the Lua line
