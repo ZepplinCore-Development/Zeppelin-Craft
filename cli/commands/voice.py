@@ -12,6 +12,8 @@ CRAFT = Path(__file__).resolve().parents[2]
 ROOT = Path(os.environ.get('VOICE_ROOT', CRAFT.parent / 'Zeppelin-Tools' / 'voice-gen'))
 DATA = CRAFT / 'cli' / 'data' / 'voices'
 CAST = DATA / 'cast.json'
+SOUNDS = DATA / 'sounds.json'     # scene -> line key -> SoundEntries id; an id never changes once given
+FIRST_ID = 139000
 APPLIO = 'a9349afd42de222937e0b5960a40828c9427ac06'   # MIT; its RVC network classes and pitch reader
 HF = 'https://huggingface.co/'
 QWEN = ('config.json generation_config.json merges.txt preprocessor_config.json tokenizer_config.json vocab.json model.safetensors '
@@ -95,6 +97,7 @@ def voice():
       3. zep world voice say SCENE --seeds 1,2,3       about 3 s per second of speech per take, CPU
       4. zep world voice finish SCENE OUTDIR --seeds 1,2,3 ; zep world voice check SCENE OUTDIR --seeds 1,2,3
       5. write the best take of each line into the scene's "takes", then finish + check without --seeds
+      6. give the scene a "ship" entry (zpak, task) in cast.json, then zep world voice ship SCENE OUTDIR   (after Justin's yes)
     \b
     Names the speech model gets wrong: "pronounce" in cast.json.
       say    = the spelling the speech model reads (the NPC text stays as it is)
@@ -108,7 +111,9 @@ def voice():
       * a transcript cannot catch a wrong pronunciation: it writes "Gilneas" for gil-NEE-us too
       * an RVC model does not read text, it re-voices a recording: "rvc" voices are spoken first, then converted
       * keep the RVC semitones so the pitch lands on the real character (Sylvanas about 210 Hz)
-      * this writes audio files only; it does not ship or attach them to creature_text
+      * `ship` prepares the files and SoundEntries rows; the patch build, the server restart and creature_text.Sound are separate steps
+      * the server sets creature_text.Sound back to 0 when its own SoundEntries.dbc lacks the id: build PATCH-Z and restart,
+        a `.reload creature_text` before that restart makes the line silent again
     """
 
 
@@ -183,3 +188,61 @@ def check(scene, outdir, seeds, only, real, whisper):
     _engine('check', dict(files=list(_files(cast, lines, os.path.abspath(outdir), scene, _seeds(seeds))), whisper=whisper,
                           refs={v: os.path.abspath(p) for v, p in (r.split('=', 1) for r in real)},
                           names='Names: ' + ', '.join(cast.get('names', [])) + '.'))
+
+
+@voice.command()
+@click.argument('scene')
+@click.argument('outdir', type=click.Path(exists=True))
+def ship(scene, outdir):
+    """Put SCENE's finished files into its zpak and write their SoundEntries rows.
+
+    \b
+    Writes   <zpak>/mpq/{source,parsed}-assets/Sound/Creature/ZepVoice/<scene>_<line>.ogg
+             <zpak>/dbc/[<task>]_soundentries_voice_<scene>.sql
+             cli/data/voices/sounds.json   (ids from 139000 up; a line keeps its id for good)
+    \b
+    Then:
+      1. zep dbc edit modify <that SQL file>
+      2. set Sound in the file that owns the creature_text rows (this command lists what the live rows still lack)
+      3. build PATCH-Z with --parse-build (client files, client and server SoundEntries.dbc), restart the worldserver
+    """
+    cast, lines = _lines(scene)
+    conf = cast['scenes'][scene].get('ship')
+    if not conf:
+        raise click.ClickException(f'scene {scene} has no "ship" entry (zpak, task) in {CAST}')
+    zpak = CRAFT / 'zpaks' / conf['zpak']
+    missing = [ln['key'] for ln in lines if not (Path(outdir) / f"{ln['key']}.ogg").is_file()]
+    if missing or not (zpak / 'zpak.json').exists():
+        raise click.ClickException(f'no finished file for {missing}' if missing else f'no zpak {zpak}')
+    ids = json.loads(SOUNDS.read_text()) if SOUNDS.exists() else {}
+    mine, top = ids.setdefault(scene, {}), max([FIRST_ID - 1] + [i for s in ids.values() for i in s.values()])
+    sql = [f'-- ACT-259: spoken lines of scene {scene}. Written by `zep world voice ship {scene}`; run that again instead of editing.']
+    for ln in lines:
+        if ln['key'] not in mine:
+            top += 1
+            mine[ln['key']] = top
+        sid, name = mine[ln['key']], f"{scene}_{ln['key']}.ogg"
+        data = (Path(outdir) / f"{ln['key']}.ogg").read_bytes()
+        for dst in (zpak / 'mpq/source-assets/Sound/creature/ZepVoice' / name, zpak / 'mpq/parsed-assets/SOUND/CREATURE/ZEPVOICE' / name.upper()):
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
+        sql.append(f"""
+-- {ln['voice']}: {ln['text']}
+DELETE FROM soundentries WHERE id = {sid};
+INSERT INTO soundentries SET
+  id = {sid}, sound_type = 10, name = 'ZepVoice_{scene}_{ln['key']}',
+  file_1 = '{name}', file_2 = '', file_3 = '', file_4 = '', file_5 = '',
+  file_6 = '', file_7 = '', file_8 = '', file_9 = '', file_10 = '', frequency_1 = 1,
+  base_dir = 'Sound\\\\Creature\\\\ZepVoice', volume = 0.8, flags = 0, min_distance = 8, distance_cutoff = 45, eax_def = 0, advanced_id = 0;""")
+    SOUNDS.write_text(json.dumps(ids, indent=1) + '\n')
+    out = zpak / 'dbc' / f"[{conf['task']}]_soundentries_voice_{scene}.sql"
+    out.write_text('\n'.join(sql) + '\n')
+    click.echo(f'{len(lines)} files, {out.relative_to(CRAFT)}')
+    from commands.sql import run_mysql_query
+    ok, res = run_mysql_query('SELECT CreatureID,GroupID,ID,Sound FROM creature_text WHERE CreatureID IN (%s)'
+                              % ','.join(str(int(e)) for e in cast['scenes'][scene]['speakers']))
+    if not ok:
+        raise click.ClickException(res)
+    live = {(f'{e}-{g}' + (f'-{i}' if i != '0' else '')): int(s) for e, g, i, s in (r.split('\t') for r in res.splitlines()[1:] if r.strip())}
+    for key, sid in mine.items():
+        click.echo(f"  {key}: Sound {sid}" + ('' if live.get(key) == sid else f'   <- live row has {live.get(key)}'))

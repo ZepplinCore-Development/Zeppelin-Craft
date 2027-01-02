@@ -106,7 +106,8 @@ UPDATE conditions SET ConditionValue1 = 38530 WHERE SourceTypeOrReferenceId = 22
   AND SourceEntry = 75137 AND SourceId = 0 AND ConditionTypeOrReference = 29 AND ConditionValue1 = 38533;
 
 -- ============================================================
--- 4. Lines (Tobias from Neltharion, the other three ours; sound 0, broadcast 0)
+-- 4. Lines (Tobias from Neltharion, silent; the other three ours, spoken: Sound 139000-139009 from
+--    `zep world voice ship 24902`, ACT-259. Change a text = make its voice file again)
 -- ============================================================
 DELETE FROM creature_text WHERE CreatureID IN (38507, 38530, 38533, 38537);
 INSERT INTO creature_text (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
@@ -115,16 +116,16 @@ INSERT INTO creature_text (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Langu
 (38507, 2, 0, 'Let''s do our best not to be seen, $N.', 12, 0, 100, 1, 0, 0, 0, 0, 'Tobias Mistmantle - 24902 sneak'),
 (38507, 3, 0, 'Did you hear that, $n? Sylvanas is headed to the cathedral. Let''s hurry!', 12, 0, 100, 1, 0, 0, 0, 0, 'Tobias Mistmantle - 24902 after the general'),
 (38507, 4, 0, 'Quick, hide in the water!', 12, 0, 100, 1, 0, 0, 0, 0, 'Tobias Mistmantle - 24902 at the pool'),
-(38530, 0, 0, 'You may tell Thrall that Gilneas is a Forsaken matter, General. It is nearly done.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
-(38530, 1, 0, 'Then put the Warchief''s mind at ease. We will withdraw shortly. We have what we came for.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
-(38530, 2, 0, 'Go with honor, General.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
-(38530, 3, 0, 'Of course not. I will not have a kingdom this close to Lordaeron, free to threaten the Forsaken and the Undercity.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
-(38530, 4, 0, 'We finish this. Wipe Gilneas off the map, and leave nothing that could ever stand against us.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
-(38533, 0, 0, 'Thrall has got wind of your invasion, Sylvanas, and he is not pleased. The Warchief wants it stopped.', 12, 0, 100, 0, 0, 0, 0, 0, 'General Warhowl - 24902'),
-(38533, 1, 0, 'Press the Gilneans any further and you will drive them into the arms of the Alliance. We have wars enough already. The Horde does not need one more enemy.', 12, 0, 100, 0, 0, 0, 0, 0, 'General Warhowl - 24902'),
-(38533, 2, 0, 'Then that is what I will tell him. By your leave, my lady.', 12, 0, 100, 0, 0, 0, 0, 0, 'General Warhowl - 24902'),
-(38537, 0, 0, 'My lady... are we really leaving?', 12, 0, 100, 0, 0, 0, 0, 0, 'High Executor Crenshaw - 24902'),
-(38537, 1, 0, 'As you wish!', 12, 0, 100, 0, 0, 0, 0, 0, 'High Executor Crenshaw - 24902');
+(38530, 0, 0, 'You may tell Thrall that Gilneas is a Forsaken matter, General. It is nearly done.', 12, 0, 100, 0, 0, 139000, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
+(38530, 1, 0, 'Then put the Warchief''s mind at ease. We will withdraw shortly. We have what we came for.', 12, 0, 100, 0, 0, 139001, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
+(38530, 2, 0, 'Go with honor, General.', 12, 0, 100, 0, 0, 139002, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
+(38530, 3, 0, 'Of course not. I will not have a kingdom this close to Lordaeron, free to threaten the Forsaken and the Undercity.', 12, 0, 100, 0, 0, 139003, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
+(38530, 4, 0, 'We finish this. Wipe Gilneas off the map, and leave nothing that could ever stand against us.', 12, 0, 100, 0, 0, 139004, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
+(38533, 0, 0, 'Thrall has got wind of your invasion, Sylvanas, and he is not pleased. The Warchief wants it stopped.', 12, 0, 100, 0, 0, 139005, 0, 0, 'General Warhowl - 24902'),
+(38533, 1, 0, 'Press the Gilneans any further and you will drive them into the arms of the Alliance. We have wars enough already. The Horde does not need one more enemy.', 12, 0, 100, 0, 0, 139006, 0, 0, 'General Warhowl - 24902'),
+(38533, 2, 0, 'Then that is what I will tell him. By your leave, my lady.', 12, 0, 100, 0, 0, 139007, 0, 0, 'General Warhowl - 24902'),
+(38537, 0, 0, 'My lady... are we really leaving?', 12, 0, 100, 0, 0, 139008, 0, 0, 'High Executor Crenshaw - 24902'),
+(38537, 1, 0, 'As you wish!', 12, 0, 100, 0, 0, 139009, 0, 0, 'High Executor Crenshaw - 24902');
 
 -- ============================================================
 -- 4b. Quest text around the scene: what the player overheard is her plan, not the Plague
