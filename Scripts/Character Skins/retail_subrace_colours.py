@@ -269,6 +269,23 @@ def borrowed_underwear(ours, files, dist, stem, c):
 
 
 WHOLE_HEAD = {2: (4, (0, 1, 3, 4, 6))}            # race -> (stock colour the head comes from, stock colours of the same art)
+# (race, sex) -> (half, x, y, radius) of the texel dot the eye highlight draws, on the 256 x 64 / 128 face half: two tiny
+# discs in front of the eyeballs, outside the eye island, so no eye colour covers them. Recoloured with the skin they
+# were an orange pip on every eye (ACI-458). Nothing else on the mesh uses these texels. The female's dot is cream
+# on every skin and needs no entry.
+EYE_GLINT = {(2, 0): ('texture_1', 6.0, 18.7, 4.0)}
+
+
+def eye_glint(a, rgb, spot):
+    """rgb with the highlight dot in the stock texture's own core colour, solid to the radius, one texel soft edge."""
+    _, x, y, radius = spot
+    s = a.shape[1] / 256
+    yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]
+    d = np.hypot((xx + 0.5) / s - x, (yy + 0.5) / s - y)
+    near = a[..., :3][d <= 2]
+    core = near[near.sum(axis=1).argmax()]              # the dot's own rim is skin-tinted: its brightest texel
+    k = np.clip(radius + 1 - d, 0, 1)[..., None]
+    return rgb + k * (core - rgb)
 
 
 def head_curve(old_body, new_body):
@@ -343,7 +360,10 @@ def whole_head(files, ours, race, g, new_body, eyeball):
             a, rgb = moved(FACE, f, col)
             eye = Image.fromarray((eyeball[y0:y0 + h] * 255).astype(np.uint8)).resize((a.shape[1], a.shape[0]), Image.BILINEAR)
             k = np.asarray(eye).astype(np.float32)[..., None] / 255
-            halves.append(image_of(a, rgb + k * (a[..., :3] - rgb)))
+            rgb = rgb + k * (a[..., :3] - rgb)
+            if EYE_GLINT.get((race, g), ('',))[0] == col:
+                rgb = eye_glint(a, rgb, EYE_GLINT[(race, g)])
+            halves.append(image_of(a, rgb))
         faces[f] = halves
     return faces, image_of(*moved(SKIN, 0, 'texture_2'))
 
