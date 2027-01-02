@@ -65,7 +65,7 @@ Traps:
     cropped to the quad and shipped; re-pointing alone would draw it squeezed.
     Render the rest with `zep build minimap-gen`, or accept the black. NOROW without a want is
     normal: Cata itself ships no tile for many quads.
-  * A Cataclysm building that was added without rows has no picture at all (ACI-726: 57 of them,
+  * A Cataclysm building that was added without rows has no picture at all (ACI-726: 61 of them,
     Vashj'ir, Uldum, Hyjal, Kezan ...). Its Cata 4.3.4 tiles fit as they are, same group numbers
     and sizes: add_cata marks them, --cata --fix ships them. Thin-framed ones (chains, lofts,
     glass floors) have a low fit on Blizzard's own WMO too, so the Cata WMO's floor box decides
