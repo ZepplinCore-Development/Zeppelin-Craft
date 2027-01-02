@@ -340,19 +340,7 @@ def _preprocess_model_transforms(zpak: Dict[str, Any]) -> bool:
     is always re-copied from its base before the recipe is replayed, so
     the committed recipe — not an untracked binary — is what ships (F-203).
     """
-    import hashlib
     import json as _json
-    import shutil
-    from lib.m2_vertex_shifter import transform_vertices
-    from lib.m2_ops import apply_ops
-    from lib.asset_base import BaseError, resolve_base
-
-    def _sha256(path: Path) -> str:
-        h = hashlib.sha256()
-        with open(path, 'rb') as fh:
-            for chunk in iter(lambda: fh.read(1 << 20), b''):
-                h.update(chunk)
-        return h.hexdigest()
 
     zpak_path = Path(zpak['path'])
     transforms_file = zpak_path / 'model_transforms.json'
@@ -360,7 +348,6 @@ def _preprocess_model_transforms(zpak: Dict[str, Any]) -> bool:
     if not transforms_file.exists():
         return True  # nothing to do
 
-    source_dir = zpak_path / 'mpq' / 'source-assets'
     parsed_dir = zpak_path / 'mpq' / 'parsed-assets'
     if not parsed_dir.exists():
         print("  No parsed-assets directory — skipping model transforms")
@@ -372,116 +359,132 @@ def _preprocess_model_transforms(zpak: Dict[str, Any]) -> bool:
     if not transforms:
         return True
 
+    colours = {'OK': '\033[32mOK\033[0m   ', 'SKIP': '\033[33mSKIP\033[0m ', 'ERR': '\033[31mERR\033[0m  '}
     ok = 0
-    # models before skins: a skin op reads the model as its own recipe left it (skin.import needs
-    # the vertices m2.import_vertices wrote)
-    for rel_path, cfg in sorted(transforms.items(), key=lambda kv: kv[0].upper().endswith('.SKIN')):
-        m2_parsed = parsed_dir / rel_path.upper()
-
-        # `copy_from` publishes this path as a copy of a different source
-        # asset.  Without it the donor is the path itself.
-        donor_rel = cfg.get('copy_from', rel_path)
-
-        # Always re-copy from the base to ensure a clean baseline
-        # (staging may have skipped the file if it already existed)
-        base = cfg.get('base')
-        if base is not None:
-            try:
-                if 'copy_from' in cfg:
-                    raise BaseError('base and copy_from exclude each other')
-                m2_source = resolve_base(base, zpak_path)
-            except BaseError as e:
-                print(f"  \033[31mERR\033[0m   {rel_path}  ({e})")
-                return False
-        else:
-            m2_source = _find_source_file(source_dir, donor_rel)
-            if (not m2_source or not m2_source.exists()) and (zpak_path / donor_rel).is_file():
-                m2_source = zpak_path / donor_rel    # a donor kept in the zpak (donors/), not shipped
-        if m2_source and m2_source.exists():
-            m2_parsed.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(m2_source, m2_parsed)
-        elif not m2_parsed.exists():
-            where = f" (copy_from {donor_rel})" if donor_rel != rel_path else ""
-            print(f"  \033[33mSKIP\033[0m  {rel_path}  (not found in source or parsed){where}")
-            continue
-
-        # The base hash pins the donor bytes.  If an upstream pack is re-imported
-        # and the model changes, the recipe may no longer mean what it meant —
-        # stop rather than ship a silently wrong edit.
-        base_sha = cfg.get('base_sha256')
-        if base_sha:
-            actual = _sha256(m2_parsed)
-            if actual != base_sha:
-                print(f"  \033[31mERR\033[0m   {rel_path}  (base_sha256 mismatch)")
-                print(f"          expected {base_sha}")
-                print(f"          actual   {actual}")
-                return False
-
-        dx = cfg.get('dx', 0.0)
-        dy = cfg.get('dy', 0.0)
-        dz = cfg.get('dz', 0.0)
-        scale = cfg.get('scale', 1.0)
-        ops = cfg.get('ops', [])
-        # ops that read another model / skin: `donor_model` / `donor_skin` are zpak-relative paths
-        # (donors/, not shipped) or source-assets paths; their bytes go in as _donor_model / _donor_skin
-        for op in ops:
-            for k in ('donor_model', 'donor_skin'):
-                if k in op:
-                    f = zpak_path / op[k]
-                    if not f.is_file():
-                        f = _find_source_file(source_dir, op[k])
-                    if not f or not f.is_file():
-                        print(f"  \033[31mERR\033[0m   {rel_path}  ({k} {op[k]} not found)")
-                        return False
-                    op['_' + k] = f.read_bytes()
-
-        try:
-            changes = []
-            if donor_rel != rel_path:
-                changes.append(f"copied from {donor_rel}")
-            if base is not None:
-                changes.append(f"base {base['kind']} {base['path']}")
-            if dx or dy or dz or scale != 1.0:
-                n = transform_vertices(m2_parsed, dx, dy, dz, scale=scale, backup=False)
-                changes.append(f"{n} verts, scale={scale}, dz={dz:+.3f}, dx={dx:+.3f}")
-            if ops and rel_path.upper().endswith('.SKIN'):
-                # skin ops need the model the skin belongs to (`model`, default: the skin's
-                # stem minus the two-digit view number)
-                from lib.skin_ops import apply_ops_bytes as apply_skin_ops
-                model_rel = cfg.get('model') or rel_path[:-7] + '.M2'
-                model_file = parsed_dir / model_rel.upper()
-                if not model_file.exists():
-                    model_file = _find_source_file(source_dir, model_rel)
-                if not model_file or not model_file.exists():
-                    print(f"  \033[31mERR\033[0m   {rel_path}  (model {model_rel} not found)")
-                    return False
-                out, log = apply_skin_ops(m2_parsed.read_bytes(), model_file.read_bytes(), ops)
-                m2_parsed.write_bytes(out)
-                changes.extend(log)
-            elif ops:
-                changes.extend(apply_ops(m2_parsed, ops))
-
-            if not changes:
-                print(f"  \033[33mSKIP\033[0m  {rel_path}  (recipe specifies no edits)")
-                continue
-
-            result_sha = cfg.get('result_sha256')
-            if result_sha:
-                actual = _sha256(m2_parsed)
-                if actual != result_sha:
-                    print(f"  \033[31mERR\033[0m   {rel_path}  (result_sha256 mismatch)")
-                    print(f"          expected {result_sha}")
-                    print(f"          actual   {actual}")
-                    return False
-
-            print(f"  \033[32mOK\033[0m    {rel_path}  ({'; '.join(changes)})")
-            ok += 1
-        except Exception as e:
-            print(f"  \033[31mERR\033[0m   {rel_path}  ({e})")
+    for rel_path, cfg in recipe_order(transforms):
+        status, message = replay_recipe(zpak_path, rel_path, cfg, parsed_dir)
+        print(f"  {colours[status]} {rel_path}  {message}")
+        if status == 'ERR':
             return False
+        ok += status == 'OK'
 
     print(f"\n  Transformed {ok}/{len(transforms)} model(s)")
     return True
+
+
+def recipe_order(transforms: Dict[str, Any]) -> list:
+    """(path, recipe) pairs, models before skins: a skin op reads the model as its own recipe left it
+    (skin.import needs the vertices m2.import_vertices wrote)."""
+    return sorted(transforms.items(), key=lambda kv: kv[0].upper().endswith('.SKIN'))
+
+
+def replay_recipe(zpak_path: Path, rel_path: str, cfg: Dict[str, Any], out_dir: Path,
+                  model_dir: Optional[Path] = None) -> tuple:
+    """Write one model_transforms.json recipe's result to out_dir/<REL_PATH>.
+
+    The build replays into parsed-assets; `zep build asset-mods --verify` into a scratch folder, with
+    `model_dir` = parsed-assets for a skin whose model has no recipe of its own.
+    Returns ('OK' | 'SKIP' | 'ERR', message)."""
+    from lib.asset_base import BaseError, resolve_base, sha256_file
+    from lib.m2_ops import apply_ops
+    from lib.m2_vertex_shifter import transform_vertices
+
+    source_dir = zpak_path / 'mpq' / 'source-assets'
+    target = out_dir / rel_path.upper()
+
+    # `copy_from` publishes this path as a copy of a different source
+    # asset.  Without it the donor is the path itself.
+    donor_rel = cfg.get('copy_from', rel_path)
+
+    # Always re-copy from the base to ensure a clean baseline
+    # (staging may have skipped the file if it already existed)
+    base = cfg.get('base')
+    if base is not None:
+        try:
+            if 'copy_from' in cfg:
+                raise BaseError('base and copy_from exclude each other')
+            source = resolve_base(base, zpak_path)
+        except BaseError as e:
+            return 'ERR', f"({e})"
+    else:
+        source = _find_source_file(source_dir, donor_rel)
+        if (not source or not source.exists()) and (zpak_path / donor_rel).is_file():
+            source = zpak_path / donor_rel    # a donor kept in the zpak (donors/), not shipped
+    if source and source.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    elif not target.exists():
+        where = f" (copy_from {donor_rel})" if donor_rel != rel_path else ""
+        return 'SKIP', f"(not found in source or parsed){where}"
+
+    # The base hash pins the donor bytes.  If an upstream pack is re-imported
+    # and the model changes, the recipe may no longer mean what it meant —
+    # stop rather than ship a silently wrong edit.
+    def mismatch(field):
+        want, actual = cfg.get(field), None
+        if want:
+            actual = sha256_file(target)
+        if actual == want:
+            return None
+        return f"({field} mismatch)\n          expected {want}\n          actual   {actual}"
+
+    bad = mismatch('base_sha256')
+    if bad:
+        return 'ERR', bad
+
+    dx = cfg.get('dx', 0.0)
+    dy = cfg.get('dy', 0.0)
+    dz = cfg.get('dz', 0.0)
+    scale = cfg.get('scale', 1.0)
+    # ops that read another model / skin: `donor_model` / `donor_skin` are zpak-relative paths
+    # (donors/, not shipped) or source-assets paths; their bytes go in as _donor_model / _donor_skin
+    ops = [dict(op) for op in cfg.get('ops', [])]
+    for op in ops:
+        for k in ('donor_model', 'donor_skin'):
+            if k in op:
+                f = zpak_path / op[k]
+                if not f.is_file():
+                    f = _find_source_file(source_dir, op[k])
+                if not f or not f.is_file():
+                    return 'ERR', f"({k} {op[k]} not found)"
+                op['_' + k] = f.read_bytes()
+
+    try:
+        changes = []
+        if donor_rel != rel_path:
+            changes.append(f"copied from {donor_rel}")
+        if base is not None:
+            changes.append(f"base {base['kind']} {base['path']}")
+        if dx or dy or dz or scale != 1.0:
+            n = transform_vertices(target, dx, dy, dz, scale=scale, backup=False)
+            changes.append(f"{n} verts, scale={scale}, dz={dz:+.3f}, dx={dx:+.3f}")
+        if ops and rel_path.upper().endswith('.SKIN'):
+            # skin ops need the model the skin belongs to (`model`, default: the skin's
+            # stem minus the two-digit view number)
+            from lib.skin_ops import apply_ops_bytes as apply_skin_ops
+            model_rel = cfg.get('model') or rel_path[:-7] + '.M2'
+            model_file = out_dir / model_rel.upper()
+            if not model_file.exists() and model_dir:
+                model_file = model_dir / model_rel.upper()
+            if not model_file.exists():
+                model_file = _find_source_file(source_dir, model_rel)
+            if not model_file or not model_file.exists():
+                return 'ERR', f"(model {model_rel} not found)"
+            out, log = apply_skin_ops(target.read_bytes(), model_file.read_bytes(), ops)
+            target.write_bytes(out)
+            changes.extend(log)
+        elif ops:
+            changes.extend(apply_ops(target, ops))
+
+        if not changes:
+            return 'SKIP', "(recipe specifies no edits)"
+
+        bad = mismatch('result_sha256')
+        if bad:
+            return 'ERR', bad
+        return 'OK', f"({'; '.join(changes)})"
+    except Exception as e:
+        return 'ERR', f"({e})"
 
 
 def _find_source_file(source_dir: Path, rel_path: str) -> Path | None:

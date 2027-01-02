@@ -4,10 +4,8 @@
     "*.m2/*.skin/*.blp are gitignored, so without this file the shipped bytes exist",
     "only on one machine and a fresh clone rebuilds the patch without them (I-322).",
     "",
-    "This is F-203's Tier 2 + Tier 3 shape, written by hand because F-203 is still",
-    "planned: nothing in the build pipeline reads this file yet. Regenerate with the",
-    "command in each entry. When F-203's preprocessor lands, these entries port",
-    "straight across and `zep build asset-mods --verify` takes over the hash gates.",
+    "Provenance in ACT-203's form: the build does not replay this file, `zep build asset-mods --verify`",
+    "(also run by `zep doctor`) checks its hashes. Regenerate with the command in each entry.",
     "",
     "base.sha256   = apply the edits to exactly these bytes (fails loud if upstream moves)",
     "result.sha256 = the bytes we shipped (catches drift and unrecorded hand edits)"
@@ -69,9 +67,9 @@
   "Textures/BakedNpcTextures/CreatureDisplayExtra-20708.blp": {
     "note": "I-333 - Naga Hatchling bake (male, skin_color 1). The shipped Cata bake was a 256x256 stock-layout composite; patch-hd-everything re-UVs the naga mesh, so that art lands on the wrong geometry. No HD re-baked donor exists for a GEARLESS race-13 NPC, and a blank 'texture' is only legal on a model whose CreatureModelData.flags has bit 0x4 (male model 2353 has flags 0 - blanking it hard-crashed the client at 0x0082C7C9). These NPCs wear no equipment, so the correct composite IS the HD base skin atlas: ship it verbatim under the bake name. Stock has 2353 flags=0 / 2354 flags=4, so the flag asymmetry is Blizzard's and must not be 'fixed'.",
     "base": {
-      "kind": "client",
-      "client": "PATCH-Q (patch-hd-everything)",
-      "source": "CHARACTER\\NAGA_\\MALE\\NAGA_MALESKIN00_01.BLP",
+      "kind": "pack",
+      "pack": "patch-hd-everything",
+      "path": "mpq/source-assets/Character/Naga_/Male/naga_maleskin00_01.blp",
       "sha256": "d8cf6a7e6145378432b0164b0c385debfa865ea40c7005b844cfde9e7b14bcab"
     },
     "edits": [
@@ -83,14 +81,14 @@
     "result": {
       "sha256": "d8cf6a7e6145378432b0164b0c385debfa865ea40c7005b844cfde9e7b14bcab"
     },
-    "command": "zep build mpq-tools extract nginx/wow/MPQ/PATCH-Q.MPQ <tmp> -f \"CHARACTER\\NAGA_\\MALE\\NAGA_MALESKIN00_01.BLP\" && cp <tmp>/NAGA_MALESKIN00_01.BLP zpaks/zep-goblin-start/mpq/source-assets/Textures/BakedNpcTextures/CreatureDisplayExtra-20708.blp"
+    "command": "cp \"Zeppelin-Tools/Asset Library/COMMUNITY/patch-hd-everything/mpq/source-assets/Character/Naga_/Male/naga_maleskin00_01.blp\" Zeppelin-Craft/zpaks/zep-goblin-start/mpq/source-assets/Textures/BakedNpcTextures/CreatureDisplayExtra-20708.blp"
   },
   "Textures/BakedNpcTextures/CreatureDisplayExtra-20709.blp": {
     "note": "I-333 - Naga Hatchling bake (male, skin_color 3). The shipped Cata bake was a 256x256 stock-layout composite; patch-hd-everything re-UVs the naga mesh, so that art lands on the wrong geometry. No HD re-baked donor exists for a GEARLESS race-13 NPC, and a blank 'texture' is only legal on a model whose CreatureModelData.flags has bit 0x4 (male model 2353 has flags 0 - blanking it hard-crashed the client at 0x0082C7C9). These NPCs wear no equipment, so the correct composite IS the HD base skin atlas: ship it verbatim under the bake name. Stock has 2353 flags=0 / 2354 flags=4, so the flag asymmetry is Blizzard's and must not be 'fixed'.",
     "base": {
-      "kind": "client",
-      "client": "PATCH-Q (patch-hd-everything)",
-      "source": "CHARACTER\\NAGA_\\MALE\\NAGA_MALESKIN00_03.BLP",
+      "kind": "pack",
+      "pack": "patch-hd-everything",
+      "path": "mpq/source-assets/Character/Naga_/Male/naga_maleskin00_03.blp",
       "sha256": "6cfd55d4da531b41e4203e313bb9be43669c78cdaf9a819e4595f736d8c8ac87"
     },
     "edits": [
@@ -102,14 +100,14 @@
     "result": {
       "sha256": "6cfd55d4da531b41e4203e313bb9be43669c78cdaf9a819e4595f736d8c8ac87"
     },
-    "command": "zep build mpq-tools extract nginx/wow/MPQ/PATCH-Q.MPQ <tmp> -f \"CHARACTER\\NAGA_\\MALE\\NAGA_MALESKIN00_03.BLP\" && cp <tmp>/NAGA_MALESKIN00_03.BLP zpaks/zep-goblin-start/mpq/source-assets/Textures/BakedNpcTextures/CreatureDisplayExtra-20709.blp"
+    "command": "cp \"Zeppelin-Tools/Asset Library/COMMUNITY/patch-hd-everything/mpq/source-assets/Character/Naga_/Male/naga_maleskin00_03.blp\" Zeppelin-Craft/zpaks/zep-goblin-start/mpq/source-assets/Textures/BakedNpcTextures/CreatureDisplayExtra-20709.blp"
   },
   "Textures/BakedNpcTextures/CreatureDisplayExtra-20710.blp": {
     "note": "I-333 - Naga Hatchling bake (female, skin_color 1). The shipped Cata bake was a 256x256 stock-layout composite; patch-hd-everything re-UVs the naga mesh, so that art lands on the wrong geometry. No HD re-baked donor exists for a GEARLESS race-13 NPC, and a blank 'texture' is only legal on a model whose CreatureModelData.flags has bit 0x4 (male model 2353 has flags 0 - blanking it hard-crashed the client at 0x0082C7C9). These NPCs wear no equipment, so the correct composite IS the HD base skin atlas: ship it verbatim under the bake name. Stock has 2353 flags=0 / 2354 flags=4, so the flag asymmetry is Blizzard's and must not be 'fixed'.",
     "base": {
-      "kind": "client",
-      "client": "PATCH-Q (patch-hd-everything)",
-      "source": "CHARACTER\\NAGA_\\FEMALE\\NAGA_FEMALESKIN00_01.BLP",
+      "kind": "pack",
+      "pack": "patch-hd-everything",
+      "path": "mpq/source-assets/Character/Naga_/Female/naga_femaleskin00_01.blp",
       "sha256": "1c7dbd87d07ef806865087f59342b21c3cef8b0bd8e66bbf82ba20f6f3604762"
     },
     "edits": [
@@ -121,14 +119,14 @@
     "result": {
       "sha256": "1c7dbd87d07ef806865087f59342b21c3cef8b0bd8e66bbf82ba20f6f3604762"
     },
-    "command": "zep build mpq-tools extract nginx/wow/MPQ/PATCH-Q.MPQ <tmp> -f \"CHARACTER\\NAGA_\\FEMALE\\NAGA_FEMALESKIN00_01.BLP\" && cp <tmp>/NAGA_FEMALESKIN00_01.BLP zpaks/zep-goblin-start/mpq/source-assets/Textures/BakedNpcTextures/CreatureDisplayExtra-20710.blp"
+    "command": "cp \"Zeppelin-Tools/Asset Library/COMMUNITY/patch-hd-everything/mpq/source-assets/Character/Naga_/Female/naga_femaleskin00_01.blp\" Zeppelin-Craft/zpaks/zep-goblin-start/mpq/source-assets/Textures/BakedNpcTextures/CreatureDisplayExtra-20710.blp"
   },
   "Textures/BakedNpcTextures/CreatureDisplayExtra-20711.blp": {
     "note": "I-333 - Naga Hatchling bake (female, skin_color 3). The shipped Cata bake was a 256x256 stock-layout composite; patch-hd-everything re-UVs the naga mesh, so that art lands on the wrong geometry. No HD re-baked donor exists for a GEARLESS race-13 NPC, and a blank 'texture' is only legal on a model whose CreatureModelData.flags has bit 0x4 (male model 2353 has flags 0 - blanking it hard-crashed the client at 0x0082C7C9). These NPCs wear no equipment, so the correct composite IS the HD base skin atlas: ship it verbatim under the bake name. Stock has 2353 flags=0 / 2354 flags=4, so the flag asymmetry is Blizzard's and must not be 'fixed'.",
     "base": {
-      "kind": "client",
-      "client": "PATCH-Q (patch-hd-everything)",
-      "source": "CHARACTER\\NAGA_\\FEMALE\\NAGA_FEMALESKIN00_03.BLP",
+      "kind": "pack",
+      "pack": "patch-hd-everything",
+      "path": "mpq/source-assets/Character/Naga_/Female/naga_femaleskin00_03.blp",
       "sha256": "7afa29a2016ea7e936a6b87751b29d32091e75d7c79c2b12db2cd4825c880a2f"
     },
     "edits": [
@@ -140,6 +138,6 @@
     "result": {
       "sha256": "7afa29a2016ea7e936a6b87751b29d32091e75d7c79c2b12db2cd4825c880a2f"
     },
-    "command": "zep build mpq-tools extract nginx/wow/MPQ/PATCH-Q.MPQ <tmp> -f \"CHARACTER\\NAGA_\\FEMALE\\NAGA_FEMALESKIN00_03.BLP\" && cp <tmp>/NAGA_FEMALESKIN00_03.BLP zpaks/zep-goblin-start/mpq/source-assets/Textures/BakedNpcTextures/CreatureDisplayExtra-20711.blp"
+    "command": "cp \"Zeppelin-Tools/Asset Library/COMMUNITY/patch-hd-everything/mpq/source-assets/Character/Naga_/Female/naga_femaleskin00_03.blp\" Zeppelin-Craft/zpaks/zep-goblin-start/mpq/source-assets/Textures/BakedNpcTextures/CreatureDisplayExtra-20711.blp"
   }
 }

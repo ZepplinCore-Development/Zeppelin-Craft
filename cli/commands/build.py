@@ -8,6 +8,7 @@ Commands:
     zep build exe                  WoW.exe binary patcher
 """
 
+import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -834,6 +835,55 @@ def build_crucible(pose):
     craft = Path(__file__).resolve().parents[2]
     for f in run(craft / 'zpaks/zep-dungeons', craft.parent / 'Zeppelin-Tools', pose):
         click.echo('wrote ' + f)
+
+
+@build.command('asset-mods')
+@click.option('--verify', is_flag=True, help='Check every recipe (the only mode; required)')
+@click.option('-z', '--zpak', 'only', multiple=True, help='Only this zpak (repeatable)')
+@click.option('-q', '--quiet', is_flag=True, help='Leave out the list of recipes without a hash')
+def build_asset_mods(verify, only, quiet):
+    """Check the model and texture edit recipes against the files on disk (ACT-203).
+
+    \b
+    Reads model_transforms.json and asset_recipes*.json of every zpak:
+      model_transforms.json  replays each recipe into a scratch folder (base hash, ops, result hash)
+                             and compares the result with the file in parsed-assets
+      asset_recipes*.json    base file, and the copies in source-assets and parsed-assets, by hash
+
+    Every missing or drifted file is listed with its recipe (file:line) and where its base comes from;
+    the command then exits 1. Recipes without a base or result hash are listed but do not fail. Writes
+    nothing into a zpak. `zep doctor` runs the same check.
+
+    A parsed-assets file that differs was edited by hand, or its recipe changed after the last parse
+    build: record the edit in the recipe, or run the parse build again.
+
+    \b
+    Examples:
+      zep build asset-mods --verify
+      zep build asset-mods --verify -z zep-models
+    """
+    from lib.asset_verify import CRAFT, verify as run_verify
+    if not verify:
+        raise click.UsageError('Use --verify')
+    zpaks = CRAFT / 'zpaks'
+    for name in only:
+        if not (zpaks / name).is_dir():
+            raise click.BadParameter(f'no zpak named {name}', param_hint='--zpak')
+    rep = run_verify(zpaks, only)
+    for p in rep.problems:
+        click.echo(f"{click.style('FAIL', fg='red')}  {p['recipe']}\n      {p['problem']}\n"
+                   f"      recipe {p['where']}\n      base   {p['origin']}")
+    if not quiet:
+        for label, names in (('No base hash', rep.no_base_hash), ('No result hash', rep.no_result_hash)):
+            if names:
+                click.echo(f'{label} ({len(names)}):')
+                for n in names:
+                    click.echo(f'  {n}')
+    bad = len({(p['where'], p['recipe']) for p in rep.problems})
+    click.echo(f'{rep.checked} recipes checked, {bad} with a missing or drifted file, '
+               f'{len(rep.no_base_hash)} without a base hash, {len(rep.no_result_hash)} without a result hash')
+    if bad:
+        sys.exit(1)
 
 
 @build.command('adt-place')

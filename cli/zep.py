@@ -1213,7 +1213,7 @@ zpak.add_command(config)
 
 @cli.command()
 def doctor():
-    """Verify toolchain and dependencies"""
+    """Verify toolchain, dependencies and asset recipes"""
     click.echo("Checking Zeppelin-Craft toolchain...\n")
 
     checks = []
@@ -1242,10 +1242,18 @@ def doctor():
     # Check DBCTool
     checks.append(('DBCTool', str(_dbctool_path) if _dbctool_path.exists() else 'NOT FOUND', _dbctool_path.exists()))
 
+    # Model and texture edit recipes (ACT-203)
+    from lib.asset_verify import CRAFT, verify as verify_assets
+    rep = verify_assets(CRAFT / 'zpaks')
+    for p in rep.problems:
+        checks.append(('Asset recipe', f"{p['recipe']}: {p['problem']} ({p['where']})", False))
+    checks.append(('Asset recipes', f'{rep.checked} checked, {len(rep.problems)} problems '
+                   '(zep build asset-mods --verify)', not rep.problems))
+
     # Print results
     all_ok = True
     for name, value, ok in checks:
-        status = click.style('OK', fg='green') if ok else click.style('MISSING', fg='red')
+        status = click.style('OK', fg='green') if ok else click.style('FAILED', fg='red')
         click.echo(f"  {name:<15} {status:<12} {value}")
         if not ok:
             all_ok = False
@@ -1254,7 +1262,7 @@ def doctor():
     if all_ok:
         click.echo(click.style("All checks passed!", fg='green'))
     else:
-        click.echo(click.style("Some checks failed. Install missing dependencies.", fg='yellow'))
+        click.echo(click.style("Some checks failed, see above.", fg='yellow'))
         sys.exit(1)
 
 

@@ -212,6 +212,94 @@ def _encode_colour_block(texels: List[Tuple[int, int, int]]) -> bytes:
     return struct.pack('<HHI', c0, c1, idx)
 
 
+def _encode_colour_blocks(texels) -> bytes:
+    """_encode_colour_block for many blocks at once: n x 16 x 3 RGB in, n * 8 bytes out.
+
+    Byte-identical to the one-block function, which stays as the reference (recipes pin result
+    hashes): same float operations in the same order, so do not reorder the sums here.
+    """
+    import numpy as np
+    t = np.asarray(texels, dtype=np.int64).reshape(-1, 16, 3)
+    n = len(t)
+
+    def pack(c):
+        r, g, b = ((c[:, k] * m + 127) // 255 for k, m in ((0, 31), (1, 63), (2, 31)))
+        return (np.clip(r, 0, 31) << 11) | (np.clip(g, 0, 63) << 5) | np.clip(b, 0, 31)
+
+    def palette(a, b):
+        return np.stack([a, b, (2 * a + b) // 3, (a + 2 * b) // 3], axis=1)
+
+    def nearest(pal):                                   # first of equals, as the scalar loop
+        d = ((t[:, :, None, :] - pal[:, None, :, :]) ** 2).sum(axis=3)
+        return d.argmin(axis=2)
+
+    lo, hi = t.min(axis=1), t.max(axis=1)
+    flat = (lo == hi).all(axis=1)
+    d = t - (t.sum(axis=1) / 16.0)[:, None, :]
+    cov = np.zeros((n, 3, 3))
+    for j in range(16):
+        cov += d[:, j, :, None] * d[:, j, None, :]
+    axis = (hi - lo).astype(np.float64)
+    going = np.ones(n, bool)
+    for _ in range(8):
+        nxt = cov[:, :, 0] * axis[:, None, 0] + cov[:, :, 1] * axis[:, None, 1] + cov[:, :, 2] * axis[:, None, 2]
+        norm = np.abs(nxt).max(axis=1)
+        going &= norm >= 1e-9
+        axis[going] = nxt[going] / norm[going, None]
+    proj = d[:, :, 0] * axis[:, None, 0] + d[:, :, 1] * axis[:, None, 1] + d[:, :, 2] * axis[:, None, 2]
+    rows = np.arange(n)
+    ep0 = t[rows, proj.argmax(axis=1)].astype(np.float64)
+    ep1 = t[rows, proj.argmin(axis=1)].astype(np.float64)
+
+    weight = np.array((1.0, 0.0, 2.0 / 3.0, 1.0 / 3.0))
+    going = np.ones(n, bool)
+    for _ in range(2):
+        x = weight[nearest(palette(np.rint(ep0).astype(np.int64), np.rint(ep1).astype(np.int64)))]
+        y = 1.0 - x
+        a11, a12, a22 = np.zeros(n), np.zeros(n), np.zeros(n)
+        b1, b2 = np.zeros((n, 3)), np.zeros((n, 3))
+        for j in range(16):
+            xj, yj = x[:, j], y[:, j]
+            a11 += xj * xj
+            a12 += xj * yj
+            a22 += yj * yj
+            b1 += xj[:, None] * t[:, j]
+            b2 += yj[:, None] * t[:, j]
+        det = a11 * a22 - a12 * a12
+        going &= np.abs(det) >= 1e-9
+        g, dg = going, det[going, None]
+        ep0[g] = np.clip((a22[g, None] * b1[g] - a12[g, None] * b2[g]) / dg, 0.0, 255.0)
+        ep1[g] = np.clip((a11[g, None] * b2[g] - a12[g, None] * b1[g]) / dg, 0.0, 255.0)
+
+    c0, c1 = pack(np.rint(ep0).astype(np.int64)), pack(np.rint(ep1).astype(np.int64))
+    same = c0 == c1
+    c0, c1 = np.where(same & (c1 == 0), c0 + 1, c0), np.where(same & (c1 > 0), c1 - 1, c1)
+    c0, c1 = np.maximum(c0, c1), np.minimum(c0, c1)
+
+    def unpack(c):
+        table = np.array([_unpack565(int(v)) for v in np.unique(c)], dtype=np.int64)
+        return table[np.searchsorted(np.unique(c), c)]
+    index = nearest(palette(unpack(c0), unpack(c1)))
+    bits = (index << (2 * np.arange(16))).sum(axis=1)
+
+    v = pack(lo)                                        # flat blocks: one colour, every index 0
+    c0 = np.where(flat, np.where(v == 0, 1, v), c0)
+    c1 = np.where(flat, np.where(v == 0, 0, v - 1), c1)
+    bits = np.where(flat, 0, bits)
+    out = np.zeros(n, dtype=[('c0', '<u2'), ('c1', '<u2'), ('idx', '<u4')])
+    out['c0'], out['c1'], out['idx'] = c0, c1, bits
+    return out.tobytes()
+
+
+def _write_colour_halves(data: bytearray, offset: int, texels: list) -> None:
+    """Encode one DXT3/DXT5 level's blocks and write their colour halves (bytes 8-15 of each block)."""
+    for at in range(0, len(texels), 65536):             # bounded memory for 2048 textures
+        enc = _encode_colour_blocks(texels[at:at + 65536])
+        for i in range(len(enc) // 8):
+            base = offset + (at + i) * 16 + 8
+            data[base:base + 8] = enc[i * 8:i * 8 + 8]
+
+
 def _block_alpha(block: bytes, alpha_type: int) -> List[int]:
     """Per-texel alpha from the 8-byte alpha half of a DXT3/DXT5 block."""
     if alpha_type == ALPHA_DXT3:
@@ -428,6 +516,7 @@ def _op_alpha_bleed(data: bytearray, cfg: Dict[str, Any]) -> str:
         levels += 1
 
         # Re-encode colour halves; alpha halves are copied through untouched.
+        level_texels = []
         for bi in range(nblocks):
             bx, by = (bi % bw) * 4, (bi // bw) * 4
             texels = []
@@ -435,9 +524,8 @@ def _op_alpha_bleed(data: bytearray, cfg: Dict[str, Any]) -> str:
                 x, y = bx + (j % 4), by + (j // 4)
                 v = rgb[y * iw + x]
                 texels.append(v if v is not None else (0, 0, 0))
-            enc = _encode_colour_block(texels)
-            base = offset + bi * 16 + 8
-            data[base:base + 8] = enc
+            level_texels.append(texels)
+        _write_colour_halves(data, offset, level_texels)
 
     if rim:
         return (f"blp.alpha_bleed: repainted {repainted} edge texels (rim {rim}), dilated RGB into {total_filled} "
@@ -498,6 +586,7 @@ def _op_recolour(data: bytearray, cfg: Dict[str, Any]) -> str:
         if nblocks * (8 if dxt1 else 16) > size:
             break
         levels += 1
+        level_texels = []
         for bi in range(nblocks):
             if dxt1:
                 base = offset + bi * 8
@@ -506,8 +595,10 @@ def _op_recolour(data: bytearray, cfg: Dict[str, Any]) -> str:
                 continue
             base = offset + bi * 16 + 8
             texels = [remap(c) for c in _decode_colour_block(bytes(data[base:base + 8]), four_colour_only=True)]
-            data[base:base + 8] = _encode_colour_block(texels)
+            level_texels.append(texels)
             blocks += 1
+        if level_texels:
+            _write_colour_halves(data, offset, level_texels)
     return f"blp.recolour: {blocks} blocks over {levels} mip level(s), alpha untouched"
 
 
