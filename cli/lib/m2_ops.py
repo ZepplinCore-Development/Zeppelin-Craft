@@ -1200,7 +1200,7 @@ def _op_attachment_add(data: bytearray, cfg: Dict[str, Any]) -> str:
 
 # ops that only ever APPEND to the file (allowed to grow it), and m2.bone.swap_labels, which edits in place and moves
 # nothing, so it may stand in one recipe with them (orc male, ACI-458)
-APPEND_ONLY = {'m2.bounds.box', 'm2.vertices.set', 'm2.bonelookup.set', 'm2.texture.set', 'm2.particle.model', 'm2.particle.life', 'm2.particle.color', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count',
+APPEND_ONLY = {'m2.bounds.box', 'm2.vertices.set', 'm2.vertices.uv', 'm2.bonelookup.set', 'm2.texture.set', 'm2.particle.model', 'm2.particle.life', 'm2.particle.color', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count',
                'm2.attachment.add', 'm2.bone.swap_labels',
                'm2.camera.set'}      # in place, so it may follow an appending op (ACI-395: tigernohair's recipe had stopped running)
 
@@ -1422,6 +1422,36 @@ def _op_vertices_set(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f"m2.vertices.set: {len(verts)} vertices moved, at most {far:.4f}"
 
 
+def _op_vertices_uv(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Give single vertices another place on the texture: `vertices` = [{v, from: [u, v], uv: [u, v]}, ...] (ACI-746).
+
+    For two parts that meet on the body but not on the texture (orc male: waist ring against legs and robe skirt, a
+    painted stripe jumps sideways there). `from` is the value the recipe was written against; any other value means
+    another mesh, and the op refuses. A vertex is shared by every geoset and LOD that indexes it: check the users first.
+    """
+    verts = cfg.get('vertices')
+    if not verts:
+        raise M2OpError("m2.vertices.uv requires 'vertices'")
+    base = read_m2_header(data)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs = struct.unpack_from('<II', data, base + 0x3C)
+    ofs += base
+    if ofs + n * 48 > len(data):
+        raise M2OpError(f"vertex block runs past EOF ({len(data)})")
+    far = 0.0
+    for e in verts:
+        i = int(e['v'])
+        if not 0 <= i < n:
+            raise M2OpError(f"vertex {i} but model has {n}")
+        at = ofs + 48 * i + 32
+        cur = struct.unpack_from('<2f', data, at)
+        if max(abs(a - b) for a, b in zip(cur, e['from'])) > 1e-4:
+            raise M2OpError(f"vertex {i} is at texture place {cur}, expected {e['from']} - wrong mesh, refusing")
+        far = max(far, *(abs(a - b) for a, b in zip(cur, e['uv'])))
+        struct.pack_into('<2f', data, at, *e['uv'])
+    return f"m2.vertices.uv: {len(verts)} vertices, texture place moved at most {far:.5f}"
+
+
 def _op_shear_z(data: bytearray, cfg: Dict[str, Any]) -> str:
     """Shear a static prop: z += `per_x` * x + `per_y` * y, on the mesh AND its collision hull (ACF-242).
 
@@ -1528,6 +1558,7 @@ def _op_material_blend(data: bytearray, cfg: Dict[str, Any]) -> str:
 
 OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.vertices.set': _op_vertices_set,
+    'm2.vertices.uv': _op_vertices_uv,
     'm2.shear_z': _op_shear_z,
     'm2.light.color': _op_light_color,
     'm2.material.flags': _op_material_flags,
