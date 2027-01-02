@@ -1,0 +1,25 @@
+{
+ "key": "bandage_shears",
+ "kicker": "New feature",
+ "title": "Bandage Shears",
+ "opener": "First Aid now has its own tools: four pairs of Bandage Shears that make your bandages heal for up to 40% more and take up to 60% less time to craft.",
+ "blurb": "First Aid now has its own tools, earned by quests. Keep your shears in your bags while you craft bandages or use them, on yourself or on someone else.",
+ "points": [
+  "First Aid trainers offer a quest for each pair at skill 75, 225, 300 and 375",
+  "The first two are in the capital cities, the third in Outland and the last in Dalaran",
+  "Each quest asks for bandages or cloth, and from the second pair on for your old shears",
+  "Only your best pair counts",
+  "Lost them? First Aid suppliers in Hellfire Peninsula and Dalaran sell earned pairs"
+ ],
+ "panels": [
+  {
+   "tiers": [
+    {"entry": 58000, "points": ["+10% healing", "-15% crafting time"]},
+    {"entry": 58001, "points": ["+20% healing", "-30% crafting time"]},
+    {"entry": 58002, "points": ["+30% healing", "-45% crafting time"]},
+    {"entry": 58003, "points": ["+40% healing", "-60% crafting time"]}
+   ]
+  }
+ ],
+ "issue": "ACF-001N"
+}
