@@ -412,6 +412,46 @@ def guard_risks(path, map_id, faction, level, margin=5.0):
     return sorted(out, key=lambda x: x[3])
 
 
+def camp_risks(points, map_id, faction, level, phase=1, margin=10.0):
+    """NPCs that fight a camp rare at its spawn points: [(point number, spawn guid, name, level, yards, reach)].
+
+    guard_risks knows city guards only. This compares the two faction templates both ways (enemy list, friend list,
+    enemy_group against faction_group) for every spawn sharing a phase: Crash Survivors killed Old Mirejaw and the
+    Haywards Captain Halvard Drowne before a player came (ACI-609). Reach = the larger aggro range of the two, at
+    most 45 yd; margin = the rare's 5 yd wander and as much again. Summoned and walking NPCs are not seen here."""
+    ft = {int(r[0]): [int(v or 0) for v in r[1:]] for r in _q(
+        'SELECT id, faction, faction_group, enemy_group, enemies_1, enemies_2, enemies_3, enemies_4, '
+        'friends_1, friends_2, friends_3, friends_4 FROM factiontemplate', dbc=True)}
+
+    def hates(a, b):
+        a, b = ft.get(a), ft.get(b)
+        if not a or not b:
+            return False
+        if b[0] and b[0] in a[3:7]:
+            return True
+        return not (b[0] and b[0] in a[7:11]) and bool(a[2] & b[1])
+
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    rows = _q(f"SELECT c.guid, t.name, t.faction, t.maxlevel, t.detection_range, c.position_x, c.position_y, c.position_z, "
+              f"c.wander_distance FROM creature c JOIN creature_template t ON t.entry = c.id WHERE c.map = {int(map_id)} "
+              f"AND (c.phaseMask & {int(phase)}) AND t.type <> 8 AND ((t.unit_flags | c.unit_flags) & 0x02000302) = 0 "
+              f"AND (t.flags_extra & 0x80) = 0 "
+              f"AND c.position_x BETWEEN {min(xs) - 80} AND {max(xs) + 80} "
+              f"AND c.position_y BETWEEN {min(ys) - 80} AND {max(ys) + 80}")
+    out = []
+    for r in rows:
+        theirs, ours = hates(int(r[2]), int(faction)), hates(int(faction), int(r[2]))
+        if not theirs and not ours:
+            continue
+        diff = int(r[3]) - level
+        reach = max(5.0, min(45.0, max(float(r[4]) + diff if theirs else 0, 20.0 - diff if ours else 0)))
+        for i, p in enumerate(points):
+            d = math.dist(p[:3], tuple(map(float, r[5:8]))) - float(r[8])
+            if d < reach + margin:
+                out.append((i + 1, int(r[0]), r[1], int(r[3]), round(d), round(reach)))
+    return sorted(out, key=lambda x: (x[0], x[4]))
+
+
 def open_tour(spawns):
     """roam_path's loop opened at its longest leg, so the patrol never takes that leg."""
     loop, _ = roam_path(spawns)
@@ -1057,6 +1097,9 @@ def build(plan):
                         CreateObject=0, Comment=f"ACF-244 rare {r['name']}")
         if r['shape'] == 'camp':
             rows = [spawn(I['guid'] + j, *pt[:3], pt[3] if len(pt) > 3 else 0, 1) for j, pt in enumerate(r['points'])]
+            risks = camp_risks(r['points'], plan['map'], t['faction'], r['level'], phase_mask(plan))
+            if risks:
+                print(f"  warning: {r['name']}: NPCs near a spawn point fight it (point, guid, name, level, yards, reach): {risks[:5]}")
             a(_insert_values('creature', rows))
             a(_insert_values('pool_template', [dict(entry=I['pool'], max_limit=1,
                                                     description=f"ACF-244 rare {r['name']} ({plan['zone_name']})")]))

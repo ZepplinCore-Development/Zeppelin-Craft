@@ -646,8 +646,8 @@ INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBu
   (244280, 0, 0, -2456, 1550, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
   (14400700, 9440700, 0, 4714, 4808, 1, 3100, 1, -2350.44, 2277.98, 0.41, 0.593, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
-  (14400701, 9440700, 0, 4714, 4808, 1, 3100, 1, -2325.95, 2333.44, 8.0, 4.542, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
-  (14400702, 9440700, 0, 4714, 4808, 1, 3100, 1, -2305.95, 2266.75, 0.31, 1.061, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
+  (14400701, 9440700, 0, 4714, 4808, 1, 3100, 1, -2345.0, 2325.0, 1.15, 4.9, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
+  (14400702, 9440700, 0, 4714, 4808, 1, 3100, 1, -2367.13, 2297.41, 2.48, 6.021, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
   (14400703, 9440700, 0, 4714, 4808, 1, 3100, 1, -2341.83, 2307.64, 0.52, 5.637, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244140, 1, 'ACF-244 rare Captain Halvard Drowne (Gilneas)');
@@ -2574,10 +2574,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244286, 0, 0, -2456, 1550, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400730, 9440703, 0, 4714, 4714, 1, 3100, 0, -2006.75, 1777.52, 4.2, 3.179, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
-  (14400731, 9440703, 0, 4714, 4714, 1, 3100, 0, -2092.34, 1810.39, 4.84, 1.609, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
-  (14400732, 9440703, 0, 4714, 4714, 1, 3100, 0, -1919.77, 1750.54, 11.76, 6.218, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
-  (14400733, 9440703, 0, 4714, 4714, 1, 3100, 0, -1989.84, 1860.73, 4.94, 5.592, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw');
+  (14400730, 9440703, 0, 4714, 4714, 1, 3100, 0, -2085.0, 1710.0, 5.27, 1.2, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
+  (14400731, 9440703, 0, 4714, 4714, 1, 3100, 0, -2140.0, 1765.0, 6.05, 0.2, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
+  (14400732, 9440703, 0, 4714, 4714, 1, 3100, 0, -1935.0, 1870.0, 14.38, 4.2, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
+  (14400733, 9440703, 0, 4714, 4714, 1, 3100, 0, -1990.0, 1655.0, 7.22, 1.9, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244143, 1, 'ACF-244 rare Old Mirejaw (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -3903,9 +3903,9 @@ INSERT INTO `creature_template` SET
   `unit_flags` = 32768,
   `unit_flags2` = 2048,
   `dynamicflags` = 0,
-  `family` = 0,
+  `family` = 58,
   `type` = 1,
-  `type_flags` = 0,
+  `type_flags` = 1,
   `lootid` = 9440706,
   `pickpocketloot` = 0,
   `skinloot` = 37786,
@@ -6604,7 +6604,7 @@ INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALU
   (14400792, 244149, 0, 'ACF-244 Brinegurgle point 3'),
   (14400793, 244149, 0, 'ACF-244 Brinegurgle point 4');
 
--- ======== zone event: one rare alive in Gilneas at a time, the next one 5 min after a kill
+-- ======== zone event in Gilneas: the core keeps a third of these rares alive (1 to 3), the next one 60 s after a looted kill
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244159, 1, 'ZEPRARE 4714 Gilneas rare zone (ACF-244)');
 INSERT INTO `pool_pool` (`pool_id`, `mother_pool`, `chance`, `description`) VALUES
