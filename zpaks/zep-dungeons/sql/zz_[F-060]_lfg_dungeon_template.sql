@@ -5,21 +5,21 @@
 
 -- Blackrock Depths - Prison
 
-	-- Blackrock Depths - Prison (Mythic)
+	-- Blackrock Depths - Prison (Heroic)
 		DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 308;
 		INSERT INTO `lfg_dungeon_template` SET
 			`dungeonId` = 308,
-			`name` = 'Blackrock Depths - Prison (Mythic)',
+			`name` = 'Blackrock Depths - Prison (Heroic)',
 			`position_x` = 458.32,
 			`position_y` = 26.52,
 			`position_z` = -70.67,
 			`orientation` = 4.95;
 
-	-- Blackrock Depths - Prison (Heroic)
+	-- Blackrock Depths - Prison (Mythic)
 		DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 364;
 		INSERT INTO `lfg_dungeon_template` SET
 			`dungeonId` = 364,
-			`name` = 'Blackrock Depths - Prison (Heroic)',
+			`name` = 'Blackrock Depths - Prison (Mythic)',
 			`position_x` = 458.32,
 			`position_y` = 26.52,
 			`position_z` = -70.67,
@@ -48,21 +48,21 @@
 			`position_z` = -50.1,
 			`orientation` = 2.0;
 
-	-- Blackrock Depths - Upper City (Heroic)
+	-- Blackrock Depths - Upper City (Normal)
 		DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 276;
 		INSERT INTO `lfg_dungeon_template` SET
 			`dungeonId` = 276,
-			`name` = 'Blackrock Depths - Upper City (Heroic)',
+			`name` = 'Blackrock Depths - Upper City (Normal)',
 			`position_x` = 893.6,
 			`position_y` = -226.3,
 			`position_z` = -50.1,
 			`orientation` = 2.0;
 
-	-- Blackrock Depths - Upper City (Normal)
+	-- Blackrock Depths - Upper City (Heroic)
 		DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 321;
 		INSERT INTO `lfg_dungeon_template` SET
 			`dungeonId` = 321,
-			`name` = 'Blackrock Depths - Upper City (Normal)',
+			`name` = 'Blackrock Depths - Upper City (Heroic)',
 			`position_x` = 893.6,
 			`position_y` = -226.3,
 			`position_z` = -50.1,
@@ -91,20 +91,20 @@
 				`position_y` = -154.822,
 				`position_z` = -2.71201;
 
-		-- Dire Maul - East (Heroic)
+		-- Dire Maul - East (Normal)
 			DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 34;
 			INSERT INTO `lfg_dungeon_template` SET
 				`dungeonId` = 34,
-				`name` = 'Dire Maul - East (Heroic)',
+				`name` = 'Dire Maul - East (Normal)',
 				`position_x` = 44.4499,
 				`position_y` = -154.822,
 				`position_z` = -2.71201;
 
-		-- Dire Maul - East (Normal)
+		-- Dire Maul - East (Heroic)
 			DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 310;
 			INSERT INTO `lfg_dungeon_template` SET
 				`dungeonId` = 310,
-				`name` = 'Dire Maul - East (Normal)',
+				`name` = 'Dire Maul - East (Heroic)',
 				`position_x` = 44.4499,
 				`position_y` = -154.822,
 				`position_z` = -2.71201;
@@ -283,21 +283,21 @@
 				`position_z` = -96.3128,
 				`orientation` = 3.11854;
 
-		-- Maraudon - Pristine Waters (Heroic)
+		-- Maraudon - Pristine Waters (Normal)
 			DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 273;
 			INSERT INTO `lfg_dungeon_template` SET
 				`dungeonId` = 273,
-				`name` = 'Maraudon - Pristine Waters (Heroic)',
+				`name` = 'Maraudon - Pristine Waters (Normal)',
 				`position_x` = 495.702,
 				`position_y` = 17.3372,
 				`position_z` = -96.3128,
 				`orientation` = 3.11854;
 
-		-- Maraudon - Pristine Waters (Normal)
+		-- Maraudon - Pristine Waters (Heroic)
 			DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 319;
 			INSERT INTO `lfg_dungeon_template` SET
 				`dungeonId` = 319,
-				`name` = 'Maraudon - Pristine Waters (Normal)',
+				`name` = 'Maraudon - Pristine Waters (Heroic)',
 				`position_x` = 495.702,
 				`position_y` = 17.3372,
 				`position_z` = -96.3128,
