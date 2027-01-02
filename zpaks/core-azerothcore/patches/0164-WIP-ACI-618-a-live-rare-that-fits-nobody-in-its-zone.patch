@@ -1,0 +1,429 @@
+From 22e6f954e62b6a96a0a6901afb3b6c13458b295d Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 16:04:24 +0800
+Subject: [PATCH] WIP: ACI-618 - a live rare that fits nobody in its zone
+ leaves after 30 minutes
+
+- ZepRares::Update (map update hook, every 5 s): counts the time a live rare is outside the level range of every
+  player in the zone who can see it; zone warning at 20 min, slot rolled again without it at 30 min
+- a player it fits, or a fight with a player, starts the time again; an empty zone stops it
+- never in combat or with a player within 200 yd
+- Zeppelin.RareHunt.LeaveTime / LeaveWarnTime / LeaveKeepDistance
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ .../apps/worldserver/worldserver.conf.dist    |  20 ++
+ src/server/game/Pools/ZepRares.cpp            | 213 ++++++++++++++++--
+ src/server/game/Pools/ZepRares.h              |  11 +-
+ src/server/scripts/Custom/zeppelin_rares.cpp  |  14 ++
+ 4 files changed, 234 insertions(+), 24 deletions(-)
+
+diff --git a/src/server/apps/worldserver/worldserver.conf.dist b/src/server/apps/worldserver/worldserver.conf.dist
+index 317257679f..e36af5daa9 100644
+--- a/src/server/apps/worldserver/worldserver.conf.dist
++++ b/src/server/apps/worldserver/worldserver.conf.dist
+@@ -232,6 +232,26 @@ Zeppelin.RareHunt.LevelFalloff = 0.2
+ 
+ Zeppelin.RareHunt.NearDistance = 300
+ 
++#
++#    Zeppelin.RareHunt.LeaveTime
++#    Zeppelin.RareHunt.LeaveWarnTime
++#        Description: Zeppelin (ACF-244, ACI-618). A live rare leaves its Rare Hunt zone, and another one comes, after
++#                     LeaveTime seconds in a row in which it was outside the level range (LevelBelow, LevelAbove)
++#                     of every player in the zone and no player fought it. The zone is warned after LeaveWarnTime
++#                     seconds. With nobody in the zone the time stands still. Checked every 5 seconds.
++#        Default:     1800, 1200
++#                     0 - (LeaveTime: rares never leave)
++
++Zeppelin.RareHunt.LeaveTime = 1800
++Zeppelin.RareHunt.LeaveWarnTime = 1200
++
++#
++#    Zeppelin.RareHunt.LeaveKeepDistance
++#        Description: A player within this many yards of the rare keeps it there; it leaves once they are gone.
++#        Default:     200
++
++Zeppelin.RareHunt.LeaveKeepDistance = 200
++
+ #
+ #    LogsDir
+ #        Description: Logs directory setting.
+diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
+index 87667f5302..4050eef8a2 100644
+--- a/src/server/game/Pools/ZepRares.cpp
++++ b/src/server/game/Pools/ZepRares.cpp
+@@ -47,6 +47,24 @@ namespace
+     std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> sRareSpawns;   // rare's child pool id -> its spawn ids
+     std::unordered_map<uint32, std::vector<Trophy>> sTrophies;                  // rare's child pool id -> its trophies
+ 
++    // How long a live rare has fitted nobody in its zone (ZepRares::Update). Load makes every entry: afterwards an
++    // entry is touched only by the thread of its own map, so the maps need no lock between them.
++    struct RareWatch
++    {
++        uint32 unfitMs = 0;
++        bool warned = false;
++        bool leaving = false;   // its slot is being rolled again without it
++    };
++    std::unordered_map<uint32, RareWatch> sWatches;                             // rare's child pool id -> its watch
++
++    struct MapWatch
++    {
++        uint32 clockMs = 0;                                                     // since the last check
++        std::unordered_map<uint32, uint32> zonePools;                           // zone id -> zone pool id
++    };
++    std::unordered_map<uint32, MapWatch> sMapWatches;                           // map id -> its rare zones
++    constexpr uint32 WATCH_INTERVAL_MS = 5 * IN_MILLISECONDS;
++
+     std::string ZoneName(uint32 zoneId, Player* player)
+     {
+         AreaTableEntry const* area = sAreaTableStore.LookupEntry(zoneId);
+@@ -111,21 +129,24 @@ namespace
+         return rares;
+     }
+ 
+-    // Where the rare is now; its spawn point when its grid is not loaded (it is not moving then).
+-    void CurrentPosition(Map* map, ObjectGuid::LowType spawnId, CreatureData const* data, float& x, float& y)
++    // The rare itself, null when its grid is not loaded.
++    Creature* FindRare(Map* map, ObjectGuid::LowType spawnId)
+     {
+-        x = data->posX;
+-        y = data->posY;
+         if (!map)
+-            return;
++            return nullptr;
+         auto range = map->GetCreatureBySpawnIdStore().equal_range(spawnId);
+         for (auto it = range.first; it != range.second; ++it)
+             if (it->second->IsInWorld())
+-            {
+-                x = it->second->GetPositionX();
+-                y = it->second->GetPositionY();
+-                return;
+-            }
++                return it->second;
++        return nullptr;
++    }
++
++    // Where the rare is now; its spawn point when its grid is not loaded (it is not moving then).
++    void CurrentPosition(Map* map, ObjectGuid::LowType spawnId, CreatureData const* data, float& x, float& y)
++    {
++        Creature* rare = FindRare(map, spawnId);
++        x = rare ? rare->GetPositionX() : data->posX;
++        y = rare ? rare->GetPositionY() : data->posY;
+     }
+ 
+     // "<state> <zone> <entry> <spawnId> <x> <y> <name>": x/y = where the rare is now (world yards), so the map
+@@ -228,6 +249,15 @@ namespace
+     // the distance decides. A rare that is too high gets worse with every level.
+     constexpr int32 TRIVIAL_LEVELS = 5;
+ 
++    // Levels outside the player's range, 0 = the rare fits him.
++    int32 LevelsOff(Player* player, CreatureTemplate const* tmpl, PickRules const& rules)
++    {
++        int32 level = player->GetLevel();
++        int32 tooLow = level - rules.levelBelow - int32(tmpl->maxlevel);
++        int32 tooHigh = int32(tmpl->minlevel) - level - rules.levelAbove;
++        return std::max({ 0, std::min(tooLow, TRIVIAL_LEVELS), tooHigh });
++    }
++
+     // False when the player's phase sees none of the rare's spawns. A camp rare has several, and its own pool rolls
+     // one of them afterwards: the mean of their distance weights.
+     bool MakeOffer(Player* player, std::vector<ObjectGuid::LowType> const& spawnIds, PickRules const& rules,
+@@ -244,12 +274,7 @@ namespace
+             if (!tmpl)
+                 continue;
+             if (!seen)
+-            {
+-                int32 level = player->GetLevel();
+-                int32 tooLow = level - rules.levelBelow - int32(tmpl->maxlevel);
+-                int32 tooHigh = int32(tmpl->minlevel) - level - rules.levelAbove;
+-                offer.levelsOff = std::max({ 0, std::min(tooLow, TRIVIAL_LEVELS), tooHigh });
+-            }
++                offer.levelsOff = LevelsOff(player, tmpl, rules);
+             double weight = Nearness(player->GetExactDist2d(data->posX, data->posY), rules);
+             for (UpRare const& rare : up)
+                 weight *= std::max(CROWDED_WEIGHT, 1.0 - Nearness(std::hypot(data->posX - rare.x, data->posY - rare.y), rules));
+@@ -356,6 +381,79 @@ namespace
+         return hasVotes(any) ? *Acore::Containers::SelectRandomWeightedContainerElement(candidates, any) : 0;
+     }
+ 
++    // When a rare that fits nobody leaves (worldserver.conf, read at every check).
++    struct LeaveRules
++    {
++        uint32 leaveMs;         // it leaves after this long without a player it fits; 0 = never
++        uint32 warnMs;          // the zone is warned after this long
++        float keepDistance;     // yards: a player this near keeps it there
++    };
++
++    LeaveRules ReadLeaveRules()
++    {
++        LeaveRules rules;
++        rules.leaveMs = uint32(std::clamp(sConfigMgr->GetOption<int32>("Zeppelin.RareHunt.LeaveTime", 1800, false), 0, 86400)) * IN_MILLISECONDS;
++        rules.warnMs = uint32(std::clamp(sConfigMgr->GetOption<int32>("Zeppelin.RareHunt.LeaveWarnTime", 1200, false), 0, 86400)) * IN_MILLISECONDS;
++        rules.warnMs = std::min(rules.warnMs, rules.leaveMs);
++        rules.keepDistance = std::max(0.0f, sConfigMgr->GetOption<float>("Zeppelin.RareHunt.LeaveKeepDistance", 200.0f, false));
++        return rules;
++    }
++
++    // Raid-boss emote: centre of the screen and the chat frame, "%s" = the rare's name.
++    void SendEmote(Player* player, std::string const& text, std::string const& rareName)
++    {
++        WorldPacket data;
++        ChatHandler::BuildChatPacket(data, CHAT_MSG_RAID_BOSS_EMOTE, LANG_UNIVERSAL, ObjectGuid::Empty, player->GetGUID(), text, 0, rareName);
++        player->SendDirectMessage(&data);
++    }
++
++    // One check of a live rare, `elapsedMs` after the last one: counts the time it has fitted nobody, warns the zone,
++    // and says whether it leaves now. `zonePlayers` = the players in its zone, at least one.
++    bool WatchRare(Map* map, uint32 zoneId, ObjectGuid::LowType spawnId, std::vector<Player*> const& zonePlayers,
++        uint32 elapsedMs, PickRules const& pick, LeaveRules const& leave, RareWatch& watch)
++    {
++        CreatureData const* data = sObjectMgr->GetCreatureData(spawnId);
++        CreatureTemplate const* tmpl = data ? sObjectMgr->GetCreatureTemplate(data->id) : nullptr;
++        if (!tmpl)
++            return false;
++
++        std::vector<Player*> seers;
++        std::copy_if(zonePlayers.begin(), zonePlayers.end(), std::back_inserter(seers), [spawnId](Player* player) { return Sees(player, spawnId); });
++        if (seers.empty())
++            return false;       // for this rare the zone is empty: the time stands still
++
++        Creature* rare = FindRare(map, spawnId);
++        if (std::any_of(seers.begin(), seers.end(), [&](Player* player) { return !LevelsOff(player, tmpl, pick); })
++            || (rare && rare->GetCombatManager().HasPvECombatWithPlayers()))
++        {
++            watch = RareWatch();
++            return false;
++        }
++
++        watch.unfitMs = std::min(watch.unfitMs + elapsedMs, leave.leaveMs);
++        if (!watch.warned)
++        {
++            if (watch.unfitMs >= leave.warnMs)
++            {
++                watch.warned = true;
++                for (Player* player : seers)
++                    SendEmote(player, Acore::StringFormat("%s is about to leave {}.", ZoneName(zoneId, player)), RareName(spawnId));
++            }
++            return false;
++        }
++        if (watch.unfitMs < leave.leaveMs || (rare && rare->IsInCombat()))
++            return false;
++
++        float x, y;
++        CurrentPosition(map, spawnId, data, x, y);
++        bool near = false;      // also a player just across the zone border
++        map->DoForAllPlayers([&](Player* player)
++        {
++            near = near || (Sees(player, spawnId) && player->GetExactDist2d(x, y) <= leave.keepDistance);
++        });
++        return !near;
++    }
++
+     void PushToZone(Map* map, uint32 zoneId, ObjectGuid::LowType spawnId, std::string const& body)
+     {
+         map->DoForAllPlayers([&](Player* player)
+@@ -375,6 +473,8 @@ void ZepRares::Load()
+     sPoolOfSpawn.clear();
+     sRareSpawns.clear();
+     sTrophies.clear();
++    sWatches.clear();
++    sMapWatches.clear();
+ 
+     if (QueryResult result = WorldDatabase.Query("SELECT entry, description FROM pool_template WHERE description LIKE 'ZEPRARE %'"))
+     {
+@@ -405,6 +505,9 @@ void ZepRares::Load()
+                 ++sPoolRares[it->first];
+             spawns.push_back(spawnId);
+             sPoolOfSpawn[spawnId] = rarePool;
++            sWatches.try_emplace(rarePool);
++            if (CreatureData const* data = sObjectMgr->GetCreatureData(spawnId))
++                sMapWatches[data->mapid].zonePools[it->second] = it->first;
+         } while (result->NextRow());
+     }
+ 
+@@ -456,13 +559,21 @@ std::vector<uint32> ZepRares::Pick(SpawnedPoolData const& pools, uint32 zonePool
+     if (!map || !zoneId)
+         return picks;
+ 
++    // a rare that leaves because it fits nobody does not come straight back, whoever needs it
++    auto isLeaving = [](uint32 pool)
++    {
++        auto watch = sWatches.find(pool);
++        return watch != sWatches.end() && watch->second.leaving;
++    };
++    candidates.erase(std::remove_if(candidates.begin(), candidates.end(), isLeaving), candidates.end());
++
+     PickRules const rules = ReadPickRules();
+     std::vector<UpRare> up;
+     for (SpawnedRare const& rare : Spawned(pools, zoneId))
+     {
+         uint32 pool = sPoolOfSpawn[rare.spawnId];
+         CreatureData const* data = sObjectMgr->GetCreatureData(rare.spawnId);
+-        if (rare.state != 'A' || pool == diedPool || !data)
++        if (rare.state != 'A' || pool == diedPool || isLeaving(pool) || !data)
+             continue;
+         UpRare live{ pool, 0.0f, 0.0f };
+         CurrentPosition(map, rare.spawnId, data, live.x, live.y);
+@@ -510,18 +621,16 @@ void ZepRares::OnPoolSpawn(Map* map, ObjectGuid::LowType spawnId)
+     if (!map || it == sRareZone.end())
+         return;
+     uint32 zoneId = it->second;
++    auto watch = sWatches.find(sPoolOfSpawn[spawnId]);
++    if (watch != sWatches.end())
++        watch->second = RareWatch();
+     std::string name = RareName(spawnId);
+     std::string body = StateBody(map, 'A', zoneId, spawnId);
+     map->DoForAllPlayers([&](Player* player)
+     {
+         if (player->GetZoneId() != zoneId || !Sees(player, spawnId))
+             return;
+-        // raid-boss emote: centre of the screen and the chat frame, "%s" = the rare's name
+-        WorldPacket data;
+-        ChatHandler::BuildChatPacket(data, CHAT_MSG_RAID_BOSS_EMOTE, LANG_UNIVERSAL, ObjectGuid::Empty, player->GetGUID(),
+-            Acore::StringFormat("%s has been sighted in {}! It is marked on your map with a skull.", ZoneName(zoneId, player)),
+-            0, name);
+-        player->SendDirectMessage(&data);
++        SendEmote(player, Acore::StringFormat("%s has been sighted in {}! It is marked on your map with a skull.", ZoneName(zoneId, player)), name);
+         SendAddon(player, body);
+     });
+ }
+@@ -597,3 +706,61 @@ void ZepRares::SendState(Player* player)
+     uint32 zoneId = player->GetZoneId();
+     SendZone(player, zoneId, SeenRares(player, zoneId, hidden));
+ }
++
++void ZepRares::Update(Map* map, uint32 diff)
++{
++    auto mapWatch = sMapWatches.find(map->GetId());
++    if (mapWatch == sMapWatches.end() || map->Instanceable())
++        return;
++    uint32& clock = mapWatch->second.clockMs;
++    clock += diff;
++    if (clock < WATCH_INTERVAL_MS)
++        return;
++    uint32 const elapsed = clock;
++    clock = 0;
++
++    LeaveRules const leave = ReadLeaveRules();
++    if (!leave.leaveMs)
++        return;
++    PickRules const pick = ReadPickRules();
++
++    std::unordered_map<uint32, std::vector<Player*>> zonePlayers;
++    map->DoForAllPlayers([&](Player* player)
++    {
++        if (mapWatch->second.zonePools.count(player->GetZoneId()))
++            zonePlayers[player->GetZoneId()].push_back(player);
++    });
++
++    SpawnedPoolData& pools = map->GetPoolData();
++    for (auto const& [zoneId, players] : zonePlayers)
++    {
++        uint32 zonePool = mapWatch->second.zonePools[zoneId];
++        std::vector<SpawnedRare> rares = Spawned(pools, zoneId);
++        std::size_t others = sPoolRares[zonePool] - std::min<std::size_t>(sPoolRares[zonePool], rares.size());
++        std::vector<uint32> leavers;
++        for (SpawnedRare const& rare : rares)
++        {
++            uint32 pool = sPoolOfSpawn[rare.spawnId];
++            RareWatch& watch = sWatches[pool];
++            if (rare.state != 'A')
++                watch = RareWatch();
++            else if (WatchRare(map, zoneId, rare.spawnId, players, elapsed, pick, leave, watch) && leavers.size() < others)
++            {
++                LOG_INFO("server.worldserver", "Rare hunt: {} (spawn {}) leaves zone {}, it fitted nobody", RareName(rare.spawnId), rare.spawnId, zoneId);
++                leavers.push_back(pool);
++            }
++        }
++        if (leavers.empty())
++            continue;
++
++        // All marked before the first roll: two that leave together must not take each other's slot.
++        for (uint32 pool : leavers)
++            sWatches[pool].leaving = true;
++        for (uint32 pool : leavers)
++            sPoolMgr->UpdatePool<Pool>(pools, pool, pool);      // spawns the next one, then despawns this one
++        for (uint32 pool : leavers)
++            sWatches[pool] = RareWatch();
++        for (Player* player : players)
++            SendState(player);                                  // the full list: the skulls of those that left go
++    }
++}
+diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
+index fa12627a67..9a27e8dfc5 100644
+--- a/src/server/game/Pools/ZepRares.h
++++ b/src/server/game/Pools/ZepRares.h
+@@ -17,8 +17,14 @@
+  * The rare that just died is skipped while another candidate can spawn; it comes straight back only when it is the
+  * one rare needed. Level range and weights: Zeppelin.RareHunt.* in worldserver.conf.
+  *
++ * A live rare that fits nobody leaves (ACI-618, Update): after Zeppelin.RareHunt.LeaveTime (30 min) in which it was
++ * outside the level range of every player in the zone who can see it, and no player fought it, its slot is rolled
++ * again without it. The zone is warned after LeaveWarnTime (20 min). A player it fits, or a fight with a player, starts
++ * the time again; with nobody in the zone the time stands still. It never leaves in combat or with a player within
++ * LeaveKeepDistance (200 yd): then it goes once they are gone.
++ *
+  * Players see it as:
+- *   - a raid-boss style emote to everyone in the zone when a rare spawns;
++ *   - a raid-boss style emote to everyone in the zone when a rare spawns, and when one is about to leave;
+  *   - a chat line on entering the zone naming the live rares;
+  *   - a skull on the world map where each live rare is now: the server pushes the state to the built-in UI
+  *     (Interface/FrameXML/ZepRares.lua) as an addon whisper, prefix ZEPRARE:
+@@ -72,6 +78,9 @@ namespace ZepRares
+     // the player does not see: nothing was announced, ask again later (the player may change phase inside the zone).
+     bool OnEnterZone(Player* player, uint32 zoneId);
+ 
++    // Every map update: warns about and replaces the live rares that fit nobody in their zone.
++    void Update(Map* map, uint32 diff);
++
+     // Map state push for the player's current zone (".zeprare").
+     void SendState(Player* player);
+ }
+diff --git a/src/server/scripts/Custom/zeppelin_rares.cpp b/src/server/scripts/Custom/zeppelin_rares.cpp
+index c7558f09b7..c14fec3d7a 100644
+--- a/src/server/scripts/Custom/zeppelin_rares.cpp
++++ b/src/server/scripts/Custom/zeppelin_rares.cpp
+@@ -4,11 +4,13 @@
+  *
+  *   - entering a zone with a rare zone pool: chat line for the live rares + map state push
+  *   - a zone rare dies: "dead" map state pushed to the zone (the next one spawns spawntimesecs after the loot)
++ *   - every map update: a rare that fits nobody in its zone gets a warning, then leaves
+  *   - ".zeprare": the built-in map UI asks for its zone's state (AzerothCore addon command channel). The UI asks
+  *     on PLAYER_ENTERING_WORLD, so the first ask after a login also prints the zone line: the one sent from the
+  *     login's own zone update arrives before the client has a chat frame and is lost.
+  */
+ 
++#include "AllMapScript.h"
+ #include "Chat.h"
+ #include "CommandScript.h"
+ #include "Creature.h"
+@@ -83,6 +85,17 @@ public:
+     }
+ };
+ 
++class allmap_zep_rares : public AllMapScript
++{
++public:
++    allmap_zep_rares() : AllMapScript("allmap_zep_rares", { ALLMAPHOOK_ON_MAP_UPDATE }) { }
++
++    void OnMapUpdate(Map* map, uint32 diff) override
++    {
++        ZepRares::Update(map, diff);
++    }
++};
++
+ class command_zep_rares : public CommandScript
+ {
+ public:
+@@ -113,5 +126,6 @@ void AddSC_zeppelin_rares()
+ {
+     new player_zep_rares();
+     new unit_zep_rares();
++    new allmap_zep_rares();
+     new command_zep_rares();
+ }
+-- 
+2.34.1
+
