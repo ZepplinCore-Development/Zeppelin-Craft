@@ -1,0 +1,579 @@
+From 6945ff4735195be240e3e4ced2551e48931d4247 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 04:46:33 +0800
+Subject: [PATCH] WIP: ACF-221 - battleground bots: as many of each side, and
+ even sides in a match
+
+- New bots go to the side that is short of its share (RandomBotAllianceRatio / RandomBotHordeRatio); an account is added when one side has too few
+- Logging in counts the bots that are online, per side, and drops those above the share left from the last run
+- Idle bots always go to the smaller side; when that side is out of bots the other one stops one above it
+- A match that stays more than two apart for 15 seconds loses the surplus bots of the larger side
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSgYLeaeB7jyRWPUCE
+---
+ conf/playerbots.conf.dist                  |   3 +-
+ src/Bot/Factory/RandomPlayerbotFactory.cpp |  68 ++++++-
+ src/Bot/Factory/RandomPlayerbotFactory.h   |   6 +
+ src/Bot/RandomPlayerbotBattleground.cpp    | 208 +++++++++++++++------
+ src/Bot/RandomPlayerbotMgr.cpp             |  45 +++++
+ 5 files changed, 271 insertions(+), 59 deletions(-)
+
+diff --git a/conf/playerbots.conf.dist b/conf/playerbots.conf.dist
+index 63d226a0..23e0d469 100644
+--- a/conf/playerbots.conf.dist
++++ b/conf/playerbots.conf.dist
+@@ -1684,7 +1684,8 @@ Playerbots.RandomBotJoinBG = 1
+ # Default: 0 (disabled)
+ Playerbots.BattlegroundOnly = 0
+ 
+-# Number of bots when BattlegroundOnly is on
++# Number of bots when BattlegroundOnly is on. RandomBotAllianceRatio and RandomBotHordeRatio split them over the two
++# sides; an account is added when one side has too few characters for its share
+ Playerbots.BattlegroundOnlyBots = 40
+ 
+ # The guild every battleground-only bot is put in, so players can tell them apart ("" = no guild)
+diff --git a/src/Bot/Factory/RandomPlayerbotFactory.cpp b/src/Bot/Factory/RandomPlayerbotFactory.cpp
+index 45ea8d29..1cb09202 100644
+--- a/src/Bot/Factory/RandomPlayerbotFactory.cpp
++++ b/src/Bot/Factory/RandomPlayerbotFactory.cpp
+@@ -112,7 +112,18 @@ Player* RandomPlayerbotFactory::CreateRandomBot(WorldSession* session, uint8 cls
+ {
+     LOG_DEBUG("playerbots", "Creating a new random bot for class: {}", cls);
+ 
+-    const bool alliance = static_cast<bool>(urand(0, 1));
++    bool alliance = static_cast<bool>(urand(0, 1));
++
++    // CUSTOM (ACF-221): a coin flip per bot left 27 against 13. Fill up the side that is short of its share
++    if (sPlayerbotAIConfig.BattlegroundOnly)
++    {
++        uint32 const allianceShare = AllianceShare(sPlayerbotAIConfig.MaxRandomBots);
++        int32 const allianceMissing = int32(allianceShare) - int32(_botCharacters[TEAM_ALLIANCE]);
++        int32 const hordeMissing =
++            int32(sPlayerbotAIConfig.MaxRandomBots - allianceShare) - int32(_botCharacters[TEAM_HORDE]);
++        if (allianceMissing != hordeMissing)
++            alliance = allianceMissing > hordeMissing;
++    }
+ 
+     std::vector<uint8> raceOptions;
+     for (uint8 race = RACE_HUMAN; race < sRaceMgr->GetMaxRaces(); ++race)
+@@ -221,6 +232,8 @@ Player* RandomPlayerbotFactory::CreateRandomBot(WorldSession* session, uint8 cls
+         player->learnSpell(50977, false);
+     }
+ 
++    ++_botCharacters[alliance ? TEAM_ALLIANCE : TEAM_HORDE];
++
+     LOG_DEBUG("playerbots", "Random bot created - name: \"{}\", race: {}, class: {}",
+             name.c_str(), race, cls);
+ 
+@@ -430,6 +443,25 @@ uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
+     uint32 neededRndBotAccounts = (maxBots + divisor - 1) / divisor;
+     uint32 neededAddClassAccounts = sPlayerbotAIConfig.AddClassAccountPoolSize;
+ 
++    // CUSTOM (ACF-221): enough characters is not enough, each side needs its share. New accounts bring the rest
++    if (sPlayerbotAIConfig.BattlegroundOnly && existingRndBotAccounts)
++    {
++        _botCharacters = CountBotCharacters();
++        uint32 const allianceShare = AllianceShare(maxBots);
++        uint32 const hordeShare = maxBots - allianceShare;
++        uint32 missing = 0;
++        if (allianceShare > _botCharacters[TEAM_ALLIANCE])
++            missing += allianceShare - _botCharacters[TEAM_ALLIANCE];
++        if (hordeShare > _botCharacters[TEAM_HORDE])
++            missing += hordeShare - _botCharacters[TEAM_HORDE];
++
++        if (missing)
++            neededRndBotAccounts =
++                std::max(neededRndBotAccounts, existingRndBotAccounts + (missing + divisor - 1) / divisor);
++        LOG_INFO("playerbots", "Battleground bots: {} Alliance and {} Horde characters for {} and {} places",
++                 _botCharacters[TEAM_ALLIANCE], _botCharacters[TEAM_HORDE], allianceShare, hordeShare);
++    }
++
+     // Start with existing total
+     uint32 existingTotal = existingRndBotAccounts + existingAddClassAccounts + existingUnassignedAccounts;
+ 
+@@ -477,6 +509,40 @@ uint32 RandomPlayerbotFactory::CalculateTotalAccountCount()
+     return calculatedTotal;
+ }
+ 
++uint32 RandomPlayerbotFactory::AllianceShare(uint32 bots)
++{
++    return bots * sPlayerbotAIConfig.RandomBotAllianceRatio /
++           (sPlayerbotAIConfig.RandomBotAllianceRatio + sPlayerbotAIConfig.RandomBotHordeRatio);
++}
++
++std::array<uint32, 2> RandomPlayerbotFactory::CountBotCharacters()
++{
++    std::array<uint32, 2> count = {};
++    QueryResult accounts = LoginDatabase.Query("SELECT id FROM account WHERE username LIKE '{}%%'",
++                                               sPlayerbotAIConfig.RandomBotAccountPrefix);
++    if (!accounts)
++        return count;
++
++    std::string accountIds;
++    do
++    {
++        if (!accountIds.empty())
++            accountIds += ", ";
++        accountIds += std::to_string(accounts->Fetch()[0].Get<uint32>());
++    } while (accounts->NextRow());
++
++    if (QueryResult races = CharacterDatabase.Query(
++            "SELECT race, CAST(COUNT(*) AS UNSIGNED) FROM characters WHERE account IN ({}) GROUP BY race", accountIds))
++    {
++        do
++        {
++            Field* fields = races->Fetch();
++            count[IsAlliance(fields[0].Get<uint8>()) ? TEAM_ALLIANCE : TEAM_HORDE] += fields[1].Get<uint64>();
++        } while (races->NextRow());
++    }
++    return count;
++}
++
+ uint32 RandomPlayerbotFactory::CalculateAvailableCharsPerAccount()
+ {
+     // Death Knight availability according to their login eligibility, and if WotLK is enabled at all.
+diff --git a/src/Bot/Factory/RandomPlayerbotFactory.h b/src/Bot/Factory/RandomPlayerbotFactory.h
+index fae248e0..3b60a5d1 100644
+--- a/src/Bot/Factory/RandomPlayerbotFactory.h
++++ b/src/Bot/Factory/RandomPlayerbotFactory.h
+@@ -12,6 +12,7 @@
+ #include "Common.h"
+ #include "DBCEnums.h"
+ #include "SharedDefines.h"
++#include <array>
+ #include <atomic>
+ #include <map>
+ #include <string>
+@@ -57,6 +58,8 @@ public:
+     static std::string const CreateRandomGuildName();
+     static uint32 CalculateTotalAccountCount();
+     static uint32 CalculateAvailableCharsPerAccount();
++    // CUSTOM (ACF-221): Alliance share of this many bots, by RandomBotAllianceRatio and RandomBotHordeRatio
++    static uint32 AllianceShare(uint32 bots);
+     static void LoadLocalizedNameColumns();
+     static std::string GetGuildNameSelector(std::string const& column);
+     static std::string GetArenaTeamNameSelector(std::string const& column);
+@@ -73,6 +76,8 @@ private:
+     friend class ArenaTeamAssignOperation;
+ 
+     static bool IsValidRaceClassCombination(uint8 race, uint8 class_, uint32 expansion);
++    // CUSTOM (ACF-221): characters per side on all bot accounts
++    static std::array<uint32, 2> CountBotCharacters();
+     std::string const CreateRandomBotName(NameRaceAndGender raceAndGender);
+ 
+     static bool IsEligibleForBotArenaTeam(Player* bot);
+@@ -83,6 +88,7 @@ private:
+     static std::string CreateRandomArenaTeamName();
+     static std::string GetLocalizedNameSelector(bool localized, std::string const& column);
+ 
++    static inline std::array<uint32, 2> _botCharacters = {};
+     static inline std::vector<std::string> _availableArenaTeamNames;
+     static inline std::map<ArenaType, std::vector<uint32>> _botArenaTeamRegistry;
+     static inline std::map<ArenaType, uint32> _configTargets;
+diff --git a/src/Bot/RandomPlayerbotBattleground.cpp b/src/Bot/RandomPlayerbotBattleground.cpp
+index c5f53a60..bd07abce 100644
+--- a/src/Bot/RandomPlayerbotBattleground.cpp
++++ b/src/Bot/RandomPlayerbotBattleground.cpp
+@@ -9,7 +9,8 @@
+ // it changes the level of idle bots when the player's bracket has too few. All of this runs on the world thread.
+ //
+ // Fill policy: bots only queue for a battleground a real player waits for or plays in. When a player waits and his
+-// side is full, a bot of that side leaves. Without a real player bots leave the queue at once and the match after
++// side is full, a bot of that side leaves. The two sides of a match stay about equal: when one side runs out of bots,
++// the other one gets no more either. Without a real player bots leave the queue at once and the match after
+ // BOT_ONLY_MATCH_SECONDS.
+ 
+ #include "RandomPlayerbotMgr.h"
+@@ -40,6 +41,9 @@ constexpr uint32 LEVEL_CHANGES_PER_UPDATE = 3;  // dressing a bot is slow, so sp
+ 
+ constexpr time_t BOT_ONLY_MATCH_SECONDS = 30;
+ 
++constexpr uint32 MAX_SIDE_DIFFERENCE = 1;  // how far bots may bring one side above the other
++constexpr time_t UNEVEN_MATCH_SECONDS = 15;
++
+ // Bots that carry a flag leave last
+ constexpr uint32 FLAG_AURAS[] = {23333, 23335, 34976};
+ 
+@@ -47,6 +51,8 @@ struct BattlegroundMatch
+ {
+     Battleground* bg = nullptr;
+     bool hasPlayer = false;  // a real player is inside or has an invitation
++    bool needsBots = false;  // it has a player or gets one now
++    std::array<uint32, 2> size = {};  // everybody inside or invited, and the players who get a place now
+     std::array<std::vector<Player*>, 2> bots;
+ };
+ 
+@@ -63,13 +69,18 @@ using BattlegroundDemandKey = std::pair<BattlegroundQueueTypeId, BattlegroundBra
+ // When each match lost its last real player
+ std::map<uint32, time_t> botOnlySince;
+ 
++// Since when one side is too large and the bots cannot even it up
++std::map<BattlegroundDemandKey, time_t> unevenSince;
++
+ struct BattlegroundNeed
+ {
++    BattlegroundDemandKey key;
++    BattlegroundDemand* demand;
+     BattlegroundTypeId bgTypeId;
+-    TeamId team;
+     uint32 minLevel;
+     uint32 maxLevel;
+-    uint32 count;
++    std::array<uint32, 2> wanted = {};  // free places
++    std::array<uint32, 2> size = {};    // players and bots that have or get a place
+ };
+ 
+ uint32 LowestLevelFor(Player* bot)
+@@ -86,10 +97,12 @@ bool IsFillableQueue(BattlegroundQueueTypeId queueTypeId)
+            queueTypeId != BATTLEGROUND_QUEUE_SA;
+ }
+ 
+-void LeaveQueue(Player* bot, BattlegroundQueueTypeId queueTypeId)
++TeamId Opposite(TeamId team) { return team == TEAM_ALLIANCE ? TEAM_HORDE : TEAM_ALLIANCE; }
++
++void LeaveQueue(Player* bot, BattlegroundQueueTypeId queueTypeId, char const* reason)
+ {
+-    LOG_INFO("playerbots", "Battleground bot {} leaves the queue for battleground type {}: no player needs it",
+-             bot->GetName(), uint32(BattlegroundMgr::BGTemplateId(queueTypeId)));
++    LOG_INFO("playerbots", "Battleground bot {} leaves the queue for battleground type {}: {}", bot->GetName(),
++             uint32(BattlegroundMgr::BGTemplateId(queueTypeId)), reason);
+ 
+     WorldPacket packet(CMSG_BATTLEFIELD_PORT, 20);
+     packet << uint8(0) << uint8(0) << uint32(BattlegroundMgr::BGTemplateId(queueTypeId)) << uint16(0x1F90) << uint8(0);
+@@ -304,10 +317,11 @@ void RandomPlayerbotMgr::UpdateBattlegroundBots()
+             continue;
+ 
+         uint32 const teamSize = bgTemplate->GetMaxPlayersPerTeam();
+-        std::array<uint32, 2> wanted = {};
++        BattlegroundNeed need{key, &demand, bgTypeId, bracket->minLevel, std::min(bracket->maxLevel, maxLevel)};
+         std::array<uint32, 2> unplaced = demand.waitingPlayers;
+         for (BattlegroundMatch* match : demand.matches)
+         {
++            std::array<uint32, 2> freePlaces = {};
+             for (TeamId team : {TEAM_ALLIANCE, TEAM_HORDE})
+             {
+                 uint32 const invited = match->bg->GetInvitedCount(team);
+@@ -317,6 +331,9 @@ void RandomPlayerbotMgr::UpdateBattlegroundBots()
+                 // Waiting players take the free places first, then those of bots
+                 uint32 const seated = std::min(unplaced[team], free);
+                 unplaced[team] -= seated;
++                freePlaces[team] = free - seated;
++                match->size[team] = invited + seated;
++                match->needsBots |= match->hasPlayer || seated;
+ 
+                 std::vector<Player*>& bots = match->bots[team];
+                 uint32 const leaving = std::min<uint32>(unplaced[team], bots.size());
+@@ -325,28 +342,38 @@ void RandomPlayerbotMgr::UpdateBattlegroundBots()
+                 {
+                     SortForLeaving(bots);
+                     makeRoom.insert(makeRoom.end(), bots.begin(), bots.begin() + leaving);
++                    bots.erase(bots.begin(), bots.begin() + leaving);
++                    match->needsBots = true;
+                 }
+-
+-                if (match->hasPlayer || seated)
+-                    wanted[team] += free - seated;
+             }
++
++            if (match->needsBots)
++                for (TeamId team : {TEAM_ALLIANCE, TEAM_HORDE})
++                {
++                    need.wanted[team] += freePlaces[team];
++                    need.size[team] += match->size[team];
++                }
+         }
+ 
+         // No match can take them all: bots for a new one
+         if (unplaced[TEAM_ALLIANCE] || unplaced[TEAM_HORDE])
+             for (TeamId team : {TEAM_ALLIANCE, TEAM_HORDE})
+-                wanted[team] += teamSize - std::min(teamSize, unplaced[team]);
++            {
++                uint32 const seated = std::min(teamSize, unplaced[team]);
++                need.wanted[team] += teamSize - seated;
++                need.size[team] += seated;
++            }
+ 
+         for (TeamId team : {TEAM_ALLIANCE, TEAM_HORDE})
+         {
+             std::vector<Player*>& queued = demand.queuedBots[team];
+-            for (; queued.size() > wanted[team]; queued.pop_back())
+-                LeaveQueue(queued.back(), queueTypeId);
++            for (; queued.size() > need.wanted[team]; queued.pop_back())
++                LeaveQueue(queued.back(), queueTypeId, "no player needs it");
+ 
+-            if (wanted[team] > queued.size())
+-                needs.push_back({bgTypeId, team, bracket->minLevel, std::min(bracket->maxLevel, maxLevel),
+-                                 uint32(wanted[team] - queued.size())});
++            need.wanted[team] -= queued.size();
++            need.size[team] += queued.size();
+         }
++        needs.push_back(need);
+     }
+ 
+     // After the queues are clear, so that the player gets the place and not another bot
+@@ -373,63 +400,130 @@ void RandomPlayerbotMgr::UpdateBattlegroundBots()
+                     LeaveMatch(bot, "no player left");
+     }
+ 
+-    // Queue the idle bots that have the right level, one for each need in turn so that two matches share them
+-    for (bool queuedOne = true; queuedOne;)
++    // Share the idle bots: one for each need in turn so that two matches get as many, and always for the smaller side.
++    // When that side is out of bots, the other one stops MAX_SIDE_DIFFERENCE above it
++    std::vector<std::pair<Player*, BattlegroundNeed const*>> levelPlan;
++    auto fits = [](Player* bot, BattlegroundNeed const& need)
++    { return bot->GetLevel() >= need.minLevel && bot->GetLevel() <= need.maxLevel; };
++    auto takeBot = [&](BattlegroundNeed const& need, TeamId team) -> Player*
+     {
+-        queuedOne = false;
+-        for (BattlegroundNeed& need : needs)
++        auto take = [&](auto&& condition) -> Player*
+         {
+-            if (!need.count)
+-                continue;
+-
+             auto itr = std::find_if(idleBots.begin(), idleBots.end(),
+-                                    [&](Player* bot)
+-                                    {
+-                                        return bot->GetTeamId() == need.team && bot->GetLevel() >= need.minLevel &&
+-                                               bot->GetLevel() <= need.maxLevel &&
+-                                               bot->GetBGAccessByLevel(need.bgTypeId);
+-                                    });
++                                    [&](Player* bot) { return bot->GetTeamId() == team && condition(bot); });
+             if (itr == idleBots.end())
+-                continue;
++                return nullptr;
+ 
+             Player* bot = *itr;
+-            LOG_INFO("playerbots", "Battleground bot {} ({} race {} class {} level {}) queues for battleground type {}",
+-                     bot->GetName(), need.team == TEAM_ALLIANCE ? "A" : "H", bot->getRace(), bot->getClass(),
+-                     bot->GetLevel(), uint32(need.bgTypeId));
++            idleBots.erase(itr);
++            return bot;
++        };
+ 
+-            WorldPacket* packet = new WorldPacket(CMSG_BATTLEMASTER_JOIN, 17);
+-            *packet << bot->GetGUID() << uint32(need.bgTypeId) << uint32(0) << uint8(0);
+-            bot->GetSession()->QueuePacket(packet);
++        if (Player* bot = take([&](Player* bot) { return fits(bot, need) && bot->GetBGAccessByLevel(need.bgTypeId); }))
++            return bot;
+ 
+-            --need.count;
+-            idleBots.erase(itr);
+-            queuedOne = true;
++        // None of the right level: change one, if possible one that no other need can use as it is
++        auto canChange = [&](Player* bot) { return LowestLevelFor(bot) <= need.maxLevel && !fits(bot, need); };
++        if (Player* bot = take(
++                [&](Player* bot)
++                {
++                    return canChange(bot) && std::none_of(needs.begin(), needs.end(), [&](BattlegroundNeed const& other)
++                                                          { return other.wanted[team] && fits(bot, other); });
++                }))
++            return bot;
++        return take(canChange);
++    };
++
++    for (bool placedOne = true; placedOne;)
++    {
++        placedOne = false;
++        for (BattlegroundNeed& need : needs)
++        {
++            TeamId const smaller = need.size[TEAM_HORDE] < need.size[TEAM_ALLIANCE] ? TEAM_HORDE : TEAM_ALLIANCE;
++            for (TeamId team : {smaller, Opposite(smaller)})
++            {
++                bool const tooLarge = team != smaller && need.size[team] >= need.size[smaller] + MAX_SIDE_DIFFERENCE;
++                if (!need.wanted[team] || tooLarge)
++                    continue;
++
++                Player* bot = takeBot(need, team);
++                if (!bot)
++                    continue;
++
++                --need.wanted[team];
++                ++need.size[team];
++                placedOne = true;
++                if (!fits(bot, need))
++                {
++                    levelPlan.emplace_back(bot, &need);
++                    break;
++                }
++
++                LOG_INFO("playerbots",
++                         "Battleground bot {} ({} race {} class {} level {}) queues for battleground type {}",
++                         bot->GetName(), team == TEAM_ALLIANCE ? "A" : "H", bot->getRace(), bot->getClass(),
++                         bot->GetLevel(), uint32(need.bgTypeId));
++
++                WorldPacket* packet = new WorldPacket(CMSG_BATTLEMASTER_JOIN, 17);
++                *packet << bot->GetGUID() << uint32(need.bgTypeId) << uint32(0) << uint8(0);
++                bot->GetSession()->QueuePacket(packet);
++                break;
++            }
+         }
+     }
+ 
+-    // Too few: bring idle bots of that side into the bracket, again in turn. They queue in the next update
+-    for (bool changedOne = true; changedOne && levelChanges;)
++    // They queue in the next update
++    for (auto const& [bot, need] : levelPlan)
+     {
+-        changedOne = false;
+-        for (BattlegroundNeed& need : needs)
++        if (!levelChanges)
++            break;
++
++        --levelChanges;
++        SetBattlegroundBotLevel(bot, urand(std::max(need->minLevel, LowestLevelFor(bot)), need->maxLevel));
++    }
++
++    // One side lost people and no bot can replace them: bots of the other side leave. Not at once, because a bot
++    // that just left another match is not idle yet
++    std::erase_if(unevenSince, [&](auto const& entry)
++                  { return std::none_of(needs.begin(), needs.end(),
++                                        [&](BattlegroundNeed const& need) { return need.key == entry.first; }); });
++    for (BattlegroundNeed const& need : needs)
++    {
++        TeamId const smaller = need.size[TEAM_HORDE] < need.size[TEAM_ALLIANCE] ? TEAM_HORDE : TEAM_ALLIANCE;
++        TeamId const larger = Opposite(smaller);
++        if (need.size[larger] <= need.size[smaller] + MAX_SIDE_DIFFERENCE + 1)
+         {
+-            if (!need.count || !levelChanges)
+-                continue;
++            unevenSince.erase(need.key);
++            continue;
++        }
+ 
+-            auto itr = std::find_if(idleBots.begin(), idleBots.end(),
+-                                    [&](Player* bot)
+-                                    {
+-                                        return bot->GetTeamId() == need.team && LowestLevelFor(bot) <= need.maxLevel &&
+-                                               (bot->GetLevel() < need.minLevel || bot->GetLevel() > need.maxLevel);
+-                                    });
+-            if (itr == idleBots.end())
++        if (now - unevenSince.try_emplace(need.key, now).first->second < UNEVEN_MATCH_SECONDS)
++            continue;
++
++        unevenSince[need.key] = now;  // wait again before more leave
++        uint32 surplus = need.size[larger] - need.size[smaller] - MAX_SIDE_DIFFERENCE;
++        std::vector<Player*>& queued = need.demand->queuedBots[larger];
++        for (; surplus && !queued.empty(); queued.pop_back(), --surplus)
++            LeaveQueue(queued.back(), need.key.first, "the other side is short of bots");
++
++        for (BattlegroundMatch* match : need.demand->matches)
++        {
++            if (!match->needsBots)
+                 continue;
+ 
+-            SetBattlegroundBotLevel(*itr, urand(std::max(need.minLevel, LowestLevelFor(*itr)), need.maxLevel));
+-            --need.count;
+-            --levelChanges;
+-            idleBots.erase(itr);
+-            changedOne = true;
++            std::vector<Player*>& bots = match->bots[larger];
++            SortForLeaving(bots);
++            for (Player* bot : bots)
++            {
++                if (!surplus || match->size[larger] <= match->size[smaller] + MAX_SIDE_DIFFERENCE)
++                    break;
++
++                if (LeaveMatch(bot, "the other side is short of bots"))
++                {
++                    --match->size[larger];
++                    --surplus;
++                }
++            }
+         }
+     }
+ }
+diff --git a/src/Bot/RandomPlayerbotMgr.cpp b/src/Bot/RandomPlayerbotMgr.cpp
+index 23bc985d..33710e53 100644
+--- a/src/Bot/RandomPlayerbotMgr.cpp
++++ b/src/Bot/RandomPlayerbotMgr.cpp
+@@ -12,6 +12,7 @@
+ #include "Cell.h"
+ #include "CellImpl.h"
+ #include "ChannelMgr.h"
++#include "CharacterCache.h"
+ #include "Common.h"
+ #include "DBCStores.h"
+ #include "DBCStructure.h"
+@@ -617,6 +618,13 @@ void RandomPlayerbotMgr::AssignAccountTypes()
+ 
+         // Calculate base accounts needed for RNDbots, ensuring round up for maxBots not cleanly divisible by the divisor
+         neededRndBotAccounts = (maxBots + divisor - 1) / divisor;
++
++        // CUSTOM (ACF-221): accounts made to even up the sides are beyond that number
++        if (sPlayerbotAIConfig.BattlegroundOnly &&
++            allRandomBotAccounts.size() > sPlayerbotAIConfig.AddClassAccountPoolSize)
++            neededRndBotAccounts =
++                std::max<uint32>(neededRndBotAccounts,
++                                 allRandomBotAccounts.size() - sPlayerbotAIConfig.AddClassAccountPoolSize);
+     }
+ 
+     // Count existing assigned accounts
+@@ -709,6 +717,16 @@ bool RandomPlayerbotMgr::IsAddClassAccount(uint32 accountId) const
+            addClassTypeAccounts.end();
+ }
+ 
++namespace
++{
++bool IsAllianceBot(uint32 bot)
++{
++    CharacterCacheEntry const* entry =
++        sCharacterCache->GetCharacterCacheByGuid(ObjectGuid::Create<HighGuid::Player>(bot));
++    return entry && IsAlliance(entry->Race);
++}
++}  // namespace
++
+ // Logs-in bots in 4 phases. Phase 1 logs Alliance bots up to how much is expected according to the faction ratio,
+ // and Phase 2 logs-in the remainder Horde bots to reach the total maxAllowedBotCount. If maxAllowedBotCount is not
+ // reached after Phase 2, the function goes back to log-in Alliance bots and reach maxAllowedBotCount. This is done
+@@ -738,6 +756,18 @@ uint32 RandomPlayerbotMgr::AddRandomBots()
+         if (remainder && urand(1, totalRatio) <= remainder)
+             allowedAllianceCount++;
+ 
++        // CUSTOM (ACF-221): count the bots that are there already, not only those of this round. Each round takes from
++        // both sides in proportion to what they miss, so that neither waits for the other
++        if (sPlayerbotAIConfig.BattlegroundOnly)
++        {
++            uint32 const total = GetEventValue(0, "bot_count");
++            uint32 const share = RandomPlayerbotFactory::AllianceShare(total);
++            uint32 const present = std::count_if(currentBots.begin(), currentBots.end(), IsAllianceBot);
++            uint32 const missing = share > present ? share - present : 0;
++            uint32 const allMissing = total - currentBots.size();  // not 0, see above
++            allowedAllianceCount = std::min((missing * maxAllowedBotCount + allMissing - 1) / allMissing, missing);
++        }
++
+         // Pre-map all characters from every RNDbot account.
+         struct CharacterInfo
+         {
+@@ -2564,12 +2594,27 @@ void RandomPlayerbotMgr::GetBots()
+     stmt->SetData(0, 0);
+     stmt->SetData(1, "add");
+     uint32 maxAllowedBotCount = GetEventValue(0, "bot_count");
++
++    // CUSTOM (ACF-221): places per side. AddRandomBots fills those that the bots of the last run leave open
++    uint32 alliancePlaces = RandomPlayerbotFactory::AllianceShare(maxAllowedBotCount);
++    uint32 hordePlaces = maxAllowedBotCount - alliancePlaces;
+     if (PreparedQueryResult result = PlayerbotsDatabase.Query(stmt))
+     {
+         do
+         {
+             Field* fields = result->Fetch();
+             uint32 bot = fields[0].Get<uint32>();
++            if (sPlayerbotAIConfig.BattlegroundOnly && GetEventValue(bot, "add"))
++            {
++                uint32& places = IsAllianceBot(bot) ? alliancePlaces : hordePlaces;
++                if (!places)
++                {
++                    SetEventValue(bot, "add", 0, 0);
++                    continue;
++                }
++                --places;
++            }
++
+             if (GetEventValue(bot, "add"))
+                 currentBots.insert(bot);
+ 
+-- 
+2.34.1
+

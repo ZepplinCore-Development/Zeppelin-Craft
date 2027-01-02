@@ -1684,7 +1684,8 @@ Playerbots.RandomBotJoinBG = 1
 # Default: 0 (disabled)
 Playerbots.BattlegroundOnly = 0
 
-# Number of bots when BattlegroundOnly is on
+# Number of bots when BattlegroundOnly is on. RandomBotAllianceRatio and RandomBotHordeRatio split them over the two
+# sides; an account is added when one side has too few characters for its share
 Playerbots.BattlegroundOnlyBots = 40
 
 # The guild every battleground-only bot is put in, so players can tell them apart ("" = no guild)
