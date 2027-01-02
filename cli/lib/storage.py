@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import stat
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -22,6 +23,19 @@ CHUNK = 1 << 22
 
 class Refused(Exception):
     pass
+
+
+class Limit:
+    """At most `mbps` MB/s for all threads together: every chunk waits for its turn before it is read."""
+
+    def __init__(self, mbps):
+        self.rate, self.next, self.lock = mbps * 1e6, time.monotonic(), threading.Lock()
+
+    def take(self, n):
+        with self.lock:
+            start = max(self.next, time.monotonic())
+            self.next = start + n / self.rate
+        time.sleep(max(0, start - time.monotonic()))
 
 
 def log(**row):
@@ -93,10 +107,22 @@ def scan(root):
     return dirs, files, links
 
 
-def _sha(path):
+def _read(f, limit):
+    left = os.fstat(f.fileno()).st_size
+    while True:
+        if limit and left > 0:
+            limit.take(min(CHUNK, left))
+        b = f.read(CHUNK)
+        if not b:
+            return
+        left -= len(b)
+        yield b
+
+
+def _sha(path, limit=None):
     h = hashlib.sha256()
     with open(path, 'rb') as f:
-        while b := f.read(CHUNK):
+        for b in _read(f, limit):
             h.update(b)
     return h.digest()
 
@@ -106,14 +132,20 @@ def _sig(path):
     return s.st_size, s.st_mtime_ns, s.st_ino
 
 
-def _copy(a, b):
+def _copy(a, b, limit=None):
     """Copies a to b, then reads b back from the share and compares it with what was read from a."""
     before = _sig(a)
     h = hashlib.sha256()
     with open(a, 'rb') as f, open(b, 'wb') as g:
-        while c := f.read(CHUNK):
+        new = 0
+        for c in _read(f, limit):
             h.update(c)
             g.write(c)
+            new += len(c)
+            if limit and new >= 1 << 26:    # no burst of hundreds of MB at the end of a big file
+                g.flush()
+                os.fsync(g.fileno())
+                new = 0
         g.flush()
         if before[0] > 1 << 20:
             os.fsync(g.fileno())
@@ -125,15 +157,17 @@ def _copy(a, b):
         shutil.copystat(a, b)
     except OSError:
         pass
-    if _sha(b) != h.digest():
+    if _sha(b, limit) != h.digest():
         raise Refused(f'copy differs: {a}')
     if _sig(a) != before:
         raise Refused(f'changed while it was copied: {a}')
     return before
 
 
-def move(src, jobs=8):
-    """Moves one folder or file below PROJECT to ARCHIVE and leaves a link. Returns (files, bytes)."""
+def move(src, jobs=8, limit=None):
+    """Moves one folder or file below PROJECT to ARCHIVE and leaves a link. Returns (files, bytes).
+
+    limit: a Limit for the copy and the read-back together, jobs: files copied at the same time."""
     src = Path(os.path.abspath(src))
     if PROJECT not in src.parents:
         raise Refused(f'not below {PROJECT}: {src}')
@@ -157,7 +191,7 @@ def move(src, jobs=8):
         part.unlink()
     dst.parent.mkdir(parents=True, exist_ok=True)
     if src.is_file():
-        seen = {'': _copy(src, part)}
+        seen = {'': _copy(src, part, limit)}
         tree = None
     else:
         tree = scan(src)
@@ -166,7 +200,7 @@ def move(src, jobs=8):
         for d in dirs:                     # os.walk is top down: parents come first
             (part / d).mkdir()
         with ThreadPoolExecutor(jobs) as ex:
-            seen = dict(zip(files, ex.map(lambda r: _copy(src / r, part / r), files)))
+            seen = dict(zip(files, ex.map(lambda r: _copy(src / r, part / r, limit), files)))
         for l in links:
             os.symlink(os.readlink(src / l), part / l)
             if os.readlink(part / l) != os.readlink(src / l):
