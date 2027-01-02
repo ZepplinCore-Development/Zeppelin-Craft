@@ -13377,26 +13377,26 @@
  },
  "creature/hyena/hyena.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.24, y 0.0, min share 0.1, head at 1.0,0,1.03,1.0, view -42,-15).",
   "base_sha256": "eeb6d3c98243bf2063fdf2d102093973e7f00f7118fedfe5f81d260c958ecec3",
   "ops": [
    {
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     2.7631,
-     2.2604,
-     0.7917
+     2.7679,
+     -1.5918,
+     0.3926
     ],
     "target": [
-     1.2768,
-     -0.0002,
-     0.78
+     1.0,
+     0.0,
+     1.03
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "79f35da99240be1d0e6758dc9f02da0f890f2cdda4c863a9cfe6a3ed80572981",
+  "result_sha256": "da6e37e76d9bd3a4bf25c095dd5d44712dc355677a385b1d9839b1627caadfd1",
   "base_winner": true
  },
  "creature/infernal2/infernalh.m2": {
