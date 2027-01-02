@@ -16,8 +16,18 @@
 -- asks Liam to fire, and his 68559 Shoot then flies up to ~115 yd at speed 30 - 8-11 s from the
 -- keg landing to the bang. Row 2 now waits 3.5 s ("This not be good..." still plays first; +2 s at the user's ask 2026-12-20).
 --
--- Overrides generated rows of a creature the port owns: this file sorts after [AUTO,F-242].
+-- Explosion (ACI-527): 68560 has a 0.5 s cast time, and row 6 kills the caster in the same tick, which
+-- interrupted it: the abomination dropped dead without exploding. Row 1 casts it triggered (instant);
+-- 68560 is death persistent, so the transform stays on the corpse.
+--
+-- Liam (ACI-527): SMART_ACTION_CAST never fires at a ROOTED target in melee range (it steps away and
+-- retries), so an abomination standing next to him kept its keg for ever. His row 5 uses CROSS_CAST
+-- (86, caster = self), which has no such rule.
+--
+-- Overrides generated rows of creatures the port owns: this file sorts after [AUTO,F-242].
 -- ============================================================================
+
+UPDATE smart_scripts SET action_param2 = 2 WHERE entryorguid = 36231 AND source_type = 0 AND id = 1;
 
 UPDATE smart_scripts SET link = 6 WHERE entryorguid = 36231 AND source_type = 0 AND id = 2;
 
@@ -27,3 +37,6 @@ INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event
 
 UPDATE smart_scripts SET event_param1 = 3500, event_param2 = 3500
 WHERE entryorguid = 3623100 AND source_type = 9 AND id = 2;
+
+UPDATE smart_scripts SET action_type = 86, action_param1 = 68559, action_param2 = 2, action_param3 = 1
+WHERE entryorguid = 36140 AND source_type = 0 AND id = 5;
