@@ -1,0 +1,101 @@
+From 59cc08fa5eb27f021ee61e54c5f06f22e8b2cc4b Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 23:57:36 +0800
+Subject: [PATCH] feat: spell texts can test an effect amount with $?e1 to $?e3
+ (ACI-756)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Ui/QuestTextParser.cpp | 37 ++++++++++++++++++++++++++-----
+ 1 file changed, 31 insertions(+), 6 deletions(-)
+
+diff --git a/WoW/Source/Ui/QuestTextParser.cpp b/WoW/Source/Ui/QuestTextParser.cpp
+index 9b4dea73..4d0a6d87 100644
+--- a/WoW/Source/Ui/QuestTextParser.cpp
++++ b/WoW/Source/Ui/QuestTextParser.cpp
+@@ -347,9 +347,24 @@ static bool SpellParserGetCondition(const char** cursor) {
+     return false;
+ }
+ 
++// Not in the original (ACI-756): $?e1 to $?e3 = the effect of the spell whose text is built has a value other than 0. In a
++// buff's tooltip that is the amount the server sent for this very aura, so the text fits any caster and any viewer.
++static bool ZepIsEffectCondition(const char* text) {
++    return (text[0] == 'e' || text[0] == 'E') && text[1] >= '1' && text[1] <= '3' && !(text[2] >= '0' && text[2] <= '9');
++}
++
++static bool ZepGetEffectCondition(const SpellRec* spell, const char** cursor) {
++    uint32_t index = (*cursor)[1] - '1';
++    *cursor += 2;
++    float minPoints;
++    float maxPoints;
++    Spell_C_GetMinMaxPoints(spell, index, &minPoints, &maxPoints, 0, 0, 0, 1);
++    return minPoints != 0.0f || maxPoints != 0.0f;
++}
++
+ // VERIFY: 6f1a2060 manual
+ // OFFSET: 0x005797F0
+-static bool SpellParserParseConditional(const char** cursor, const char* end) {
++static bool SpellParserParseConditional(const SpellRec* spell, const char** cursor, const char* end) {
+     bool condition = false;
+ 
+     if (!**cursor) {
+@@ -367,8 +382,13 @@ static bool SpellParserParseConditional(const char** cursor, const char* end) {
+                         break;
+                     }
+ 
++                    if (ZepIsEffectCondition(*cursor)) { // Not in the original (ACI-756)
++                        condition = !ZepGetEffectCondition(spell, cursor);
++                        break;
++                    }
++
+                     if (**cursor == '(') {
+-                        condition = !SpellParserParseConditional(cursor, end);
++                        condition = !SpellParserParseConditional(spell, cursor, end);
+                         SpellParserSkipParenthesis(cursor, end);
+                         break;
+                     }
+@@ -384,12 +404,12 @@ static bool SpellParserParseConditional(const char** cursor, const char* end) {
+                 }
+ 
+                 (*cursor)++;
+-                condition = SpellParserParseConditional(cursor, end);
++                condition = SpellParserParseConditional(spell, cursor, end);
+                 break;
+ 
+             case '(':
+                 (*cursor)++;
+-                condition = SpellParserParseConditional(cursor, end);
++                condition = SpellParserParseConditional(spell, cursor, end);
+                 SpellParserSkipParenthesis(cursor, end);
+                 break;
+ 
+@@ -409,10 +429,15 @@ static bool SpellParserParseConditional(const char** cursor, const char* end) {
+                 }
+ 
+                 (*cursor)++;
+-                condition = SpellParserParseConditional(cursor, end);
++                condition = SpellParserParseConditional(spell, cursor, end);
+                 break;
+ 
+             default:
++                if (ZepIsEffectCondition(*cursor)) { // Not in the original (ACI-756)
++                    condition = ZepGetEffectCondition(spell, cursor);
++                    break;
++                }
++
+                 (*cursor)++;
+                 break;
+         }
+@@ -516,7 +541,7 @@ static int32_t SpellParserConditional(const SpellRec* spell, char* buffer, uint3
+     const char* start;
+     const char* stop;
+ 
+-    if (SpellParserParseConditional(cursor, trueStart)) {
++    if (SpellParserParseConditional(spell, cursor, trueStart)) {
+         start = trueStart + 1;
+         stop = trueEnd;
+     } else {
+-- 
+2.34.1
+

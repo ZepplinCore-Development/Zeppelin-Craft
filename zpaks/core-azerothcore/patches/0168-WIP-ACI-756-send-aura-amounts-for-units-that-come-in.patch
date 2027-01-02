@@ -1,0 +1,103 @@
+From 34bdc85cce1cb66692cecd6b1dc33128b7f5363a Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 23:46:25 +0800
+Subject: [PATCH] WIP: ACI-756 - send aura amounts for units that come into
+ view with their auras on
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Entities/Player/Player.cpp  |  9 +++++
+ src/server/game/Spells/Auras/SpellAuras.cpp | 40 +++++++++++----------
+ src/server/game/Spells/Auras/SpellAuras.h   |  1 +
+ 3 files changed, 32 insertions(+), 18 deletions(-)
+
+diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
+index afecddf335..8d0a24693b 100644
+--- a/src/server/game/Entities/Player/Player.cpp
++++ b/src/server/game/Entities/Player/Player.cpp
+@@ -12498,6 +12498,15 @@ void Player::GetAurasForTarget(Unit* target, bool force /*= false*/)
+     }
+ 
+     SendDirectMessage(&data);
++
++    // CUSTOM (ACI-756): the effect amounts too, or the buff tooltips of a unit that comes into view with its
++    // auras already on show base values only
++    for (Unit::VisibleAuraMap::const_iterator itr = visibleAuras->begin(); itr != visibleAuras->end(); ++itr)
++    {
++        WorldPacket amounts(SMSG_ZEP_AURA_AMOUNTS, 8 + 1 + 4 + 1 + 3 * 4);
++        itr->second->BuildAmountsPacket(amounts);
++        SendDirectMessage(&amounts);
++    }
+ }
+ 
+ void Player::SetDailyQuestStatus(uint32 quest_id)
+diff --git a/src/server/game/Spells/Auras/SpellAuras.cpp b/src/server/game/Spells/Auras/SpellAuras.cpp
+index 3d0224aa4c..5846604736 100644
+--- a/src/server/game/Spells/Auras/SpellAuras.cpp
++++ b/src/server/game/Spells/Auras/SpellAuras.cpp
+@@ -239,27 +239,31 @@ void AuraApplication::ClientUpdate(bool remove)
+ 
+     _target->SendMessageToSet(&data, true);
+ 
+-    // CUSTOM (F-227): the aura's real effect amounts (caster spell power, talents, stacks included) for
+-    // the Zeppelin x64 client's buff/debuff tooltips, which otherwise only know base values. Same
+-    // recipients as the update. Payload: packed target guid, uint8 slot, uint32 spell, uint8 effect
+-    // mask, 3 x int32 amount. Clients without a handler for 0x3A3 ignore it.
++    // CUSTOM (F-227): same recipients as the update
+     if (!remove && GetSlot() < MAX_AURAS)
+     {
+-        if (Aura const* aura = GetBase())
+-        {
+-            WorldPacket amounts(SMSG_ZEP_AURA_AMOUNTS, 8 + 1 + 4 + 1 + 3 * 4);
+-            amounts << GetTarget()->GetPackGUID();
+-            amounts << uint8(GetSlot());
+-            amounts << uint32(aura->GetId());
+-            amounts << uint8(GetEffectMask());
+-            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+-            {
+-                AuraEffect const* effect = aura->GetEffect(i);
+-                amounts << int32(effect ? effect->GetAmount() : 0);
+-            }
++        WorldPacket amounts(SMSG_ZEP_AURA_AMOUNTS, 8 + 1 + 4 + 1 + 3 * 4);
++        BuildAmountsPacket(amounts);
++        _target->SendMessageToSet(&amounts, true);
++    }
++}
+ 
+-            _target->SendMessageToSet(&amounts, true);
+-        }
++// CUSTOM (F-227): the aura's real effect amounts (caster spell power, talents, stacks included) for
++// the Zeppelin x64 client's buff/debuff tooltips, which otherwise only know base values.
++// Payload: packed target guid, uint8 slot, uint32 spell, uint8 effect mask, 3 x int32 amount.
++// Clients without a handler for 0x3A3 ignore it.
++void AuraApplication::BuildAmountsPacket(WorldPacket& data) const
++{
++    Aura const* aura = GetBase();
++
++    data << GetTarget()->GetPackGUID();
++    data << uint8(GetSlot());
++    data << uint32(aura->GetId());
++    data << uint8(GetEffectMask());
++    for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
++    {
++        AuraEffect const* effect = aura->GetEffect(i);
++        data << int32(effect ? effect->GetAmount() : 0);
+     }
+ }
+ 
+diff --git a/src/server/game/Spells/Auras/SpellAuras.h b/src/server/game/Spells/Auras/SpellAuras.h
+index 6195863eb9..7a3adeedf9 100644
+--- a/src/server/game/Spells/Auras/SpellAuras.h
++++ b/src/server/game/Spells/Auras/SpellAuras.h
+@@ -75,6 +75,7 @@ public:
+ 
+     void SetNeedClientUpdate() { _needClientUpdate = true;}
+     bool IsNeedClientUpdate() const { return _needClientUpdate;}
++    void BuildAmountsPacket(WorldPacket& data) const;   // CUSTOM (F-227)
+     void BuildUpdatePacket(ByteBuffer& data, bool remove) const;
+     void ClientUpdate(bool remove = false);
+ 
+-- 
+2.34.1
+
