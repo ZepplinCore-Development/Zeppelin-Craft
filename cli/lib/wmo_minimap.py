@@ -322,6 +322,12 @@ class WmoMinimapAudit:
         if hrow and hrow[1].lower() == rec['dst'].lower() and not (fit and fit[0] < MIN_INK):
             rec['own'] = True
             return
+        if rec.get('cata') and fit and min(fit) < MIN_FIT:     # Blizzard's Cata tile, shipped by --cata
+            box = self.cata_box(rec['wmo'], rec['group'])
+            if box and same_room(box, bbox) and Path(rec['cata']).read_bytes() == \
+                    self.fs.read('TEXTURES\\MINIMAP\\' + rec['dst']):
+                rec['own'] = True
+                return
         if is_stock and rec['group'] in boxes:
             if same_room(boxes[rec['group']], bbox):
                 return
