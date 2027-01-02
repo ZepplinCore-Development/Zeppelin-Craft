@@ -52,7 +52,9 @@ Traps:
   * --fix re-points WRONG and NOROW quads at the stock tile named by 'want' (a row only, the
     stock file already ships). It leaves alone what has no usable stock tile: want None (new
     geometry) or want_fit under MIN_FIT (Undercity's throne dome: the stock tile is blank).
-    Render those with `zep build minimap-gen`, or accept the black. NOROW without a want is
+    A stock tile one pow2 size too large (Stormwind 169-172: room 15.98 yd, stock 16.03) is
+    cropped to the quad and shipped; re-pointing alone would draw it squeezed.
+    Render the rest with `zep build minimap-gen`, or accept the black. NOROW without a want is
     normal: Cata itself ships no tile for many quads.
 """
 import functools
@@ -169,6 +171,25 @@ def tile_fit(tile: bytes, group: bytes, x: int, y: int, tx: int, ty: int):
     return round(both / float((a | r).sum()), 2), round(both / float(r.sum()), 2)
 
 
+def crop_tile(data: bytes, tx: int, ty: int) -> Optional[bytes]:
+    """The tx x ty texels at the bbox minimum (left, bottom) of a larger DXT1 tile, block for
+    block; None when the tile is not DXT1 or not larger. For a room whose replaced group is a
+    hair smaller and so falls in the next lower pow2 size: the client would squeeze the tile."""
+    if data[:4] != b'BLP2' or data[8] != 2 or data[10] != 0:
+        return None
+    w, h = struct.unpack_from('<II', data, 12)
+    if w % 4 or h % 4 or tx > w or ty > h or (tx, ty) == (w, h):
+        return None
+    off, row = struct.unpack_from('<I', data, 20)[0], w // 4 * 8
+    px = b''.join(data[off + y * row:off + y * row + tx // 4 * 8]
+                  for y in range((h - ty) // 4, h // 4))
+    hdr = bytearray(data[:148]) + bytes(1024)
+    hdr[11] = 0                                         # no mip levels
+    struct.pack_into('<II', hdr, 12, tx, ty)
+    struct.pack_into('<32I', hdr, 20, len(hdr), *[0] * 15, len(px), *[0] * 15)
+    return bytes(hdr) + px
+
+
 def same_room(p, q) -> bool:
     return max(abs(a - b) for a, b in zip(p, q)) <= SAME_ROOM
 
@@ -283,6 +304,10 @@ class WmoMinimapAudit:
                 wt = w and self.stock_read('TEXTURES\\MINIMAP\\' + w[1])
                 wf = wt and tile_fit(wt, gd, rec['x'], rec['y'], *rec['texels'])
                 rec['want_fit'] = wf[0] if wf else None
+                cut = crop_tile(wt, *rec['texels']) if wf and wf[0] < MIN_FIT else None
+                cf = cut and tile_fit(cut, gd, rec['x'], rec['y'], *rec['texels'])
+                if cf and cf[0] >= MIN_FIT:
+                    rec.update(want_crop=True, want_fit=cf[0])
                 break
 
     def cata_tile(self, src: str) -> Optional[Path]:
@@ -451,6 +476,7 @@ def repair(records: List[dict], fs, zpak_dir: Path, sql_path: Path, task: str,
     Textures/Minimap/<md5(src)>.blp in zpak_dir source-assets and re-point src at it. Tile
     source: the file the row names (load order, full name), else the Cata 4.3.4 original.
     WRONG / NOROW quad with a fitting stock tile ('want'): row only, src -> that tile's file.
+    'want_crop' (the stock tile is one pow2 size larger than the quad): ship the cropped tile.
     Rows an earlier run left in sql_path are kept, so a second run on what is left over (or
     on another zone, same task) adds to the file."""
     from lib.trs_utils import emit_sql
@@ -473,7 +499,15 @@ def repair(records: List[dict], fs, zpak_dir: Path, sql_path: Path, task: str,
             src = r['want'][:-len('_000_00_00.blp')] + r['src'][-len('_000_00_00.blp'):]
             log('  %-9s row     %s -> %s (stock group %s)' % (
                 r['status'], src, r['want_dst'], r['want'][-len('000_00_00.blp'):][:3]))
-            rows.append((src, r['want_dst'], r['want_dir']))
+            dst = r['want_dst']
+            if r.get('want_crop'):
+                dst = stock_name(src)
+                log('            cropped to %dx%d as %s' % (*r['texels'], dst))
+                if not dry:
+                    out = zpak_dir / 'mpq' / 'source-assets' / 'Textures' / 'Minimap' / dst
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    out.write_bytes(crop_tile(fs.read('TEXTURES\\MINIMAP\\' + r['want_dst']), *r['texels']))
+            rows.append((src, dst, r['want_dir']))
             continue
         if r['status'] not in GREEN:
             continue
