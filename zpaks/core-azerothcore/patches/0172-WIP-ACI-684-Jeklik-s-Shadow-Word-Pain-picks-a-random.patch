@@ -1,0 +1,30 @@
+From 0a18a26382dc756d241d9fc6b711100306a3b50f Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 04:54:01 +0800
+Subject: [PATCH] WIP: ACI-684 - Jeklik's Shadow Word: Pain picks a random
+ player within 60 yards
+
+The third argument is the distance, so "true" limited it to players within 1 yard.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJT5SFMLiW2CqAJSEAZ
+---
+ src/server/scripts/EasternKingdoms/ZulGurub/boss_jeklik.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/server/scripts/EasternKingdoms/ZulGurub/boss_jeklik.cpp b/src/server/scripts/EasternKingdoms/ZulGurub/boss_jeklik.cpp
+index 62bfe5a9d9..25d4375410 100644
+--- a/src/server/scripts/EasternKingdoms/ZulGurub/boss_jeklik.cpp
++++ b/src/server/scripts/EasternKingdoms/ZulGurub/boss_jeklik.cpp
+@@ -214,7 +214,7 @@ struct boss_jeklik : public BossAI
+                 context.Repeat(35s, 45s);
+             }).Schedule(10s, 15s, PHASE_TWO, [this](TaskContext context)
+             {
+-                DoCastRandomTarget(SPELL_SHADOW_WORD_PAIN, 0, true);
++                DoCastRandomTarget(SPELL_SHADOW_WORD_PAIN, 0, 60.0f);
+                 context.Repeat(12s, 18s);
+             }).Schedule(10s, 30s, PHASE_TWO, [this](TaskContext context)
+             {
+-- 
+2.34.1
+
