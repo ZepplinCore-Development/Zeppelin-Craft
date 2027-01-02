@@ -1,7 +1,7 @@
 From 9042cd73a3f0962f4b5c7108d4c1b1e9a7ada204 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 08:57:37 +0800
-Subject: [PATCH 1/7] Update mod_accountbound.h
+Subject: [PATCH 1/8] Update mod_accountbound.h
 
 ---
  src/mod_accountbound.h | 11 ++++++-----
@@ -36,7 +36,7 @@ index 9fcb3f8..664b4b7 100644
 From 3cfb7e4502ad21d03295e9b88c30d7ad10e03ae4 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 09:04:38 +0800
-Subject: [PATCH 2/7] Update mod_accountbound.h
+Subject: [PATCH 2/8] Update mod_accountbound.h
 
 ---
  src/mod_accountbound.h | 2 +-
@@ -62,7 +62,7 @@ index 664b4b7..4f82d0a 100644
 From b92321a99662ff500ace6c09fb1818fc8870dd86 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 13:16:49 +0800
-Subject: [PATCH 3/7] Update mod_accountbound_player.cpp
+Subject: [PATCH 3/8] Update mod_accountbound_player.cpp
 
 ---
  src/mod_accountbound_player.cpp | 11 ++++++-----
@@ -124,7 +124,7 @@ index 12cfbe3..6839397 100644
 From e0002f2b457b9a0ac1023da8b8981b54745edd67 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 13:26:16 +0800
-Subject: [PATCH 4/7] Update mod_accountbound_player.cpp
+Subject: [PATCH 4/8] Update mod_accountbound_player.cpp
 
 ---
  src/mod_accountbound_player.cpp | 1 +
@@ -149,7 +149,7 @@ index 6839397..9e14da8 100644
 From 15e03d95201aa2a2c9978de2c7acb930fcb6700c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 2 Oct 2026 05:57:49 +0000
-Subject: [PATCH 5/7] fix: Faction-aware race mask for account-bound learning
+Subject: [PATCH 5/8] fix: Faction-aware race mask for account-bound learning
  (I-373)
 
 - LearnMounts/LearnCompanions match getRaceMask() | faction pool (690/1101)
@@ -228,7 +228,7 @@ index bd81829..aad484b 100644
 From 229848c64ff47d80131c72c260339b046fbd5a99 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 25 Dec 2026 05:34:18 +0800
-Subject: [PATCH 6/7] fix: Gate shared mounts on their own skill, not always
+Subject: [PATCH 6/8] fix: Gate shared mounts on their own skill, not always
  riding (ACI-373)
 
 LearnMounts compared every row's required_skill_rank with the riding skill.
@@ -284,7 +284,7 @@ index aad484b..25c1fd9 100644
 From 59f8f351f38e1e6299c05c4c063afd56dbab2622 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 27 Dec 2026 07:39:50 +0800
-Subject: [PATCH 7/7] WIP: ACF-212 - answer the core's account mount check for
+Subject: [PATCH 7/8] WIP: ACF-212 - answer the core's account mount check for
  loot
 
 - Keep each account's account_bound_mounts in memory, read at login, extended on save
@@ -426,6 +426,153 @@ index 9e14da8..577eaf2 100644
      if (player->IsGameMaster() && !EnableGamemasters)
      {
          return;
+-- 
+2.34.1
+
+
+From dbf577800c22e143c57030dccf63f6fbe4134bd4 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 19:52:49 +0800
+Subject: [PATCH 8/8] fix: Learn shared mounts when the riding or profession
+ rank is learned (ACI-373)
+
+The riding achievements are account-wide now, so a second character never
+completes them and the old hook never ran.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/mod_accountbound.h          | 12 +++---------
+ src/mod_accountbound_mounts.cpp | 30 ++++++++++++++++++++++++++++++
+ src/mod_accountbound_player.cpp | 29 ++++++++++++-----------------
+ 3 files changed, 45 insertions(+), 26 deletions(-)
+
+diff --git a/src/mod_accountbound.h b/src/mod_accountbound.h
+index b7e67ed..c26fbd2 100644
+--- a/src/mod_accountbound.h
++++ b/src/mod_accountbound.h
+@@ -39,14 +39,6 @@ struct FactionSpecificMounts
+     uint32 HordeId;
+ };
+ 
+-enum Achievements
+-{
+-    ACHIEVEMENT_APPRENTICE = 891,
+-    ACHIEVEMENT_JOURNEYMAN = 889,
+-    ACHIEVEMENT_EXPERT = 890,
+-    ACHIEVEMENT_ARTISAN = 892
+-};
+-
+ class AccountBound : public CreatureScript, PlayerScript, WorldScript
+ {
+ public:
+@@ -57,12 +49,13 @@ public:
+ 
+     // PlayerScript
+ 
+-    void OnPlayerAchievementComplete(Player* /*player*/, AchievementEntry const* /*achievement*/) override;
+     void OnPlayerBeforeStoreOrEquipNewItem(Player* /*player*/, uint32 /*vendorslot*/, uint32& /*item*/, uint8 /*count*/, uint8 /*bag*/, uint8 /*slot*/, ItemTemplate const* /*pProto*/, Creature* /*pVendor*/, VendorItem const* /*crItem*/, bool /*bStore*/) override;
+     bool OnPlayerKnowsAccountMount(Player const* /*player*/, uint32 /*spellId*/) override;
+     void OnPlayerLevelChanged(Player* /*player*/, uint8 /*oldlevel*/) override;
+     void OnPlayerLogin(Player* /*player*/) override;
+     void OnPlayerSave(Player* /*player*/) override;
++    void OnPlayerSetSkill(Player* /*player*/, uint32 /*skillId*/, uint32 /*value*/, uint32 /*max*/, uint32 /*step*/, uint32 /*newValue*/) override;
++    void OnPlayerUpdateSkill(Player* /*player*/, uint32 /*skillId*/, uint32 /*value*/, uint32 /*max*/, uint32 /*step*/, uint32 /*newValue*/) override;
+ 
+     // WorldScript
+     void OnAfterConfigLoad(bool /*reload*/) override;
+@@ -92,6 +85,7 @@ private:
+     void LoadMounts();
+     void SaveMounts(Player* /*player*/);
+     void LearnMounts(Player* /*player*/);
++    void LearnMountsForSkill(Player* /*player*/, uint32 /*skillId*/, uint32 /*oldValue*/, uint32 /*newValue*/);
+     void LoadFactionSpecificMounts();
+     void LoadAccountMounts(Player* /*player*/);
+     uint32 GetFactionSpecificMountId(uint32 /*spell_id*/);
+diff --git a/src/mod_accountbound_mounts.cpp b/src/mod_accountbound_mounts.cpp
+index c173410..e4054ea 100644
+--- a/src/mod_accountbound_mounts.cpp
++++ b/src/mod_accountbound_mounts.cpp
+@@ -147,6 +147,36 @@ void AccountBound::LearnMounts(Player* player)
+     } while (result->NextRow());
+ }
+ 
++// Learns the account's mounts when a skill rises to a rank that a mount needs. This does not use the riding
++// achievements: they are shared by the account, so a second character never completes them.
++void AccountBound::LearnMountsForSkill(Player* player, uint32 skillId, uint32 oldValue, uint32 newValue)
++{
++    // Skills set while a character is created or loaded are covered by the login
++    if (!EnableMounts || newValue <= oldValue || !player->IsInWorld())
++    {
++        return;
++    }
++
++    if (player->IsGameMaster() && !EnableGamemasters)
++    {
++        return;
++    }
++
++    // The hooks give values without bonuses, LearnMounts() checks the value with them
++    uint32 current = player->GetSkillValue(skillId);
++    uint32 gained = newValue - oldValue;
++    uint32 previous = current > gained ? current - gained : 0;
++
++    for (auto const& mount : mounts)
++    {
++        if (mount.RequiredSkill == skillId && mount.RequiredSkillRank > previous && mount.RequiredSkillRank <= current)
++        {
++            LearnMounts(player);
++            return;
++        }
++    }
++}
++
+ uint32 AccountBound::GetFactionSpecificMountId(uint32 spell_id)
+ {
+     for (auto& mount : factionSpecificMounts)
+diff --git a/src/mod_accountbound_player.cpp b/src/mod_accountbound_player.cpp
+index 577eaf2..a195b5c 100644
+--- a/src/mod_accountbound_player.cpp
++++ b/src/mod_accountbound_player.cpp
+@@ -1,22 +1,5 @@
+ #include "mod_accountbound.h"
+ 
+-void AccountBound::OnPlayerAchievementComplete(Player* player, AchievementEntry const* achievement)
+-{
+-    if (player->IsGameMaster() && !EnableGamemasters)
+-    {
+-        return;
+-    }
+-
+-    if (EnableMounts)
+-    {
+-        if (achievement->ID == ACHIEVEMENT_APPRENTICE || achievement->ID == ACHIEVEMENT_JOURNEYMAN || achievement->ID == ACHIEVEMENT_EXPERT || achievement->ID == ACHIEVEMENT_ARTISAN)
+-        {
+-            LearnMounts(player);
+-        }
+-    }
+-}
+-
+-
+ void AccountBound::OnPlayerBeforeStoreOrEquipNewItem(Player* player, uint32 /*vendorslot*/, uint32& itemEntry, uint8 /*count*/, uint8 /*bag*/, uint8 /*slot*/, ItemTemplate const* /*pProto*/, Creature* /*pVendor*/, VendorItem const* /*crItem*/, bool /*bStore*/)
+ {
+     Item * item = player->GetItemByEntry(itemEntry);
+@@ -108,3 +91,15 @@ void AccountBound::OnPlayerSave(Player* player)
+         SaveMounts(player);
+     }
+ }
++
++// A skill learned from a trainer or an item, such as a riding rank
++void AccountBound::OnPlayerSetSkill(Player* player, uint32 skillId, uint32 value, uint32 /*max*/, uint32 /*step*/, uint32 newValue)
++{
++    LearnMountsForSkill(player, skillId, value, newValue);
++}
++
++// A skill point gained by using the skill, for the mounts that need a profession
++void AccountBound::OnPlayerUpdateSkill(Player* player, uint32 skillId, uint32 value, uint32 /*max*/, uint32 /*step*/, uint32 newValue)
++{
++    LearnMountsForSkill(player, skillId, value, newValue);
++}
 -- 
 2.34.1
 
