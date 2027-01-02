@@ -14385,7 +14385,7 @@
       "text": "Deals $23918s1 Physical damage to all enemies within 20 yards and keeps them from casting spells for $23918d."
     },
     "23952": {
-      "text": "Deals $23952s1 Shadow damage every $23952t1 sec for $23952d to a random player who stands close to her."
+      "text": "Deals $23952s1 Shadow damage every $23952t1 sec for $23952d to a random player within 60 yards."
     },
     "23953": {
       "text": "Deals $23953s1 Shadow damage every second for $23953d to the enemy she is fighting and up to 4 others near it, and slows her target by 80%."
