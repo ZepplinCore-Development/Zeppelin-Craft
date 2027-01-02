@@ -14,6 +14,7 @@ INSERT INTO `item_template` SET
     `name` = 'Journeyman Bandage Shears',
     `displayid` = 140276, -- AO_Scissors10Cheap
     `Quality` = 6, -- Artifact
+    `BuyPrice` = 10000, -- 1g, replacement vendors only
     `ItemLevel` = 20,
     `maxcount` = 1,
     `stackable` = 1,
@@ -31,6 +32,7 @@ INSERT INTO `item_template` SET
     `name` = 'Artisan Bandage Shears',
     `displayid` = 140277, -- AO_Scissors20Cheap
     `Quality` = 6, -- Artifact
+    `BuyPrice` = 50000, -- 5g, replacement vendors only
     `ItemLevel` = 60,
     `maxcount` = 1,
     `stackable` = 1,
@@ -48,6 +50,7 @@ INSERT INTO `item_template` SET
     `name` = 'Master Bandage Shears',
     `displayid` = 140278, -- AO_Scissors30Cheap
     `Quality` = 6, -- Artifact
+    `BuyPrice` = 100000, -- 10g, replacement vendors only
     `ItemLevel` = 70,
     `maxcount` = 1,
     `stackable` = 1,
@@ -65,6 +68,7 @@ INSERT INTO `item_template` SET
     `name` = 'Grand Master Bandage Shears',
     `displayid` = 140279, -- AO_Scissors30Expensive
     `Quality` = 6, -- Artifact
+    `BuyPrice` = 200000, -- 20g, replacement vendors only
     `ItemLevel` = 80,
     `maxcount` = 1,
     `stackable` = 1,
