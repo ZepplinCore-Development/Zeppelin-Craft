@@ -1,0 +1,72 @@
+From e3854a2fa47f4679c23216399c84f974623c018f Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 18:46:44 +0800
+Subject: [PATCH] fix: combo points that only move to another unit are not
+ announced as a gain (ACI-747)
+
+Since the rogue and druid pool (ACF-033) the server sends the count again on every target change, and
+each UNIT_COMBO_POINTS made combat text addons print it as points just gained. The event is left out
+when the count is the same and only the unit changed. Needs the ACF-033 display patch.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Ui/GameUI.cpp | 29 ++++++++++++++++++++++-------
+ 1 file changed, 22 insertions(+), 7 deletions(-)
+
+diff --git a/WoW/Source/Ui/GameUI.cpp b/WoW/Source/Ui/GameUI.cpp
+index f4efe428..eec2ba24 100644
+--- a/WoW/Source/Ui/GameUI.cpp
++++ b/WoW/Source/Ui/GameUI.cpp
+@@ -3088,16 +3088,20 @@ void CGGameUI::DisplayError(UIErrors error, ...) {
+     }
+ }
+ 
+-// VERIFY: 7aa17106 auto
+-// OFFSET: 0x00513920
+-uint8_t CGGameUI::GetComboPoints(WOWGUID target) {
+-    // ZEPPELIN (ACF-033): rogues and druids own their points, so the count does not depend on the
+-    // unit that is selected, or on one being selected at all. The server has the same rule
+-    // (Unit::HasComboPointPool). Other classes keep points bound to one target.
++// ZEPPELIN (ACF-033): rogues and druids own their points, so the count does not depend on the
++// unit that is selected, or on one being selected at all. The server has the same rule
++// (Unit::HasComboPointPool). Other classes keep points bound to one target.
++static bool HasComboPointPool() {
+     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPEMASK_PLAYER, __FILE__, __LINE__));
+     uint8_t classId = player ? player->m_unit->m_unitFieldBytes0[1] : 0;
+ 
+-    if (classId == 4 || classId == 11) {
++    return classId == 4 || classId == 11;
++}
++
++// VERIFY: 7aa17106 auto
++// OFFSET: 0x00513920
++uint8_t CGGameUI::GetComboPoints(WOWGUID target) {
++    if (HasComboPointPool()) {
+         return CGGameUI::m_comboPoints;
+     }
+ 
+@@ -8012,9 +8016,20 @@ void CGGameUI::ClearClientControls() {
+ // VERIFY: 8ef9e4f1 auto
+ // OFFSET: 0x00519780
+ void CGGameUI::UpdateComboPoints(const WOWGUID& guid, uint32_t points) {
++    // ZEPPELIN (ACI-747): the server sends a pool again when it moves to another unit. The count is the
++    // same, and addons that announce every UNIT_COMBO_POINTS (MSBT, the stock combat text) would show it
++    // as points just gained. Combo point bars redraw on PLAYER_TARGET_CHANGED. The same count on the same
++    // unit is a builder used at five points, which still signals.
++    bool onlyMoved = guid != CGGameUI::m_comboTarget && static_cast<uint8_t>(points) == CGGameUI::m_comboPoints && HasComboPointPool();
++
+     CGGameUI::m_comboTarget = guid;
+     CGGameUI::m_comboPoints = static_cast<uint8_t>(points);
+     CGSpellBook::UpdateUsable();
++
++    if (onlyMoved) {
++        return;
++    }
++
+     Script_SendUnitSignal(ClntObjMgrGetActivePlayer(), SCRIPT_EVENT_UNIT_COMBO_POINTS);
+ }
+ 
+-- 
+2.34.1
+
