@@ -981,7 +981,9 @@ INSERT INTO `creature_questender` (`id`, `quest`) VALUES (@npc, @quest);
 -- =====================================================
 -- TIER CHAIN: any quest of a tier opens every quest of the next
 -- =====================================================
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` IN (-90184, -90192, -90200);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = -90184;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = -90192;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = -90200;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
 (-90184, 0, 0, 0, 0, 8, 0, 90184, 0, 0, 0, 0, 0, '', 'Journeyman shears rewarded (Stormwind)'),
 (-90184, 0, 0, 0, 1, 8, 0, 90185, 0, 0, 0, 0, 0, '', 'Journeyman shears rewarded (Ironforge)'),
