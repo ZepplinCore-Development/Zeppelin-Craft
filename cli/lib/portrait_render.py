@@ -26,7 +26,9 @@ Follows the x64 client (wowdecomp source, WowClient64 v67+) step by step:
 Not drawn: particles and ribbons (none has spawned at the freeze), attached models (weapons, helmets),
 texture animation, a batch's second texture (environment maps). Lighting is an approximation (ambient plus one
 light from above the viewer): judge framing and textures from these renders, not shading.
-Character-model displays (player races: extended display info, bakes) are refused, not drawn wrong.
+Character-model displays (extended display info): the NPC's baked body, hair, facial-hair and ear geosets and hair
+colour are drawn (character_look); worn helmets, shoulders and capes are not (attached models), so a helmet that
+hides hair still shows the hair. Judge framing from them.
 """
 
 from __future__ import annotations
@@ -223,6 +225,33 @@ def character_geoset_filter(sub_ids: List[int]) -> Callable[[int], bool]:
     return lambda sid: sid == 0 or sid == hair or (sid >= 100 and sid % 100 == 1) or sid // 100 == 21
 
 
+def character_look(extra_id: int) -> dict:
+    """CreatureDisplayInfoExtra -> dict(geosets = {group: submesh id}, tex = {M2 texture type: path}) for render()."""
+    from lib.display_reach import _q
+
+    def path(x):
+        return (x or '').replace('\\\\', '/').replace('\\', '/').lower()
+    e = _q(f"SELECT race, gender, skin_color, hair_style, hair_color, facial_hair, texture "
+           f"FROM creaturedisplayinfoextra WHERE id = {int(extra_id)}", dbc=True)
+    if not e:
+        raise LookupError(f'extended display info {extra_id}: no row')
+    race, sex, skin, hair, hcol, facial = (int(x or 0) for x in e[0][:6])
+    who = f'race = {race} AND gender = {sex}'
+    h = _q(f"SELECT id, geoset FROM charhairgeosets WHERE {who} AND variation = {hair}", dbc=True)
+    f = _q(f"SELECT race, geoset_1, geoset_2, geoset_3 FROM characterfacialhairstyles WHERE {who} "
+           f"AND variation_id = {facial}", dbc=True)
+    sk = _q(f"SELECT id, texture_1, texture_2 FROM charsections WHERE {who} AND base_section = 0 "
+            f"AND color_index = {skin} ORDER BY id DESC LIMIT 1", dbc=True)
+    ht = _q(f"SELECT id, texture_1 FROM charsections WHERE {who} AND base_section = 3 AND type = {hair} "
+            f"AND color_index = {hcol} ORDER BY id DESC LIMIT 1", dbc=True)
+    f = [int(x or 0) for x in f[0][1:]] if f else [0, 0, 0]
+    bake = path(e[0][6])
+    return dict(geosets={0: int(h[0][1]) if h else 1, 1: 100 + max(f[0], 1), 3: 300 + max(f[1], 1),
+                         2: 200 + max(f[2], 1), 7: 702},
+                tex={1: 'textures/bakednpctextures/' + bake if bake else path(sk[0][1]) if sk else '',
+                     6: path(ht[0][1]) if ht else '', 8: path(sk[0][2]) if sk else ''})
+
+
 def load_blp(data: bytes) -> np.ndarray:
     from PIL import Image
     im = Image.open(io.BytesIO(data))
@@ -362,9 +391,10 @@ def draw_batch(tg: Target, view: View, P: np.ndarray, attrs: np.ndarray, tris: n
 
 def render(m2: bytes, skin: bytes, read: Reader, model_path: str, skins: List[str], geoset_data: int = 0,
            size: Tuple[int, int] = (120, 120), anim_loader=None, retail_alpha_key: bool = False,
-           camera=None, ss: int = SUPERSAMPLE):
+           camera=None, ss: int = SUPERSAMPLE, look: Optional[dict] = None):
     """(PIL RGB image, RenderInfo). model_path = the client path (lower case, '/'); skins = the display's three
     texture variation names (file names without extension, in the model's folder; '' = none).
+    look = character_look() of a character-model display.
     camera = a portrait_camera.Camera to look through instead of the file's (a candidate fix)."""
     from PIL import Image
     d = pc._body(m2)
@@ -425,6 +455,8 @@ def render(m2: bytes, skin: bytes, read: Reader, model_path: str, skins: List[st
         elif 11 <= ttype <= 13:
             s = skins[ttype - 11] if ttype - 11 < len(skins) else ''
             path = (folder + s + '.blp') if s else ''
+        elif look and look['tex'].get(ttype):
+            path = look['tex'][ttype]
         else:
             path = ''
             info.notes.append(f'texture {i}: type {ttype} (character texture) not drawn')
@@ -458,6 +490,9 @@ def render(m2: bytes, skin: bytes, read: Reader, model_path: str, skins: List[st
     idx, tri, subs, batches = skin_data(skin)
     show = (character_geoset_filter([s[0] for s in subs]) if model_path.lower().startswith('character/')
             else geoset_filter(geoset_data, [s[0] for s in subs]))
+    if look:
+        show = lambda sid: sid == 0 or sid // 100 == 21 or sid == (    # noqa: E731
+            look['geosets'].get(sid // 100, sid // 100 * 100 + 1))
     info.batches = len(batches)
     order = []
     for i, b in enumerate(batches):
@@ -590,8 +625,6 @@ def render_display(files: Files, display_id: Optional[int] = None, model: Option
         row = display_row(ids[0]) if ids else dict(id=None, model=model.lower(), skins=['', '', ''], geoset=0, extra=0)
     else:
         row = display_row(display_id)
-    if row['extra']:
-        raise LookupError(f"display {row['id']}: character-model display (extended display info) - not supported")
     mp = row['model']
     m2 = m2_override if m2_override is not None else files.read(mp)
     if m2 is None:
@@ -601,7 +634,8 @@ def render_display(files: Files, display_id: Optional[int] = None, model: Option
         raise LookupError(f'{mp}: no 00.skin')
     img, info = render(m2, skin, files.read, mp, row['skins'], row['geoset'], size,
                        anim_loader=lambda a, v: files.read(re.sub(r'\.m2$', f'{a:04d}-{v:02d}.anim', mp)),
-                       retail_alpha_key=files.retail_alpha_key(mp), camera=camera)
+                       retail_alpha_key=files.retail_alpha_key(mp), camera=camera,
+                       look=character_look(row['extra']) if row['extra'] else None)
     return img, info, row
 
 

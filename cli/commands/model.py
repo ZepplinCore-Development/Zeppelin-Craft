@@ -2259,7 +2259,7 @@ def model_portrait_render(specs, out_dir, size, overlay, sheet_dir, before):
     Traps:
       - Lighting is approximate: judge framing and textures, not shading.
       - Not drawn: particles/ribbons (none at the freeze anyway), attached weapons/helmets, texture animation.
-      - Character-model displays (player races, extended display info) are refused.
+      - Character-model NPCs (extended display info) draw with their bake, hair and ears, without helmet, shoulders.
       - A missing or unreadable texture draws magenta and is listed: that is a renderer or data fault, never
         "how it looks". Chase it.
       - portraitStill 0 (animated portraits) plays the whole Stand loop: this shows its first frame only.

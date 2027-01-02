@@ -22023,5 +22023,29 @@
    }
   ],
   "ship": []
+ },
+ "character/orc/female/orcfemale.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.11, y 0.0, min share 0.1, head at -0.002,-0.056,1.92,0.4, view -38,8).",
+  "base_sha256": "a90f46d9be317bb59a9463dd68f0da46b24253ebc7bab2ee23ee9fe197ac57fd",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     0.5693,
+     -0.5023,
+     2.0219
+    ],
+    "target": [
+     -0.002,
+     -0.056,
+     1.92
+    ],
+    "fov": 0.8285
+   }
+  ],
+  "result_sha256": "35e8497b6c0d44018b813e21b187c77f2e7b17f647044a85b5c4cb544401b76d",
+  "base_winner": true
  }
 }
