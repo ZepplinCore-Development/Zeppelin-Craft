@@ -114,7 +114,7 @@ async function buildScene() {
     const sc = await mvSpellScene.build(SCENE, load, fixLegacySkin);
     FILEMAP[MODEL] = URL.createObjectURL(new Blob([sc.m2]));
     FILEMAP[MODEL.replace(/\.m2$/, '00.skin')] = URL.createObjectURL(new Blob([sc.skin]));
-    parent.postMessage({ type: 'pane-scene', src: SRC, loop: sc.loop, flight: sc.flight, anim: sc.anim, bones: sc.bones }, '*');
+    parent.postMessage({ type: 'pane-scene', src: SRC, loop: sc.loop, flight: sc.flight, anim: sc.anim, bones: sc.bones, times: sc.times, gone: sc.gone, held: sc.held, cut: sc.cut }, '*');
   } catch (e) { fail('scene: ' + e.message); throw e; }
 }
 // A texture the page made (the editor's live bake) is a blob: URL of the PAGE's origin. Panes load from

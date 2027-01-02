@@ -541,7 +541,7 @@ const HELP = {
   custom: 'Display editor — edit one display: geosets and skins (creatures), hair / facial hair (characters), or an outfit ' +
           '(retail item ids, built by the F-198 wardrobe with a new bake). It starts from the option that ships; saving makes our own ' +
           'option on the display, activated on its Displays page.',
-  spell: 'The scene on top flies the stock missile from a caster to a target at the spell\'s speed, in a loop. ' +
+  spell: 'The scene on top plays the stock spell in a loop: precast, cast, the missile at the spell\'s speed, impact. ' +
     'Every spell visual of the DBC database with the models its parts use, per source. Search a spell name, a spell ID ' +
          'or a visual ID. "In game" is the database; a pack is listed when its own tables or files differ from stock.',
   texture: 'Layer 2 — pick the texture. Default = the largest file among options painted for the chosen mesh. ' +
@@ -2595,7 +2595,7 @@ function spellCard(v, src, title, chips = '') {
   const kit = (s) => {
     const r = s.row, bits = [`kit ${s.kit}`];
     if (r) { if (r[0] > 0) bits.push('starts with ' + anim(r[0])); if (r[1] >= 0) bits.push(anim(r[1])); if (r[2] > 0) bits.push('sound ' + r[2]); } else bits.push('no such row');
-    return `<div class="stage"><div class="sh"><b>${s.name}</b> · ${esc(bits.join(' · '))}</div>${r && r[3].length ? r[3].map(p => spellPart(...p, src)).join('') : '<div class="part"><span></span><small>no model</small></div>'}</div>`;
+    return `<div class="stage"><div class="sh"><b>${s.name}</b> · ${esc(bits.join(' · '))}</div>${r && r[3].length ? r[3].map(p => spellPart(...p.slice(0, 4), src)).join('') : '<div class="part"><span></span><small>no model</small></div>'}</div>`;
   };
   let mis = '';
   if (l && (l.hasMissile || l.missile)) {
@@ -2607,7 +2607,7 @@ function spellCard(v, src, title, chips = '') {
   const order = l ? [...l.stages.filter(s => s.name === 'Precast' || s.name === 'Cast').map(kit), mis, ...l.stages.filter(s => s.name !== 'Precast' && s.name !== 'Cast').map(kit)].join('') : '';
   return `<div class="spcard" data-src="${esc(src)}"><h3>${esc(title)}${chips}${l && l.from !== src ? '<span class="chip" title="This visual is ours: the pack has no row for it, so its files are shown on our rows">on our rows</span>' : ''}</h3>${order || '<div class="stage">This visual has no parts.</div>'}</div>`;
 }
-// The scene card: caster and target SCENE_YD apart, the missile flying between them in a loop (spellscene.js).
+// The scene card: caster and target SCENE_YD apart; precast, cast, missile and impact in a loop (spellscene.js).
 // Stock rows and stock files; a visual stock does not have is read with our rows.
 const SCENE_YD = 15, ACTOR = 'creature/humanmalewarriorlight/humanmalewarriorlight', ARROW = 'item/objectcomponents/ammo/arrowflight_01.m2';
 // the speed shown: the searched spell's, else the one most of the visual's spells have -> [yd/s, its spells, others]
@@ -2617,37 +2617,78 @@ function sceneSpeed(v) {
   const sp = one ? one[5] : [...by.keys()].sort((a, b) => by.get(b).length - by.get(a).length || a - b)[0];
   return sp ? [sp, one ? [one] : by.get(sp), [...by.keys()].filter(x => x !== sp).sort((a, b) => a - b)] : null;
 }
+const KIT_ATTACH = { head: 20, chest: 34, base: 19, 'left hand': 21, 'right hand': 22, breath: 17, 'left weapon': 2, 'right weapon': 1, 'special 1': 23, 'special 2': 24, 'special 3': 25, world: -1 };
+const PRECAST_MS = [1000, 1500];                       // the precast is shown this long: the cast time within these limits
 function sceneCard(v) {
   const src = spellRow('visuals', 'stock', v.visual) ? 'stock' : 'live', l = spellLook(v, src);
   const head = `<h3>Scene · stock files</h3>`, no = (why) => `<div class="spscene"><div class="info">${head}<span class="bad">${why}</span></div></div>`;
-  if (!l || !(l.hasMissile || l.missile)) return `<div class="spscene"><div class="info">${head}<span>This visual has no missile, so there is no scene for it yet.</span></div></div>`;
-  const m = l.missile, notes = [], f = ((spells.flight || {})[src] || {})[v.visual] || [0, 0, 0, 0, 0, 0, 0, 0, 0];
-  let path = ARROW;
-  if (m && m[0] >= 0) {
-    path = spells.files[m[0]];
-    if (!spells.have.stock[m[0]]) return no(`No stock file for the missile ${esc(path)}.`);
-  } else if (m && m[1] > 0) return no(`Effect ${m[1]} names no model, so there is no missile to show.`);
-  else notes.push(`The missile is ${m ? WEAPON_MISSILE[m[1]] : 'the ammo'} in game; a plain arrow stands in for it.`);
-  const sp = sceneSpeed(v), speed = sp ? sp[0] : 24;
-  if (!sp) notes.push('No spell gives this visual a speed, so the game fires no missile; shown at 24 yd/s.');
-  else if (sp[2].length) notes.push(`Other spells fly it at ${sp[2].slice(0, 6).join(' / ')}${sp[2].length > 6 ? ' / …' : ''} yd/s.`);
-  const mo = f[0] && (spells.motions[f[0]] || ['?', 1]);
+  if (!l) return no('This visual has no row.');
+  const m = l.missile, notes = [], f = ((spells.flight || {})[src] || {})[v.visual] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], flies = !!(l.hasMissile || m);
+  const gone = new Set(), stage = (name) => (l.stages.find(s => s.name === name && s.row) || {}).row;
+  const fx = (row, ground) => (row ? row[3] : []).map(([slot, file, , scale, turn]) => {
+    if (slot === 'area rain' || file < 0) return null;
+    if (!spells.have.stock[file]) { gone.add(spells.files[file]); return null; }
+    const at = slot in KIT_ATTACH ? KIT_ATTACH[slot] : +slot.replace('attachment ', '');
+    return [spells.files[file], ground ? -1 : at, scale, ...(turn ? [turn] : [])];
+  }).filter(Boolean);
+  let path = null;
+  if (flies) {
+    path = ARROW;
+    if (m && m[0] >= 0) { path = spells.files[m[0]]; if (!spells.have.stock[m[0]]) { gone.add(path); path = null; } }
+    else if (m && m[1] > 0) { notes.push(`Effect ${m[1]} names no model, so there is no missile to show.`); path = null; }
+    else notes.push(`The missile is ${m ? WEAPON_MISSILE[m[1]] : 'the ammo'} in game; a plain arrow stands in for it.`);
+  }
+  const sp = sceneSpeed(v), slow = flies && sp && sp[0] < SCENE_YD / 10, speed = !flies ? 0 : slow ? SCENE_YD / 10 : sp ? sp[0] : 24;   // at most 10 s in the air
+  if (slow) notes.push(`In game it flies at ${sp[0]} yd/s, ${Math.round(SCENE_YD / sp[0]).toLocaleString()} s for this distance.`);
+  if (flies && !sp) notes.push('No spell gives this visual a speed, so the game fires no missile; shown at 24 yd/s.');
+  else if (flies && sp[2].length) notes.push(`Other spells fly it at ${sp[2].slice(0, 6).join(' / ')}${sp[2].length > 6 ? ' / …' : ''} yd/s.`);
+  const mo = flies && f[0] && (spells.motions[f[0]] || ['?', 1]);
   if (mo) notes.push(`In game it follows motion ${f[0]}, ${esc(mo[0])}${mo[1] > 1 && !/missiles/i.test(mo[0]) ? ` (${mo[1]} missiles)` : ''}; here one missile flies straight.`);
-  if (f[8]) notes.push('In game it follows the ground; here it flies straight.');
+  if (flies && f[8]) notes.push('In game it follows the ground; here it flies straight.');
+  // whose cast time: the searched spell's, else that of the spell whose speed is shown, else the visual's first
+  const one = /^\d+$/.test(search) && v.spells.find(s => s[0] === +search), by = one || (sp ? sp[1][0] : v.spells[0]), castMs = by ? by[7] || 0 : 0;
+  const pre = stage('Precast'), go = stage('Cast'), hit = stage('Impact on target') || stage('Impact');
   const spec = { missile: path, actor: ACTOR + '.m2', skins: [ACTOR + '_skin01.blp', ACTOR + '_skin02.blp'], dist: SCENE_YD, speed, scale: m ? m[2] || 1 : 1,
-    attach: l.attach, dest: l.dest, raw: f[7], cast: f.slice(1, 4), impact: f.slice(4, 7) };
+    attach: l.attach, dest: l.dest, raw: f[7], cast: f.slice(1, 4), impact: f.slice(4, 7), calm: f[9] || 0,
+    pre: pre && { start: pre[0], anim: pre[1], ms: Math.min(PRECAST_MS[1], Math.max(PRECAST_MS[0], castMs)), fx: fx(pre) },
+    go: go && { anim: go[1], fx: fx(go) }, hit: hit && { anim: hit[1], fx: fx(hit) },
+    areaGo: fx(stage('Area, on cast'), true), areaHit: fx(stage('Area, on impact'), true), anims: {} };
+  [pre && pre[0], pre && pre[1], go && go[1], hit && hit[1]].filter(a => a > 0).forEach(a => {
+    const c = []; for (let x = spells.fallback[a]; x && x !== a && !c.includes(x) && c.length < 8; x = spells.fallback[x]) c.push(x);
+    if (c.length) spec.anims[a] = c;
+  });
+  if (!path && ![pre, go, hit].some(r => r && (r[0] > 0 || r[1] > 0)) && ![spec.pre, spec.go, spec.hit].some(k => k && k.fx.length) && !spec.areaGo.length && !spec.areaHit.length)
+    return no(gone.size ? `No stock file for ${esc([...gone].join(', '))}, and the visual has nothing else to show.` : 'This visual has no missile and nothing at the cast or the impact, so there is no scene.');
+  if (pre && by && castMs < PRECAST_MS[0]) notes.push(castMs ? `The cast takes ${castMs / 1000} s in game; the precast is shown for ${PRECAST_MS[0] / 1000} s.` : `${esc(by[1])} is instant, so the game skips its precast; it is shown here for ${PRECAST_MS[0] / 1000} s.`);
+  else if (pre && castMs > PRECAST_MS[1]) notes.push(`The cast takes ${castMs / 1000} s in game; the precast is shown for ${PRECAST_MS[1] / 1000} s.`);
+  const left = l.stages.filter(s => !['Precast', 'Cast', 'Impact', 'Impact on target', 'Area, on cast', 'Area, on impact'].includes(s.name)).map(s => s.name.toLowerCase());
+  if (left.length) notes.push(`Not in the scene: ${esc(left.join(', '))}.`);
+  if (gone.size) notes.push(`<span class="bad">No stock file for ${esc([...gone].join(', '))}.</span>`);
   const prm = new URLSearchParams({ src: 'v2', model: 'zepviewer/spellscene.m2', spellscene: JSON.stringify(spec), cam: `0,0,1.1,9`, pv: PANE_V });
   return `<div class="spscene" data-scene="${v.visual}"><iframe src="${esc(paneSrc(prm))}" title="Spell scene"></iframe><div class="info">${head}
-    <span>${esc(path)} · ${SCENE_YD} yd apart · ${speed} yd/s${sp ? ` (${esc(sp[1][0][1])}${sp[1].length > 1 ? ` and ${sp[1].length - 1} more` : ''})` : ''} · <span data-flight>loading…</span></span>${notes.map(n => `<span>${n}</span>`).join('')}</div></div>`;
+    <span>${path ? esc(path) + ' · ' : ''}${SCENE_YD} yd apart${speed ? ` · ${speed} yd/s${sp ? ` (${esc(sp[1][0][1])}${sp[1].length > 1 ? ` and ${sp[1].length - 1} more` : ''})` : ''}` : ' · no missile'} · <span data-flight>loading…</span></span>${notes.map(n => `<span>${n}</span>`).join('')}</div></div>`;
+}
+// what happens when, from the pane's times
+function sceneTimes(d) {
+  const t = d.times, s = (ms) => (ms / 1000).toFixed(2) + ' s', out = [];
+  if (t.pre >= 0) out.push(`precast ${s(t.pre)}`);
+  out.push(`cast ${s(t.cast)}`);
+  if (t.leave >= 0) out.push(`missile off ${s(t.leave)}, ${s(d.flight)} in the air`);
+  out.push(`impact ${s(t.land)}`, `loop ${(d.loop / 1000).toFixed(1)} s`);
+  return out.join(' · ');
 }
 addEventListener('message', (e) => {
   const d = e.data || {}; if (!/^pane-(scene|error|missing)$/.test(d.type)) return;
   const card = [...document.querySelectorAll('.spscene')].find(c => (c.querySelector('iframe') || {}).contentWindow === e.source);
   if (!card) return;
-  const t = card.querySelector('[data-flight]');
-  if (d.type === 'pane-scene') t.textContent = `${(d.flight / 1000).toFixed(2)} s in the air, loop ${(d.loop / 1000).toFixed(1)} s`;
-  else if (d.type === 'pane-error') { t.textContent = d.message; t.className = 'bad'; }
-  else if (d.missing.length) card.querySelector('.info').insertAdjacentHTML('beforeend', `<span class="bad">did not load: ${esc(d.missing.slice(-1)[0])}</span>`);
+  const t = card.querySelector('[data-flight]'), note = (x) => card.querySelector('.info').insertAdjacentHTML('beforeend', `<span class="bad">${esc(x)}</span>`);
+  if (d.type === 'pane-scene') {
+    t.textContent = sceneTimes(d);
+    if (d.gone.length) note(`did not load: ${[...new Set(d.gone)].join(', ')}`);
+    if (d.held.length) note(`The stand-in has no attachment ${[...new Set(d.held)].join(', ')}, so the effect there is left out.`);
+    if (d.cut) note(`An effect lasts ${Math.round(d.cut / 1000)} s in game; the scene shows its first 10 s.`);
+  } else if (d.type === 'pane-error') { t.textContent = d.message; t.className = 'bad'; }
+  else if (d.missing.length) note(`did not load: ${d.missing.slice(-1)[0]}`);
 });
 function openSpell(v) {
   cur = v;

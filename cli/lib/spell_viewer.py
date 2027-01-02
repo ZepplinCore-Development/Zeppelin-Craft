@@ -24,15 +24,18 @@ null = that source has no such row):
   stages   [[key, label]]                        the order of a visual row's kit ids
   visuals  {source: {id: [kit id per stage..., has_missile, missile, attach, dest attach]}}
            missile = null or [file | -1, effect id, scale]
-  kits     {source: {id: [start anim, anim, sound, [[slot, file | -1, effect id, scale]]]}}
-  spells   [[id, name, subtext, visual 1, visual 2, speed, 1 = not a stock spell]]
+  kits     {source: {id: [start anim, anim, sound, [[slot, file | -1, effect id, scale, turn]]]}}
+           turn = [offset x y z, yaw, pitch, roll] of a SpellVisualKitModelAttach row, absent when all 0
+  spells   [[id, name, subtext, visual 1, visual 2, speed, 1 = not a stock spell, cast time in ms]]
+  fallback {animation id: the one a model without it plays}
   flight   {live | stock: {id: [motion, cast offset x y z, impact offset x y z, 1 = raw attachment ids,
-           1 = follows the ground]}}  only visuals with a missile and a value set
+           1 = follows the ground, 1 = its hit does not play the wound animation]}}  only visuals with a
+           missile and a value set
   motions  {SpellMissileMotion id: [name, missile count]}
 
-spell_files.json next to it = {path: name in files/cas/}: the stock files a missile scene is built from
-(assets/modelviewer/spellscene.js): every missile model of the live and stock rows, its first skin, the
-textures and models it names, and the two stand-ins (SCENE_ACTOR) with their skins.
+spell_files.json next to it = {path: name in files/cas/}: the stock files a spell scene is built from
+(assets/modelviewer/spellscene.js): every missile model of the live and stock rows and every model of their
+SCENE_STAGES kits, its first skin, the textures and models it names, and the stand-in (SCENE_ACTOR) with its skins.
 """
 import hashlib
 import json
@@ -55,6 +58,8 @@ SLOTS = [('head_effect', 'head'), ('chest_effect', 'chest'), ('base_effect', 'ba
          ('special_effect_1', 'special 1'), ('special_effect_2', 'special 2'), ('special_effect_3', 'special 3'),
          ('world_effect', 'world')]
 AREA_PROC = 9
+# the kits a scene plays
+SCENE_STAGES = ('precast_kit', 'cast_kit', 'impact_kit', 'target_impact_kid', 'instant_area_kit', 'impact_area_kit')
 # table -> (DBC file, string columns, float columns)
 TABLES = {
     'spellvisual': ('SpellVisual.dbc', (), ()),
@@ -162,12 +167,14 @@ def _resolve(tb: Dict[str, Dict[int, dict]], files: _Files) -> Tuple[Dict[int, l
 
     def effect(eid: int) -> list:
         e = names.get(eid)
-        return [files(e['file_name']) if e else -1, eid, round(float(e['scale']), 3) if e else 1]
+        return [files(e['file_name']) if e else -1, eid,
+                round(min(float(e['scale']), float(e['max_allowed_scale']) or 100), 3) if e else 1]
 
     extra: Dict[int, list] = {}
     for _, a in sorted(tb['spellvisualkitmodelattach'].items()):
+        turn = [round(float(a[c]), 3) for c in ('offset_x', 'offset_y', 'offset_z', 'yaw', 'pitch', 'roll')]
         extra.setdefault(a['parent_spell_vis_kit_id'], []).append(
-            [f"attachment {a['attachment_id']}", *effect(a['spell_vis_effect_name_id'])])
+            [f"attachment {a['attachment_id']}", *effect(a['spell_vis_effect_name_id']), *([turn] if any(turn) else [])])
     kits = {}
     for kid, k in tb['spellvisualkit'].items():
         parts = [[label, *effect(k[c])] for c, label in SLOTS if k[c] > 0]
@@ -210,7 +217,7 @@ def _flight(rows: Dict[int, dict]) -> Dict[int, list]:
     for vid, v in rows.items():
         if v['has_missile'] or v['missile_model']:
             f = [v['missile_motion'], *(round(float(v[f'missile_{k}_offset_{a}']), 3) for k in ('cast', 'impact') for a in 'xyz'),
-                 int(bool(v['flags'] & 0x200)), v['missile_follow_ground_flags'] & 1]
+                 int(bool(v['flags'] & 0x200)), v['missile_follow_ground_flags'] & 1, int(bool(v['flags'] & 0x40))]
             if any(f):
                 out[vid] = f
     return out
@@ -317,11 +324,15 @@ def build(craft_root: Path, sources: list, out_dir: Path, log: Callable = print)
 
     known = _stock_spell_ids()
     _, rows = _query(craft_root, 'SELECT id, spell_name_enus, spell_subtext_enus, spell_visual_1, spell_visual_2, '
-                                 'speed FROM spell ORDER BY id')
+                                 'speed, time FROM spell LEFT JOIN (SELECT id AS ct, time FROM spellcasttimes) c ON ct = cast_time_index ORDER BY id')
     spells = [[int(r[0]), r[1] if r[1] != 'NULL' else '', r[2] if r[2] != 'NULL' else '', int(r[3] or 0), int(r[4] or 0),
-               round(float(r[5]), 2), int(int(r[0]) not in known)] for r in rows]
+               round(float(r[5]), 2), int(int(r[0]) not in known), int(r[6]) if r[6] != 'NULL' else 0] for r in rows]
+    _, rows = _query(craft_root, 'SELECT id, fallback_anim_id FROM animationdata')
+    fallback = {int(a): int(b) for a, b in rows if b not in ('NULL', '0') and a != b}
     n_at = len(STAGES) + 1
     mis = {r[n_at][0] for t in (lv, sv) for r in t.values() if r[n_at] and r[n_at][0] >= 0}
+    at = [i for i, (c, _) in enumerate(STAGES) if c in SCENE_STAGES]
+    mis |= {p[1] for vt, kt in ((lv, lk), (sv, sk)) for r in vt.values() for i in at for p in (kt.get(r[i]) or [0, 0, 0, []])[3] if p[1] >= 0}
     n_files, gone = publish_scene_files(sorted({files.list[i] for i in mis if st[files.list[i]]} | set(SCENE_EXTRA)),
                                         out_dir.parent.parent, out_dir)
     log(f'  spell scenes: {n_files:,} stock files' + (f', {len(gone)} named but not in stock: {", ".join(sorted(gone)[:6])}' if gone else ''))
@@ -329,7 +340,8 @@ def build(craft_root: Path, sources: list, out_dir: Path, log: Callable = print)
             'files': files.list, 'have': have, 'owner': {files.ix[p]: o for p, o in own.items()},
             'retail': {i: retail[p] for i, p in enumerate(files.list) if p in retail},
             'packs': [s.name for s in packs if s.name in have or s.name in tables], 'tables': tables,
-            'stages': [[c, label] for c, label in STAGES], 'visuals': visuals, 'kits': kits, 'spells': spells}
+            'stages': [[c, label] for c, label in STAGES], 'visuals': visuals, 'kits': kits, 'spells': spells,
+            'fallback': fallback}
     tmp = out_dir / 'spells.json.tmp'
     tmp.write_text(json.dumps(data, separators=(',', ':')))
     tmp.replace(out_dir / 'spells.json')
