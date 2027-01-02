@@ -1,0 +1,39 @@
+From 65c724055c31991e5058245d569daea53325ec47 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 22:43:25 +0800
+Subject: [PATCH] fix: hdVkRecordThread is not saved, every start begins at 1
+ (ACI-480)
+
+- a 0 left in Config.wtf by an old comparison kept the draws on the game's thread
+- typing 0 still switches it for that session
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
+---
+ Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+index 2c216722..84d4bb62 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+@@ -57,9 +57,14 @@ static void RegisterCVars() {
+                    "times: as drawn, shaded, sunlit), 1 lite (drawn sunlit, shaded once more -- at sample 0 only for per-sample foliage; "
+                    "same picture)", "1");
+     // Zeppelin ACI-475: hdVkRecordThread - the draws' Vulkan commands recorded on a second thread (same picture)
+-    if (!recordThread)
++    // Zeppelin ACI-480: a switch for tests, so it is not saved (flag 0x80) and every start begins at 1: a 0 left in Config.wtf
++    // by an old comparison kept a player's draws on the game's thread. This runs once, before anybody can type a value.
++    if (!recordThread) {
+         recordThread = Var("hdVkRecordThread", "HD (Vulkan): 1 records the draws' binds and draw calls on a second CPU thread while the game's "
+-                           "thread prepares the next (same picture, less frame time); 0 records them on the game's thread", "1");
++                           "thread prepares the next (same picture, less frame time); 0 records them on the game's thread. Not saved: "
++                           "each start begins at 1", "1", 0x80);
++        if (recordThread && recordThread->m_intValue != 1) recordThread->Set("1", true, false, false, true);
++    }
+     // Zeppelin ACI-442: a new name and flag 0x80 (not archived), so a hdAlphaAA / hdAlphaAASharp line left in an old
+     // Config.wtf by the removed Foliage Smoothing slider changes nothing.
+     if (!test) {
+-- 
+2.34.1
+
