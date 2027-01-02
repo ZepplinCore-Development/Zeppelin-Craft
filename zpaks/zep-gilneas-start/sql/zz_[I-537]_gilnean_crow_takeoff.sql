@@ -32,12 +32,17 @@
 -- Despawn resets DISABLE_GRAVITY (setDeathState), and row 4 clears CAN_FLY/gravity again on respawn,
 -- so the crow perches normally (addon bytes1 puts the sit back).
 --
--- 4) Caw on take-off (user request). The donor has no take-off sound (no PLAY_SOUND in its SAI, and
--- RAVEN's display has no sound row), so row 5 plays stock SoundEntries 4554 StormCrowAttack (three
--- random A/B/C caws, about 1.2 s, Sound\Creature\StormCrow in common.MPQ, no client patch). It is
--- positional (distance 1 = PlayDistanceSound, from the crow) and has event_chance 40, so about 3 crows
--- in an 8-crow flock caw, not a wall of noise. It is the last link, because a failed chance roll
--- stops the chain.
+-- 4) One caw per flock on take-off (user request). The donor has no take-off sound (no PLAY_SOUND in
+-- its SAI, and RAVEN's display has no sound row), so row 5 plays stock SoundEntries 4554 StormCrowAttack
+-- (three random A/B/C caws, about 1.2 s, Sound\Creature\StormCrow in common.MPQ, no client patch),
+-- positional from the crow (distance 1). Flocks leave together, so a roll per crow piled several caws
+-- on top of each other. Event phase 1 = may caw, 2 = silent:
+--   8 every reset (spawn, respawn) -> phase 1;
+--   5 take-off, phase 1 only -> caw; 6 -> data 10/1 to every live crow within 30 yd (widest flock 18 yd);
+--   7 -> itself silent too, because it re-fires while the player stays in range;
+--   9 data 10/1 -> silent, in the same server tick, before the next crow checks;
+--   10 silent for 10 s -> phase 1, for a crow that was told but never took off.
+-- Rows 0-3 have no phase, so every crow still takes off.
 -- 5) Client side, not in this file: RAVEN.M2 Fly (135) has two variations at equal weight. Var 1 is a
 -- 4 s glide with the wings held still, so half of all take-offs played no flap even with the flight
 -- flags right ("they wouldn't always flap", live too). Its weight is set to 0 in zep-gilneas-start's
@@ -51,7 +56,7 @@ UPDATE creature_template SET flags_extra = flags_extra | 0x200 WHERE entry = 502
 UPDATE smart_scripts SET event_param5 = 1, link = 1
 WHERE entryorguid = 50260 AND source_type = 0 AND id = 0 AND event_type = 10;
 
-DELETE FROM smart_scripts WHERE entryorguid = 50260 AND source_type = 0 AND id IN (1, 2, 3, 4, 5);
+DELETE FROM smart_scripts WHERE entryorguid = 50260 AND source_type = 0 AND id IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
 INSERT INTO smart_scripts SET
   entryorguid = 50260,
   source_type = 0,
@@ -107,12 +112,85 @@ INSERT INTO smart_scripts SET
   entryorguid = 50260,
   source_type = 0,
   id = 5,
-  link = 0,
+  link = 6,
   event_type = 61,
-  event_chance = 40,
+  event_phase_mask = 1,
+  event_chance = 100,
   action_type = 4,
   action_param1 = 4554,
   action_param2 = 0,
   action_param3 = 1,
   target_type = 1,
-  comment = 'Gilnean Crow - Linked - 40% caw on take-off, StormCrowAttack (ACI-537)';
+  comment = 'Gilnean Crow - Linked - Caw on take-off, StormCrowAttack, Phase 1 (ACI-537)';
+INSERT INTO smart_scripts SET
+  entryorguid = 50260,
+  source_type = 0,
+  id = 6,
+  link = 7,
+  event_type = 61,
+  event_phase_mask = 0,
+  event_chance = 100,
+  action_type = 45,
+  action_param1 = 10,
+  action_param2 = 1,
+  target_type = 11,
+  target_param1 = 50260,
+  target_param2 = 30,
+  target_param3 = 1,
+  comment = 'Gilnean Crow - Linked - Silence the flock, Set Data 10 1 (ACI-537)';
+INSERT INTO smart_scripts SET
+  entryorguid = 50260,
+  source_type = 0,
+  id = 7,
+  link = 0,
+  event_type = 61,
+  event_phase_mask = 0,
+  event_chance = 100,
+  action_type = 22,
+  action_param1 = 2,
+  target_type = 1,
+  comment = 'Gilnean Crow - Linked - Set Event Phase 2, silent (ACI-537)';
+INSERT INTO smart_scripts SET
+  entryorguid = 50260,
+  source_type = 0,
+  id = 8,
+  link = 0,
+  event_type = 25,
+  event_phase_mask = 0,
+  event_chance = 100,
+  action_type = 22,
+  action_param1 = 1,
+  target_type = 1,
+  comment = 'Gilnean Crow - On Reset - Set Event Phase 1, may caw (ACI-537)';
+INSERT INTO smart_scripts SET
+  entryorguid = 50260,
+  source_type = 0,
+  id = 9,
+  link = 0,
+  event_type = 38,
+  event_phase_mask = 0,
+  event_chance = 100,
+  event_param1 = 10,
+  event_param2 = 1,
+  event_param3 = 0,
+  event_param4 = 0,
+  action_type = 22,
+  action_param1 = 2,
+  target_type = 1,
+  comment = 'Gilnean Crow - On Data Set 10 1 - Set Event Phase 2, silent (ACI-537)';
+INSERT INTO smart_scripts SET
+  entryorguid = 50260,
+  source_type = 0,
+  id = 10,
+  link = 0,
+  event_type = 60,
+  event_phase_mask = 2,
+  event_chance = 100,
+  event_param1 = 10000,
+  event_param2 = 10000,
+  event_param3 = 10000,
+  event_param4 = 10000,
+  action_type = 22,
+  action_param1 = 1,
+  target_type = 1,
+  comment = 'Gilnean Crow - After 10 s silent - Set Event Phase 1, may caw, Phase 2 (ACI-537)';
