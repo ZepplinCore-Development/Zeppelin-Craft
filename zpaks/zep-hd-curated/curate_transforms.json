@@ -20204,5 +20204,35 @@
    }
   ],
   "base_winner": true
+ },
+ "textures/bakednpctextures/creaturedisplayextra-16355.blp": {
+  "source": "projectreforged-wotlk-1.5.5",
+  "note": "ACI-693: Witherbark Speaker's bake lacks the white face mask its extra row asks for; the HD layer is put back.",
+  "base_sha256": "c6e1183fdf3e86d692ca221d0c91e9ca0e918482b5fc7dc722715337db9e4653",
+  "result_sha256": "7495dcba3add288a3d0ae839fbd486916fcb728d4e65513a878550620427080d",
+  "ops": [
+   {
+    "op": "blp.face_layer",
+    "pack": "patch-hd-everything",
+    "lower": "mpq/source-assets/Character/ForestTroll/FacialLowerHair00_01.blp",
+    "upper": "mpq/source-assets/Character/ForestTroll/FacialUpperHair00_01.blp"
+   }
+  ],
+  "base_winner": true
+ },
+ "textures/bakednpctextures/creaturedisplayextra-18293.blp": {
+  "source": "projectreforged-wotlk-1.5.5",
+  "note": "ACI-693: Smolderthorn Seer's bake lacks the white face mask its extra row asks for; the HD layer is put back.",
+  "base_sha256": "f7f2d41cceb1e80b1a1434830849d3ee4d688bd95ff0f2077a053a07aa3d7ed6",
+  "result_sha256": "806b22ffcb0212f57cedad7f15ec99bf138d941acdf7aca8ffe6d3dff2991d59",
+  "ops": [
+   {
+    "op": "blp.face_layer",
+    "pack": "patch-hd-everything",
+    "lower": "mpq/source-assets/Character/ForestTroll/FacialLowerHair00_03.blp",
+    "upper": "mpq/source-assets/Character/ForestTroll/FacialUpperHair00_03.blp"
+   }
+  ],
+  "base_winner": true
  }
 }

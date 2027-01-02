@@ -1528,6 +1528,16 @@ def _op_fel_orc_neck(data: bytearray, cfg: Dict[str, Any]) -> str:
 
 
 OPS['blp.fel_orc_neck'] = _op_fel_orc_neck
+
+
+def _op_face_layer(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """blp.face_layer {pack, lower, upper}: compose a lost CharSections face layer onto an NPC bake (ACI-693)."""
+    from lib.wardrobe.face_layer import add_layer
+    data[:] = add_layer(bytes(data), cfg['pack'], cfg['lower'], cfg['upper'])
+    return f"face_layer: {cfg['lower']} + {cfg['upper']}"
+
+
+OPS['blp.face_layer'] = _op_face_layer
 APPEND_ONLY.update({'m2.import_vertices', 'm2.table.append', 'm2.vertices.slice', 'm2.import_rigid', 'm2.graft'})
 
 
