@@ -1,0 +1,39 @@
+From 636276a49b79703935d523735d61e72f926db3ae Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 03:50:48 +0800
+Subject: [PATCH] fix: no speed line in a spell tooltip when the speed is 0
+ (ACI-756)
+
+Unending Breath without its glyph ended with "Swim: 0%".
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJT5SFMLiW2CqAJSEAZ
+---
+ WoW/Source/UIUtil/Tooltip.cpp | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/WoW/Source/UIUtil/Tooltip.cpp b/WoW/Source/UIUtil/Tooltip.cpp
+index 6b17dcba..1a7655c8 100644
+--- a/WoW/Source/UIUtil/Tooltip.cpp
++++ b/WoW/Source/UIUtil/Tooltip.cpp
+@@ -3187,10 +3187,16 @@ static void ZepAddNativeSpellLines(CGTooltip* tooltip, const SpellRec* spell) {
+             float lo;
+             float hi;
+             Spell_C_GetMinMaxPoints(spell, i, &lo, &hi, 0, 0, 0, 0);
++            speed = true;
++
++            // A speed of 0 changes nothing until a glyph or talent raises it (Unending Breath, ACI-756): no line.
++            if (!CMath::fint_(fabsf(lo)) && !CMath::fint_(fabsf(hi))) {
++                continue;
++            }
++
+             ZepFormatRange(range, sizeof(range), fabsf(lo), fabsf(hi), "%");
+             SStrPrintf(line, sizeof(line), "%s: %s", label, range);
+             tooltip->AddLine(line, nullptr, color, color, 1);
+-            speed = true;
+         }
+     }
+ 
+-- 
+2.34.1
+
