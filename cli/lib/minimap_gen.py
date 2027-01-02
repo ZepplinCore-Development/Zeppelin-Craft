@@ -60,6 +60,36 @@ class AssetIndex:
         return self._map.get(key) or self._map.get("world/" + key)
 
 
+class ServedAssets:
+    """The same lookup over the SERVED MPQs, in client load order: exactly what the client draws.
+    Files are copied into `work` as they are asked for (the renderer reads paths)."""
+
+    def __init__(self, work: Path):
+        from lib.mpq_read import FastFS
+        self.fs, self.work = FastFS(), Path(work)
+
+    def get(self, path: str) -> Optional[Path]:
+        p = path.replace("/", "\\")
+        out = self.work / p.lower().replace("\\", "/")
+        if not out.exists():
+            data = self.fs.read(p)
+            if not data:
+                return None
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(data)
+        return out
+
+    def stage_wmo(self, wmo_rel: str) -> Path:
+        """Copy a WMO root and all its group files out; the folder holding them."""
+        root = self.get(f"world/wmo/{wmo_rel}.wmo")
+        if root is None:
+            raise FileNotFoundError(f"world/wmo/{wmo_rel}.wmo is in no served MPQ")
+        b = root.read_bytes()
+        for i in range(struct.unpack_from("<I", b, _chunks(b)["MOHD"][0] + 4)[0]):
+            self.get(f"world/wmo/{wmo_rel}_{i:03d}.wmo")
+        return root.parent
+
+
 # --------------------------------------------------------------------------
 # WMO parsing
 
@@ -125,6 +155,7 @@ class Renderer:
         self._tex: Dict[str, Optional[np.ndarray]] = {}
         self._groups: Dict[int, dict] = {}
         self._stem = root_name
+        self.light = 0.0        # 0 = baked vertex light as it is, 1 = none of it (flat light)
 
     def group(self, i: int) -> Optional[dict]:
         if i not in self._groups:
@@ -258,7 +289,10 @@ class Renderer:
                       + w2 * float(CV[tri[2], :3].mean()))
                 # Measured against stock Whitemane tiles: lv/96 clipped at 2.2 came
                 # out 2.07x too bright with 11.7% blown pixels (stock: 0.0%).
-                c = c * np.clip(lv / 200.0, 0.12, 1.10)[..., None]
+                # Retail buildings bake (nearly) black and are lit by lamps instead: `light`
+                # lifts them, or the tile is black (ACI-726).
+                k = np.clip(lv / 200.0, 0.12, 1.10)
+                c = c * (self.light + (1.0 - self.light) * k)[..., None]
             sc = col[lo_y:hi_y + 1, lo_x:hi_x + 1]
             sc[win] = np.clip(c, 0, 255)[win]
             sub[win] = zz[win]

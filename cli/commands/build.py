@@ -2490,7 +2490,9 @@ def build_minimap_survey(zones, details, with_stock, sheet, report, jobs, trs_fr
               help="Tree holding the WMO to render. Default: the patch-open-azeroth zpak, "
                    "because that is the copy the client loads - OA ships its own Orgrimmar WMO "
                    "(147 groups) and its group indices ARE the client's tile indices. The Asset "
-                   "Library copy is a DIFFERENT build (145 groups) and its indices are wrong.")
+                   "Library copy is a DIFFERENT build (145 groups) and its indices are wrong. "
+                   "'served' = WMO and textures out of the served MPQs; also the fallback when "
+                   "the zpak tree does not hold the WMO (retail buildings, ACI-726).")
 @click.option('--wmo', 'wmo_rel', required=True,
               help="WMO path under world/wmo, e.g. kalimdor/ogrimmar/ogrimmar")
 @click.option('--groups', 'groups_opt', default=None,
@@ -2511,6 +2513,12 @@ def build_minimap_survey(zones, details, with_stock, sheet, report, jobs, trs_fr
 @click.option('--gamma', type=float, default=0.70,
               help="Midtone lift (<1 brightens). Stock-matched linear lighting leaves halls "
                    "too dark to read; 0.70 brightens the floor without blowing highlights.")
+@click.option('--sql', 'sql_name', default=None,
+              help="Name part of the SQL file, [X-nnn]_md5translate_<NAME>.sql (default: the "
+                   "WMO's folder). Runs on several buildings can share one file.")
+@click.option('--light', type=click.FloatRange(0, 1), default=0.0,
+              help="Lift the baked vertex light: 0 = as baked, 1 = flat light. Retail buildings "
+                   "bake almost black and need 0.5 or more.")
 @click.option('--preview', is_flag=True, help="Write PNG previews only, change nothing")
 @click.option('--zpak', 'zpak_name', default='zep-legacy', help="Zpak that ships the tiles")
 @click.option('--task', 'task_id', default='ACF-217', help="Task ID for the emitted SQL (file name gets the bare tag)")
@@ -2526,7 +2534,7 @@ def build_minimap_survey(zones, details, with_stock, sheet, report, jobs, trs_fr
                    "(proven in game: library groups 110-114 = Grommash Hold = client tiles 119-123).")
 @click.pass_context
 def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcut, headroom,
-                      px_per_yard, gamma, preview, zpak_name, task_id, allow_multi, client_offset, composite):
+                      px_per_yard, gamma, sql_name, light, preview, zpak_name, task_id, allow_multi, client_offset, composite):
     """Render minimap tiles from our own WMO geometry (F-217).
 
     A stock tile holds only its own group's geometry, so a large room renders as
@@ -2541,6 +2549,10 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
     Examples:
         zep build minimap-gen --wmo kalimdor/ogrimmar/ogrimmar --groups 110-114 --preview
         zep build minimap-gen --wmo kalimdor/ogrimmar/ogrimmar --area "Cleft of Shadow" --wmo-id 759
+        zep build minimap-gen --wmo draenor/ashran/6as_orcmine --groups 0 --headroom 2.5 --light 1 --gamma 1 --preview
+
+    Retail buildings (ACI-726): --headroom 2.5 shows the floor, 8 the furniture, beams and
+    low ceilings; their baked light is almost black, so lift it with --light.
     """
     import struct
     import numpy as np
@@ -2572,6 +2584,20 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
     stem = Path(wmo_rel).name
     root_wmo = next((f for f in (wmo_dir.iterdir() if wmo_dir.is_dir() else [])
                      if f.name.lower() == f"{stem}.wmo".lower()), None)
+    served = None
+    if wmo_root == 'served' or (root_wmo is None and not wmo_root):
+        import atexit
+        import shutil
+        import tempfile
+        from lib.minimap_gen import ServedAssets
+        work = tempfile.mkdtemp(prefix='minimap-gen-')
+        atexit.register(shutil.rmtree, work, True)
+        served = ServedAssets(work)
+        try:
+            wmo_dir = served.stage_wmo(wmo_rel)
+        except FileNotFoundError as e:
+            raise click.ClickException(str(e))
+        root_wmo = wmo_dir / f"{stem}.wmo".lower()
     if root_wmo is None:
         raise click.ClickException(f"root WMO not found under {wmo_dir}")
     click.echo(f"WMO source: {wmo_dir}")
@@ -2626,8 +2652,9 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
     if not targets:
         raise click.ClickException("no valid target groups")
 
-    assets = AssetIndex([root] + lib_roots)
+    assets = served or AssetIndex([root] + lib_roots)
     rend = Renderer(wmo_dir, stem, assets)
+    rend.light = light
 
     rel_dir = Path(str(Path(wmo_rel).parent).lower())
     tile_root = craft_root / 'zpaks' / zpak_name / 'mpq' / 'source-assets' / 'Textures' / 'Minimap'
@@ -2750,20 +2777,24 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
         sql_dir = craft_root / 'zpaks' / zpak_name / 'dbc'
         sql_dir.mkdir(parents=True, exist_ok=True)
         from lib.task_ids import file_tag  # bare tag in filenames
-        f = sql_dir / f"[{file_tag(task_id)}]_md5translate_{Path(wmo_rel).parent.name.lower()}.sql"
+        f = sql_dir / f"[{file_tag(task_id)}]_md5translate_{sql_name or Path(wmo_rel).parent.name.lower()}.sql"
         d = f"WMO\\{Path(wmo_rel).parent.as_posix().replace('/', chr(92))}"
         # keep the rows of earlier runs (other groups, another --gamma); this run's win
+        import fcntl
         from lib.wmo_minimap import sql_rows
-        kept = {k: v[:2] for k, v in sql_rows(f).items()}
-        kept.update({s_.lower(): (s_, d_) for s_, d_ in rows})
+        lock = open('/tmp/minimap-gen-sql.lock', 'w')      # parallel runs may share the file
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        kept = sql_rows(f)
+        kept.update({s_.lower(): (s_, d_, d) for s_, d_ in rows})
         n_new, rows = len(rows), sorted(kept.values(), key=lambda v: v[0].lower())
         body = [f"-- [{task_id}] minimap rows for tiles generated by 'zep build minimap-gen'",
-                f"-- Source: our own {stem}.wmo geometry, composited per cell with a roof cut.", ""]
+                "-- Source: our own WMO geometry, rendered per room with a roof cut.", ""]
         body.append("DELETE FROM `md5translate` WHERE `src` IN (%s);" %
-                    ", ".join(sql_str(s) for s, _ in rows))
+                    ", ".join(sql_str(r[0]) for r in rows))
         body.append("INSERT INTO `md5translate` (`src`, `dst`, `dir`) VALUES")
-        body.append(",\n".join(f"({sql_str(s)}, {sql_str(dd)}, {sql_str(d)})" for s, dd in rows) + ";")
+        body.append(",\n".join("(%s, %s, %s)" % tuple(map(sql_str, r)) for r in rows) + ";")
         f.write_text("\n".join(body) + "\n")
+        lock.close()
         click.echo(click.style(f"\n{n_new} tiles -> {tile_root}", fg='green'))
         click.echo(click.style(f"rows -> {f}", fg='green'))
         click.echo("next: zep dbc db rebuild -t md5translate && zep build patch-mpq -p Z --parse-build")

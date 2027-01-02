@@ -64,9 +64,9 @@ class ClientFS:
         if not os.path.exists(lf):
             os.makedirs(os.path.dirname(lf), exist_ok=True)
             r = subprocess.run([MPQCLI, 'list', mpq], capture_output=True, text=True, errors='replace')
-            with open(lf + '.tmp', 'w', encoding='latin1', errors='replace') as f:
+            with open(lf + '.%d.tmp' % os.getpid(), 'w', encoding='latin1', errors='replace') as f:
                 f.write(r.stdout)
-            os.replace(lf + '.tmp', lf)
+            os.replace(lf + '.%d.tmp' % os.getpid(), lf)
         return [l.rstrip('\r\n') for l in open(lf, encoding='latin1') if l.strip()]
 
     def where(self, p):

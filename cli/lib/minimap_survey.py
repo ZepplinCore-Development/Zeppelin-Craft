@@ -335,7 +335,7 @@ class Survey:
             todo = []
             for g, (fl, _f, _c, gid) in grp.items():
                 gr = self.a.WI.get((wid, ns, gid))
-                if gr and gr[9] & 0x20:
+                if (gr and gr[9] & 0x20) or fl & 0x4000000:     # 'antiportal' = a view blocker, no room
                     continue
                 if inside != (not fl & 8) or (not inside and not rflags & 0x19):
                     continue

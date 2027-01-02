@@ -57,7 +57,8 @@ Traps:
   * NOROW quads also name the stock tile of that room when the stock WMO had it ('want').
   * An added building can be a stock one under another folder with more rooms and other group
     numbers (Open Azeroth's OPEN_SILVERMOON, ACI-726): stock_twin finds it by file name, and
-    --fix gives its rooms rows that point at the stock tiles.
+    --fix gives its rooms rows that point at the stock tiles. same_building finds the ones that
+    were renamed as well (Open Azeroth's BLASTEDLAND_BARRACKS is WESTFALL_BARRACKS).
   * --fix re-points WRONG and NOROW quads at the stock tile named by 'want' (a row only, the
     stock file already ships). It leaves alone what has no usable stock tile: want None (new
     geometry) or want_fit under MIN_INK (Undercity's throne dome: the stock tile is blank).
@@ -247,7 +248,7 @@ class WmoMinimapAudit:
             self.trs = parse_trs(self.fs.read('TEXTURES\\MINIMAP\\MD5TRANSLATE.TRS'))
         self.maps, self._ms = parse_wdbc(self.fs.read('DBFilesClient\\Map.dbc'))
         self._cata = self._cata_wmo = None
-        self._by_name = None
+        self._by_name = self._by_box = None
         # the stock layer: what the client had before our (PATCH-*) archives
         self._stock = {}
         rank = {m: i for i, m in enumerate(self.fs.order)}
@@ -291,7 +292,30 @@ class WmoMinimapAudit:
             for f in sorted(self._stock):
                 if f.endswith('.WMO'):
                     self._by_name.setdefault(f.split('\\')[-1], f)
-        return self._by_name.get(k.split('\\')[-1], wmo)
+        return self._by_name.get(k.split('\\')[-1]) or self.same_building(wmo) or wmo
+
+    @functools.lru_cache(None)
+    def same_building(self, wmo: str) -> Optional[str]:
+        """The stock WMO with the very same building box and room count under another file name
+        (Open Azeroth's BLASTEDLAND_BARRACKS is WESTFALL_BARRACKS, ACI-726); of several, the one
+        that shares most textures. None when stock has no such building."""
+        def head(d):
+            c = {m: (o, z) for m, o, z in chunks(d or b'')}
+            if 'MOHD' not in c:
+                return None, set()
+            o, (t, z) = c['MOHD'][0], c.get('MOTX', (0, 0))
+            box = struct.unpack_from('<6f', d, o + 36)
+            return (struct.unpack_from('<I', d, o + 4)[0], *(round(v, 1) for v in box)), set(d[t:t + z].upper().split(b'\0'))
+        if self._by_box is None:
+            self._by_box = {}
+            for f in sorted(self._stock):
+                if f.endswith('.WMO') and not re.search(r'_\d{3}\.WMO$', f):
+                    key, tex = head(self.stock_read(f))
+                    if key:
+                        self._by_box.setdefault(key, []).append((tex, f))
+        key, tex = head(self.fs.read(wmo))
+        twins = self._by_box.get(key, ())
+        return max(twins, key=lambda t: len(t[0] & tex))[1] if twins else None
 
     def stock_boxes(self, wmo: str, twin: bool = False) -> Dict[int, tuple]:
         """{group number: MOGP bbox} of the stock WMO a patch replaced ({} if not replaced).
