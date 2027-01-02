@@ -1,0 +1,111 @@
+From ba7d308355adf89467cf8d4bcc8c535693e11a92 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 20:33:03 +0800
+Subject: [PATCH] fix: HD fog no longer vanishes where two lights' fogs mix
+ (ACI-553)
+
+LerpFogLayer blended a layer's look (start, heights, colours) by the light's weight even when one side had no density
+left. Map 0's own light leaves such an empty layer behind with a start of 3000 yards, so a 58% share of Gilneas City's
+fog began 1260 yards away. Between lights the look now follows the density each side brings (BlendFogLayer), on
+Vulkan and D3D9. Blending between time keys and to storm is unchanged.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp | 8 +++++++-
+ WoW/Source/WorldClient/HD/HdFog.cpp                 | 8 +++++++-
+ WoW/Source/WorldClient/HD/HdForever.cpp             | 9 +++++++++
+ WoW/Source/WorldClient/HD/HdForever.h               | 5 +++++
+ 4 files changed, 28 insertions(+), 2 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+index 64cc9c69..ae742707 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+@@ -1064,6 +1064,12 @@ float Clamp(float x,float lo,float hi) {return std::isfinite(x)?std::clamp(x,lo,
+         if (b.count > a.count) a.count = b.count;
+     }
+ 
++    // Zeppelin I-553: between two lights, each layer's look follows the density each light brings
++    void BlendFog(HD::ForeverFog& a, const HD::ForeverFog& b, float t) {
++        for (int i = 0; i < 3; i++) HD::BlendFogLayer(a.layers[i], b.layers[i], t);
++        if (b.count > a.count) a.count = b.count;
++    }
++
+     // HD: Forever's fog for one light, clear weather blended to storm like the client's colours.
+     bool LightFog(const LightRec* light, float time, float storm, HD::ForeverFog& out) {
+         if (!HD::ForeverFogAt(light, 0, time, &out)) return false;
+@@ -1123,7 +1129,7 @@ float Clamp(float x,float lo,float hi) {return std::isfinite(x)?std::clamp(x,lo,
+             float w = nearLights[i].weight;
+             if (LightFog(nearLights[i].light, time, storm, other)) {
+                 if (!have) { fog = other; have = true; strength = w; }
+-                else { LerpFog(fog, other, w); strength += (1.0f - strength) * w; }
++                else { BlendFog(fog, other, w); strength += (1.0f - strength) * w; }
+                 if (w >= 0.5f || !area) area = nearLights[i].light->m_id;
+             } else {
+                 strength *= 1.0f - w;
+diff --git a/WoW/Source/WorldClient/HD/HdFog.cpp b/WoW/Source/WorldClient/HD/HdFog.cpp
+index 997ba431..b18a8713 100644
+--- a/WoW/Source/WorldClient/HD/HdFog.cpp
++++ b/WoW/Source/WorldClient/HD/HdFog.cpp
+@@ -475,6 +475,12 @@ float4 main(float2 vpos : VPOS) : COLOR0 {
+         if (b.count > a.count) a.count = b.count;
+     }
+ 
++    // Zeppelin I-553: between two lights, each layer's look follows the density each light brings
++    void BlendFog(HD::ForeverFog& a, const HD::ForeverFog& b, float t) {
++        for (int i = 0; i < 3; i++) HD::BlendFogLayer(a.layers[i], b.layers[i], t);
++        if (b.count > a.count) a.count = b.count;
++    }
++
+     // HD: Forever's fog for one light, clear weather blended to storm like the client's colours.
+     bool LightFog(const LightRec* light, float time, float storm, HD::ForeverFog& out) {
+         if (!HD::ForeverFogAt(light, 0, time, &out)) return false;
+@@ -533,7 +539,7 @@ float4 main(float2 vpos : VPOS) : COLOR0 {
+             float w = nearLights[i].weight;
+             if (LightFog(nearLights[i].light, time, storm, other)) {
+                 if (!have) { fog = other; have = true; strength = w; }
+-                else { LerpFog(fog, other, w); strength += (1.0f - strength) * w; }
++                else { BlendFog(fog, other, w); strength += (1.0f - strength) * w; }
+             } else {
+                 strength *= 1.0f - w;
+             }
+diff --git a/WoW/Source/WorldClient/HD/HdForever.cpp b/WoW/Source/WorldClient/HD/HdForever.cpp
+index e70dc0da..5fc255d4 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.cpp
++++ b/WoW/Source/WorldClient/HD/HdForever.cpp
+@@ -545,6 +545,15 @@ void HD::LerpFogLayer(ForeverFogLayer& a, const ForeverFogLayer& b, float t) {
+     LerpFogNoise(a, b, t); // Zeppelin (after Mado's BRUIT1)
+ }
+ 
++// Zeppelin I-553: see HdForever.h
++void HD::BlendFogLayer(ForeverFogLayer& a, const ForeverFogLayer& b, float t) {
++    if (!a.flags || !b.flags) { LerpFogLayer(a, b, t); return; }
++    const float fromB = b.density * t;
++    const float density = a.density * (1.0f - t) + fromB;
++    LerpFogLayer(a, b, density > 0.0f ? fromB / density : t);
++    a.density = density;
++}
++
+ bool HD::ForeverGradingAt(const LightRec* light, int32_t slot, float time, int32_t* lutA, int32_t* lutB, float* t) {
+     RegisterCVars();
+     if (!s_triedLoad) Load();
+diff --git a/WoW/Source/WorldClient/HD/HdForever.h b/WoW/Source/WorldClient/HD/HdForever.h
+index 5f7c9109..4c437ad8 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.h
++++ b/WoW/Source/WorldClient/HD/HdForever.h
+@@ -84,6 +84,11 @@ namespace HD {
+     // so it only fades in by density.
+     void LerpFogLayer(ForeverFogLayer& a, const ForeverFogLayer& b, float t);
+ 
++    // Zeppelin I-553: the same between two lights. The density blends by t, but the layer's look (start, heights,
++    // colours) by how much of the density each side brings: a layer that has faded to nothing keeps its look, and
++    // blended by t its far start (map 0's own light: 3000 yards) pushed the next light's fog away from the camera.
++    void BlendFogLayer(ForeverFogLayer& a, const ForeverFogLayer& b, float t);
++
+     struct ForeverFog {
+         int32_t count;
+         int32_t setting;
+-- 
+2.34.1
+
