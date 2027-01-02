@@ -1677,8 +1677,9 @@ Playerbots.AutoTeleportForLevel = 1
 Playerbots.RandomBotJoinBG = 1
 
 # CUSTOM (ACF-221): random bots only fill battlegrounds. Between matches they sleep on an unused map, no questing, no
-# travelling, no dungeons. They queue when a real player waits for a battleground or plays in one with open places,
-# and idle bots change level when the player's bracket has too few. Switches RandomBotAutologin and RandomBotJoinBG on
+# travelling, no dungeons. They queue only when a real player waits for a battleground or plays in one with open places.
+# When a player waits and his side is full, a bot leaves for him; without a real player they leave the match after 30 s.
+# Idle bots change level when the player's bracket has too few. Switches RandomBotAutologin and RandomBotJoinBG on
 # by itself and uses BattlegroundOnlyBots as the number of bots, whatever Min/MaxRandomBots say.
 # Default: 0 (disabled)
 Playerbots.BattlegroundOnly = 0

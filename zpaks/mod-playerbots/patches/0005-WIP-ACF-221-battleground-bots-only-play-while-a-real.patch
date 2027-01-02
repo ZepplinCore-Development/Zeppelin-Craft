@@ -1,0 +1,411 @@
+From 38a3597fcb85354d4d57e792ab85cb2866f104a6 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 03:15:10 +0800
+Subject: [PATCH] WIP: ACF-221 - battleground bots only play while a real
+ player waits or plays
+
+- Bots queue only for a battleground a real player waits for or plays in, and leave the queue when nobody needs them
+- A player who waits while his side is full of bots gets the place of one
+- Without a real player the bots leave the match after 30 seconds
+- Two waiting players share the idle bots and the level changes in turn
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ conf/playerbots.conf.dist               |   5 +-
+ src/Bot/RandomPlayerbotBattleground.cpp | 285 ++++++++++++++++++++----
+ src/Bot/RandomPlayerbotMgr.cpp          |   7 +-
+ 3 files changed, 254 insertions(+), 43 deletions(-)
+
+diff --git a/conf/playerbots.conf.dist b/conf/playerbots.conf.dist
+index 001cebc7..63d226a0 100644
+--- a/conf/playerbots.conf.dist
++++ b/conf/playerbots.conf.dist
+@@ -1677,8 +1677,9 @@ Playerbots.AutoTeleportForLevel = 1
+ Playerbots.RandomBotJoinBG = 1
+ 
+ # CUSTOM (ACF-221): random bots only fill battlegrounds. Between matches they sleep on an unused map, no questing, no
+-# travelling, no dungeons. They queue when a real player waits for a battleground or plays in one with open places,
+-# and idle bots change level when the player's bracket has too few. Switches RandomBotAutologin and RandomBotJoinBG on
++# travelling, no dungeons. They queue only when a real player waits for a battleground or plays in one with open places.
++# When a player waits and his side is full, a bot leaves for him; without a real player they leave the match after 30 s.
++# Idle bots change level when the player's bracket has too few. Switches RandomBotAutologin and RandomBotJoinBG on
+ # by itself and uses BattlegroundOnlyBots as the number of bots, whatever Min/MaxRandomBots say.
+ # Default: 0 (disabled)
+ Playerbots.BattlegroundOnly = 0
+diff --git a/src/Bot/RandomPlayerbotBattleground.cpp b/src/Bot/RandomPlayerbotBattleground.cpp
+index 56302036..c5f53a60 100644
+--- a/src/Bot/RandomPlayerbotBattleground.cpp
++++ b/src/Bot/RandomPlayerbotBattleground.cpp
+@@ -7,9 +7,14 @@
+ // CUSTOM (ACF-221): Playerbots.BattlegroundOnly. Random bots exist only to fill battlegrounds: between matches they
+ // sleep on a map no player can reach, this manager queues them for the battleground a real player waits for, and
+ // it changes the level of idle bots when the player's bracket has too few. All of this runs on the world thread.
++//
++// Fill policy: bots only queue for a battleground a real player waits for or plays in. When a player waits and his
++// side is full, a bot of that side leaves. Without a real player bots leave the queue at once and the match after
++// BOT_ONLY_MATCH_SECONDS.
+ 
+ #include "RandomPlayerbotMgr.h"
+ 
++#include "BattleGroundJoinAction.h"
+ #include "Battleground.h"
+ #include "BattlegroundMgr.h"
+ #include "DBCStores.h"
+@@ -33,6 +38,31 @@ constexpr uint32 BATTLEGROUND_MIN_LEVEL = 10;
+ constexpr uint32 SPELL_DESERTER = 26013;
+ constexpr uint32 LEVEL_CHANGES_PER_UPDATE = 3;  // dressing a bot is slow, so spread it over several updates
+ 
++constexpr time_t BOT_ONLY_MATCH_SECONDS = 30;
++
++// Bots that carry a flag leave last
++constexpr uint32 FLAG_AURAS[] = {23333, 23335, 34976};
++
++struct BattlegroundMatch
++{
++    Battleground* bg = nullptr;
++    bool hasPlayer = false;  // a real player is inside or has an invitation
++    std::array<std::vector<Player*>, 2> bots;
++};
++
++// One battleground type in one level bracket. The arrays are per side
++struct BattlegroundDemand
++{
++    std::array<uint32, 2> waitingPlayers = {};
++    std::array<std::vector<Player*>, 2> queuedBots;  // without an invitation
++    std::vector<BattlegroundMatch*> matches;
++};
++
++using BattlegroundDemandKey = std::pair<BattlegroundQueueTypeId, BattlegroundBracketId>;
++
++// When each match lost its last real player
++std::map<uint32, time_t> botOnlySince;
++
+ struct BattlegroundNeed
+ {
+     BattlegroundTypeId bgTypeId;
+@@ -48,6 +78,47 @@ uint32 LowestLevelFor(Player* bot)
+                ? std::max(BATTLEGROUND_MIN_LEVEL, sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL))
+                : BATTLEGROUND_MIN_LEVEL;
+ }
++
++bool IsFillableQueue(BattlegroundQueueTypeId queueTypeId)
++{
++    // Bots have no tactics for Strand of the Ancients
++    return queueTypeId != BATTLEGROUND_QUEUE_NONE && !BattlegroundMgr::BGArenaType(queueTypeId) &&
++           queueTypeId != BATTLEGROUND_QUEUE_SA;
++}
++
++void LeaveQueue(Player* bot, BattlegroundQueueTypeId queueTypeId)
++{
++    LOG_INFO("playerbots", "Battleground bot {} leaves the queue for battleground type {}: no player needs it",
++             bot->GetName(), uint32(BattlegroundMgr::BGTemplateId(queueTypeId)));
++
++    WorldPacket packet(CMSG_BATTLEFIELD_PORT, 20);
++    packet << uint8(0) << uint8(0) << uint32(BattlegroundMgr::BGTemplateId(queueTypeId)) << uint16(0x1F90) << uint8(0);
++    bot->GetSession()->HandleBattleFieldPortOpcode(packet);
++}
++
++bool LeaveMatch(Player* bot, char const* reason)
++{
++    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
++    if (!botAI || !bot->IsInWorld() || bot->IsBeingTeleported())
++        return false;
++
++    LOG_INFO("playerbots", "Battleground bot {} leaves match {}: {}", bot->GetName(), bot->GetBattlegroundId(), reason);
++    bot->CombatStop(true);  // the core keeps a fighting player in the match
++    return BGStatusAction::LeaveBG(botAI);
++}
++
++// The bots of this side that the match misses least come first
++void SortForLeaving(std::vector<Player*>& bots)
++{
++    auto cost = [](Player* bot) -> uint32
++    {
++        for (uint32 aura : FLAG_AURAS)
++            if (bot->HasAura(aura))
++                return 2;
++        return bot->IsInCombat() ? 1 : 0;
++    };
++    std::stable_sort(bots.begin(), bots.end(), [&](Player* a, Player* b) { return cost(a) < cost(b); });
++}
+ }  // namespace
+ 
+ void RandomPlayerbotMgr::JoinBattlegroundBotGuild(Player* bot)
+@@ -150,50 +221,178 @@ void RandomPlayerbotMgr::UpdateBattlegroundBots()
+             idleBots.push_back(bot);
+     }
+ 
+-    // What real players wait for, or already play in with open places
+-    std::vector<BattlegroundNeed> needs;
+-    for (auto const& [queueType, brackets] : BattlegroundData)
++    std::map<uint32, BattlegroundMatch> matches;
++    for (Battleground const* active : sBattlegroundMgr->GetActiveBattlegrounds())
++        if (Battleground* bg = sBattlegroundMgr->GetBattleground(active->GetInstanceID(), active->GetBgTypeID()))
++            if (IsFillableQueue(BattlegroundMgr::BGQueueTypeId(bg->GetBgTypeID(), 0)) && !bg->isArena())
++                matches[bg->GetInstanceID()].bg = bg;
++
++    std::map<BattlegroundDemandKey, BattlegroundDemand> demands;
++    for (auto& [instanceId, match] : matches)
++        demands[{BattlegroundMgr::BGQueueTypeId(match.bg->GetBgTypeID(), 0), match.bg->GetBracketId()}]
++            .matches.push_back(&match);
++
++    // Real players: inside a match, invited to one, or waiting. Someone with a match does not wait in a second queue
++    for (Player* player : players)
+     {
+-        BattlegroundQueueTypeId const queueTypeId = BattlegroundQueueTypeId(queueType);
+-        // Bots have no tactics for Strand of the Ancients
+-        if (BattlegroundMgr::BGArenaType(queueTypeId) || queueTypeId == BATTLEGROUND_QUEUE_SA)
++        if (player->InBattleground())
++        {
++            if (auto match = matches.find(player->GetBattlegroundId()); match != matches.end())
++                match->second.hasPlayer = true;
+             continue;
++        }
+ 
+-        BattlegroundTypeId const bgTypeId = BattlegroundMgr::BGTemplateId(queueTypeId);
+-        Battleground* bg = sBattlegroundMgr->GetBattlegroundTemplate(bgTypeId);
+-        if (!bg)
++        bool invited = false;
++        std::vector<BattlegroundDemandKey> waitsFor;
++        for (uint8 slot = 0; slot < PLAYER_MAX_BATTLEGROUND_QUEUES; ++slot)
++        {
++            BattlegroundQueueTypeId const queueTypeId = player->GetBattlegroundQueueTypeId(slot);
++            GroupQueueInfo info;
++            if (queueTypeId == BATTLEGROUND_QUEUE_NONE ||
++                !sBattlegroundMgr->GetBattlegroundQueue(queueTypeId).GetPlayerGroupInfoData(player->GetGUID(), &info))
++                continue;
++
++            if (info.IsInvitedToBGInstanceGUID)
++            {
++                invited = true;
++                if (auto match = matches.find(info.IsInvitedToBGInstanceGUID); match != matches.end())
++                    match->second.hasPlayer = true;
++            }
++            else if (IsFillableQueue(queueTypeId))
++                waitsFor.push_back({queueTypeId, BattlegroundBracketId(info.BracketId)});
++        }
++
++        if (!invited)
++            for (BattlegroundDemandKey const& key : waitsFor)
++                ++demands[key].waitingPlayers[player->GetTeamId()];
++    }
++
++    for (auto const& [guid, bot] : playerBots)
++    {
++        if (!bot || !IsRandomBot(bot))
+             continue;
+ 
+-        for (auto const& [bracket, info] : brackets)
++        if (bot->InBattleground())
+         {
+-            if (!info.minLevel)
+-                continue;
++            if (auto match = matches.find(bot->GetBattlegroundId()); match != matches.end())
++                match->second.bots[bot->GetBgTeamId()].push_back(bot);
++            continue;
++        }
+ 
++        for (uint8 slot = 0; slot < PLAYER_MAX_BATTLEGROUND_QUEUES && bot->IsInWorld(); ++slot)
++        {
++            BattlegroundQueueTypeId const queueTypeId = bot->GetBattlegroundQueueTypeId(slot);
++            GroupQueueInfo info;
++            if (IsFillableQueue(queueTypeId) &&
++                sBattlegroundMgr->GetBattlegroundQueue(queueTypeId).GetPlayerGroupInfoData(bot->GetGUID(), &info) &&
++                !info.IsInvitedToBGInstanceGUID)
++                demands[{queueTypeId, BattlegroundBracketId(info.BracketId)}].queuedBots[bot->GetTeamId()].push_back(
++                    bot);
++        }
++    }
++
++    std::vector<BattlegroundNeed> needs;
++    std::vector<Player*> makeRoom;
++    for (auto& [key, demand] : demands)
++    {
++        auto const& [queueTypeId, bracketId] = key;
++        BattlegroundTypeId const bgTypeId = BattlegroundMgr::BGTemplateId(queueTypeId);
++        Battleground* bgTemplate = sBattlegroundMgr->GetBattlegroundTemplate(bgTypeId);
++        PvPDifficultyEntry const* bracket =
++            bgTemplate ? GetBattlegroundBracketById(bgTemplate->GetMapId(), bracketId) : nullptr;
++        if (!bracket)
++            continue;
++
++        uint32 const teamSize = bgTemplate->GetMaxPlayersPerTeam();
++        std::array<uint32, 2> wanted = {};
++        std::array<uint32, 2> unplaced = demand.waitingPlayers;
++        for (BattlegroundMatch* match : demand.matches)
++        {
+             for (TeamId team : {TEAM_ALLIANCE, TEAM_HORDE})
+             {
+-                uint32 const wanted = info.DemandedBgSlotsPerTeam(bg->GetMaxPlayersPerTeam(), team);
+-                uint32 const present = team == TEAM_ALLIANCE ? info.bgAllianceBotCount + info.bgAlliancePlayerCount
+-                                                             : info.bgHordeBotCount + info.bgHordePlayerCount;
+-                if (wanted > present)
+-                    needs.push_back({bgTypeId, team, info.minLevel, std::min(info.maxLevel, maxLevel),
+-                                     wanted - present});
++                uint32 const invited = match->bg->GetInvitedCount(team);
++                uint32 const capacity = match->bg->GetMaxPlayersPerTeam();
++                uint32 const free = capacity > invited ? capacity - invited : 0;
++
++                // Waiting players take the free places first, then those of bots
++                uint32 const seated = std::min(unplaced[team], free);
++                unplaced[team] -= seated;
++
++                std::vector<Player*>& bots = match->bots[team];
++                uint32 const leaving = std::min<uint32>(unplaced[team], bots.size());
++                unplaced[team] -= leaving;
++                if (leaving)
++                {
++                    SortForLeaving(bots);
++                    makeRoom.insert(makeRoom.end(), bots.begin(), bots.begin() + leaving);
++                }
++
++                if (match->hasPlayer || seated)
++                    wanted[team] += free - seated;
+             }
+         }
++
++        // No match can take them all: bots for a new one
++        if (unplaced[TEAM_ALLIANCE] || unplaced[TEAM_HORDE])
++            for (TeamId team : {TEAM_ALLIANCE, TEAM_HORDE})
++                wanted[team] += teamSize - std::min(teamSize, unplaced[team]);
++
++        for (TeamId team : {TEAM_ALLIANCE, TEAM_HORDE})
++        {
++            std::vector<Player*>& queued = demand.queuedBots[team];
++            for (; queued.size() > wanted[team]; queued.pop_back())
++                LeaveQueue(queued.back(), queueTypeId);
++
++            if (wanted[team] > queued.size())
++                needs.push_back({bgTypeId, team, bracket->minLevel, std::min(bracket->maxLevel, maxLevel),
++                                 uint32(wanted[team] - queued.size())});
++        }
+     }
+ 
+-    // Queue the idle bots that have the right level
+-    for (BattlegroundNeed& need : needs)
++    // After the queues are clear, so that the player gets the place and not another bot
++    for (Player* bot : makeRoom)
++        LeaveMatch(bot, "a player takes the place");
++
++    time_t const now = time(nullptr);
++    std::erase_if(botOnlySince, [&](auto const& entry) { return !matches.contains(entry.first); });
++    for (auto& [instanceId, match] : matches)
+     {
+-        for (auto itr = idleBots.begin(); itr != idleBots.end() && need.count;)
++        if (match.hasPlayer)
+         {
+-            Player* bot = *itr;
+-            if (bot->GetTeamId() != need.team || bot->GetLevel() < need.minLevel || bot->GetLevel() > need.maxLevel ||
+-                !bot->GetBGAccessByLevel(need.bgTypeId))
+-            {
+-                ++itr;
++            botOnlySince.erase(instanceId);
++            continue;
++        }
++
++        time_t const since = botOnlySince.try_emplace(instanceId, now).first->second;
++        if (now - since < BOT_ONLY_MATCH_SECONDS)
++            continue;
++
++        for (std::vector<Player*> const& side : match.bots)
++            for (Player* bot : side)
++                if (bot->InBattleground())
++                    LeaveMatch(bot, "no player left");
++    }
++
++    // Queue the idle bots that have the right level, one for each need in turn so that two matches share them
++    for (bool queuedOne = true; queuedOne;)
++    {
++        queuedOne = false;
++        for (BattlegroundNeed& need : needs)
++        {
++            if (!need.count)
+                 continue;
+-            }
+ 
++            auto itr = std::find_if(idleBots.begin(), idleBots.end(),
++                                    [&](Player* bot)
++                                    {
++                                        return bot->GetTeamId() == need.team && bot->GetLevel() >= need.minLevel &&
++                                               bot->GetLevel() <= need.maxLevel &&
++                                               bot->GetBGAccessByLevel(need.bgTypeId);
++                                    });
++            if (itr == idleBots.end())
++                continue;
++
++            Player* bot = *itr;
+             LOG_INFO("playerbots", "Battleground bot {} ({} race {} class {} level {}) queues for battleground type {}",
+                      bot->GetName(), need.team == TEAM_ALLIANCE ? "A" : "H", bot->getRace(), bot->getClass(),
+                      bot->GetLevel(), uint32(need.bgTypeId));
+@@ -203,28 +402,34 @@ void RandomPlayerbotMgr::UpdateBattlegroundBots()
+             bot->GetSession()->QueuePacket(packet);
+ 
+             --need.count;
+-            itr = idleBots.erase(itr);
++            idleBots.erase(itr);
++            queuedOne = true;
+         }
+     }
+ 
+-    // Too few: bring idle bots of that side into the bracket, they queue in the next update
+-    for (BattlegroundNeed& need : needs)
++    // Too few: bring idle bots of that side into the bracket, again in turn. They queue in the next update
++    for (bool changedOne = true; changedOne && levelChanges;)
+     {
+-        for (auto itr = idleBots.begin(); itr != idleBots.end() && need.count && levelChanges;)
++        changedOne = false;
++        for (BattlegroundNeed& need : needs)
+         {
+-            Player* bot = *itr;
+-            uint32 const lowest = std::max(need.minLevel, LowestLevelFor(bot));
+-            if (bot->GetTeamId() != need.team || lowest > need.maxLevel ||
+-                (bot->GetLevel() >= need.minLevel && bot->GetLevel() <= need.maxLevel))
+-            {
+-                ++itr;
++            if (!need.count || !levelChanges)
++                continue;
++
++            auto itr = std::find_if(idleBots.begin(), idleBots.end(),
++                                    [&](Player* bot)
++                                    {
++                                        return bot->GetTeamId() == need.team && LowestLevelFor(bot) <= need.maxLevel &&
++                                               (bot->GetLevel() < need.minLevel || bot->GetLevel() > need.maxLevel);
++                                    });
++            if (itr == idleBots.end())
+                 continue;
+-            }
+ 
+-            SetBattlegroundBotLevel(bot, urand(lowest, need.maxLevel));
++            SetBattlegroundBotLevel(*itr, urand(std::max(need.minLevel, LowestLevelFor(*itr)), need.maxLevel));
+             --need.count;
+             --levelChanges;
+-            itr = idleBots.erase(itr);
++            idleBots.erase(itr);
++            changedOne = true;
+         }
+     }
+ }
+diff --git a/src/Bot/RandomPlayerbotMgr.cpp b/src/Bot/RandomPlayerbotMgr.cpp
+index 10cdb43f..23bc985d 100644
+--- a/src/Bot/RandomPlayerbotMgr.cpp
++++ b/src/Bot/RandomPlayerbotMgr.cpp
+@@ -439,9 +439,14 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
+     {
+         if (time(nullptr) > (BgCheckTimer + (sPlayerbotAIConfig.BattlegroundOnly ? 3 : 35)))
+         {
+-            sRandomPlayerbotMgr.CheckBgQueue();
++            // CUSTOM (ACF-221): the battleground-only mode counts players and bots itself
+             if (sPlayerbotAIConfig.BattlegroundOnly)
++            {
++                BgCheckTimer = time(nullptr);
+                 UpdateBattlegroundBots();
++            }
++            else
++                sRandomPlayerbotMgr.CheckBgQueue();
+         }
+     }
+ 
+-- 
+2.34.1
+
