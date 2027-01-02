@@ -7039,11 +7039,11 @@
             "like": 66313
           },
           "2": {
-            "text": "Throws a bomb at a random player away from Gormok: $66317s1 Fire damage to everyone within 8 yards. The ground then burns for 1 min and deals $67473s1 Fire damage every sec to anyone within 2 yards.",
+            "text": "Throws a bomb at a random player away from Gormok: $66317s1 Fire damage to everyone within 8 yards. The ground then burns for 1 min and deals $67473s1 Fire damage every sec to anyone within 2 yards. Each time it also sets them on fire: $67473s2 more Fire damage every 2 sec for 20 sec, stacking up to 99 times.",
             "like": 66313
           },
           "3": {
-            "text": "Throws a bomb at a random player away from Gormok: $66317s1 Fire damage to everyone within 8 yards. The ground then burns for 1 min and deals $67475s1 Fire damage every sec to anyone within 2 yards.",
+            "text": "Throws a bomb at a random player away from Gormok: $66317s1 Fire damage to everyone within 8 yards. The ground then burns for 1 min and deals $67475s1 Fire damage every sec to anyone within 2 yards. Each time it also sets them on fire: $67475s2 more Fire damage every 2 sec for 20 sec, stacking up to 99 times.",
             "like": 66313
           }
         }
@@ -9583,7 +9583,7 @@
         ]
       },
       "66829": {
-        "text": "One of four: Light Vortex, Dark Vortex, Fjola's Twin's Pact or Eydis's Twin's Pact. The first four are all different, after that it is chance.",
+        "text": "One of four: Light Vortex, Dark Vortex, Fjola's Twin's Pact or Eydis's Twin's Pact. Each of the four comes once, in random order, before any comes again.",
         "like": 0,
         "only": [
           0,
