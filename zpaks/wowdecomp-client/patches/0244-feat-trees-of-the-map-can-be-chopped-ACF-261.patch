@@ -1,0 +1,645 @@
+From 0452182fedc35ae42e95db369a643c19ecf92dee Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 01:15:08 +0800
+Subject: [PATCH] feat: trees of the map can be chopped (ACF-261)
+
+- ZepWorldTrees: SMSG 0x23F lists the cut trees of the map by MDDF unique id; a cut tree tips over, goes and leaves a stump
+- the trunk stands for the server's game object under the cursor (id in OBJECT_FIELD_PADDING)
+- hooks: OnMapDoodadCreated, OnMapDoodadFreed, OnMapDoodadHit; a switched-off doodad casts no shadow
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSgYLeaeB7jyRWPUCE
+---
+ .../ZepWorldTrees/src/ZepWorldTrees.cpp       | 432 ++++++++++++++++++
+ WoW/Source/Extension/ExtensionMgr.h           |   4 +
+ .../Extension/ScriptDefines/WorldScript.cpp   |  12 +
+ .../Extension/ScriptDefines/WorldScript.h     |  15 +
+ WoW/Source/Ui/WorldFrame.cpp                  |  11 +
+ WoW/Source/WorldClient/Map.cpp                |   9 +
+ WoW/Source/WorldClient/Map.h                  |   1 +
+ WoW/Source/WorldClient/ShadowQuery.cpp        |   3 +-
+ 8 files changed, 486 insertions(+), 1 deletion(-)
+ create mode 100644 Extensions/ZepWorldTrees/src/ZepWorldTrees.cpp
+
+diff --git a/Extensions/ZepWorldTrees/src/ZepWorldTrees.cpp b/Extensions/ZepWorldTrees/src/ZepWorldTrees.cpp
+new file mode 100644
+index 00000000..4e0e9e38
+--- /dev/null
++++ b/Extensions/ZepWorldTrees/src/ZepWorldTrees.cpp
+@@ -0,0 +1,432 @@
++// ZepWorldTrees: trees of the map that can be chopped (Zeppelin ACF-261, Lumberjacking).
++//
++// A tree of the world is scenery: a doodad placed by its terrain tile (MDDF), known by its unique id (uid).
++// The server keeps a game object without a picture on the foot of every choppable tree and tells the client
++//   1. which object belongs to which tree: the uid is in the object's OBJECT_FIELD_PADDING;
++//   2. which trees are cut: SMSG_ZEP_WORLD_TREES (0x23F, the unused SMSG_FORCE_SET_VEHICLE_REC_ID)
++//        uint8 kind (0 = every cut tree of the map, 1 = just cut, 2 = grown back), uint32 map, uint32 n, n x uint32 uid
++//      for the whole map, near or far, so a tree that streams in later is right from its first frame.
++//
++// The client draws the rest:
++//   - the cursor on the lower part of a tree with an object counts as the cursor on that object;
++//   - a tree that is cut in view tips over, lies for a moment and goes; its stump stands in its place;
++//   - a cut tree is not drawn, throws no shadow, does not stop the player, the camera or a click.
++// Work is done when a doodad is created, when a message arrives and for the few trees in motion, never per tree and frame.
++//
++// The server half is src/server/scripts/Custom/zeppelin_world_trees.cpp in the core.
++
++#include <cmath>
++#include <cstring>
++#include <unordered_map>
++#include <unordered_set>
++#include <vector>
++#include "Engine/Source/Base/CDataStore.h"
++#include "Engine/Source/Model2/M2Model.h"
++#include "Engine/Source/Model2/M2Shared.h"
++#include "Engine/Source/Storm/H/storm.h"
++#include "Engine/Source/Tempest/C3Vector.h"
++#include "Engine/Source/Tempest/C44Matrix.h"
++#include "WoW/Source/Extension/ExtensionMgr.h"
++#include "WoW/Source/Extension/ScriptDefines/ObjectScript.h"
++#include "WoW/Source/Extension/ScriptDefines/WorldScript.h"
++#include "WoW/Source/Object/Object.h"
++#include "WoW/Source/Object/ObjectClient/Object_C.h"
++#include "WoW/Source/WorldClient/CMapBaseObjLink.h"
++#include "WoW/Source/WorldClient/Map.h"
++#include "WoW/Source/WorldClient/MapDoodadDef.h"
++#include "WoW/Source/WorldClient/ShadowQuery.h"
++#include "WoW/Source/WorldClient/Types.h"
++#include "WoW/Source/WorldClient/World.h"
++
++namespace {
++
++const uint32_t SMSG_ZEP_WORLD_TREES = 0x23F;
++
++const float CLICK_HEIGHT = 6.0f;     // yards above the foot that can be clicked: the trunk, not the crown overhead
++const float FALL_SECONDS = 2.4f;
++const float LIE_SECONDS = 2.0f;
++const float FALL_ANGLE = 1.5f;       // radians, a little short of flat
++
++enum TreeMessage : uint8_t {
++    TREES_ALL = 0,
++    TREES_CUT = 1,
++    TREES_GROWN = 2
++};
++
++// What is left of a tree: by the start of its model's file name (without folder).
++struct StumpKind {
++    const char* tree;
++    const char* stump;
++    float scale;  // stump size for a tree of size 1
++};
++
++const StumpKind s_stumpKinds[] = {
++    { "ElwynnTreeMid", "World\\Azeroth\\Elwynn\\PassiveDoodads\\Trees\\Stumps\\ElwynnTreeStump01.mdx", 0.75f },
++};
++
++struct FallingTree {
++    uint32_t uid;
++    CMapDoodadDef* doodad;
++    C44Matrix upright;
++    float seconds;
++};
++
++struct Stump {
++    CMapDoodadDef* doodad;  // ours: made with CWorld::ObjectCreate
++    C44Matrix place;
++};
++
++uint32_t s_cutMap = 0xFFFFFFFF;                         // the map s_cut belongs to
++std::unordered_set<uint32_t> s_cut;
++std::unordered_map<uint32_t, WOWGUID> s_objects;        // uid -> game object
++std::unordered_map<uint32_t, Stump> s_stumps;           // uid -> stump, only for trees that are loaded
++std::unordered_map<CMapDoodadDef*, uint32_t> s_hidden;  // loaded trees that are switched off or falling
++std::vector<FallingTree> s_falling;
++std::vector<uint32_t> s_wantStump;                      // work for the next world update: doodads are not made or
++std::vector<CMapDoodadDef*> s_oldStumps;                // freed inside the map's own create and free calls
++float s_checkLinks = 0.0f;
++
++CMapDoodadDef* FindDoodad(uint32_t uid) {
++    HASHKEY_DWORD key = { 0 };
++    return CMap::doodadDefHash.Ptr(uid, key);
++}
++
++void SetFlags(CMapDoodadDef* doodad, uint32_t set, uint32_t clear) {
++    doodad->m_flags = static_cast<MapObjFlag>((doodad->m_flags & ~clear) | set);
++    CShadowQuery::TerrainDoodadsChanged();
++}
++
++void DropStump(uint32_t uid) {
++    auto stump = s_stumps.find(uid);
++
++    if (stump != s_stumps.end()) {
++        s_oldStumps.push_back(stump->second.doodad);
++        s_stumps.erase(stump);
++    }
++}
++
++// Ends a fall; the tree stands again (it may be switched off)
++void StopFalling(uint32_t uid) {
++    for (size_t i = 0; i < s_falling.size(); i++) {
++        if (s_falling[i].uid == uid) {
++            s_falling[i].doodad->UpdateMatrixOnly(s_falling[i].upright);
++            s_falling[i] = s_falling.back();
++            s_falling.pop_back();
++            return;
++        }
++    }
++}
++
++void HideTree(uint32_t uid, CMapDoodadDef* doodad, bool inView) {
++    if (s_hidden.count(doodad)) {
++        return;
++    }
++
++    s_hidden[doodad] = uid;
++    s_wantStump.push_back(uid);
++
++    if (inView && doodad->m_model && (doodad->m_flags & MAPOBJ_FLAG_PREPARED)) {
++        SetFlags(doodad, MAPOBJ_FLAG_NO_HITTEST, 0);
++        s_falling.push_back({ uid, doodad, doodad->m_mat, 0.0f });
++    } else {
++        SetFlags(doodad, MAPOBJ_FLAG_NO_HITTEST | MAPOBJ_FLAG_DISABLED, 0);
++    }
++}
++
++void ShowTree(uint32_t uid, CMapDoodadDef* doodad) {
++    if (!s_hidden.erase(doodad)) {
++        return;
++    }
++
++    StopFalling(uid);
++    SetFlags(doodad, 0, MAPOBJ_FLAG_NO_HITTEST | MAPOBJ_FLAG_DISABLED);
++    DropStump(uid);
++}
++
++void CutTree(uint32_t uid, bool inView) {
++    if (s_cut.insert(uid).second) {
++        if (CMapDoodadDef* doodad = FindDoodad(uid)) {
++            HideTree(uid, doodad, inView);
++        }
++    }
++}
++
++void GrowTree(uint32_t uid) {
++    if (s_cut.erase(uid)) {
++        if (CMapDoodadDef* doodad = FindDoodad(uid)) {
++            ShowTree(uid, doodad);
++        }
++    }
++}
++
++void GrowAll() {
++    std::vector<uint32_t> uids(s_cut.begin(), s_cut.end());
++
++    for (uint32_t uid : uids) {
++        GrowTree(uid);
++    }
++}
++
++int32_t HandleWorldTrees(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
++    uint8_t kind = 0;
++    uint32_t map = 0;
++    uint32_t count = 0;
++    msg->Get(kind);
++    msg->Get(map);
++    msg->Get(count);
++
++    if (count > (msg->m_size - msg->m_read) / 4) {
++        return 1;
++    }
++
++    std::vector<uint32_t> uids(count);
++
++    for (uint32_t& uid : uids) {
++        msg->Get(uid);
++    }
++
++    sExtensionMgr->Log("ZepWorldTrees: message %u, map %u, %u trees", kind, map, count);
++
++    if (kind == TREES_ALL) {
++        std::unordered_set<uint32_t> now(uids.begin(), uids.end());
++        std::vector<uint32_t> before(s_cut.begin(), s_cut.end());
++
++        for (uint32_t uid : before) {
++            if (map != s_cutMap || !now.count(uid)) {
++                GrowTree(uid);
++            }
++        }
++
++        s_cutMap = map;
++    }
++
++    if (map != s_cutMap) {
++        return 1;
++    }
++
++    for (uint32_t uid : uids) {
++        if (kind == TREES_GROWN) {
++            GrowTree(uid);
++        } else {
++            CutTree(uid, kind == TREES_CUT);
++        }
++    }
++
++    return 1;
++}
++
++void MakeStump(uint32_t uid) {
++    CMapDoodadDef* tree = FindDoodad(uid);
++
++    if (!tree || !tree->m_model || !tree->m_model->m_shared || s_stumps.count(uid) || !s_cut.count(uid)) {
++        return;
++    }
++
++    for (const StumpKind& kind : s_stumpKinds) {
++        if (SStrCmpI(tree->m_model->m_shared->m_fileNameWithoutPath, kind.tree, std::strlen(kind.tree))) {
++            continue;
++        }
++
++        float facing = std::fmod(uid * 2.3999632f, 6.2831853f);
++        CMapBaseObj* object = CWorld::ObjectCreate(kind.stump, tree->m_position, facing, 0, 0, 0, 0, nullptr, nullptr, 0);
++
++        if (object) {
++            Stump stump;
++            stump.doodad = static_cast<CMapDoodadDef*>(object);
++            stump.doodad->m_diffuseLightScale = 1.0f;
++            stump.place = stump.doodad->m_mat;
++            stump.place.Scale(kind.scale * tree->m_scale);
++            s_stumps[uid] = stump;
++        }
++
++        return;
++    }
++}
++
++void FreeOldStumps() {
++    std::vector<CMapDoodadDef*> old;
++    old.swap(s_oldStumps);
++
++    for (CMapDoodadDef* doodad : old) {
++        CWorld::ObjectDestroy(doodad);
++    }
++}
++
++class ZepWorldTreesWorld : public WorldScript {
++    public:
++    ZepWorldTreesWorld() : WorldScript("ZepWorldTreesWorld") {}
++
++    void OnMapLoaded(uint32_t mapId, const char* mapName) override {
++        // the list for the new map can be here already
++        if (mapId != s_cutMap) {
++            GrowAll();
++            s_cutMap = mapId;
++        }
++    }
++
++    void OnMapUnload() override {
++        for (auto& stump : s_stumps) {
++            s_oldStumps.push_back(stump.second.doodad);
++        }
++
++        s_stumps.clear();
++        s_falling.clear();
++        s_hidden.clear();
++        s_wantStump.clear();
++        FreeOldStumps();
++    }
++
++    void OnLogoutComplete() override {
++        GrowAll();
++        s_cutMap = 0xFFFFFFFF;
++        s_objects.clear();
++    }
++
++    void OnMapDoodadCreated(CMapDoodadDef& doodad, uint32_t uniqueId) override {
++        if (!s_cut.empty() && s_cut.count(uniqueId)) {
++            HideTree(uniqueId, &doodad, false);
++        }
++    }
++
++    void OnMapDoodadFreed(CMapDoodadDef& doodad) override {
++        if (s_hidden.empty()) {
++            return;
++        }
++
++        auto hidden = s_hidden.find(&doodad);
++
++        if (hidden == s_hidden.end()) {
++            return;
++        }
++
++        for (size_t i = 0; i < s_falling.size(); i++) {
++            if (s_falling[i].doodad == &doodad) {
++                s_falling[i] = s_falling.back();
++                s_falling.pop_back();
++                break;
++            }
++        }
++
++        DropStump(hidden->second);
++        s_hidden.erase(hidden);
++    }
++
++    void OnMapDoodadHit(CMapDoodadDef& doodad, const C3Vector& point, uint64_t& guid) override {
++        if (s_objects.empty() || point.z > doodad.m_position.z + CLICK_HEIGHT) {
++            return;
++        }
++
++        auto object = s_objects.find(doodad.m_hashval);
++
++        if (object != s_objects.end()) {
++            guid = object->second.m_guid;
++        }
++    }
++
++    void OnWorldUpdate(float elapsedSec) override {
++        if (!s_oldStumps.empty()) {
++            FreeOldStumps();
++        }
++
++        if (!s_wantStump.empty()) {
++            std::vector<uint32_t> want;
++            want.swap(s_wantStump);
++
++            for (uint32_t uid : want) {
++                MakeStump(uid);
++            }
++        }
++
++        if (!s_falling.empty()) {
++            Fall(elapsedSec);
++        }
++
++        if (!s_stumps.empty()) {
++            PlaceStumps(elapsedSec);
++        }
++    }
++
++    private:
++    static void Fall(float elapsedSec) {
++        for (size_t i = 0; i < s_falling.size();) {
++            FallingTree& tree = s_falling[i];
++            tree.seconds += elapsedSec;
++
++            if (tree.seconds >= FALL_SECONDS + LIE_SECONDS) {
++                tree.doodad->UpdateMatrixOnly(tree.upright);
++                SetFlags(tree.doodad, MAPOBJ_FLAG_DISABLED, 0);
++                s_falling[i] = s_falling.back();
++                s_falling.pop_back();
++                continue;
++            }
++
++            if (tree.seconds - elapsedSec < FALL_SECONDS) {
++                float part = tree.seconds < FALL_SECONDS ? tree.seconds / FALL_SECONDS : 1.0f;
++                float heading = std::fmod(tree.uid * 2.3999632f, 6.2831853f);
++                C44Matrix turn = C44Matrix::Rotation(FALL_ANGLE * part * part * part, C3Vector(std::cos(heading), std::sin(heading), 0.0f), true);
++
++                // about the foot, not about the middle of the map
++                C44Matrix place = tree.upright;
++                place.d0 = 0.0f;
++                place.d1 = 0.0f;
++                place.d2 = 0.0f;
++                place = place * turn;
++                place.d0 = tree.upright.d0;
++                place.d1 = tree.upright.d1;
++                place.d2 = tree.upright.d2;
++                tree.doodad->UpdateMatrixOnly(place);
++            }
++
++            i++;
++        }
++    }
++
++    // A stump belongs to the chunk below it. It gets there once its model is loaded, and again when that chunk was
++    // dropped and read anew while the tree, held by a second chunk, stayed.
++    static void PlaceStumps(float elapsedSec) {
++        s_checkLinks += elapsedSec;
++
++        if (s_checkLinks < 0.1f) {
++            return;
++        }
++
++        s_checkLinks = 0.0f;
++
++        for (auto& entry : s_stumps) {
++            CMapDoodadDef* doodad = entry.second.doodad;
++
++            if (!doodad->m_parentLinkList.Head() && doodad->m_model && doodad->m_model->IsLoaded(0, 0)) {
++                CMap::UpdateDoodadDefTransform(doodad, entry.second.place);
++            }
++        }
++    }
++};
++
++class ZepWorldTreesObject : public ObjectScript {
++    public:
++    ZepWorldTreesObject() : ObjectScript("ZepWorldTreesObject") {}
++
++    void OnObjectCreated(CGObject_C& object) override {
++        if ((object.m_obj->m_type & TYPEMASK_GAMEOBJECT) && object.m_obj->m_pad) {
++            s_objects[object.m_obj->m_pad] = object.m_obj->m_guid;
++        }
++    }
++
++    void OnObjectDestroy(CGObject_C& object) override {
++        if ((object.m_obj->m_type & TYPEMASK_GAMEOBJECT) && object.m_obj->m_pad) {
++            auto entry = s_objects.find(object.m_obj->m_pad);
++
++            if (entry != s_objects.end() && entry->second == object.m_obj->m_guid) {
++                s_objects.erase(entry);
++            }
++        }
++    }
++};
++
++}
++
++void AddZepWorldTreesExtension() {
++    sExtensionMgr->RegisterMessageHandler(SMSG_ZEP_WORLD_TREES, HandleWorldTrees, nullptr);
++    new ZepWorldTreesWorld();
++    new ZepWorldTreesObject();
++}
+diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
+index 5f395b9d..b2b05e06 100644
+--- a/WoW/Source/Extension/ExtensionMgr.h
++++ b/WoW/Source/Extension/ExtensionMgr.h
+@@ -22,6 +22,7 @@ class M2Data;
+ class M2SkinProfile;
+ class M2SkinSection;
+ class CMapChunk;
++class CMapDoodadDef;
+ class CMapObj;
+ class CMapObjGroup;
+ class CSimpleFrame;
+@@ -97,6 +98,9 @@ class ExtensionMgr {
+     void OnMapUnload();
+     void OnWorldUpdate(float elapsedSec);
+     void OnMinimapTileDirectory(int32_t tileX, int32_t tileY, const char*& directory);
++    void OnMapDoodadCreated(CMapDoodadDef* doodad, uint32_t uniqueId);
++    void OnMapDoodadFreed(CMapDoodadDef* doodad);
++    void OnMapDoodadHit(CMapDoodadDef* doodad, const C3Vector& point, uint64_t& guid);
+ 
+     public: /* RenderScript */
+     void OnVertexShaderCreate(CGxShader* shader, const void*& code, uint32_t& size);
+diff --git a/WoW/Source/Extension/ScriptDefines/WorldScript.cpp b/WoW/Source/Extension/ScriptDefines/WorldScript.cpp
+index c015ebb9..d45fa075 100644
+--- a/WoW/Source/Extension/ScriptDefines/WorldScript.cpp
++++ b/WoW/Source/Extension/ScriptDefines/WorldScript.cpp
+@@ -22,6 +22,18 @@ void ExtensionMgr::OnMinimapTileDirectory(int32_t tileX, int32_t tileY, const ch
+     CALL_HOOKS(WorldScript, script->OnMinimapTileDirectory(tileX, tileY, directory));
+ }
+ 
++void ExtensionMgr::OnMapDoodadCreated(CMapDoodadDef* doodad, uint32_t uniqueId) {
++    CALL_HOOKS(WorldScript, script->OnMapDoodadCreated(*doodad, uniqueId));
++}
++
++void ExtensionMgr::OnMapDoodadFreed(CMapDoodadDef* doodad) {
++    CALL_HOOKS(WorldScript, script->OnMapDoodadFreed(*doodad));
++}
++
++void ExtensionMgr::OnMapDoodadHit(CMapDoodadDef* doodad, const C3Vector& point, uint64_t& guid) {
++    CALL_HOOKS(WorldScript, script->OnMapDoodadHit(*doodad, point, guid));
++}
++
+ void ExtensionMgr::OnWorldUpdate(float elapsedSec) {
+     CALL_HOOKS(WorldScript, script->OnWorldUpdate(elapsedSec));
+ }
+diff --git a/WoW/Source/Extension/ScriptDefines/WorldScript.h b/WoW/Source/Extension/ScriptDefines/WorldScript.h
+index ff4a7454..9444135f 100644
+--- a/WoW/Source/Extension/ScriptDefines/WorldScript.h
++++ b/WoW/Source/Extension/ScriptDefines/WorldScript.h
+@@ -5,6 +5,7 @@
+ #include "WoW/Source/Extension/ScriptObject.h"
+ 
+ class C3Vector;
++class CMapDoodadDef;
+ 
+ // The world scene: the server's world-session messages, map boundaries and the world tick. Map
+ // hooks fire from WoW/Source/WorldClient/World.cpp, the tick from WoW/Source/Ui/WorldFrame.cpp,
+@@ -51,6 +52,20 @@ class WorldScript : public ScriptObject {
+     // so a phase without minimap art keeps the base tile. directory must stay valid until the call
+     // returns. Call MinimapForceTileReload after changing the answer for tiles already shown.
+     virtual void OnMinimapTileDirectory(int32_t tileX, int32_t tileY, const char*& directory) {}
++
++    // CMap::CreateDoodadDef for a doodad placed by a terrain tile (MDDF), once per doodad: it is in
++    // CMap::doodadDefHash under uniqueId and placed, its model may still be loading. Runs for every
++    // doodad while tiles stream in: keep it cheap.
++    virtual void OnMapDoodadCreated(CMapDoodadDef& doodad, uint32_t uniqueId) {}
++
++    // CMap::FreeDoodadDef: a doodad of any kind (tile, WMO, game object) is about to be freed, its
++    // model is already released. Drop pointers to it; do not create or destroy doodads here.
++    virtual void OnMapDoodadFreed(CMapDoodadDef& doodad) {}
++
++    // CGWorldFrame::HitTest: the cursor's ray ends on a doodad of a terrain tile and on no unit or
++    // object in front of it. Setting guid to a game object makes the doodad stand for that object
++    // (cursor, tooltip, clicks), if it may be selected at the moment.
++    virtual void OnMapDoodadHit(CMapDoodadDef& doodad, const C3Vector& point, uint64_t& guid) {}
+ };
+ 
+ #endif
+diff --git a/WoW/Source/Ui/WorldFrame.cpp b/WoW/Source/Ui/WorldFrame.cpp
+index 7380e680..2c6ffa28 100644
+--- a/WoW/Source/Ui/WorldFrame.cpp
++++ b/WoW/Source/Ui/WorldFrame.cpp
+@@ -1086,6 +1086,7 @@ int32_t CGWorldFrame::HitTest(const C3Vector& start, const C3Vector& end, uint32
+     }
+ 
+     int32_t hitWorld = World::Intersect(start, point, &hitPoint, &t, worldFlags, nullptr) != 0;
++    CMapDoodadDef* scenery = hitWorld ? CMap::s_lastHitTileDoodad : nullptr; // Not in the original (ACF-261)
+ 
+     if (hitWorld) {
+         if (t < -0.001f || t > 1.001f || !_finite(t)) {
+@@ -1114,6 +1115,16 @@ int32_t CGWorldFrame::HitTest(const C3Vector& start, const C3Vector& end, uint32
+             point.x = direction.x * objectDistance + start.x;
+             point.y = direction.y * objectDistance + start.y;
+             point.z = objectDistance * direction.z + start.z;
++        } else if (scenery) {
++            // Not in the original (ACF-261): a piece of scenery can stand for a game object (a choppable tree)
++            WOWGUID guid = WOWGUID();
++            sExtensionMgr->OnMapDoodadHit(scenery, point, guid.m_guid);
++            CGObject_C* object = guid ? ClntObjMgrObjectPtr(guid, TYPEMASK_OBJECT, __FILE__, __LINE__) : nullptr;
++
++            if (object && this->IsLegalSelection(object, flags) && object->CanHighlight()) {
++                model = guid;
++                objectDistance = length;
++            }
+         }
+     }
+ 
+diff --git a/WoW/Source/WorldClient/Map.cpp b/WoW/Source/WorldClient/Map.cpp
+index 92c9b969..5e3ff140 100644
+--- a/WoW/Source/WorldClient/Map.cpp
++++ b/WoW/Source/WorldClient/Map.cpp
+@@ -370,6 +370,7 @@ TSList<CMapChunk, TSGetExplicitLink<CMapChunk> > CMap::s_mapChunkSortList = TSEx
+ 
+ // STATIC: 0x00D2545C
+ TSHashTable<CMapDoodadDef, HASHKEY_DWORD> CMap::doodadDefHash;
++CMapDoodadDef* CMap::s_lastHitTileDoodad = nullptr; // Not in the original (ACF-261)
+ 
+ // STATIC: 0x00AEEDE0
+ TSExplicitList<CDestructibleProxy, offsetof(CDestructibleProxy, m_link)> CMap::s_destructibleProxyList;
+@@ -2695,6 +2696,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, SMDoodadDef* doodadDe
+         mapDoodadDef->m_model->SetBoneSequence(0xFFFFFFFF, 0, 0xFFFFFFFF, 0, 1.0f, 1, 1);
+     }
+ 
++    sExtensionMgr->OnMapDoodadCreated(mapDoodadDef, doodadDef->m_uniqueId); // Not in the original (ACF-261)
+     return mapDoodadDef;
+ }
+ 
+@@ -3196,6 +3198,7 @@ CMapDoodadDef* CMap::AllocDoodadDef() {
+ // VERIFY: ef01a812 manual
+ // OFFSET: 0x007C0240
+ void CMap::FreeDoodadDef(CMapDoodadDef* doodadDef) {
++    sExtensionMgr->OnMapDoodadFreed(doodadDef); // Not in the original (ACF-261)
+     CShadowQuery::TerrainDoodadsChanged(); // Zeppelin ACI-480
+     SI2::StopSound(&doodadDef->m_soundKitObject, 0, -1.0f, 1);
+     doodadDef->m_lameAssLink.Unlink();
+@@ -5111,6 +5114,7 @@ bool CMap::Intersect(C3Vector* start, C3Vector* end, C3Vector* hitPoint, float*
+     bool hit = false;
+     CMapObjDef* mapObjDef = nullptr;
+     CMapObjDefGroup* mapObjDefGroup = nullptr;
++    CMap::s_lastHitTileDoodad = nullptr; // Not in the original (ACF-261)
+ 
+     if (flags & 0x40F300FF) {
+         World::s_m2Scene->m_lastHit.m_model = nullptr;
+@@ -5140,6 +5144,11 @@ bool CMap::Intersect(C3Vector* start, C3Vector* end, C3Vector* hitPoint, float*
+         if (CMap::VectorIntersectTerrain(start, end, distance, flags, nullptr)) {
+             s_lastCollisionGUID = WOWGUID{ 0 };
+ 
++            // Not in the original (ACF-261): the scenery the ray ends on
++            if (World::s_m2Scene->m_lastHit.m_model && World::s_m2Scene->m_lastHitOwner && (static_cast<CMapBaseObj*>(World::s_m2Scene->m_lastHitOwner)->m_type & 0x40)) {
++                CMap::s_lastHitTileDoodad = static_cast<CMapDoodadDef*>(static_cast<CMapBaseObj*>(World::s_m2Scene->m_lastHitOwner));
++            }
++
+             if (hitInfo && World::s_m2Scene->m_lastHit.m_model) {
+                 CMap::SetHitTestDebug(hitInfo, static_cast<CMapBaseObj*>(World::s_m2Scene->m_lastHitOwner));
+             }
+diff --git a/WoW/Source/WorldClient/Map.h b/WoW/Source/WorldClient/Map.h
+index 2aa0344a..67303da0 100644
+--- a/WoW/Source/WorldClient/Map.h
++++ b/WoW/Source/WorldClient/Map.h
+@@ -237,6 +237,7 @@ class CMap {
+     static TSList<CMapDoodadDef, TSGetExplicitLink<CMapDoodadDef> > doodadDefList;
+     static TSHashTable<CMapObjDef, HASHKEY_NONE> mapObjDefHash;
+     static TSHashTable<CMapDoodadDef, HASHKEY_DWORD> doodadDefHash;
++    static CMapDoodadDef* s_lastHitTileDoodad; // Not in the original (ACF-261): the doodad the last Intersect ended on, if any
+     static TSExplicitList<CDestructibleProxy, offsetof(CDestructibleProxy, m_link)> s_destructibleProxyList;
+     static HASHKEY_NONE s_mapObjDefHashKey;
+     static int32_t enableChunkBatching;
+diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
+index 82caad60..9094651d 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.cpp
++++ b/WoW/Source/WorldClient/ShadowQuery.cpp
+@@ -1413,7 +1413,8 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
+         CM2Model* model = doodad->m_model;
+ 
+         // both kinds wanted (World Shadow Detail at its highest): no need to ask the model for its kind
+-        if (model && (doodad->m_flags & MAPOBJ_FLAG_PREPARED) && ((queryFlags & 0xC) == 0xC || (model->GetBillboardBoneCount() ? (queryFlags & 0x4) : (queryFlags & 0x8)))) {
++        // a switched-off one (Zeppelin ACF-261: a cut tree) casts nothing
++        if (model && (doodad->m_flags & (MAPOBJ_FLAG_PREPARED | MAPOBJ_FLAG_DISABLED)) == MAPOBJ_FLAG_PREPARED && ((queryFlags & 0xC) == 0xC || (model->GetBillboardBoneCount() ? (queryFlags & 0x4) : (queryFlags & 0x8)))) {
+             s_casterModels.push_back(model);
+         }
+     }
+-- 
+2.34.1
+

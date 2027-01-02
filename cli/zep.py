@@ -1146,6 +1146,7 @@ from commands.dungeon import dungeon
 from commands.generate import generate
 from commands.terrain import terrain
 from commands.terrain_scenery import route_scenery
+from commands.terrain_trees import trees
 from commands.item import item
 from commands.mythics import mythics
 from commands.edits import edits
@@ -1170,6 +1171,7 @@ world.add_command(teleport)
 world.add_command(dungeon)
 world.add_command(generate)
 world.add_command(terrain)
+terrain.add_command(trees)
 terrain.add_command(route_scenery)
 world.add_command(item)
 world.add_command(mythics)

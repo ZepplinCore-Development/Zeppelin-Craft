@@ -1,0 +1,303 @@
+From 1097e2ab47e28824d9d54201f89156cf820fd81d Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 01:15:08 +0800
+Subject: [PATCH] WIP: ACF-261 - choppable trees of the map
+
+- zep_world_tree ties a gameobject spawn to a tree of the map (MDDF unique id), the id goes out in OBJECT_FIELD_PADDING
+- everybody on the map is told which trees are cut (SMSG 0x23F); a cut tree's respawn time is saved at once
+- does nothing while the table is missing
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSgYLeaeB7jyRWPUCE
+---
+ .../Object/Updates/UpdateFieldFlags.cpp       |   2 +-
+ .../scripts/Custom/custom_script_loader.cpp   |   2 +
+ .../scripts/Custom/zeppelin_world_trees.cpp   | 245 ++++++++++++++++++
+ 3 files changed, 248 insertions(+), 1 deletion(-)
+ create mode 100644 src/server/scripts/Custom/zeppelin_world_trees.cpp
+
+diff --git a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
+index d4af9808c0..b47ede090d 100644
+--- a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
++++ b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
+@@ -1904,7 +1904,7 @@ uint32 GameObjectUpdateFieldFlags[GAMEOBJECT_END] =
+     UF_FLAG_PUBLIC,                                         // OBJECT_FIELD_TYPE
+     UF_FLAG_PUBLIC,                                         // OBJECT_FIELD_ENTRY
+     UF_FLAG_PUBLIC,                                         // OBJECT_FIELD_SCALE_X
+-    UF_FLAG_NONE,                                           // OBJECT_FIELD_PADDING
++    UF_FLAG_PUBLIC,                                         // OBJECT_FIELD_PADDING (CUSTOM ACF-261: map scenery number of a choppable tree; was NONE)
+     UF_FLAG_PUBLIC,                                         // OBJECT_FIELD_CREATED_BY
+     UF_FLAG_PUBLIC,                                         // OBJECT_FIELD_CREATED_BY+1
+     UF_FLAG_PUBLIC,                                         // GAMEOBJECT_DISPLAYID
+diff --git a/src/server/scripts/Custom/custom_script_loader.cpp b/src/server/scripts/Custom/custom_script_loader.cpp
+index b4e6067e25..c15adf4129 100644
+--- a/src/server/scripts/Custom/custom_script_loader.cpp
++++ b/src/server/scripts/Custom/custom_script_loader.cpp
+@@ -24,6 +24,7 @@ void AddSC_zeppelin_item_vault();
+ void AddSC_zeppelin_mounts();
+ void AddSC_zeppelin_deadmines();
+ void AddSC_zeppelin_professions();
++void AddSC_zeppelin_world_trees();
+ 
+ // The name of this function should match:
+ // void Add${NameOfDirectory}Scripts()
+@@ -37,4 +38,5 @@ void AddCustomScripts()
+     AddSC_zeppelin_mounts();
+     AddSC_zeppelin_deadmines();
+     AddSC_zeppelin_professions();
++    AddSC_zeppelin_world_trees();
+ }
+diff --git a/src/server/scripts/Custom/zeppelin_world_trees.cpp b/src/server/scripts/Custom/zeppelin_world_trees.cpp
+new file mode 100644
+index 0000000000..065536cfca
+--- /dev/null
++++ b/src/server/scripts/Custom/zeppelin_world_trees.cpp
+@@ -0,0 +1,245 @@
++/*
++ * Zeppelin ACF-261: choppable trees of the world (Lumberjacking).
++ *
++ * A tree of the map is scenery (an MDDF placement of its ADT tile). The server cannot see it; the client knows it by
++ * its unique id (uid). Every choppable tree therefore has an ordinary gameobject spawn without a picture on its foot
++ * (a chest with a lock, like an ore vein), and a row in `zep_world_tree` that ties the spawn to the uid:
++ *
++ *   zep_world_tree (guid = gameobject.guid, uid = MDDF unique id)
++ *
++ * Lock, loot, skill and respawn are the gameobject's own. This file adds two things:
++ *   1. the uid travels to the client in the gameobject's OBJECT_FIELD_PADDING (a field no gameobject uses), so a click
++ *      on the scenery tree can be given to the gameobject;
++ *   2. everybody on the map is told which trees are cut, however far away they are:
++ *        SMSG_ZEP_WORLD_TREES (0x23F, the unused SMSG_FORCE_SET_VEHICLE_REC_ID)
++ *        uint8 kind (0 = the whole list of this map, 1 = just cut, 2 = grown back), uint32 map, uint32 n, n x uint32 uid
++ *      The whole list goes to a player who enters a map that has trees.
++ *
++ * A tree is cut while its gameobject waits for its respawn. That time is saved at once, so a cut tree is still cut
++ * after a restart. The client half is Extensions/ZepWorldTrees in the client source.
++ */
++
++#include "AllGameObjectScript.h"
++#include "AllMapScript.h"
++#include "DatabaseEnv.h"
++#include "GameObject.h"
++#include "GameTime.h"
++#include "Log.h"
++#include "Map.h"
++#include "ObjectMgr.h"
++#include "Player.h"
++#include "WorldPacket.h"
++#include "WorldScript.h"
++
++#include <unordered_map>
++#include <unordered_set>
++#include <vector>
++
++namespace
++{
++    constexpr uint16 SMSG_ZEP_WORLD_TREES = 0x23F;
++    constexpr uint32 CHECK_MS = 250;
++
++    enum TreeMessage : uint8
++    {
++        TREES_ALL   = 0,
++        TREES_CUT   = 1,
++        TREES_GROWN = 2
++    };
++
++    // One per map id, all made at startup; after that only the thread that updates the map touches it.
++    // Trees exist on maps without instances only.
++    struct TreeMap
++    {
++        std::unordered_map<ObjectGuid::LowType, uint32> uids;   // gameobject spawn -> uid
++        std::unordered_set<ObjectGuid::LowType> cut;
++        std::unordered_set<ObjectGuid::LowType> felled;         // looted since the last check
++        uint32 timer = 0;
++        bool started = false;
++    };
++
++    std::unordered_map<uint32, TreeMap> treeMaps;
++
++    TreeMap* FindTrees(Map const* map)
++    {
++        if (treeMaps.empty() || map->Instanceable())
++            return nullptr;
++
++        auto itr = treeMaps.find(map->GetId());
++        return itr != treeMaps.end() ? &itr->second : nullptr;
++    }
++
++    WorldPacket TreePacket(TreeMessage kind, uint32 mapId, std::vector<uint32> const& uids)
++    {
++        WorldPacket data(SMSG_ZEP_WORLD_TREES, 1 + 4 + 4 + uids.size() * 4);
++        data << uint8(kind) << uint32(mapId) << uint32(uids.size());
++        for (uint32 uid : uids)
++            data << uint32(uid);
++        return data;
++    }
++
++    bool IsCut(Map* map, ObjectGuid::LowType spawnId)
++    {
++        auto bounds = map->GetGameObjectBySpawnIdStore().equal_range(spawnId);
++        if (bounds.first != bounds.second)
++        {
++            for (auto itr = bounds.first; itr != bounds.second; ++itr)
++                if (itr->second->isSpawned())
++                    return false;
++            return true;
++        }
++
++        // its grid is not loaded
++        return map->GetGORespawnTime(spawnId) > GameTime::GetGameTime().count();
++    }
++}
++
++class world_zep_trees : public WorldScript
++{
++public:
++    world_zep_trees() : WorldScript("world_zep_trees", { WORLDHOOK_ON_LOAD_CUSTOM_DATABASE_TABLE }) { }
++
++    void OnLoadCustomDatabaseTable() override
++    {
++        // A query on a missing table stops the server, so ask first
++        if (!WorldDatabase.Query("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'zep_world_tree'"))
++            return;
++
++        QueryResult result = WorldDatabase.Query("SELECT t.guid, t.uid, g.map FROM zep_world_tree t JOIN gameobject g ON g.guid = t.guid");
++        if (!result)
++            return;
++
++        do
++        {
++            Field* fields = result->Fetch();
++            treeMaps[fields[2].Get<uint16>()].uids[fields[0].Get<uint32>()] = fields[1].Get<uint32>();
++        } while (result->NextRow());
++
++        LOG_INFO("server.loading", ">> Loaded {} choppable trees on {} maps", result->GetRowCount(), treeMaps.size());
++    }
++};
++
++class go_all_zep_trees : public AllGameObjectScript
++{
++public:
++    go_all_zep_trees() : AllGameObjectScript("go_all_zep_trees") { }
++
++    void OnGameObjectAddWorld(GameObject* go) override
++    {
++        if (TreeMap* trees = go->GetSpawnId() ? FindTrees(go->GetMap()) : nullptr)
++        {
++            auto itr = trees->uids.find(go->GetSpawnId());
++            if (itr != trees->uids.end())
++                go->SetUInt32Value(OBJECT_FIELD_PADDING, itr->second);
++        }
++    }
++
++    void OnGameObjectLootStateChanged(GameObject* go, uint32 state, Unit* /*unit*/) override
++    {
++        if (state != GO_JUST_DEACTIVATED || !go->GetSpawnId() || !go->FindMap())
++            return;
++
++        if (TreeMap* trees = FindTrees(go->GetMap()))
++            if (trees->uids.count(go->GetSpawnId()))
++                trees->felled.insert(go->GetSpawnId());
++    }
++};
++
++class allmap_zep_trees : public AllMapScript
++{
++public:
++    allmap_zep_trees() : AllMapScript("allmap_zep_trees", { ALLMAPHOOK_ON_PLAYER_ENTER_ALL, ALLMAPHOOK_ON_MAP_UPDATE }) { }
++
++    void OnPlayerEnterAll(Map* map, Player* player) override
++    {
++        TreeMap* trees = FindTrees(map);
++        if (!trees)
++            return;
++
++        Start(map, *trees);
++
++        std::vector<uint32> uids;
++        uids.reserve(trees->cut.size());
++        for (ObjectGuid::LowType spawnId : trees->cut)
++            uids.push_back(trees->uids[spawnId]);
++
++        WorldPacket data = TreePacket(TREES_ALL, map->GetId(), uids);
++        player->SendDirectMessage(&data);
++    }
++
++    void OnMapUpdate(Map* map, uint32 diff) override
++    {
++        TreeMap* trees = FindTrees(map);
++        if (!trees)
++            return;
++
++        trees->timer += diff;
++        if (trees->timer < CHECK_MS)
++            return;
++
++        trees->timer = 0;
++        Start(map, *trees);
++
++        std::vector<uint32> uids;
++        for (auto itr = trees->felled.begin(); itr != trees->felled.end();)
++        {
++            ObjectGuid::LowType const spawnId = *itr;
++            itr = trees->felled.erase(itr);
++
++            if (!IsCut(map, spawnId) || !trees->cut.insert(spawnId).second)
++                continue;
++
++            // the core saves this only when the grid unloads
++            auto bounds = map->GetGameObjectBySpawnIdStore().equal_range(spawnId);
++            if (bounds.first != bounds.second)
++                bounds.first->second->SaveRespawnTime();
++
++            uids.push_back(trees->uids[spawnId]);
++        }
++
++        if (!uids.empty())
++        {
++            WorldPacket data = TreePacket(TREES_CUT, map->GetId(), uids);
++            map->SendToPlayers(&data);
++            uids.clear();
++        }
++
++        for (auto itr = trees->cut.begin(); itr != trees->cut.end();)
++        {
++            if (IsCut(map, *itr))
++            {
++                ++itr;
++                continue;
++            }
++
++            uids.push_back(trees->uids[*itr]);
++            itr = trees->cut.erase(itr);
++        }
++
++        if (!uids.empty())
++        {
++            WorldPacket data = TreePacket(TREES_GROWN, map->GetId(), uids);
++            map->SendToPlayers(&data);
++        }
++    }
++
++private:
++    // The trees that were cut before the server started
++    static void Start(Map* map, TreeMap& trees)
++    {
++        if (trees.started)
++            return;
++
++        trees.started = true;
++        for (auto const& [spawnId, respawnTime] : map->GetGORespawnTimes())
++            if (trees.uids.count(spawnId) && IsCut(map, spawnId))
++                trees.cut.insert(spawnId);
++    }
++};
++
++void AddSC_zeppelin_world_trees()
++{
++    new world_zep_trees();
++    new go_all_zep_trees();
++    new allmap_zep_trees();
++}
+-- 
+2.34.1
+
