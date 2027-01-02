@@ -68,13 +68,14 @@ def _max_rank(ranks: List[int]) -> int:
     return n
 
 
-# Single-token references. Optional $/N; divide prefix, optional cross-spell id,
+# Single-token references. Optional $/N; divide or $*N; multiply prefix, optional cross-spell id,
 # then one of: indexed value/radius/tick/chain (letter + effect index 1-3),
 # duration $d/$D, or scalar $h/$n/$i/$u. Examples:
 #   $s1 $m1 $M1 $o1   effect value      $/1000;s1   value / 1000 (decimal)
 #   $a1               radius (yards)    $t1 $T1     periodic tick (seconds)
 #   $x1               chain targets     $d $D       duration
 #   $h $n $i $u       chance/charges/max-targets/stacks   $12721s1  cross-spell
+#   $*5;s1            value x 5         $50286a     no effect index = effect 1
 # Spell columns the token resolver reads (build_spell_ctx).
 _NUMERIC_COLS = """
     effect_base_points_1, effect_base_points_2, effect_base_points_3,
@@ -95,11 +96,11 @@ _NUMERIC_COLS = """
 """
 
 _TOKEN_RE = re.compile(
-    r"\$(?:/(\d+);)?(\d*)(?:([sSmMoOaAtTxXb])([123])|([dD])|([hniu]))"
+    r"\$(?:([/*])(\d+);)?(\d*)(?:([sSmMoOaAtTxXb])(?:([123])|(?![A-Za-z0-9<]))|([dD])|([hniu]))"
 )
 # Tokens still left raw and flagged for follow-up: ${...} stat scaling we can't
 # name, $<descvar> we can't evaluate, gender $g/$G, pluralization $l, etc.
-_LEFTOVER_RE = re.compile(r"\$[\w/@<{]")
+_LEFTOVER_RE = re.compile(r"\$[\w/*@<{]")
 
 
 def _effect_value_range(base: int, die: int) -> Tuple[int, int]:
@@ -120,11 +121,13 @@ def _effect_value_range(base: int, die: int) -> Tuple[int, int]:
 def _format_duration(ms: Optional[int]) -> Optional[str]:
     """Render a base_duration (milliseconds) as the client shows $d.
 
-    Returns None for missing / sentinel (effectively-infinite) durations so the
-    token is left raw rather than printing nonsense.
+    Returns None for a missing duration so the token is left raw rather than
+    printing nonsense; an infinite one reads "until cancelled", as in game.
     """
-    if not ms or ms <= 0 or ms > 100_000_000:
+    if not ms:
         return None
+    if ms < 0 or ms > 100_000_000:
+        return "until cancelled"
     sec = ms / 1000
     if sec >= 60 and sec % 60 == 0:
         return f"{int(sec // 60)} min"
@@ -219,14 +222,15 @@ def _perlevel(ctx: Dict[str, Any], idx: int) -> float:
     return float(ppl) * max(0, LEVEL_CAP - int(ctx.get("base_level", 0) or 0))
 
 
-def _scale_suffix(ctx: Dict[str, Any], idx: int) -> str:
+def _scale_suffix(ctx: Dict[str, Any], idx: int, times: int = 1) -> str:
     """' (+ A% of X + B% of Y)' for an effect carrying stat scaling -- stock
     spell_bonus_data and/or F-188 MiscValue -- else ''. Mirrors the F-190 addon:
-    the coefficient lives on the spell, so descriptions use plain $s/$m tokens."""
+    the coefficient lives on the spell, so descriptions use plain $s/$m tokens.
+    times = ticks in a periodic total: the coefficient is per tick."""
     terms = ctx.get("scale", {}).get(idx)
     if not terms:
         return ""
-    parts = [f"{_fmt_num(c * 100)}% of {_STATS.get(k, k)}" for k, c in terms if k and c]
+    parts = [f"{_fmt_num(round(c * times * 100, 4))}% of {_STATS.get(k, k)}" for k, c in terms if k and c]
     return f" (+ {' + '.join(parts)})" if parts else ""
 
 
@@ -560,28 +564,77 @@ def _resolve_conditionals(text: Optional[str]) -> Optional[str]:
     return text
 
 
+_BRACE_RE = re.compile(r"\$\{([^{}]*)\}")
+_STAT_RE = re.compile(r"\$(?:%s)(?![A-Za-z0-9])" % "|".join(_STATS))
+
+
+def _resolve_brace_tokens(expr: str, self_id: int, spells: Dict[int, Dict[str, Any]]) -> str:
+    """Spell tokens inside ${...} as bare numbers the evaluator can calculate with (no ranges, no
+    "(+ x% of ...)", $d in seconds). The spell's own stat scaling goes in as a term, unless the
+    expression (or a variable it uses) already names a stat: then it would count twice."""
+    assigns = spells.get(self_id, {}).get("assigns", {})
+    used, todo = set(), re.findall(r"\$<(\w+)>", expr)
+    while todo:
+        name = todo.pop()
+        if name not in used:
+            used.add(name)
+            todo += re.findall(r"\$<(\w+)>", assigns.get(name, ""))
+    has_stat = any(_STAT_RE.search(t) for t in [expr] + [assigns.get(n, "") for n in used])
+
+    def repl(m: re.Match) -> str:
+        op, factor, sid, ind, idx_s, dur, scalar = m.groups()
+        sp = spells.get(int(sid) if sid else self_id)
+        if not sp:
+            return m.group(0)
+        idx = int(idx_s or 1)
+        if dur:
+            ms = sp.get("duration")
+            v = ms / 1000 if ms and 0 < ms <= 100_000_000 else None
+        else:
+            v = _token_value(sp, ind, idx) if ind else _token_scalar(sp, scalar)
+        if v is None:
+            return m.group(0)
+        terms = []
+        if ind and ind in "sSmMoO" and not op:
+            v += _perlevel(sp, idx)
+            if not has_stat:
+                terms = [f"+{c:f}*${k}" for k, c in sp.get("scale", {}).get(idx, ()) if k and c]
+        if op:
+            v = v / int(factor) if op == "/" else v * int(factor)
+        return f"({v:f}{''.join(terms)})"
+
+    return _TOKEN_RE.sub(repl, expr)
+
+
 def _resolve_tokens(text: Optional[str], self_id: int,
                     spells: Dict[int, Dict[str, Any]]) -> Optional[str]:
     """Resolve single-token references against the spell context.
 
-    Handles an optional ``$/N;`` divide prefix and optional cross-spell id, then:
+    Handles an optional ``$/N;`` / ``$*N;`` prefix and optional cross-spell id, then:
     value $s/$S/$m/$M/$o (effect), radius $a, periodic $t/$T, chain $x,
     duration $d/$D, and scalars $h/$n/$i/$u. A token's leading number selects a
     referenced spell; otherwise ``self_id`` is used. Anything we lack is left raw.
+    Inside ${...} the tokens become bare numbers (_resolve_brace_tokens).
     """
     if not text:
         return text
+    text = _BRACE_RE.sub(
+        lambda m: "${" + _resolve_brace_tokens(m.group(1), self_id, spells) + "}", text)
 
     def repl(m: re.Match) -> str:
-        div = int(m.group(1)) if m.group(1) else None
-        sid = int(m.group(2)) if m.group(2) else self_id
+        # $/N; and $*N;: a plain number, without the stat scaling of the value itself (a dispel
+        # backfire of "9 x the tick" takes the base tick and has its own coefficient)
+        div = int(m.group(2)) if m.group(2) else None
+        if div and m.group(1) == "*":
+            div = 1 / div
+        sid = int(m.group(3)) if m.group(3) else self_id
         sp = spells.get(sid)
         if not sp:
             return m.group(0)
-        ind, idx_s, dur, scalar = m.group(3), m.group(4), m.group(5), m.group(6)
+        ind, idx_s, dur, scalar = m.group(4), m.group(5), m.group(6), m.group(7)
 
         if ind:                                        # indexed token
-            idx = int(idx_s)
+            idx = int(idx_s or 1)
             # plain $s/$S renders a min..max range (when not divided)
             if ind in ("s", "S") and div is None:
                 eff = sp.get("eff", {}).get(idx)
@@ -604,7 +657,7 @@ def _resolve_tokens(text: Optional[str], self_id: int,
                 ticks = int(dur_ms // amp) if amp and dur_ms and dur_ms > 0 else 1
                 lo, hi = (abs(lo) + pl) * ticks, (abs(hi) + pl) * ticks
                 out = _fmt_num(lo) if lo == hi else f"{_fmt_num(lo)} to {_fmt_num(hi)}"
-                return out + _scale_suffix(sp, idx)
+                return out + _scale_suffix(sp, idx, ticks)
             v = _token_value(sp, ind, idx)
             if v is None:
                 return m.group(0)
@@ -651,7 +704,7 @@ def build_spell_ctx(cur, spell_text: Dict[int, Dict[str, Any]]) -> Dict[int, Dic
 
     # 3c. Cross-spell references ($<id>X, $/N;<id>X) in rank text OR inside
     #     a descvar definition: load those spells' numeric data too.
-    ref_re = re.compile(r"\$(?:/\d+;)?(\d+)[a-zA-Z]")
+    ref_re = re.compile(r"\$(?:[/*]\d+;)?(\d+)[a-zA-Z]")
     ref_ids = set()
     for s in spell_text.values():
         for fld in ("spell_desc_enus", "spell_tooltip_enus"):

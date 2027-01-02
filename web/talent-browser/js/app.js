@@ -436,10 +436,26 @@ if (typeof document !== 'undefined') {
   }
 
   function copyLink() {
-    const url = location.origin + location.pathname + lastHash;
-    const done = () => toast('Build link copied!');
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => toast(url));
-    else toast(url);
+    // built from the state: nothing has written lastHash yet on a freshly opened link
+    const url = location.origin + location.pathname + '#' + encodeBuild(state.classMask, state.points);
+    const fallback = () => toast(copyText(url) ? 'Build link copied!' : url);
+    // navigator.clipboard only exists on https; the site is served over plain http
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(() => toast('Build link copied!'), fallback);
+    } else fallback();
+  }
+  function copyText(text) {
+    const box = document.createElement('textarea');
+    box.value = text;
+    box.readOnly = true;                        // no on-screen keyboard on phones
+    box.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(box);
+    box.select();
+    box.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { /* shown as text instead */ }
+    box.remove();
+    return ok;
   }
   let toastTimer = null;
   function toast(msg) {
