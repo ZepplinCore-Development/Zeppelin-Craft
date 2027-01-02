@@ -537,6 +537,38 @@ function AtlasLoot_GetLoottableHeroic(dataID)
 end
 
 --[[
+AtlasLoot_GetPageMode(dataID):
+Returns: ID of the normal page, and the mode of this page: HeroicMode, Bigraid, BigraidHeroic (named like
+the saved settings), Mythic, or nil for a normal page
+]]
+local PAGE_MODES = { { "25ManHEROIC", "BigraidHeroic" }, { "HEROIC", "HeroicMode" }, { "25Man", "Bigraid" }, { "MYTHIC", "Mythic" } };
+function AtlasLoot_GetPageMode(dataID)
+	local base, faction = strmatch(dataID, "^(.-)(_[AH])$");
+	base, faction = base or dataID, faction or "";
+	for _, m in ipairs(PAGE_MODES) do
+		if strlen(base) > strlen(m[1]) and strsub(base, -strlen(m[1])) == m[1] then
+			return strsub(base, 1, -strlen(m[1]) - 1)..faction, m[2];
+		end
+	end
+	return dataID;
+end
+
+--[[
+AtlasLoot_SetModeForPage(dataID):
+AtlasLoot_ShowItemsFrame picks the normal, heroic or 25 man page by the Heroic Mode and 25 Man settings, not by
+the ID it is given. Called before a search or wish list result is opened, so that exactly that page is shown.
+]]
+function AtlasLoot_SetModeForPage(dataID)
+	local _, mode = AtlasLoot_GetPageMode(dataID);
+	local _, HeroicID, Normal25ID, Heroic25ID = AtlasLoot_GetLoottableHeroic(dataID);
+	-- Pages with one mode only (Mythic pages too) leave the settings alone
+	if not (HeroicID or Normal25ID or Heroic25ID) then return end
+	AtlasLoot.db.profile.HeroicMode = (mode == "HeroicMode");
+	AtlasLoot.db.profile.Bigraid = (mode == "Bigraid");
+	AtlasLoot.db.profile.BigraidHeroic = (mode == "BigraidHeroic");
+end
+
+--[[
 AtlasLoot_ShowItemsFrame(dataID, dataSource, boss, pFrame):
 dataID - Name of the loot table
 dataSource - Table in the database where the loot table is stored

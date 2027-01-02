@@ -443,6 +443,7 @@ if AL then
 	AL["Level 40-49"] = true;
 	AL["Level 50-60"] = true;
 	AL["Heroic"] = true;
+	AL["Mythic"] = true;
 	AL["Summon"] = true;
 	AL["Random"] = true;
 	AL["Tier 8 Sets"] = true;

@@ -462,28 +462,46 @@ local function RecursiveSearchZoneName(dataTable, zoneID)
 end
 
 --[[
+local FindZoneName(dataID):
+Name of the dungeon whose menu holds the page. A menu can sit inside another menu
+(Scarlet Monastery > Cathedral, Blackrock Depths > Ring of Law), so climb until the main menu knows it
+]]
+local function FindZoneName(dataID)
+	for subKey, subTable in pairs(AtlasLoot_DewDropDown_SubTables) do
+		for _, t in ipairs(subTable) do
+			if t[2] == dataID and subKey ~= dataID then
+				local name = RecursiveSearchZoneName(AtlasLoot_DewDropDown, subKey) or FindZoneName(subKey);
+				if name then return name end
+			end
+		end
+	end
+end
+
+--[[
+local FindZoneOfPage(dataID):
+Pages of one faction (_A, _H) and later pages (Koralon2) are not all on the menu, so their sister pages are tried too
+]]
+local function FindZoneOfPage(dataID)
+	local base = gsub(dataID, "_[AH]$", "");
+	local first = gsub(base, "%d+$", "1");
+	for _, id in ipairs({ dataID, base, base.."_A", base.."_H", first, first.."_A", first.."_H" }) do
+		local name = FindZoneName(id);
+		if name then return name end
+	end
+end
+
+--[[
 AtlasLoot_GetWishListSubheading(dataID):
 Iterating through dropdown data tables to search backward for zone name with specified dataID
+Falls back to the title of the page
 ]]
 function AtlasLoot_GetWishListSubheading(dataID)
 	if not AtlasLoot_DewDropDown or not AtlasLoot_DewDropDown_SubTables then return end
-	local zoneID, ret
-	for subKey, subTable in pairs(AtlasLoot_DewDropDown_SubTables) do
-		for _, t in ipairs(subTable) do
-			if t[2] == dataID then
-				zoneID = subKey;
-				break;
-			end
-		end
-		if zoneID then break end
-	end
-	if zoneID then
-		return RecursiveSearchZoneName(AtlasLoot_DewDropDown, zoneID or dataID);
-	else
-		if AtlasLoot_TableNames[dataID] then
-			zoneID = AtlasLoot_TableNames[dataID][1]
-		end
-		return zoneID
+	local name = FindZoneOfPage(dataID);
+	if name then return name end
+	local base = gsub(dataID, "_[AH]$", "");
+	for _, id in ipairs({ dataID, base.."_A", base.."_H" }) do
+		if AtlasLoot_TableNames[id] then return AtlasLoot_TableNames[id][1] end
 	end
 end
 
@@ -495,40 +513,30 @@ wlTable: is AtlasLootCharDB["WishList"], parameterized for flexible
 ]]
 function AtlasLoot_CategorizeWishList(wlTable)
 	local subheadings, categories, result = {}, {}, {};
+	local modeNames = {
+		HeroicMode = AL["Heroic"],
+		Mythic = AL["Mythic"],
+		Bigraid = AL["25 Man"],
+		BigraidHeroic = AL["25 Man"].."-"..AL["Heroic"],
+	};
 
 	for _, v in pairs(wlTable) do
 		if v[8] and v[8] ~= "" then
 			local dataID = strsplit("|", v[8]);
 			-- Build subheading table
 			if not subheadings[dataID] then
-				-- Heroic handling
-				local HeroicCheck=string.sub(dataID, string.len(dataID)-10, string.len(dataID));
-				local NonHeroicdataID=string.sub(dataID, 1, string.len(dataID)-6);
-				local BigraidCheck=string.sub(dataID, string.len(dataID)-4, string.len(dataID));
-				
-				if BigraidCheck == "25Man" or HeroicCheck == "25ManHEROIC" then
-					HeroicCheck=string.sub(dataID, string.len(dataID)-10, string.len(dataID));
-					NonHeroicdataID=string.sub(dataID, 1, string.len(dataID)-11);
-				else
-					HeroicCheck=string.sub(dataID, string.len(dataID)-5, string.len(dataID));
-					NonHeroicdataID=string.sub(dataID, 1, string.len(dataID)-6);
-				end
-
-				if HeroicCheck == "HEROIC" then
-					subheadings[dataID] = AtlasLoot_GetWishListSubheading(NonHeroicdataID);
-					if subheadings[dataID] then subheadings[dataID] = subheadings[dataID].." ("..AL["Heroic"]..")" end
-				elseif HeroicCheck == "25ManHEROIC" then
-					subheadings[dataID] = AtlasLoot_GetWishListSubheading(NonHeroicdataID);
-					if subheadings[dataID] then subheadings[dataID] = subheadings[dataID].." ("..AL["25 Man"].."-"..AL["Heroic"]..")" end
-				elseif strsub(dataID, strlen(dataID) - 4) == "25Man" then
-					subheadings[dataID] = AtlasLoot_GetWishListSubheading(strsub(dataID, 1, strlen(dataID) - 5));
-					if subheadings[dataID] then subheadings[dataID] = subheadings[dataID].." ("..AL["25 Man"]..")" end
-                else
-					subheadings[dataID] = AtlasLoot_GetWishListSubheading(dataID);
-					-- If search failed, replace ID like "Aldor2" to "Aldor1" and try again
-					if not subheadings[dataID] and string.find(dataID, "^%a+%d?$") then
-						subheadings[dataID] = AtlasLoot_GetWishListSubheading(strsub(dataID, 1, strlen(dataID) - 1).."1");
+				-- Heroic, Mythic and 25 Man pages stand under the dungeon of their normal page
+				local normalID, mode = AtlasLoot_GetPageMode(dataID);
+				if mode then
+					-- a page that exists in this mode only is on the menu itself
+					local name = AtlasLoot_GetWishListSubheading(normalID) or FindZoneOfPage(dataID) or FindZoneOfPage((gsub(dataID, "25Man", "")));
+					if name then
+						subheadings[dataID] = name.." ("..modeNames[mode]..")";
+					elseif AtlasLoot_TableNames[dataID] then
+						subheadings[dataID] = AtlasLoot_TableNames[dataID][1];
 					end
+				else
+					subheadings[dataID] = AtlasLoot_GetWishListSubheading(dataID);
 				end
 				-- If still cant find it, mark it with Unknown
 				if not subheadings[dataID] then subheadings[dataID] = AL["Unknown"] end
