@@ -1,0 +1,313 @@
+From 50c2bd4c646c94cf423e5fbfaa235895f945d672 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 02:01:50 +0800
+Subject: [PATCH] WIP: ACF-003A - a class interrupt that stops a cast pays the
+ player
+
+- Spell::EffectInterruptCast and, for Silence (15487), the silence aura call ZepInterruptReward::Give once when a cast was really stopped
+- amounts per class and shapeshift form in the world table zep_interrupt_reward, .reload zep_interrupt_reward
+- shown as an energize log of the interrupt spell, adds no threat
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../game/Spells/Auras/SpellAuraEffects.cpp    |  10 ++
+ src/server/game/Spells/SpellEffects.cpp       |   8 ++
+ src/server/game/Spells/ZepInterruptReward.cpp | 118 ++++++++++++++++++
+ src/server/game/Spells/ZepInterruptReward.h   |  26 ++++
+ src/server/game/World/World.cpp               |   5 +
+ src/server/scripts/Commands/cs_reload.cpp     |  14 +++
+ 6 files changed, 181 insertions(+)
+ create mode 100644 src/server/game/Spells/ZepInterruptReward.cpp
+ create mode 100644 src/server/game/Spells/ZepInterruptReward.h
+
+diff --git a/src/server/game/Spells/Auras/SpellAuraEffects.cpp b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
+index e5255bf8e5..51bbf700c7 100644
+--- a/src/server/game/Spells/Auras/SpellAuraEffects.cpp
++++ b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
+@@ -41,6 +41,7 @@
+ #include "Util.h"
+ #include "Vehicle.h"
+ #include "WorldPacket.h"
++#include "ZepInterruptReward.h"
+ 
+ /// @todo: this import is not necessary for compilation and marked as unused by the IDE
+ //  however, for some reasons removing it would cause a damn linking issue
+@@ -3216,11 +3217,20 @@ void AuraEffect::HandleAuraModSilence(AuraApplication const* aurApp, uint8 mode,
+ 
+         // call functions which may have additional effects after chainging state of unit
+         // Stop cast only spells vs PreventionType == SPELL_PREVENTION_TYPE_SILENCE
++        bool stoppedCast = false;
+         for (uint32 i = CURRENT_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
+             if (Spell* spell = target->GetCurrentSpell(CurrentSpellTypes(i)))
+                 if (spell->m_spellInfo->PreventionType == SPELL_PREVENTION_TYPE_SILENCE)
++                {
++                    bool const casting = spell->getState() == SPELL_STATE_CASTING || (spell->getState() == SPELL_STATE_PREPARING && spell->GetCastTime() > 0);
+                     // Stop spells on prepare or casting state
+                     target->InterruptSpell(CurrentSpellTypes(i), false);
++                    stoppedCast |= casting && target->GetCurrentSpell(CurrentSpellTypes(i)) != spell;
++                }
++
++        // ACF-003A: Silence (15487) has no interrupt effect, its aura stops the cast
++        if (stoppedCast)
++            ZepInterruptReward::Give(GetCaster(), target, GetId());
+     }
+     else
+     {
+diff --git a/src/server/game/Spells/SpellEffects.cpp b/src/server/game/Spells/SpellEffects.cpp
+index 5434e7f408..dce1052fc7 100644
+--- a/src/server/game/Spells/SpellEffects.cpp
++++ b/src/server/game/Spells/SpellEffects.cpp
+@@ -62,6 +62,7 @@
+ #include "Vehicle.h"
+ #include "World.h"
+ #include "WorldPacket.h"
++#include "ZepInterruptReward.h"
+ 
+  /// @todo: this import is not necessary for compilation and marked as unused by the IDE
+ //  however, for some reasons removing it would cause a damn linking issue
+@@ -3989,6 +3990,7 @@ void Spell::EffectInterruptCast(SpellEffIndex effIndex)
+     /// @todo: not all spells that used this effect apply cooldown at school spells
+     // also exist case: apply cooldown to interrupted cast only and to all spells
+     // there is no CURRENT_AUTOREPEAT_SPELL spells that can be interrupted
++    bool stoppedCast = false;
+     for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+     {
+         if (Spell* spell = unitTarget->GetCurrentSpell(CurrentSpellTypes(i)))
+@@ -4008,9 +4010,15 @@ void Spell::EffectInterruptCast(SpellEffIndex effIndex)
+                 }
+                 ExecuteLogEffectInterruptCast(effIndex, unitTarget, curSpellInfo->Id);
+                 unitTarget->InterruptSpell(CurrentSpellTypes(i), false);
++                // only the address is compared, a cancelled spell is no longer the current one
++                stoppedCast |= unitTarget->GetCurrentSpell(CurrentSpellTypes(i)) != spell;
+             }
+         }
+     }
++
++    // ACF-003A
++    if (stoppedCast)
++        ZepInterruptReward::Give(m_caster->ToUnit(), unitTarget, m_spellInfo->Id);
+ }
+ 
+ void Spell::EffectSummonObjectWild(SpellEffIndex effIndex)
+diff --git a/src/server/game/Spells/ZepInterruptReward.cpp b/src/server/game/Spells/ZepInterruptReward.cpp
+new file mode 100644
+index 0000000000..3f8f1448fb
+--- /dev/null
++++ b/src/server/game/Spells/ZepInterruptReward.cpp
+@@ -0,0 +1,118 @@
++/*
++ * ACF-003A Interrupt Rewards, see ZepInterruptReward.h
++ */
++
++#include "ZepInterruptReward.h"
++#include "DatabaseEnv.h"
++#include "Log.h"
++#include "Player.h"
++#include "Util.h"
++#include <algorithm>
++#include <map>
++#include <utility>
++
++namespace
++{
++    struct Reward
++    {
++        float manaPct;
++        uint32 rage;
++        uint32 runicPower;
++        uint8 comboPoints;
++    };
++
++    // key: class, shapeshift form (0 = every form without a row of its own)
++    std::map<std::pair<uint8, uint8>, Reward> sRewards;
++
++    void GivePower(Player* player, Powers power, uint32 amount, uint32 spellId)
++    {
++        if (!amount || !player->GetMaxPower(power))
++            return;
++
++        // no EnergizeBySpell: a reward must not add threat
++        player->ModifyPower(power, int32(amount), false);
++        player->SendEnergizeSpellLog(player, spellId, amount, power);
++    }
++}
++
++uint32 ZepInterruptReward::Load()
++{
++    QueryResult result = WorldDatabase.Query("SELECT class, form, mana_pct, rage, runic_power, combo_points FROM zep_interrupt_reward");
++    if (!result)
++        return 0;
++
++    std::map<std::pair<uint8, uint8>, Reward> rewards;
++    do
++    {
++        Field* fields = result->Fetch();
++        uint8 const playerClass = fields[0].Get<uint8>();
++        uint8 const form = fields[1].Get<uint8>();
++        Reward const reward{ fields[2].Get<float>(), fields[3].Get<uint8>(), fields[4].Get<uint8>(), fields[5].Get<uint8>() };
++        if (!playerClass || playerClass >= MAX_CLASSES || reward.manaPct < 0.0f || reward.manaPct > 100.0f || reward.comboPoints > 5)
++        {
++            LOG_ERROR("sql.sql", "Table `zep_interrupt_reward` has an invalid row (class {}, form {}), skipped.", playerClass, form);
++            continue;
++        }
++        rewards[{ playerClass, form }] = reward;
++    } while (result->NextRow());
++
++    if (rewards.empty())
++        return 0;
++
++    sRewards = std::move(rewards);
++    return uint32(sRewards.size());
++}
++
++bool ZepInterruptReward::IsRewardedSpell(uint32 spellId)
++{
++    switch (spellId)
++    {
++        case 72:     // Shield Bash
++        case 1766:   // Kick
++        case 2139:   // Counterspell
++        case 6552:   // Pummel
++        case 15487:  // Silence (stops the cast through its aura)
++        case 19244:  // Spell Lock
++        case 47528:  // Mind Freeze
++        case 57994:  // Wind Shear
++        case 91119:  // Silencing Shot
++        case 103246: // Devout Silence
++        case 103247: // Rebuke
++        case 103248: // Solar Flare
++            return true;
++        default:
++            return false;
++    }
++}
++
++void ZepInterruptReward::Give(Unit* caster, Unit* target, uint32 spellId)
++{
++    // a reflected interrupt stops the player's own cast
++    if (!caster || !target || caster == target || !IsRewardedSpell(spellId))
++        return;
++
++    Player* player = caster->ToPlayer();
++    if (!player || !player->IsAlive())
++        return;
++
++    auto itr = sRewards.find({ player->getClass(), uint8(player->GetShapeshiftForm()) });
++    if (itr == sRewards.end())
++        itr = sRewards.find({ player->getClass(), uint8(FORM_NONE) });
++    if (itr == sRewards.end())
++        return;
++
++    Reward const& reward = itr->second;
++    if (reward.manaPct > 0.0f)
++        GivePower(player, POWER_MANA, std::max<uint32>(1, CalculatePct(player->GetMaxPower(POWER_MANA), reward.manaPct)), spellId);
++
++    // rage and runic power are stored times ten
++    GivePower(player, POWER_RAGE, reward.rage * 10, spellId);
++    GivePower(player, POWER_RUNIC_POWER, reward.runicPower * 10, spellId);
++
++    if (reward.comboPoints)
++    {
++        // as Spell::finish does for a builder: an added point keeps Premeditation's free ones
++        player->RemoveAurasByType(SPELL_AURA_RETAIN_COMBO_POINTS);
++        player->AddComboPoints(target, int8(reward.comboPoints));
++    }
++}
+diff --git a/src/server/game/Spells/ZepInterruptReward.h b/src/server/game/Spells/ZepInterruptReward.h
+new file mode 100644
+index 0000000000..ff8fb5aa5c
+--- /dev/null
++++ b/src/server/game/Spells/ZepInterruptReward.h
+@@ -0,0 +1,26 @@
++/*
++ * ACF-003A Interrupt Rewards: a player's class interrupt that really stops a cast pays mana, rage, runic power
++ * or a combo point. The amounts are in the world table `zep_interrupt_reward` (class, shapeshift form).
++ */
++
++#ifndef ZEP_INTERRUPT_REWARD_H
++#define ZEP_INTERRUPT_REWARD_H
++
++#include "Define.h"
++
++class Unit;
++
++namespace ZepInterruptReward
++{
++    // Reads `zep_interrupt_reward`. Called at startup and by `.reload zep_interrupt_reward`, both outside map
++    // updates. Returns the number of rows read; 0 = table empty, the values in use are kept.
++    uint32 Load();
++
++    // One of the class interrupts that pay
++    bool IsRewardedSpell(uint32 spellId);
++
++    // `caster` stopped a cast of `target` with `spellId`. Does nothing for other casters and other spells.
++    void Give(Unit* caster, Unit* target, uint32 spellId);
++}
++
++#endif
+diff --git a/src/server/game/World/World.cpp b/src/server/game/World/World.cpp
+index 6215a0d811..c487d3d816 100644
+--- a/src/server/game/World/World.cpp
++++ b/src/server/game/World/World.cpp
+@@ -91,6 +91,7 @@
+ #include "VMapFactory.h"
+ #include "VMapMgr2.h"
+ #include "ZepBlockValue.h"
++#include "ZepInterruptReward.h"
+ #include "Warden.h"
+ #include "WardenCheckMgr.h"
+ #include "WaypointMovementGenerator.h"
+@@ -566,6 +567,10 @@ void World::SetInitialWorldSettings()
+     LOG_INFO("server.loading", ">> Loaded {} Levels Of Block Value Per Percent", LoadBlockValuePerPctTable());
+     LOG_INFO("server.loading", " ");
+ 
++    LOG_INFO("server.loading", "Loading Interrupt Rewards...");
++    LOG_INFO("server.loading", ">> Loaded {} Interrupt Rewards", ZepInterruptReward::Load());
++    LOG_INFO("server.loading", " ");
++
+     LOG_INFO("server.loading", "Loading Aggro Spells Definitions...");
+     sSpellMgr->LoadSpellThreats();
+ 
+diff --git a/src/server/scripts/Commands/cs_reload.cpp b/src/server/scripts/Commands/cs_reload.cpp
+index c7a949ea8a..260edf0202 100644
+--- a/src/server/scripts/Commands/cs_reload.cpp
++++ b/src/server/scripts/Commands/cs_reload.cpp
+@@ -50,6 +50,7 @@
+ #include "WorldGlobals.h"
+ #include "WorldSessionMgr.h"
+ #include "ZepBlockValue.h"
++#include "ZepInterruptReward.h"
+ 
+ using namespace Acore::ChatCommands;
+ 
+@@ -183,6 +184,7 @@ public:
+             { "vehicle_accessory",             HandleReloadVehicleAccessoryCommand,           rbac::RBAC_PERM_COMMAND_RELOAD_VEHICLE_ACCESSORY, Console::Yes },
+             { "vehicle_template_accessory",    HandleReloadVehicleTemplateAccessoryCommand,   rbac::RBAC_PERM_COMMAND_RELOAD_VEHICLE_TEMPLATE_ACCESSORY, Console::Yes },
+             { "zep_block_value_per_pct",       HandleReloadBlockValuePerPctCommand,           rbac::RBAC_PERM_COMMAND_RELOAD, Console::Yes },
++            { "zep_interrupt_reward",          HandleReloadInterruptRewardCommand,            rbac::RBAC_PERM_COMMAND_RELOAD, Console::Yes },
+             { "zep_lfg_dungeon_quest",         HandleReloadLfgDungeonQuestCommand,            rbac::RBAC_PERM_COMMAND_RELOAD, Console::Yes },
+         };
+         static ChatCommandTable commandTable =
+@@ -1272,6 +1274,18 @@ public:
+         return true;
+     }
+ 
++    // ACF-003A: what a stopped cast pays per class and form; the next interrupt uses the new values.
++    static bool HandleReloadInterruptRewardCommand(ChatHandler* handler)
++    {
++        LOG_INFO("server.loading", "Reloading `zep_interrupt_reward`...");
++        if (uint32 const count = ZepInterruptReward::Load())
++            handler->SendGlobalGMSysMessage(Acore::StringFormat("DB table `zep_interrupt_reward` reloaded: {} rows.", count).c_str());
++        else
++            handler->SendGlobalGMSysMessage("DB table `zep_interrupt_reward` has no valid rows: the values in use were kept.");
++
++        return true;
++    }
++
+     // ACF-055: quests needed to queue for a dungeon; rechecks everyone online.
+     static bool HandleReloadLfgDungeonQuestCommand(ChatHandler* handler)
+     {
+-- 
+2.34.1
+
