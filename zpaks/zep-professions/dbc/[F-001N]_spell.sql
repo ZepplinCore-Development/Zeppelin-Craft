@@ -2,15 +2,21 @@
 -- Family 14 masks: 64 (0x40) = bandage recipes, 16384 (0x4000) = bandage heals.
 -- Two masks, so the cast time effect never touches the channel and the heal effect never touches the recipe.
 
--- Bandage crafts take 3 to 4 seconds, half a second more for a Heavy one and for the last three cloths
+-- Bandage crafts take longer with better cloth, 2 to 3.5 seconds; a Heavy one takes half a second more
 -- Stock is cast_time_index 16 (1.5 sec) on all of them.
--- SpellCastTimes: 14 = 3 sec, 22 = 3.5, 15 = 4 (all flat, no per-level change)
+-- SpellCastTimes: 5 = 2 sec, 19 = 2.5, 14 = 3, 22 = 3.5, 15 = 4 (all flat, no per-level change)
 
--- 3 sec: Linen, Wool, Silk, Mageweave
-UPDATE `spell` SET `cast_time_index` = 14, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (3275, 3277, 7928, 10840);
+-- 2 sec: Linen
+UPDATE `spell` SET `cast_time_index` = 5, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (3275);
 
--- 3.5 sec: Heavy Linen, Heavy Wool, Heavy Silk, Heavy Mageweave, Runecloth, Netherweave, Frostweave
-UPDATE `spell` SET `cast_time_index` = 22, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (3276, 3278, 7929, 10841, 18629, 27032, 45545);
+-- 2.5 sec: Heavy Linen, Wool
+UPDATE `spell` SET `cast_time_index` = 19, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (3276, 3277);
+
+-- 3 sec: Heavy Wool, Silk, Mageweave
+UPDATE `spell` SET `cast_time_index` = 14, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (3278, 7928, 10840);
+
+-- 3.5 sec: Heavy Silk, Heavy Mageweave, Runecloth, Netherweave, Frostweave
+UPDATE `spell` SET `cast_time_index` = 22, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (7929, 10841, 18629, 27032, 45545);
 
 -- 4 sec: Heavy Runecloth, Heavy Netherweave, Heavy Frostweave
 UPDATE `spell` SET `cast_time_index` = 15, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (18630, 27033, 45546);
