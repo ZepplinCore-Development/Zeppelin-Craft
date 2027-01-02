@@ -13,6 +13,10 @@ CIE Lab statistics transfer (the atlas fur's brightness detail scaled to the fac
 the atlas's own tint mostly dropped), never a per-channel gain. The female has no face fur; she gets the same five
 colours so a hair colour reads the same on both sexes.
 
+The male's alpha is not decoration: the throat ruff draws this texture a second time, blended (model_transforms.json
+`skin.overlay`, ACI-460), and worgen_male_hair_colour.throat_layer paints that patch and its fade. All other mane
+batches are opaque and ignore it.
+
   python3 "Scripts/Character Skins/worgen_mane_colour.py"
 
 Writes Character/Worgen/{Male/WorgenMaleMane00_0N, Female/WorgenFemaleMane00_0N}.blp (palettized BLP2 + 8-bit alpha)
@@ -81,7 +85,7 @@ def fur_mask(sex, h, w):
     return m
 
 
-def mane(sex, colour):
+def mane_base(sex, colour):
     folder, extra, _ = SEXES[sex]
     a = np.asarray(read_blp(str(WORGEN / folder / extra)).convert('RGBA')).astype(float)
     fur = fur_mask(sex, *a.shape[:2])
@@ -93,6 +97,14 @@ def mane(sex, colour):
     out[..., 1:] = mu_t[1:] + (src[..., 1:] - mu_s[1:]) * CHROMA_KEEP
     rgb = np.where(fur[..., None], rgb_of(out), a[..., :3])
     return Image.fromarray(np.dstack([rgb, np.full(fur.shape, 255.0)]).round().astype(np.uint8), 'RGBA')
+
+
+def mane(sex, colour, geo=None):
+    """What ships: the male's alpha over the throat patch is the fade of its throat overlay pass (ACI-460)."""
+    if sex == 'female':
+        return mane_base(sex, colour)
+    from worgen_male_hair_colour import Geometry, throat_layer
+    return throat_layer(mane_base(sex, colour), colour, geo or Geometry())
 
 
 def main():

@@ -585,10 +585,10 @@
     ]
   },
   "CHARACTER/WORGEN/MALE/WORGENMALE00.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`.",
     "model": "CHARACTER/WORGEN/MALE/WORGENMALE.M2",
     "base_sha256": "3776be10fb7e2d95fde9678abc88a173b4b4db787d47f9de0472c15e9a7b5c70",
-    "result_sha256": "2ed5584a4801be2dc001d3df60451531cd31e57bf92cd0b1bd2962ee64d6c034",
+    "result_sha256": "a9bad271a84ea54e335bedbe24f661cc51beba334d71ff3267bc3594644e02f8",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -634,14 +634,20 @@
             "combo_add": 9
           }
         ]
+      },
+      {
+        "op": "skin.overlay",
+        "submesh": 2,
+        "expect_id": 0,
+        "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 10}}]
       }
     ]
   },
   "CHARACTER/WORGEN/MALE/WORGENMALE01.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`.",
     "model": "CHARACTER/WORGEN/MALE/WORGENMALE.M2",
     "base_sha256": "2359860d032170375c96214a595605eacc522ded9db5b524da4612f66afea58f",
-    "result_sha256": "cc34536f25c02001aa66615812f8a7b2487bb1be6e3d06fc394d8b958b3753e7",
+    "result_sha256": "aa72ec292dac42ce466b0a06986ff6b0641d1e7b4fbb2c8d02d1694b35737a6b",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -687,14 +693,20 @@
             "combo_add": 9
           }
         ]
+      },
+      {
+        "op": "skin.overlay",
+        "submesh": 2,
+        "expect_id": 0,
+        "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 10}}]
       }
     ]
   },
   "CHARACTER/WORGEN/MALE/WORGENMALE02.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`.",
     "model": "CHARACTER/WORGEN/MALE/WORGENMALE.M2",
     "base_sha256": "0b474a9d1ebcd4e6f70e5fdaeb0e8619dda9b76e825ec516f399e4fbdce08f05",
-    "result_sha256": "892964d824e7ad2c1892bdde8bc72868e0a54293b3d25a04eee6cc9d4f15d37a",
+    "result_sha256": "4ad0ba52b0d435f737b07a12014f4a6de5bd5c13c9da8c24aa88506990e6b668",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -740,14 +752,20 @@
             "combo_add": 9
           }
         ]
+      },
+      {
+        "op": "skin.overlay",
+        "submesh": 2,
+        "expect_id": 0,
+        "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 10}}]
       }
     ]
   },
   "CHARACTER/WORGEN/MALE/WORGENMALE03.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`.",
     "model": "CHARACTER/WORGEN/MALE/WORGENMALE.M2",
     "base_sha256": "8869002a470b760c63ad9e5306f0a6d59d7baa6f941a75b155a7dc6cf092d4c6",
-    "result_sha256": "fb23a8193ff6bf1bdd294fd07df05bdd3d3849416a426468d62690cd8a1f6734",
+    "result_sha256": "5acce1a1eb0a451e3ede51bcdc5c586f499bb3b698cc38f69650a9222d4fbe88",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -793,6 +811,12 @@
             "combo_add": 9
           }
         ]
+      },
+      {
+        "op": "skin.overlay",
+        "submesh": 4,
+        "expect_id": 0,
+        "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 10}}]
       }
     ]
   },

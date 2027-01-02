@@ -101,7 +101,10 @@ class Model:
         self.uv = raw[:, 32:40].copy().view('<f4').reshape(n, 2).astype(float)
         sk = _Skin(skin)
         look = np.array(sk.lookup)
+        n, o = struct.unpack_from('<II', m2, 0x70)
+        blends = [struct.unpack_from('<H', m2, o + 4 * i + 2)[0] for i in range(n)]
         self.parts = []
+        self.blended = set()                 # submeshes whose base pass is alpha-blended (an overlay, ACI-460)
         seen = set()
         for b in sk.batches:
             sub, combo = struct.unpack_from('<H', b, 4)[0], struct.unpack_from('<H', b, 16)[0]
@@ -109,6 +112,8 @@ class Model:
                 continue                     # first batch of a submesh is its base texture
             seen.add(sub)
             s = sk.sub(sub)
+            if blends[struct.unpack_from('<H', b, 10)[0]] == 2:
+                self.blended.add(sub)
             t = look[np.array(sk.idx[s['istart']:s['istart'] + s['icount']]).reshape(-1, 3)]
             self.parts.append((t, self.tex_types[self.lookup[combo]], sub, s['id']))
 
@@ -241,7 +246,8 @@ def render(model: Model, parts: Sequence[tuple], view: str = 'front', mode: str 
     if tex:
         samp = {1: _sampler(tex.get('bake')), 8: _sampler(tex.get('extra')), 6: _sampler(tex.get('hair'))}
         hm = tex.get('hairmask')
-    for tris, ttype, sub, gid in parts:
+    for tris, ttype, sub, gid in sorted(parts, key=lambda p: p[2] in model.blended):
+        over = sub in model.blended          # drawn last, on its base's own depth, mixed by the texture's alpha
         hl = highlight(sub, np.arange(len(tris))) if highlight else None
         for i, (a, b, c) in enumerate(tris):
             xs, ys = (X[a], X[b], X[c]), (Y[a], Y[b], Y[c])
@@ -261,7 +267,7 @@ def render(model: Model, parts: Sequence[tuple], view: str = 'front', mode: str 
                 continue
             z = w0 * Z[a] + w1 * Z[b] + w2 * Z[c]
             reg = zb[y0:y1 + 1, x0:x1 + 1]
-            m &= z > reg
+            m &= z > reg - (1e-6 if over else 0)
             if not m.any():
                 continue
             u = w0 * model.uv[a, 0] + w1 * model.uv[b, 0] + w2 * model.uv[c, 0]
@@ -273,7 +279,7 @@ def render(model: Model, parts: Sequence[tuple], view: str = 'front', mode: str 
                 col = np.broadcast_to(np.array((250, 230, 30), float), u.shape + (3,))
             elif mode == 'tex' and samp.get(ttype) is not None:
                 px = samp[ttype](u, v).astype(float)
-                if ttype in (6, 8):
+                if ttype in (6, 8) and not over:
                     m &= px[..., 3] > 127          # alpha-tested fur cards
                 col = px[..., :3]
             else:
@@ -284,6 +290,11 @@ def render(model: Model, parts: Sequence[tuple], view: str = 'front', mode: str 
                     k = hm[(np.mod(v, 1) * hh).astype(int).clip(0, hh - 1), (np.mod(u, 1) * ww).astype(int).clip(0, ww - 1)]
                     col = col * (1 - k[..., None]) + np.array(ORANGE, float) * k[..., None]
             if not m.any():
+                continue
+            if over:
+                k = samp[ttype](u, v)[..., 3:].astype(float) / 255 if samp.get(ttype) else 1.0
+                here = img[y0:y1 + 1, x0:x1 + 1]
+                here[m] = (col * shade * k + here * (1 - k))[m]
                 continue
             reg[m] = z[m]
             img[y0:y1 + 1, x0:x1 + 1][m] = (col * shade)[m]
