@@ -38,7 +38,11 @@ def patch_heights(blob: bytes, adt: AdtFile, tile_x: int, tile_y: int, tol: floa
         old = raw if fmt == 'f' else lo + raw * (hi - lo) / top
         if abs(old - h) <= tol:
             continue
-        if fmt != 'f' and not lo <= h <= hi:
+        if fmt != 'f' and h < lo:        # dug far down (cliff_depth): the tile's lowest storable height is under every floor too
+            h = lo
+            if abs(old - h) <= tol:
+                continue
+        if fmt != 'f' and h > hi:
             raise ValueError(f'height {h:.2f} is outside the range {lo:.2f}..{hi:.2f} the .map can store')
         struct.pack_into('<' + fmt, out, off, h if fmt == 'f' else round((h - lo) * top / (hi - lo)))
         changed.append((x, y, old, h))

@@ -1002,7 +1002,8 @@ def build_adt_server_tile(tile, map_id, zpak, install, keep_stage):
     height that differs by more than 0.05 yd into data/maps and rebuilds that tile's navmesh
     (under a minute), no extraction needed. The navmesh goes in only when a control build with the old
     heights equals the live tile, otherwise a newer mmaps_generator would change the whole tile. Read the printed list first: heights you did not edit mean
-    the server file is older than the ADT in other places too. Needs a worldserver restart.
+    the server file is older than the ADT in other places too. A height below the lowest one
+    the tile can store goes in as that lowest one. Needs a worldserver restart.
 
     Not for tiles whose navmesh holds an injected deck: run `zep world terrain deck-navmesh` again after it.
 
