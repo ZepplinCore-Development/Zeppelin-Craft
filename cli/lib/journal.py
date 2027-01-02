@@ -695,6 +695,9 @@ class _Text:
                     o['when'] += [w for w in when if w not in o['when']]
                     if own and not o['own']:         # an earlier spell of that name only had borrowed text
                         o.update(body=body, own=True, sid=show, icon=self.icon_of.get(show, '') or o['icon'])
+                    if o['diffs'] and ds and not o['diffs'] & ds:   # a spell of its own there (SPELL_X_H / SPELL_X_M): its numbers
+                        var.update({d: show for d in ds if d not in var})
+                        vbody.update({d: body for d in ds if d not in vbody and body != o['body']})
                     o['diffs'] = None if o['diffs'] is None or ds is None else o['diffs'] | ds
                     o['var'].update(var)
                     o['vbody'].update(vbody)
@@ -1295,11 +1298,10 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
             cast_by = {id(e): boss_spells.casters(page, e['name']) for e in bosses}
             group_ents = {x for e in bosses for x in [*(e.get('group') or []), *cast_by[id(e)].values()]}
             abil = boss_spells.boss_abilities(db, set(base_of.values()) | group_ents)
-            heroic_diffs = ({2, 3} if raid else {1, 2, 3}) & {d for d, _, _ in dlist}
             for v in abil.values():
                 for a in v:
                     if a.mode and a.diffs is None:
-                        a.diffs = set(heroic_diffs) if a.mode == 'H' else {d for d, _, _ in dlist} - heroic_diffs
+                        a.diffs = boss_spells.mode_diffs(a.mode, {d for d, _, _ in dlist}, raid)
             ids = {a.spell for v in abil.values() for a in v}
             variants = boss_spells.spell_variants(db)
             cnames = text.prepare(ids | {x for i in ids for x in variants.get(i, [])})

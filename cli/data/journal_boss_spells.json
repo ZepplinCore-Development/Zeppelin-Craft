@@ -3499,6 +3499,40 @@
     },
     "34362": {
       "66351": "when a player touches it, or after 35 sec"
+    },
+    "boss_mr_smite": {
+      "901125": "at 67% health",
+      "901126": "at 67% health",
+      "901127": "at 34% health",
+      "901128": "at 34% health",
+      "901129": "every 20 sec",
+      "901131": null,
+      "901132": null
+    },
+    "boss_cookie": {
+      "901133": "at 50% health",
+      "901134": "at 50% health",
+      "901135": "at 50% health",
+      "901139": null,
+      "901140": null,
+      "901141": null,
+      "901142": null,
+      "901143": "every 25 sec",
+      "901145": null,
+      "901146": null
+    },
+    "boss_captain_greenskin": {
+      "901148": "every 30 sec",
+      "901149": "every 30 sec",
+      "901150": null,
+      "901151": null
+    },
+    "boss_edwin_vancleef": {
+      "901158": null,
+      "901163": null
+    },
+    "boss_anubshiah": {
+      "13787": "keeps it up"
     }
   },
   "page_texts": {

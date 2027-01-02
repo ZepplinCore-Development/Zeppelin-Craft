@@ -34,7 +34,7 @@ CORE = Path('/workspace/project/Zeppelin-Core')
 SCRIPT_DIRS = [CORE / 'src' / 'server' / 'scripts', CORE / 'modules']
 CAST_ACTIONS = (11, 85, 86, 134)          # CAST, SELF_CAST, CROSS_CAST, INVOKER_CAST
 CAST_CALL = re.compile(r'\b(?:CastSpell|CastCustomSpell|\w*DoCast\w*|DoSpellAttackIfReady|AddAura)\s*\(([^;]*?)\)\s*'
-                       r'(?:;|[=!]=\s*SPELL_CAST_OK\s*\)\s*\{)', re.S)     # `if (CastSpell(..) == SPELL_CAST_OK) { n++;` (Loatheb's Doom)
+                       r'(?:;|[=!]=\s*SPELL_CAST_OK\s*\))', re.S)     # `if (CastSpell(..) == SPELL_CAST_OK) { n++;` (Loatheb's Doom)
 SPELL_IDENT = re.compile(r'\b(SPELL_\w+)\b')
 ENUM_VALUE = re.compile(r'\b(SPELL_\w+)\s*=\s*(\d+)\b')
 LITERAL_ID = re.compile(r'(?:^|[,(]\s*)(\d{3,7})\s*(?:[,)]|$)')
@@ -106,9 +106,26 @@ class Ability:
     when: List[str] = field(default_factory=list)
     order: int = 0                  # first appearance in the script
     diffs: Optional[Set[int]] = None   # difficulties it is used on (None = all): SmartAI event_flags 0x02..0x10
-    mode: Optional[str] = None      # C++: 'H' = only under IsHeroic() (dungeon: Heroic + Mythic; raid: the heroic
-                                    # modes), 'N' = only in its else / under !IsHeroic(), None = always
+    mode: Optional[str] = None      # C++: the modes it is cast in, a string of N(ormal) H(eroic) M(ythic): 'HM' = only under
+                                    # IsHeroic() (a raid: the heroic modes), 'N' = only in its else, 'M' = only under
+                                    # IsMythic() ..., None = always. See mode_diffs()
     timed: Dict[str, Set[Optional[str]]] = field(default_factory=dict)     # timing -> the modes it was read under
+
+
+ALL_MODES = 'NHM'
+
+
+def _mode(modes) -> Optional[str]:
+    """Ability.mode of a set of modes: None when it is all of them."""
+    out = ''.join(m for m in ALL_MODES if m in modes)
+    return None if out == ALL_MODES else out
+
+
+def mode_diffs(mode: str, have: Set[int], raid: bool) -> Set[int]:
+    """The difficulties (of those the instance has) a mode stands for. Dungeon: 0 Normal, 1 Heroic, 2 Mythic; raid: 0 and 1
+    the 10 and 25 player size, 2 and 3 their heroic modes."""
+    of = {0: 'N', 1: 'N', 2: 'H', 3: 'H'} if raid else {0: 'N', 1: 'H', 2: 'M'}
+    return {d for d in have if of.get(d, 'H') in mode}
 
 
 def _secs(ms: int) -> str:
@@ -223,7 +240,7 @@ def _add(d: Dict[int, Ability], spell: int, source: str, when: Optional[str], di
     if not a:
         a = d[spell] = Ability(spell, source, order=len(d), diffs=set(diffs) if diffs else None, mode=mode)
     else:
-        a.mode = a.mode if a.mode == mode else None     # cast outside that block anywhere = every difficulty
+        a.mode = _mode(set(a.mode or ALL_MODES) | set(mode or ALL_MODES))     # cast outside that block anywhere = every difficulty
         if a.diffs is not None:
             a.diffs = None if diffs is None else a.diffs | diffs
     if when:
@@ -302,6 +319,13 @@ def _source(f: Path) -> str:
     `IsHeroic() ? 15s : 25s` as DUNGEON_MODE(25s, 15s)."""
     txt = _strip_comments(f.read_text(errors='ignore'))
     txt = re.sub(r'\b(\d+)\s*\*\s*IN_MILLISECONDS\b', lambda m: str(int(m.group(1)) * 1000), txt)
+    times = dict(re.findall(r'^\s*(?:static\s+)?(?:constexpr\s+)?(?:Milliseconds|Seconds)\s+(?:constexpr\s+)?(\w+)\s*=\s*(\d+(?:ms|s|min))\s*;',
+                            txt, re.M))                 # Milliseconds constexpr TIME_BETWEEN_FANS = 20s;
+    if times:
+        txt = re.sub(r'\b(' + '|'.join(times) + r')\b(?!\s*=)', lambda m: times[m.group(1)], txt)
+        # TIMER_MINDBLAST - 2s = 14s
+        txt = re.sub(r'\b(\d+)(ms|s|min)\s*([-+])\s*(\d+)(ms|s|min)\b', lambda m: '%dms' % (
+            _ms(m.group(1), m.group(2), '') + (-1 if m.group(3) == '-' else 1) * _ms(m.group(4), m.group(5), '')), txt)
     return re.sub(r'(?:\w+(?:\(\))?(?:->|\.))*\bIsHeroic\(\)\s*\?\s*(\d+(?:ms|s|min))\s*:\s*(\d+(?:ms|s|min))',
                   r'DUNGEON_MODE(\2, \1)', txt)
 
@@ -542,7 +566,7 @@ def _when_here(region: str, pos: int, past: int = 0) -> Optional[str]:
             break
     if hp:   # a health gate on a repeating event = below; on a one-off check = at
         parts.insert(0, f"{'below' if parts else 'at'} {hp.group(1)}% health")
-    if not parts and switch and _case_of(region, switch[0]):
+    if not parts and switch:                      # a switch inside another case, or in JustDied
         return _when_here(region, switch[0], switch[1])
     return ', '.join(parts) or None
 
@@ -560,11 +584,14 @@ def _statement(txt: str, i: int):
 
 
 def _modes(region: str) -> Dict[str, tuple]:
-    """{'H': ..., 'N': ...}: for casts of Heroic only and of Normal only, (spans of the code, events scheduled only from
-    it). `if (IsHeroic()) A else B`: A is Heroic, B Normal, an `else if` chain included; `!IsHeroic()` is the reverse."""
-    spans = {'H': [], 'N': []}
-    for m in re.finditer(r'\bif\s*\(\s*(!?)\s*(?:\w+(?:\(\))?(?:->|\.))*IsHeroic\(\)\s*\)', region):
-        first, other = ('N', 'H') if m.group(1) else ('H', 'N')
+    """{'HM': ..., 'N': ..., 'M': ..., 'NH': ...}: for casts of those modes only, (spans of the code, events started only
+    from it). `if (IsHeroic()) A else B`: A is Heroic (and Mythic), B Normal, an `else if` chain included; `!IsHeroic()` is the
+    reverse; IsMythic() likewise."""
+    spans = {'HM': [], 'N': [], 'M': [], 'NH': []}
+    for m in re.finditer(r'\bif\s*\(\s*(!?)\s*(?:\w+(?:\(\))?(?:->|\.))*(IsHeroic|IsMythic)\(\)\s*\)', region):
+        first, other = ('HM', 'N') if m.group(2) == 'IsHeroic' else ('M', 'NH')
+        if m.group(1):
+            first, other = other, first
         s, e = _statement(region, m.end())
         spans[first].append((s, e))
         nxt = re.compile(r'\}?\s*else\b')
@@ -574,15 +601,19 @@ def _modes(region: str) -> Dict[str, tuple]:
                 break
             s, e = _statement(region, n.end())
             spans[other].append((s, e))
+    starts = defaultdict(list)                     # event -> [(position, function)] where it is started
+    for m in re.finditer(r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(\w+)', region):
+        # rescheduling inside its own case block only repeats it; after OnSpellFailed he tries again
+        fn = _function_of(region, m.start())
+        fn = fn.group(1) if fn else ''
+        if _case_of(region, m.start()) != m.group(1) and fn != 'OnSpellFailed':
+            starts[m.group(1)].append((m.start(), fn))
     out = {}
     for mode, sp in spans.items():
         inside = lambda pos: any(a <= pos < b for a, b in sp)
-        only = set()
-        for ev in {m.group(1) for m in re.finditer(r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(\w+)', region) if inside(m.start())}:
-            # rescheduling inside its own case block does not count as scheduled elsewhere
-            if not [m for m in re.finditer(r'(?:Re[sS]|S)cheduleEvent\s*\(\s*' + re.escape(ev) + r'\b', region)
-                    if not inside(m.start()) and _case_of(region, m.start()) != ev]:
-                only.add(ev)
+        # started on the pull in these modes only: what a helper function schedules later is the next round of it
+        only = {ev for ev, at in starts.items() if sp and any(inside(p) for p, _ in at) and
+                all(inside(p) for p, _ in ([x for x in at if x[1] in PULL_HOOKS] or at))}
         out[mode] = (sp, only)
     return out
 
@@ -591,15 +622,41 @@ def _case_of(region: str, pos: int) -> Optional[str]:
     head = region.rfind('case ', 0, pos)
     if head < 0 or region.rfind('switch', 0, pos) > head:
         return None
+    switch = _switch_of(region, head)
+    if switch and pos > switch[1]:
+        return None                                # a function after the switch, not its last case
     m = re.match(r'case\s+(\w+)\s*:', region[head:])
     return m.group(1) if m else None
 
 
-def _mode_at(region: str, pos: int, modes: Dict[str, tuple]) -> Optional[str]:
+def _mode_at(region: str, pos: int, modes: Dict[str, tuple], depth: int = 0) -> Optional[str]:
+    """The modes the code at pos runs in (None = all): the difficulty tests round it, the event whose block it is in, and, in
+    a helper function, those of the calls of that helper (StartFan() in `case EVENT_FAN_OF_KNIVES:`)."""
+    got = set(ALL_MODES)
     for mode, (spans, only) in modes.items():
         if any(a <= pos < b for a, b in spans) or _case_of(region, pos) in only:
-            return mode
-    return None
+            got &= set(mode)
+    if got == set(ALL_MODES) and depth < 2 and any(sp for sp, _ in modes.values()):
+        fn = _function_of(region, pos)
+        if fn and not fn.group(2) and fn.group(1) not in FUNC_WHEN:
+            calls = [m.start() for m in re.finditer(r'(?<![\w:])' + re.escape(fn.group(1)) + r'\s*\(', region)
+                     if m.start() != fn.start(1)]
+            if calls:
+                got = set().union(*(set(_mode_at(region, c, modes, depth + 1) or ALL_MODES) for c in calls))
+    return _mode(got)
+
+
+def _chosen_modes(args: str) -> Dict[str, str]:
+    """{SPELL_X: modes} of a cast that picks its spell by difficulty: `IsMythic() ? SPELL_A_M : IsHeroic() ? SPELL_A_H :
+    SPELL_A_N`. A _H spell behind IsMythic() alone is Heroic's: that script has no Normal version of it."""
+    out, left = {}, set(ALL_MODES)
+    for m in re.finditer(r'(?<!!)\b[iI]s(Heroic|Mythic)(?:\(\))?\s*\?\s*(SPELL_\w+)\s*:\s*(SPELL_\w+)?', args):
+        on = left & set('HM' if m.group(1) == 'Heroic' else 'M')
+        left -= on
+        out[m.group(2)] = _mode(on)
+        if m.group(3):
+            out[m.group(3)] = _mode(left - {'N'} if m.group(3).endswith('_H') and len(left) > 1 else left)
+    return out
 
 
 def _other_entries_events(region: str, entry: int, values: Dict[str, int]) -> Set[str]:
@@ -659,9 +716,11 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
             args += ' ' + ' '.join(i for w in set(re.findall(r'\b[a-z]\w*', args)) for i in chosen.get(w, []))
             when = _cpp_when(region, call.start())
             mode = _mode_at(region, call.start(), modes)
+            picked = _chosen_modes(args)
             for ident in SPELL_IDENT.findall(args):
                 if ident in enums:
-                    _add(out[e], enums[ident], 'cpp', when, mode=mode)
+                    both = set(mode or ALL_MODES) & set(picked.get(ident) or ALL_MODES)
+                    _add(out[e], enums[ident], 'cpp', when, mode=_mode(both or set(mode or ALL_MODES)))
             for lit in LITERAL_ID.findall(SPELLVALUE.sub('', _call_args(args))):
                 _add(out[e], int(lit), 'cpp', when, mode=mode)
         for m in re.finditer(r'\bScheduleEnrageTimer\s*\(\s*(SPELL_\w+)\s*,\s*' + DURATION, region):
@@ -763,7 +822,7 @@ def _by_difficulty(a: Ability) -> List[str]:
             w = f"every {m.group(1 if a.mode == 'N' else 2)} sec" if m else w.replace(' (Heroic)', '')
         elif len(a.when) > 1 and '(Heroic' not in w:
             modes = a.timed.get(w, {None})
-            w += ' (Heroic)' if modes == {'H'} else ' (Normal)' if modes == {'N'} else ''
+            w += {'HM': ' (Heroic)', 'H': ' (Heroic)', 'M': ' (Mythic)', 'N': ' (Normal)'}.get(next(iter(modes)) or '', '') if len(modes) == 1 else ''
         if w not in out:
             out.append(w)
     return out
@@ -939,7 +998,7 @@ def spell_variants(db) -> Dict[int, List[int]]:
 def dump(db, collected: dict, name: str) -> List[str]:
     """The raw read of every boss of instances whose name contains `name`, for checking against a hand read of the
     scripts when a page looks wrong (`zep build journal --abilities -i NAME`).
-    Line per cast: spell id, name, source (sai/cpp/aura), timing, SmartAI difficulty set, HEROIC / NORMAL (IsHeroic() / its else)."""
+    Line per cast: spell id, name, source (sai/cpp/aura), timing, SmartAI difficulty set, MODES=N/H/M (IsHeroic(), IsMythic() and their else)."""
     out, encs = [], collected['encounters']
     for inst in collected['instances']:
         if name.lower() not in inst['name'].lower():
@@ -965,6 +1024,6 @@ def dump(db, collected: dict, name: str) -> List[str]:
                 for a in ab.get(c, []):
                     out.append(f"    {a.spell} {nm.get(a.spell)} [{a.source}] {', '.join(a.when) or '-'}"
                                f"{' diffs=' + str(sorted(a.diffs)) if a.diffs else ''}"
-                               + {'H': ' HEROIC', 'N': ' NORMAL'}.get(a.mode, ''))
+                               + (f' MODES={a.mode}' if a.mode else ''))
     return out
 
