@@ -1,0 +1,29 @@
+From d22b18ee20da011a611c39ed4bd888a5df110f26 Mon Sep 17 00:00:00 2001
+From: Claude <claude@buttzeppelin>
+Date: Sat, 2 Jan 2027 23:44:53 +0800
+Subject: [PATCH] WIP: ACF-221 - playerbots stay out of the starter guild
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
+---
+ src/mod_starterguild.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/mod_starterguild.cpp b/src/mod_starterguild.cpp
+index 766f6ee..8e57a3f 100644
+--- a/src/mod_starterguild.cpp
++++ b/src/mod_starterguild.cpp
+@@ -30,6 +30,10 @@ void StarterGuild::OnPlayerFirstLogin(Player* player)
+ 
+ void StarterGuild::AddPlayerToGuild(Player* player)
+ {
++    // CUSTOM (ACF-221): playerbots have their own guild
++    if (player->GetSession()->IsHeadless())
++        return;
++
+     auto const GUILD_ID_HORDE = sConfigMgr->GetOption<uint32>("StarterGuild.Horde", 1);
+     auto const GUILD_ID_ALLIANCE = sConfigMgr->GetOption<uint32>("StarterGuild.Alliance", 2);
+ 
+-- 
+2.34.1
+

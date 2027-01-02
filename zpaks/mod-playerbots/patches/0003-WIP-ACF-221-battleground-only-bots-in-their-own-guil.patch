@@ -1,0 +1,463 @@
+From 671bdc4b782858b0d7f53ef069dacd88bf62ea69 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 23:44:53 +0800
+Subject: [PATCH] WIP: ACF-221 - battleground-only bots in their own guild, bot
+ commands for GMs only
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
+---
+ conf/playerbots.conf.dist                     |  13 +
+ .../Base/Actions/BattleGroundJoinAction.cpp   |   4 +-
+ src/Bot/Factory/AiFactory.cpp                 |   5 +-
+ src/Bot/PlayerbotAI.cpp                       |   5 +
+ src/Bot/RandomPlayerbotBattleground.cpp       | 225 ++++++++++++++++++
+ src/Bot/RandomPlayerbotMgr.cpp                |  18 +-
+ src/Bot/RandomPlayerbotMgr.h                  |   6 +
+ src/PlayerbotAIConfig.cpp                     |  11 +
+ src/PlayerbotAIConfig.h                       |   2 +
+ src/Script/PlayerbotCommandScript.cpp         |  11 +-
+ 10 files changed, 289 insertions(+), 11 deletions(-)
+ create mode 100644 src/Bot/RandomPlayerbotBattleground.cpp
+
+diff --git a/conf/playerbots.conf.dist b/conf/playerbots.conf.dist
+index 597c45db..001cebc7 100644
+--- a/conf/playerbots.conf.dist
++++ b/conf/playerbots.conf.dist
+@@ -1676,6 +1676,19 @@ Playerbots.AutoTeleportForLevel = 1
+ # Enable battlegrounds/arenas for randombots
+ Playerbots.RandomBotJoinBG = 1
+ 
++# CUSTOM (ACF-221): random bots only fill battlegrounds. Between matches they sleep on an unused map, no questing, no
++# travelling, no dungeons. They queue when a real player waits for a battleground or plays in one with open places,
++# and idle bots change level when the player's bracket has too few. Switches RandomBotAutologin and RandomBotJoinBG on
++# by itself and uses BattlegroundOnlyBots as the number of bots, whatever Min/MaxRandomBots say.
++# Default: 0 (disabled)
++Playerbots.BattlegroundOnly = 0
++
++# Number of bots when BattlegroundOnly is on
++Playerbots.BattlegroundOnlyBots = 40
++
++# The guild every battleground-only bot is put in, so players can tell them apart ("" = no guild)
++Playerbots.BattlegroundOnlyGuildName = "Battleground Bots"
++
+ # Allow players to command random bots with no player master on their own team in the same battleground or arena.
+ # Every such player gets the command access of a master without becoming the bot's master,
+ # so the bot keeps playing the battleground.
+diff --git a/src/Ai/Base/Actions/BattleGroundJoinAction.cpp b/src/Ai/Base/Actions/BattleGroundJoinAction.cpp
+index b4592d8b..78b786c7 100644
+--- a/src/Ai/Base/Actions/BattleGroundJoinAction.cpp
++++ b/src/Ai/Base/Actions/BattleGroundJoinAction.cpp
+@@ -324,8 +324,8 @@ bool BGJoinAction::shouldJoinBg(BattlegroundQueueTypeId queueTypeId, Battlegroun
+ 
+ bool BGJoinAction::isUseful()
+ {
+-    // do not try if BG bots disabled
+-    if (!sPlayerbotAIConfig.RandomBotJoinBG)
++    // do not try if BG bots disabled; battleground-only bots are queued by RandomPlayerbotMgr::UpdateBattlegroundBots
++    if (!sPlayerbotAIConfig.RandomBotJoinBG || sPlayerbotAIConfig.BattlegroundOnly)
+         return false;
+ 
+     // can't queue while in BG/Arena
+diff --git a/src/Bot/Factory/AiFactory.cpp b/src/Bot/Factory/AiFactory.cpp
+index 1f66ef29..74a100c7 100644
+--- a/src/Bot/Factory/AiFactory.cpp
++++ b/src/Bot/Factory/AiFactory.cpp
+@@ -585,7 +585,10 @@ void AiFactory::AddDefaultNonCombatStrategies(Player* player, PlayerbotAI* const
+     if (sPlayerbotAIConfig.AutoSaveMana && PlayerbotAI::IsHeal(player, true))
+         nonCombatEngine->addStrategy("save mana", false);
+ 
+-    if ((sRandomPlayerbotMgr.IsRandomBot(player)) && !player->InBattleground())
++    // CUSTOM (ACF-221): a battleground-only bot has nothing to do in the world but answer the battleground invitation
++    if (sPlayerbotAIConfig.BattlegroundOnly && sRandomPlayerbotMgr.IsRandomBot(player) && !player->InBattleground())
++        nonCombatEngine->addStrategy("bg", false);
++    else if ((sRandomPlayerbotMgr.IsRandomBot(player)) && !player->InBattleground())
+     {
+         Player* master = facade->GetMaster();
+ 
+diff --git a/src/Bot/PlayerbotAI.cpp b/src/Bot/PlayerbotAI.cpp
+index e33cb364..53b5616f 100644
+--- a/src/Bot/PlayerbotAI.cpp
++++ b/src/Bot/PlayerbotAI.cpp
+@@ -4805,6 +4805,11 @@ bool PlayerbotAI::AllowActive(ActivityType activityType)
+     if (activityType == PACKET_ACTIVITY)
+         return true;
+ 
++    // CUSTOM (ACF-221): between matches a battleground-only bot always sleeps
++    if (sPlayerbotAIConfig.BattlegroundOnly && !bot->InBattleground() && !bot->InBattlegroundQueue() &&
++        sRandomPlayerbotMgr.IsRandomBot(bot))
++        return false;
++
+     // all bots forced active, no rotation or scaling needed
+     if (sPlayerbotAIConfig.BotActiveAlone >= 100 && !sPlayerbotAIConfig.BotActiveAloneSmartScale)
+         return true;
+diff --git a/src/Bot/RandomPlayerbotBattleground.cpp b/src/Bot/RandomPlayerbotBattleground.cpp
+new file mode 100644
+index 00000000..480e9913
+--- /dev/null
++++ b/src/Bot/RandomPlayerbotBattleground.cpp
+@@ -0,0 +1,225 @@
++/*
++ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
++ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
++ * or (at your option) any later version.
++ */
++
++// CUSTOM (ACF-221): Playerbots.BattlegroundOnly. Random bots exist only to fill battlegrounds: between matches they
++// sleep on a map no player can reach, this manager queues them for the battleground a real player waits for, and
++// it changes the level of idle bots when the player's bracket has too few. All of this runs on the world thread.
++
++#include "RandomPlayerbotMgr.h"
++
++#include "Battleground.h"
++#include "BattlegroundMgr.h"
++#include "DBCStores.h"
++#include "Guild.h"
++#include "GuildMgr.h"
++#include "Opcodes.h"
++#include "Player.h"
++#include "PlayerbotAI.h"
++#include "PlayerbotAIConfig.h"
++#include "PlayerbotFactory.h"
++#include "Playerbots.h"
++#include "World.h"
++
++namespace
++{
++// Azshara Crater, an unused map with no way in for players. The two sides wait at its two far ends.
++constexpr uint32 PARK_MAP = 37;
++Position const ParkSpots[2] = {{1065.61f, -16.17f, 317.11f, 2.22f}, {-123.07f, 856.83f, 298.24f, 5.52f}};
++
++constexpr uint32 BATTLEGROUND_MIN_LEVEL = 10;
++constexpr uint32 LEVEL_CHANGES_PER_UPDATE = 3;  // dressing a bot is slow, so spread it over several updates
++
++struct BattlegroundNeed
++{
++    BattlegroundTypeId bgTypeId;
++    TeamId team;
++    uint32 minLevel;
++    uint32 maxLevel;
++    uint32 count;
++};
++
++uint32 LowestLevelFor(Player* bot)
++{
++    return bot->getClass() == CLASS_DEATH_KNIGHT
++               ? std::max(BATTLEGROUND_MIN_LEVEL, sWorld->getIntConfig(CONFIG_START_HEROIC_PLAYER_LEVEL))
++               : BATTLEGROUND_MIN_LEVEL;
++}
++}  // namespace
++
++void RandomPlayerbotMgr::JoinBattlegroundBotGuild(Player* bot)
++{
++    std::string const& name = sPlayerbotAIConfig.BattlegroundOnlyGuildName;
++    if (name.empty())
++        return;
++
++    Guild* guild = sGuildMgr->GetGuildByName(name);
++    if (bot->GetGuildId())
++    {
++        if (guild && guild->GetId() == bot->GetGuildId())
++            return;
++
++        if (Guild* other = sGuildMgr->GetGuildById(bot->GetGuildId()))
++            other->DeleteMember(bot->GetGUID());
++    }
++
++    if (guild)
++    {
++        if (!guild->AddMember(bot->GetGUID()))
++            LOG_ERROR("playerbots", "Bot {} could not join the bot guild <{}>", bot->GetName(), name);
++        return;
++    }
++
++    guild = new Guild();
++    if (!guild->Create(bot, name))
++    {
++        LOG_ERROR("playerbots", "Could not create the bot guild <{}>", name);
++        delete guild;
++        return;
++    }
++    sGuildMgr->AddGuild(guild);
++}
++
++void RandomPlayerbotMgr::ParkBattlegroundBot(Player* bot)
++{
++    Position const& spot = ParkSpots[bot->GetTeamId() == TEAM_ALLIANCE ? 0 : 1];
++    if (bot->GetMapId() == PARK_MAP && bot->GetExactDist2d(spot.GetPositionX(), spot.GetPositionY()) < 30.0f)
++        return;
++
++    bot->TeleportTo(PARK_MAP, spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(), spot.GetOrientation());
++}
++
++void RandomPlayerbotMgr::SetBattlegroundBotLevel(Player* bot, uint32 level)
++{
++    PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
++    if (!botAI)
++        return;
++
++    uint32 const oldLevel = bot->GetLevel();
++    uint32 const start = getMSTime();
++
++    SetValue(bot, "level", level);
++    PlayerbotFactory factory(bot, level);
++    factory.Randomize(false);
++    botAI->Reset(true);
++
++    LOG_INFO("playerbots", "Battleground bot {} ({} race {} class {}): level {} -> {} in {} ms", bot->GetName(),
++             bot->GetTeamId() == TEAM_ALLIANCE ? "A" : "H", bot->getRace(), bot->getClass(), oldLevel,
++             bot->GetLevel(), GetMSTimeDiffToNow(start));
++}
++
++void RandomPlayerbotMgr::UpdateBattlegroundBots()
++{
++    std::vector<Player*> idleBots;
++    uint32 levelChanges = LEVEL_CHANGES_PER_UPDATE;
++    uint32 const maxLevel = sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
++
++    for (auto const& [guid, bot] : playerBots)
++    {
++        if (!bot || !bot->IsInWorld() || bot->IsBeingTeleported() || bot->InBattleground() ||
++            bot->InBattlegroundQueue() || !IsRandomBot(bot))
++            continue;
++
++        if (bot->isDead())
++        {
++            bot->ResurrectPlayer(1.0f);
++            bot->SpawnCorpseBones();
++        }
++
++        // A new character: spread them over the level brackets
++        if (bot->GetLevel() < BATTLEGROUND_MIN_LEVEL || !GetValue(bot, "level"))
++        {
++            if (levelChanges)
++            {
++                --levelChanges;
++                uint32 const decade = urand(LowestLevelFor(bot) / 10, maxLevel / 10) * 10;
++                SetBattlegroundBotLevel(bot, std::clamp(decade + urand(0, 9), LowestLevelFor(bot), maxLevel));
++            }
++            continue;
++        }
++
++        ParkBattlegroundBot(bot);
++        if (!bot->IsBeingTeleported())
++            idleBots.push_back(bot);
++    }
++
++    // What real players wait for, or already play in with open places
++    std::vector<BattlegroundNeed> needs;
++    for (auto const& [queueType, brackets] : BattlegroundData)
++    {
++        BattlegroundQueueTypeId const queueTypeId = BattlegroundQueueTypeId(queueType);
++        // Bots have no tactics for Strand of the Ancients
++        if (BattlegroundMgr::BGArenaType(queueTypeId) || queueTypeId == BATTLEGROUND_QUEUE_SA)
++            continue;
++
++        BattlegroundTypeId const bgTypeId = BattlegroundMgr::BGTemplateId(queueTypeId);
++        Battleground* bg = sBattlegroundMgr->GetBattlegroundTemplate(bgTypeId);
++        if (!bg)
++            continue;
++
++        for (auto const& [bracket, info] : brackets)
++        {
++            if (!info.minLevel)
++                continue;
++
++            for (TeamId team : {TEAM_ALLIANCE, TEAM_HORDE})
++            {
++                uint32 const wanted = info.DemandedBgSlotsPerTeam(bg->GetMaxPlayersPerTeam(), team);
++                uint32 const present = team == TEAM_ALLIANCE ? info.bgAllianceBotCount + info.bgAlliancePlayerCount
++                                                             : info.bgHordeBotCount + info.bgHordePlayerCount;
++                if (wanted > present)
++                    needs.push_back({bgTypeId, team, info.minLevel, std::min(info.maxLevel, maxLevel),
++                                     wanted - present});
++            }
++        }
++    }
++
++    // Queue the idle bots that have the right level
++    for (BattlegroundNeed& need : needs)
++    {
++        for (auto itr = idleBots.begin(); itr != idleBots.end() && need.count;)
++        {
++            Player* bot = *itr;
++            if (bot->GetTeamId() != need.team || bot->GetLevel() < need.minLevel || bot->GetLevel() > need.maxLevel ||
++                bot->IsDeserter() || !bot->GetBGAccessByLevel(need.bgTypeId))
++            {
++                ++itr;
++                continue;
++            }
++
++            LOG_INFO("playerbots", "Battleground bot {} ({} race {} class {} level {}) queues for battleground type {}",
++                     bot->GetName(), need.team == TEAM_ALLIANCE ? "A" : "H", bot->getRace(), bot->getClass(),
++                     bot->GetLevel(), uint32(need.bgTypeId));
++
++            WorldPacket* packet = new WorldPacket(CMSG_BATTLEMASTER_JOIN, 17);
++            *packet << bot->GetGUID() << uint32(need.bgTypeId) << uint32(0) << uint8(0);
++            bot->GetSession()->QueuePacket(packet);
++
++            --need.count;
++            itr = idleBots.erase(itr);
++        }
++    }
++
++    // Too few: bring idle bots of that side into the bracket, they queue in the next update
++    for (BattlegroundNeed& need : needs)
++    {
++        for (auto itr = idleBots.begin(); itr != idleBots.end() && need.count && levelChanges;)
++        {
++            Player* bot = *itr;
++            uint32 const lowest = std::max(need.minLevel, LowestLevelFor(bot));
++            if (bot->GetTeamId() != need.team || lowest > need.maxLevel || bot->IsDeserter() ||
++                (bot->GetLevel() >= need.minLevel && bot->GetLevel() <= need.maxLevel))
++            {
++                ++itr;
++                continue;
++            }
++
++            SetBattlegroundBotLevel(bot, urand(lowest, need.maxLevel));
++            --need.count;
++            --levelChanges;
++            itr = idleBots.erase(itr);
++        }
++    }
++}
+diff --git a/src/Bot/RandomPlayerbotMgr.cpp b/src/Bot/RandomPlayerbotMgr.cpp
+index f3071b98..10cdb43f 100644
+--- a/src/Bot/RandomPlayerbotMgr.cpp
++++ b/src/Bot/RandomPlayerbotMgr.cpp
+@@ -376,6 +376,8 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
+ 
+     uint32 updateIntervalTurboBoost = _isBotInitializing ? 1 : sPlayerbotAIConfig.RandomBotUpdateInterval;
+     SetNextCheckDelay(updateIntervalTurboBoost * (onlineBotFocus + 25) * 10);
++    if (sPlayerbotAIConfig.BattlegroundOnly)
++        SetNextCheckDelay(5 * IN_MILLISECONDS);
+ 
+     PerfMonitorOperation* pmo = sPerfMonitor.start(
+         PERF_MON_TOTAL,
+@@ -435,8 +437,12 @@ void RandomPlayerbotMgr::UpdateAIInternal(uint32 /*elapsed*/, bool /*minimal*/)
+ 
+     if (sPlayerbotAIConfig.RandomBotJoinBG /* && !players.empty()*/)
+     {
+-        if (time(nullptr) > (BgCheckTimer + 35))
++        if (time(nullptr) > (BgCheckTimer + (sPlayerbotAIConfig.BattlegroundOnly ? 3 : 35)))
++        {
+             sRandomPlayerbotMgr.CheckBgQueue();
++            if (sPlayerbotAIConfig.BattlegroundOnly)
++                UpdateBattlegroundBots();
++        }
+     }
+ 
+     if (sPlayerbotAIConfig.RandomBotJoinLfg /* && !players.empty()*/)
+@@ -1392,7 +1398,8 @@ void RandomPlayerbotMgr::CheckBgQueue()
+         updateBGInstanceCount(BATTLEGROUND_QUEUE_WS, wsBrackets, randomBotAutoJoinBGWSCount);
+     }
+ 
+-    LogBattlegroundInfo();
++    if (!sPlayerbotAIConfig.BattlegroundOnly)
++        LogBattlegroundInfo();
+ }
+ 
+ void RandomPlayerbotMgr::LogBattlegroundInfo()
+@@ -1654,6 +1661,9 @@ bool RandomPlayerbotMgr::ProcessBot(uint32 bot)
+ 
+ bool RandomPlayerbotMgr::ProcessBot(Player* bot)
+ {
++    // CUSTOM (ACF-221): no random levels or trips into the world, UpdateBattlegroundBots does all there is to do
++    if (sPlayerbotAIConfig.BattlegroundOnly)
++        return false;
+ 
+     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+     if (!botAI)
+@@ -2925,8 +2935,10 @@ void RandomPlayerbotMgr::OnBotLoginInternal(Player* const bot)
+         }
+     }
+ 
++    if (sPlayerbotAIConfig.BattlegroundOnly)
++        JoinBattlegroundBotGuild(bot);
+     // Run guild recovery/assignment at login to handle empty guild tables after restart.
+-    if (sPlayerbotAIConfig.RandomBotGuildCount > 0)
++    else if (sPlayerbotAIConfig.RandomBotGuildCount > 0)
+     {
+         PlayerbotFactory factory(bot, bot->GetLevel());
+         factory.InitGuild();
+diff --git a/src/Bot/RandomPlayerbotMgr.h b/src/Bot/RandomPlayerbotMgr.h
+index c3690593..d7029322 100644
+--- a/src/Bot/RandomPlayerbotMgr.h
++++ b/src/Bot/RandomPlayerbotMgr.h
+@@ -190,6 +190,12 @@ public:
+     void CheckPlayers();
+     void LogBattlegroundInfo();
+ 
++    // CUSTOM (ACF-221): Playerbots.BattlegroundOnly, see RandomPlayerbotBattleground.cpp
++    void UpdateBattlegroundBots();
++    void JoinBattlegroundBotGuild(Player* bot);
++    void ParkBattlegroundBot(Player* bot);
++    void SetBattlegroundBotLevel(Player* bot, uint32 level);
++
+     std::map<TeamId, std::map<BattlegroundTypeId, std::vector<uint32>>> getBattleMastersCache()
+     {
+         return BattleMastersCache;
+diff --git a/src/PlayerbotAIConfig.cpp b/src/PlayerbotAIConfig.cpp
+index 68a66702..4b7f1199 100644
+--- a/src/PlayerbotAIConfig.cpp
++++ b/src/PlayerbotAIConfig.cpp
+@@ -405,6 +405,17 @@ bool PlayerbotAIConfig::Initialize()
+     GuildRepliesRate = sConfigMgr->GetOption<int32>("Playerbots.GuildRepliesRate", 100);                 // 0-100
+ 
+     RandomBotJoinBG = sConfigMgr->GetOption<bool>("Playerbots.RandomBotJoinBG", true);
++    BattlegroundOnly = sConfigMgr->GetOption<bool>("Playerbots.BattlegroundOnly", false);
++    BattlegroundOnlyGuildName =
++        sConfigMgr->GetOption<std::string>("Playerbots.BattlegroundOnlyGuildName", "Battleground Bots");
++    // One switch for the whole mode: Autologin, Min/MaxRandomBots and JoinBG can stay 0 in the config file, so a
++    // worldserver without this code starts no bots from the same file
++    if (BattlegroundOnly)
++    {
++        RandomBotAutologin = true;
++        RandomBotJoinBG = true;
++        MinRandomBots = MaxRandomBots = sConfigMgr->GetOption<uint32>("Playerbots.BattlegroundOnlyBots", 40);
++    }
+     RandomBotAutoJoinBG = sConfigMgr->GetOption<bool>("Playerbots.RandomBotAutoJoinBG", false);
+ 
+     RandomBotAutoJoinArenaBracket = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAutoJoinArenaBracket", 14);
+diff --git a/src/PlayerbotAIConfig.h b/src/PlayerbotAIConfig.h
+index 3ba1f905..3fae55f4 100644
+--- a/src/PlayerbotAIConfig.h
++++ b/src/PlayerbotAIConfig.h
+@@ -254,6 +254,8 @@ public:
+     uint32 GuildRepliesRate;
+ 
+     bool RandomBotJoinBG;
++    bool BattlegroundOnly;
++    std::string BattlegroundOnlyGuildName;
+     bool RandomBotAutoJoinBG;
+ 
+     std::string RandomBotAutoJoinICBrackets;
+diff --git a/src/Script/PlayerbotCommandScript.cpp b/src/Script/PlayerbotCommandScript.cpp
+index 6391b83e..6e619cb6 100644
+--- a/src/Script/PlayerbotCommandScript.cpp
++++ b/src/Script/PlayerbotCommandScript.cpp
+@@ -28,14 +28,15 @@ public:
+         };
+ 
+         static ChatCommandTable playerbotsAccountCommandTable = {
+-            {"setKey", HandleSetSecurityKeyCommand, SEC_PLAYER, Console::No},
+-            {"link", HandleLinkAccountCommand, SEC_PLAYER, Console::No},
+-            {"linkedAccounts", HandleViewLinkedAccountsCommand, SEC_PLAYER, Console::No},
+-            {"unlink", HandleUnlinkAccountCommand, SEC_PLAYER, Console::No},
++            {"setKey", HandleSetSecurityKeyCommand, SEC_GAMEMASTER, Console::No},
++            {"link", HandleLinkAccountCommand, SEC_GAMEMASTER, Console::No},
++            {"linkedAccounts", HandleViewLinkedAccountsCommand, SEC_GAMEMASTER, Console::No},
++            {"unlink", HandleUnlinkAccountCommand, SEC_GAMEMASTER, Console::No},
+         };
+ 
+         static ChatCommandTable playerbotsCommandTable = {
+-            {"bot", HandlePlayerbotCommand, SEC_PLAYER, Console::No},
++            // CUSTOM (ACF-221): addaccount shows the characters of any account and tweak changes a server-wide value
++            {"bot", HandlePlayerbotCommand, SEC_GAMEMASTER, Console::No},
+             {"exec", HandleExecCommand, SEC_GAMEMASTER, Console::Yes},
+             {"inspect", HandleInspectCommand, SEC_GAMEMASTER, Console::Yes},
+             {"gtask", HandleGuildTaskCommand, SEC_GAMEMASTER, Console::Yes},
+-- 
+2.34.1
+
