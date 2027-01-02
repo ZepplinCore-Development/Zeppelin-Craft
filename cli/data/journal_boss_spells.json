@@ -1168,8 +1168,8 @@
       "47008": "after 2 min"
     },
     "32865": {
-      "62393": "stage one, when nobody is left alive in the arena, or after 5 min",
-      "62507": "until 2 min 30 sec into the fight"
+      "62393": "stage one, when nobody is left alive in the arena, or 5 min 20 sec after the start pack dies",
+      "62507": "until 2 min 50 sec after the start pack dies"
     },
     "32871": {
       "62018": "after 16.5 sec, then every 1 min",
@@ -2944,9 +2944,9 @@
     },
     "32865": {
       "62276": "stage one",
-      "62042": "stage one: after 8 sec, then every 16 sec",
-      "62016": "stage one: after 14 sec, then every 16 sec",
-      "62560": "stage one, after 5 min",
+      "62042": "stage one: 28 sec after the start pack dies, then every 16 sec",
+      "62016": "stage one: 34 sec after the start pack dies, then every 16 sec",
+      "62560": "stage one, 5 min 20 sec after the start pack dies",
       "62130": "stage two: after 8 sec, then every 20 sec",
       "62131": "stage two: after 13 sec, then every 15 sec",
       "62466": "stage two: about every 15 sec",
@@ -3232,9 +3232,9 @@
       "18950": null
     },
     "33118": {
-      "62488": "every 40 sec on 10 Player, every 30 sec on 25 Player",
-      "62546": "after 10 sec, then every 20 sec",
-      "62680": "after 32 sec, then every 25 sec",
+      "62488": "about every 46-54 sec on 10 Player, every 36-42 sec on 25 Player",
+      "62546": "after 10 sec, then mostly every 26 sec",
+      "62680": "after 39 sec, then about every 31 sec",
       "62717": "after 25 sec, then every 30 sec",
       "64238": "when he wakes the 20th construct",
       "38757": null,
@@ -3454,7 +3454,7 @@
       "64152": "one of these four every 2 sec"
     },
     "33988": {
-      "64159": "below 85% health, about every 9.5 sec",
+      "64159": "below 85% health, about every 14.5 sec",
       "64497": null,
       "64161": null,
       "64195": null
@@ -11623,7 +11623,7 @@
         }
       },
       "62717": {
-        "text": "Drops a random player within 90 yards, never the tank, into his pot for 10 sec: $65722s1 Fire damage every sec. A player who lives through it casts, attacks and swings $62836s1% faster for 10 sec. Each time his other abilities wait 6 sec longer.",
+        "text": "Drops a random player within 90 yards, never the tank, into his pot for 10 sec: $65722s1 Fire damage every sec. A player who lives through it casts, attacks and swings $62836s1% faster for 10 sec. Each time his other abilities wait 6 sec longer (their times here include that).",
         "like": 62717,
         "only": [
           0,
@@ -11631,7 +11631,7 @@
         ],
         "by": {
           "1": {
-            "text": "Drops a random player within 90 yards, never the tank, into his pot for 10 sec: $65723s1 Fire damage every sec. A player who lives through it casts, attacks and swings $62836s1% faster for 10 sec. Each time his other abilities wait 6 sec longer.",
+            "text": "Drops a random player within 90 yards, never the tank, into his pot for 10 sec: $65723s1 Fire damage every sec. A player who lives through it casts, attacks and swings $62836s1% faster for 10 sec. Each time his other abilities wait 6 sec longer (their times here include that).",
             "like": 63477
           }
         }
@@ -12621,7 +12621,7 @@
         ]
       },
       "62042": {
-        "text": "A random player in the arena takes $62042s1 Nature damage and is stunned for 2 sec. Everyone within 30 yards of it takes $62470s1 more and casts 75% slower for 8 sec.",
+        "text": "A random player in the arena takes $62042s1 Nature damage and is stunned for 2 sec. Everyone within 8 yards of it takes $62470s1 more, and everyone within 15 yards casts 75% slower for 8 sec.",
         "like": 62042,
         "only": [
           0,
@@ -12695,7 +12695,7 @@
         "icon": 62565
       },
       "62597": {
-        "text": "Appears beside a random player. After a 2.5 sec cast everyone within 12 yards takes $62597s1 Frost damage and cannot move for 6 sec.",
+        "text": "Appears beside a random player. After a 2.5 sec cast everyone within 12 yards takes $62597s1 Frost damage, and everyone within 15 yards cannot move for 6 sec.",
         "like": 62597,
         "only": [
           0,
@@ -12703,7 +12703,7 @@
         ],
         "by": {
           "1": {
-            "text": "Appears beside a random player. After a 2.5 sec cast everyone within 12 yards takes $62605s1 Frost damage and cannot move for 6 sec.",
+            "text": "Appears beside a random player. After a 2.5 sec cast everyone within 12 yards takes $62605s1 Frost damage, and everyone within 15 yards cannot move for 6 sec.",
             "like": 62605
           }
         }
