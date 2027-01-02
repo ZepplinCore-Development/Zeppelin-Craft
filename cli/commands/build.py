@@ -935,6 +935,43 @@ def build_adt_place(ctx, recipe_path, dry_run, force, tiles):
         click.echo('  recorded result_sha256 in the recipe')
 
 
+@build.command('adt-server-tile')
+@click.argument('tile')
+@click.option('--map-id', type=int, required=True, help='Map id of the tile, e.g. 1 for Kalimdor')
+@click.option('--zpak', default='patch-open-azeroth', show_default=True, help='Zpak whose parsed-assets hold the ADT')
+@click.option('--install', is_flag=True, help='Replace the .map and .mmtile in data/ (default: build in the stage only)')
+@click.option('--keep-stage', is_flag=True, help='Leave the work folder data/adt-TILE in place after an install')
+def build_adt_server_tile(tile, map_id, zpak, install, keep_stage):
+    """Bring the server's ground heights and navmesh of one tile in line with its edited ADT (ACI-378).
+
+    TILE is the ADT name, e.g. KALIMDOR_40_28. Run it after an adt-place step that moves terrain
+    (terrain_raise, terrain_clear_wmo): adt-place changes only what the client draws. Writes every
+    height that differs by more than 0.05 yd into data/maps and rebuilds that tile's navmesh
+    (under a minute), no extraction needed. The navmesh goes in only when a control build with the old
+    heights equals the live tile, otherwise a newer mmaps_generator would change the whole tile. Read the printed list first: heights you did not edit mean
+    the server file is older than the ADT in other places too. Needs a worldserver restart.
+
+    Not for tiles whose navmesh holds an injected deck: run `zep world terrain deck-navmesh` again after it.
+
+    Example: zep build adt-server-tile KALIMDOR_40_28 --map-id 1 --install
+    """
+    import shutil
+    from lib.adt_server_tile import sync
+    from lib.terrain_swap_build import DATA
+    craft_root = Path(__file__).resolve().parents[2]
+    name = tile.upper()
+    world_map, x, y = name.rsplit('_', 2)
+    adt = craft_root / 'zpaks' / zpak / 'mpq/parsed-assets/WORLD/MAPS' / world_map / f'{name}.ADT'
+    if not adt.exists():
+        raise click.ClickException(f'tile not found: {adt}')
+    stage = f'{DATA}/adt-{name}'
+    if sync(adt, map_id, int(x), int(y), stage, install=install, log=click.echo):
+        if install and not keep_stage:
+            shutil.rmtree(stage)
+        else:
+            click.echo(f'built in {stage}')
+
+
 @build.command('adt-donor-diff')
 @click.argument('tiles', nargs=-1)
 @click.option('--donor-dir', default='Gilneas2', show_default=True, help='Donor map directory (Cata map 654 = Gilneas2)')

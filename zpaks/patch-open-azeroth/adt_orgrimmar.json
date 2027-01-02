@@ -1,0 +1,25 @@
+{
+  "_comment": "ACI-378: Open Azeroth raised the ground under Orgrimmar by 10-20 yd. At the back of the Drag tailor shop (Ogrimmar.wmo group 35, IntHouseJBottom02) it stands up to 2.2 yd above the floor, so the client classes a camera there as outdoors and the shop vanishes. terrain_clear_wmo lowers only the ground under the shop floor to 0.25 below it. Base = the tile after adt_refs.json.",
+  "target_zpak": "patch-open-azeroth",
+  "placements": {
+    "WORLD/MAPS/KALIMDOR/KALIMDOR_40_28.ADT": {
+      "base_sha256": "64176916671c034157a251ba5a9149de34b468783f0cb69c5102eca535e496ee",
+      "terrain_clear_wmo": [
+        {
+          "uid": 268784,
+          "floor": {
+            "zpak": "patch-open-azeroth",
+            "groups": {
+              "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_035.WMO": "7c76524b87db82e24cdd225297bf3369e447540e80fc11ceb492d384c0118d0e"
+            },
+            "max_z": 0.0,
+            "min_nz": 0.5
+          },
+          "clearance": 0.25,
+          "note": "ACI-378 Drag tailor shop floor"
+        }
+      ],
+      "result_sha256": "5e1d2154710ae87bd68011c38adc55edc83efe274a83ca0f83e8625369018f7a"
+    }
+  }
+}
