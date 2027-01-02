@@ -67,7 +67,7 @@ DATA_REL = Path('Interface') / 'FrameXML' / 'ZepJournalData.lua'
 RETAIL_DIR = Path('/workspace/project/Zeppelin-Tools/wago-retail-cache/journal')
 RETAIL_TABLES = ('JournalInstance', 'JournalEncounter', 'JournalEncounterSection')
 EXPANSIONS = ['Classic', 'Burning Crusade', 'Wrath of the Lich King']
-HEROIC_AS_NORMAL = {631}    # Icecrown Citadel: no DungeonEncounter rows for 10/25 Player Heroic, no HEROIC in MapDifficulty
+HEROIC_AS_NORMAL = {631, 724}    # Icecrown Citadel, The Ruby Sanctum: no DungeonEncounter rows for 10/25 Player Heroic, no HEROIC in MapDifficulty
 MAX_DIFF = 3
 MAX_PLACES = 12                  # markers of one dungeon boss on its map
 
@@ -1353,6 +1353,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
 
     # open-world zones: rares, rare elites, world bosses (cli/lib/journal_zones.py)
     from lib import journal_zones
+    boss_spells.set_page(None)          # the last raid's own words (`page_texts`) are not for the open-world zones
     journal_zones.build(db, loot, text, _load_items, _world_map_tiles()[1:], THRESHOLDS['custom_item_min_id'],
                         ITEM_BLACKLIST, out_inst, out_enc, used_items, stats,
                         zpak_dir=Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-options', report=report)

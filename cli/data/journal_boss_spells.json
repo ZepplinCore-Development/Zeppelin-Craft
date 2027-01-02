@@ -72,6 +72,7 @@
     650,
     658,
     668,
+    724,
     "533/0",
     "533/2"
   ],
@@ -83,6 +84,7 @@
     624,
     631,
     649,
+    724,
     "533/0",
     "533/2"
   ],
@@ -539,6 +541,25 @@
         "Nerubian Burrower": 34607,
         "Swarm Scarab": 34605,
         "Frost Sphere": 34606
+      }
+    },
+    "724": {
+      "Baltharus the Warborn": {
+        "Baltharus the Warborn": 39751,
+        "Clone": 39899
+      },
+      "Saviana Ragefire": {
+        "Saviana Ragefire": 39747
+      },
+      "General Zarithrian": {
+        "General Zarithrian": 39746,
+        "Onyx Flamecaller": 39814
+      },
+      "Halion": {
+        "Halion": 39863,
+        "Twilight Halion": 40142,
+        "Living Inferno": 40681,
+        "Living Ember": 40683
       }
     }
   },
@@ -1014,6 +1035,26 @@
       "66794": "in one place: after 16-18 sec, then every 17-18 sec",
       "66883": "crawling: after 15-16 sec, then every 13 sec",
       "68335": "2 sec after the other worm dies"
+    },
+    "39746": {
+      "74398": "after 18 sec, then every 40 sec"
+    },
+    "39751": {
+      "74507": "while a branded player stands within 12 yards of him"
+    },
+    "39863": {
+      "74637": "after 20-25 sec, then every 40 sec",
+      "74826": "below 50% health, every 10 sec",
+      "75509": "below 50% health, when one of the two took no damage for 10 sec"
+    },
+    "39899": {
+      "74507": "while a branded player stands within 12 yards of it"
+    },
+    "40142": {
+      "74768": "warning after 16 sec, then every 29 sec; the beam starts 5 sec later"
+    },
+    "40683": {
+      "47008": "after 2 min"
     }
   },
   "timing": {
@@ -2610,6 +2651,61 @@
     },
     "35610": {
       "67793": "after 5-15 sec, then every 8-15 sec"
+    },
+    "39746": {
+      "74367": "after 9 sec, then every 15 sec",
+      "74384": "after 14 sec, then every 30 sec"
+    },
+    "39747": {
+      "74403": "after 10 sec, then every 20-30 sec",
+      "78722": "after 15 sec, then every 15-20 sec",
+      "74452": "after 30 sec, then every 50 sec"
+    },
+    "39751": {
+      "40504": "after 11 sec, then every 24 sec",
+      "74502": "after 13 sec, then every 26 sec",
+      "75125": "after 15 sec, then every 24 sec",
+      "74509": "just before each clone appears",
+      "74511": "at 50% health, or at 66% and 33%",
+      "76221": null,
+      "34098": null
+    },
+    "39814": {
+      "74394": "after 5 sec, three in a row, then an 8 sec pause",
+      "74392": "after 20-30 sec, then every 20-30 sec"
+    },
+    "39863": {
+      "74808": "at 75% health",
+      "74524": "every 8-10 sec",
+      "74531": "every 10 sec",
+      "74525": "after 10-15 sec, then every 10-12 sec",
+      "74562": "after 15-18 sec, then every 25 sec",
+      "26662": "after 8 min, in both realms",
+      "78243": "passive, in both realms",
+      "75396": null,
+      "74638": null
+    },
+    "39899": {
+      "40504": "after 5-10 sec, then every 24 sec",
+      "74502": "after 10-15 sec, then every 26 sec",
+      "75125": "after 18-25 sec, then every 24 sec"
+    },
+    "40142": {
+      "75063": "at 50% health",
+      "75476": "passive",
+      "74524": "every 8-10 sec",
+      "74531": "every 10 sec",
+      "74806": "after 10-15 sec, then every 10-12 sec",
+      "74792": "after 20 sec, then every 20 sec",
+      "74810": null,
+      "75396": null,
+      "78243": null
+    },
+    "40681": {
+      "75885": "from the start"
+    },
+    "40683": {
+      "26662": null
     }
   },
   "page_texts": {
@@ -10091,6 +10187,494 @@
             "like": 67857
           }
         }
+      }
+    },
+    "724": {
+      "40504": {
+        "text": "Hits his target and up to two others next to it for $40504s1% of melee damage.",
+        "like": 40504,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "74502": {
+        "text": "Brands two random players within 45 yards for 10 sec (a clone brands four). Every 2 sec a branded player and all allies within 12 yards deal and heal $74505s1% less for 10 sec. Stacks up to 99 times.",
+        "like": 74502,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Brands four random players within 45 yards for 10 sec (a clone brands ten). Every 2 sec a branded player and all allies within 12 yards deal and heal $74505s1% less for 10 sec. Stacks up to 99 times.",
+            "like": 74502
+          },
+          "3": {
+            "text": "Brands four random players within 45 yards for 10 sec (a clone brands ten). Every 2 sec a branded player and all allies within 12 yards deal and heal $74505s1% less for 10 sec. Stacks up to 99 times.",
+            "like": 74502
+          }
+        }
+      },
+      "74507": {
+        "text": "Deals $74507s1% more damage for 10 sec. Every branded player near him adds to it every 2 sec. Stacks up to 99 times.",
+        "like": 74507,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "75125": {
+        "text": "Spins for 4 sec: every half sec everyone within 15 yards in front of him takes $75126s1% of weapon damage.",
+        "like": 75125,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "74509": {
+        "text": "All players within 150 yards take $74509s2 Arcane damage, are thrown back and stunned for 3 sec. He also shakes off all harmful effects.",
+        "like": 74509,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "74511": {
+        "text": "A clone with the health he has at that moment joins the fight 2 sec later. He does this once, at 50% health.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "icon": 74507,
+        "by": {
+          "1": {
+            "text": "A clone with the health he has at that moment joins the fight 2 sec later. He does this twice, at 66% and at 33% health.",
+            "like": 0
+          },
+          "3": {
+            "text": "A clone with the health he has at that moment joins the fight 2 sec later. He does this twice, at 66% and at 33% health.",
+            "like": 0
+          }
+        }
+      },
+      "74403": {
+        "text": "After a 2 sec cast everyone within 30 yards in front of her takes $74403s2 Fire damage.",
+        "like": 74403,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "After a 2 sec cast everyone within 30 yards in front of her takes $74404s2 Fire damage.",
+            "like": 74404
+          },
+          "3": {
+            "text": "After a 2 sec cast everyone within 30 yards in front of her takes $74404s2 Fire damage.",
+            "like": 74404
+          }
+        }
+      },
+      "78722": {
+        "text": "Attacks $78722s1% faster for 10 sec, and every 2 sec all players take $78723s1 Fire damage. Effects that remove Enrage end it.",
+        "like": 78722,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Attacks $78722s1% faster for 10 sec, and every 2 sec all players take $78724s1 Fire damage. Effects that remove Enrage end it.",
+            "like": 78722
+          },
+          "3": {
+            "text": "Attacks $78722s1% faster for 10 sec, and every 2 sec all players take $78724s1 Fire damage. Effects that remove Enrage end it.",
+            "like": 78722
+          }
+        }
+      },
+      "74452": {
+        "text": "Flies up to the middle of her room and marks three random players. 5 sec later each of them and everyone within 10 yards takes $74456s1 Fire damage and runs around confused for 5 sec, and every sec each of them takes $74457s1 Fire damage and deals as much to allies within 8 yards. She lands again after about 7 sec.",
+        "like": 74452,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Flies up to the middle of her room and marks six random players. 5 sec later each of them and everyone within 10 yards takes $74456s1 Fire damage and runs around confused for 5 sec, and every sec each of them takes $74457s1 Fire damage and deals as much to allies within 8 yards. She lands again after about 7 sec.",
+            "like": 74452
+          },
+          "3": {
+            "text": "Flies up to the middle of her room and marks six random players. 5 sec later each of them and everyone within 10 yards takes $74456s1 Fire damage and runs around confused for 5 sec, and every sec each of them takes $74457s1 Fire damage and deals as much to allies within 8 yards. She lands again after about 7 sec.",
+            "like": 74452
+          }
+        }
+      },
+      "74367": {
+        "text": "His target has 20% less armor for 30 sec. Stacks up to 5 times.",
+        "like": 74367,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "74384": {
+        "text": "After a 1.5 sec cast all players within 100 yards are stunned with fear for 4 sec.",
+        "like": 74384,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "74398": {
+        "text": "Two Onyx Flamecallers run in, one from each side.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "icon": 74394,
+        "by": {
+          "1": {
+            "text": "Four Onyx Flamecallers run in, two from each side, the second pair 2 sec after the first.",
+            "like": 0
+          },
+          "3": {
+            "text": "Four Onyx Flamecallers run in, two from each side, the second pair 2 sec after the first.",
+            "like": 0
+          }
+        }
+      },
+      "74394": {
+        "text": "Hits its target for $74394s1 Fire damage after a 2 sec cast. Can be interrupted.",
+        "like": 74394,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Hits its target for $74395s1 Fire damage after a 2 sec cast. Can be interrupted.",
+            "like": 74395
+          },
+          "3": {
+            "text": "Hits its target for $74395s1 Fire damage after a 2 sec cast. Can be interrupted.",
+            "like": 74395
+          }
+        }
+      },
+      "74392": {
+        "text": "After a 2.5 sec cast everyone within 20 yards takes $74392s1 Fire damage. Cannot be interrupted.",
+        "like": 74392,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "After a 2.5 sec cast everyone within 20 yards takes $74393s1 Fire damage. Cannot be interrupted.",
+            "like": 74393
+          },
+          "3": {
+            "text": "After a 2.5 sec cast everyone within 20 yards takes $74393s1 Fire damage. Cannot be interrupted.",
+            "like": 74393
+          }
+        }
+      },
+      "74808": {
+        "text": "Goes over to the Twilight Realm and leaves a portal behind. Until 50% health you fight him only there, as Twilight Halion.",
+        "like": 74808,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "74524": {
+        "text": "Hits up to 10 players in front of him for $74524s1% of weapon damage.",
+        "like": 74524,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "74531": {
+        "text": "Everyone behind him takes $74531s2 Physical damage and is stunned for 2 sec.",
+        "like": 74531,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "74525": {
+        "text": "After a 2 sec cast everyone in front of him takes $74525s1 Fire damage.",
+        "like": 74525,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "After a 2 sec cast everyone in front of him takes $74526s1 Fire damage.",
+            "like": 74526
+          },
+          "2": {
+            "text": "After a 2 sec cast everyone in front of him takes $74527s1 Fire damage.",
+            "like": 74527
+          },
+          "3": {
+            "text": "After a 2 sec cast everyone in front of him takes $74528s1 Fire damage.",
+            "like": 74528
+          }
+        }
+      },
+      "74637": {
+        "text": "Falls 6.5 sec later where a random player stood: everyone within 12 yards takes $74648s1 Fire damage. Lines of fire then spread from there in four directions, burn for about 25 sec and deal $74712s1 Fire damage every sec to anyone within 3 yards.",
+        "like": 74648,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Falls 6.5 sec later where a random player stood: everyone within 12 yards takes $75877s1 Fire damage. Lines of fire then spread from there in four directions, burn for about 25 sec and deal $75947s1 Fire damage every sec to anyone within 3 yards.",
+            "like": 75877
+          },
+          "2": {
+            "text": "Falls 6.5 sec later where a random player stood: everyone within 12 yards takes $75878s1 Fire damage. Lines of fire then spread from there in four directions, burn for about 25 sec and deal $75948s1 Fire damage every sec to anyone within 3 yards.",
+            "like": 75878
+          },
+          "3": {
+            "text": "Falls 6.5 sec later where a random player stood: everyone within 12 yards takes $75879s1 Fire damage, and a Living Inferno climbs out with Living Embers around it. Lines of fire then spread from there in four directions, burn for about 25 sec and deal $75949s1 Fire damage every sec to anyone within 3 yards.",
+            "like": 75879
+          }
+        }
+      },
+      "74562": {
+        "text": "Marks a random player, never the tank, who takes $74562s1 Fire damage every 2 sec for 30 sec and gets one more mark each time. When it ends or is dispelled (magic or curse), allies within 12 yards are thrown back and take 1,500 Fire damage plus 1,250 for each mark, and a patch stays for 1 min, bigger with more marks: $74630s1 Fire damage every sec.",
+        "like": 74562,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Marks a random player, never the tank, who takes $74562s1 Fire damage every 2 sec for 30 sec and gets one more mark each time. When it ends or is dispelled (magic or curse), allies within 12 yards are thrown back and take 2,250 Fire damage plus 1,875 for each mark, and a patch stays for 1 min, bigger with more marks: $75882s1 Fire damage every sec.",
+            "like": 74562
+          },
+          "2": {
+            "text": "Marks a random player, never the tank, who takes $74562s1 Fire damage every 2 sec for 30 sec and gets one more mark each time. When it ends or is dispelled (magic or curse), allies within 12 yards are thrown back and take 1,875 Fire damage plus 1,562 for each mark, and a patch stays for 1 min, bigger with more marks: $75883s1 Fire damage every sec. Each time it also burns for $75883s2 more every 2 sec for 16 sec, stacking up to 99 times. It lies in both realms.",
+            "like": 74562
+          },
+          "3": {
+            "text": "Marks a random player, never the tank, who takes $74562s1 Fire damage every 2 sec for 30 sec and gets one more mark each time. When it ends or is dispelled (magic or curse), allies within 12 yards are thrown back and take 2,812 Fire damage plus 2,343 for each mark, and a patch stays for 1 min, bigger with more marks: $75884s1 Fire damage every sec. Each time it also burns for $75884s2 more every 2 sec for 16 sec, stacking up to 99 times. It lies in both realms.",
+            "like": 74562
+          }
+        }
+      },
+      "74826": {
+        "text": "The Halion that took more damage in those 10 sec fades from its realm: it deals and takes less. The other one deals and takes more. In five steps this goes up to $74831s1% more damage dealt and $74831s2% more taken, or $74836s1% less dealt and no damage taken. Hit both equally.",
+        "like": 74826,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "75509": {
+        "text": "Heals Halion in both realms for $75509s1% of his health.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "icon": 74826
+      },
+      "26662": {
+        "text": "Deals 500% more damage and moves and attacks 150% faster for $26662d. Cannot be taunted.",
+        "like": 26662,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "78243": {
+        "text": "Hits 5% more often, and his target's chance to dodge is 20% lower.",
+        "like": 78243,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "75063": {
+        "text": "Is in both realms at the same time from now on. Portals lead back out, and damage to either one hurts both.",
+        "like": 75063,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "75476": {
+        "text": "Every 2 sec everyone in the Twilight Realm within 40 yards takes $75483s1 Shadow damage.",
+        "like": 75476,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Every 2 sec everyone in the Twilight Realm within 40 yards takes $75484s1 Shadow damage.",
+            "like": 75476
+          },
+          "2": {
+            "text": "Every 2 sec everyone in the Twilight Realm within 40 yards takes $75485s1 Shadow damage.",
+            "like": 75476
+          },
+          "3": {
+            "text": "Every 2 sec everyone in the Twilight Realm within 40 yards takes $75486s1 Shadow damage.",
+            "like": 75476
+          }
+        }
+      },
+      "74806": {
+        "text": "After a 2 sec cast everyone in front of him takes $74806s1 Shadow damage.",
+        "like": 74806,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "After a 2 sec cast everyone in front of him takes $75954s1 Shadow damage.",
+            "like": 75954
+          },
+          "2": {
+            "text": "After a 2 sec cast everyone in front of him takes $75955s1 Shadow damage.",
+            "like": 75955
+          },
+          "3": {
+            "text": "After a 2 sec cast everyone in front of him takes $75956s1 Shadow damage.",
+            "like": 75956
+          }
+        }
+      },
+      "74792": {
+        "text": "Marks a random player, never the tank, who takes $74792s1 Shadow damage every 2 sec for 30 sec and gets one more mark each time. When it ends or is dispelled (magic or curse), allies within 12 yards are pulled in and take 1,500 Shadow damage plus 1,250 for each mark, and a patch stays for 1 min, bigger with more marks: $74802s1 Shadow damage every sec.",
+        "like": 74792,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Marks a random player, never the tank, who takes $74792s1 Shadow damage every 2 sec for 30 sec and gets one more mark each time. When it ends or is dispelled (magic or curse), allies within 12 yards are pulled in and take 2,250 Shadow damage plus 1,875 for each mark, and a patch stays for 1 min, bigger with more marks: $75874s1 Shadow damage every sec.",
+            "like": 74792
+          },
+          "2": {
+            "text": "Marks a random player, never the tank, who takes $74792s1 Shadow damage every 2 sec for 30 sec and gets one more mark each time. When it ends or is dispelled (magic or curse), allies within 12 yards are pulled in and take 1,875 Shadow damage plus 1,562 for each mark, and a patch stays for 1 min, bigger with more marks: $75875s1 Shadow damage every sec, and it slows by half. It lies in both realms.",
+            "like": 74792
+          },
+          "3": {
+            "text": "Marks a random player, never the tank, who takes $74792s1 Shadow damage every 2 sec for 30 sec and gets one more mark each time. When it ends or is dispelled (magic or curse), allies within 12 yards are pulled in and take 2,812 Shadow damage plus 2,343 for each mark, and a patch stays for 1 min, bigger with more marks: $75876s1 Shadow damage every sec, and it slows by half. It lies in both realms.",
+            "like": 74792
+          }
+        }
+      },
+      "74768": {
+        "text": "For 9 sec a beam joins the orbs that circle the realm. Anyone it touches takes $74769s1 Shadow damage every 0.3 sec. Within 10 yards of an orb you take $78862s1 Shadow damage every half sec.",
+        "like": 74769,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "For 9 sec a beam joins the orbs that circle the realm. Anyone it touches takes $77844s1 Shadow damage every 0.3 sec. Within 10 yards of an orb you take $78862s1 Shadow damage every half sec.",
+            "like": 77844
+          },
+          "2": {
+            "text": "For 9 sec two crossing beams join the orbs that circle the realm. Anyone it touches takes $77845s1 Shadow damage every 0.3 sec. Within 10 yards of an orb you take $78862s1 Shadow damage every half sec.",
+            "like": 77845
+          },
+          "3": {
+            "text": "For 9 sec two crossing beams join the orbs that circle the realm. Anyone it touches takes $77846s1 Shadow damage every 0.3 sec. Within 10 yards of an orb you take $78862s1 Shadow damage every half sec.",
+            "like": 77846
+          }
+        }
+      },
+      "75885": {
+        "text": "Every 2 sec everyone within 15 yards takes $75887s1 Fire damage, and Living Embers within 15 yards gain 30% health and damage. Stacks. Keep them apart.",
+        "like": 75885,
+        "only": [
+          3
+        ]
+      },
+      "47008": {
+        "text": "Deals 500% more damage and moves and attacks 150% faster for $26662d. Cannot be taunted.",
+        "like": 26662,
+        "only": [
+          3
+        ],
+        "name": "Berserk"
       }
     }
   },
