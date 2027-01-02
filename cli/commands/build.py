@@ -908,6 +908,9 @@ def build_adt_place(ctx, recipe_path, dry_run, force, tiles):
     Per-tile steps: wmo, doodad (add), move_doodad, delete_doodad [{uid, note}] (ACI-515),
     doodad_refs, terrain_raise, terrain_clear_wmo, no_effect_doodads,
     layer_effects [{chunk, layer, texture, from, to}] (MCLY ground-effect id, ACI-568; adt-effect-diff).
+    terrain_clear_wmo options for a hillside running through a room (ACI-378): clamp (vertices go to
+    just below the floor), keep [[x, y]] (world vertices seen from the sky that stay), cliff_depth
+    (yards below the floor for lowered vertices beside one that stays high; check for caves below).
     Traps: an entry is pinned to the tile's base_sha256, so a new edit to a tile that an
     entry already changed goes in a new entry/recipe whose base is the tile as it is now.
     A doodad crossing a tile edge is stored in each tile under one uid: delete it in every tile.

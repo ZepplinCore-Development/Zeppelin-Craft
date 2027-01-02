@@ -420,7 +420,8 @@ class AdtFile:
         return None, []
 
     def clear_under_wmo(self, uid: int, floor_tris: List, clearance: float,
-                        sample_step: float = 0.25) -> Dict:
+                        sample_step: float = 0.25, clamp: bool = False,
+                        keep: Optional[List] = None, cliff_depth: float = 0.0) -> Dict:
         """Lower the ground wherever it stands closer than `clearance` below the
         floor of the placed WMO `uid`. Never raises.
 
@@ -434,6 +435,16 @@ class AdtFile:
         vertices under a failing point drop by the shortfall, repeated until
         none fail. Only the overlap is dug: ground outside the footprint moves
         only through vertices it shares with a failing triangle.
+        `clamp` is for a hillside that runs through the room, tens of yards
+        above the floor: a failing point then pulls each of its three vertices
+        down to just below the floor there, not by the whole shortfall, which
+        would dig the low side of the slope as deep as the high side stood up
+        (ACI-378). `keep` lists world (x, y) vertices that stay as they are, for
+        ground seen from the sky (a plateau behind the back wall); the slope
+        then stands in the last yards of the room instead of a pit outside.
+        `cliff_depth` puts the lowered vertices beside one that stays above the
+        floor that many yards below it: the steeper slope crosses the room's
+        height further out, behind the wall. Check what lies below (caves).
         Doodads (MDDF) over lowered ground ride down with it."""
         found = self.find_wmo(uid)
         if found is None:
@@ -504,6 +515,9 @@ class AdtFile:
             copies.setdefault(key, []).append((payload, mcvt, i, vx, vy))
             key_of[(id(payload), i)] = key
 
+        kept = {_lattice_key(vx, vy) for vx, vy in keep or ()}
+        if kept - copies.keys():
+            raise ValueError(f"uid {uid}: {len(kept - copies.keys())} keep points are no ground vertex of this tile")
         lowered: Dict[Tuple[int, int], float] = {}
         for _ in range(20):
             drop: Dict[Tuple[int, int], float] = {}
@@ -512,9 +526,18 @@ class AdtFile:
                 short = h - (fz - clearance)
                 if short <= 1e-4:
                     continue
-                for payload, _, i in verts:
+                for payload, mcvt, i in verts:
                     key = key_of[(id(payload), i)]
-                    drop[key] = max(drop.get(key, 0.0), short)
+                    if key in kept:
+                        continue
+                    need = short
+                    if clamp:
+                        vz = (struct.unpack_from('<f', payload, 0x70)[0]
+                              + struct.unpack_from('<f', payload, mcvt + i * 4)[0])
+                        need = vz - (fz - clearance)
+                        if need <= 1e-4:
+                            continue
+                    drop[key] = max(drop.get(key, 0.0), need)
             if not drop:
                 break
             for key, short in drop.items():
@@ -524,6 +547,27 @@ class AdtFile:
                 lowered[key] = lowered.get(key, 0.0) + short
         else:
             raise ValueError(f"uid {uid}: terrain still above the floor after 20 passes")
+
+        if cliff_depth:
+            low = min(fz for _, _, fz in samples)
+            deep = low - cliff_depth
+            tall = set()
+            for key in copies.keys() - lowered.keys():
+                payload, mcvt, i = copies[key][0][:3]
+                if (struct.unpack_from('<f', payload, 0x70)[0]
+                        + struct.unpack_from('<f', payload, mcvt + i * 4)[0]) > low:
+                    tall.add(key)
+            for key in list(lowered):
+                near = [(key[0] + i, key[1] + j) for i in (-1, 1) for j in (-1, 1)]
+                if key[0] % 2 == 0:               # outer vertices also share an edge with the next outer ones
+                    near += [(key[0] + i, key[1] + j) for i, j in ((2, 0), (-2, 0), (0, 2), (0, -2))]
+                if tall.isdisjoint(near):
+                    continue
+                for payload, mcvt, i, _, _ in copies[key]:
+                    pz = struct.unpack_from('<f', payload, 0x70)[0]
+                    h = struct.unpack_from('<f', payload, mcvt + i * 4)[0]
+                    struct.pack_into('<f', payload, mcvt + i * 4, min(h, deep - pz))
+                lowered[key] += max(0.0, pz + h - deep)
 
         gap = min((fz - self._terrain_triangle(sx, sy)[0] for sx, sy, fz in samples), default=None)
         carried = []
@@ -767,7 +811,9 @@ def apply_recipe(adt_path: Path, entry: Dict, *, strict: bool = True) -> Tuple[b
 
     for cl in entry.get('terrain_clear_wmo', []):
         floor = load_wmo_floor(cl['floor'])
-        r = adt.clear_under_wmo(cl['uid'], floor, cl.get('clearance', 0.25))
+        r = adt.clear_under_wmo(cl['uid'], floor, cl.get('clearance', 0.25),
+                                clamp=cl.get('clamp', False), keep=cl.get('keep'),
+                                cliff_depth=cl.get('cliff_depth', 0.0))
         if cl.get('seam_tiles'):
             # A WMO across a tile border is cleared once per tile, and each tile only sees its own
             # triangles, so the shared border row would end up at two heights (a crack). Clear the
@@ -779,7 +825,9 @@ def apply_recipe(adt_path: Path, entry: Dict, *, strict: bool = True) -> Tuple[b
                 mine.setdefault(_lattice_key(x, y), []).append((payload, mcvt, i, x, y, h))
             for rel in cl['seam_tiles']:
                 other = AdtFile((root / rel).read_bytes())
-                other.clear_under_wmo(cl['uid'], floor, cl.get('clearance', 0.25))
+                other.clear_under_wmo(cl['uid'], floor, cl.get('clearance', 0.25),
+                                      clamp=cl.get('clamp', False), keep=cl.get('keep'),
+                                      cliff_depth=cl.get('cliff_depth', 0.0))
                 for _, _, _, _, x, y, h in other._terrain_vertices():
                     for payload, mcvt, i, mx, my, mh in mine.get(_lattice_key(x, y), ()):
                         if h < mh - 1e-6:

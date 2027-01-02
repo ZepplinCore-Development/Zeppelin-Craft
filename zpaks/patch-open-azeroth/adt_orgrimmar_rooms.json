@@ -1,0 +1,240 @@
+{
+  "_comment": "ACI-378, second part: the other Orgrimmar rooms a player can walk into where Open Azeroth's raised ground runs through the room (Ogrimmar.wmo). A camera above that ground counts as outdoors, so the room and everybody in it vanish. clamp = the hillside is tens of yards high: vertices go to just below the floor. keep = vertices seen from the sky (plateau behind the back wall) that stay. cliff_depth = the vertices beside them go that much deeper, so the slope crosses the room's height behind the wall. House E (108, 110) stands on the Cleft of Shadow: clearance 100 puts its ground below that cave too, a shallow cut would stand inside it. Base = the tiles after adt_orgrimmar.json and adt_refs.json.",
+  "target_zpak": "patch-open-azeroth",
+  "placements": {
+    "WORLD/MAPS/KALIMDOR/KALIMDOR_40_28.ADT": {
+      "base_sha256": "5e1d2154710ae87bd68011c38adc55edc83efe274a83ca0f83e8625369018f7a",
+      "terrain_clear_wmo": [
+        {
+          "uid": 268784,
+          "floor": {
+            "zpak": "patch-open-azeroth",
+            "groups": {
+              "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_037.WMO": "bf512ce669d5649dc266b9e7d8922381dd1a45a3427fcd7d149a967baf7d97c8"
+            },
+            "max_z": -5.0,
+            "min_nz": 0.5
+          },
+          "clearance": 0.25,
+          "clamp": true,
+          "keep": [
+            [
+              1845.834,
+              -4579.166
+            ],
+            [
+              1850.0,
+              -4579.166
+            ],
+            [
+              1854.167,
+              -4579.166
+            ],
+            [
+              1856.25,
+              -4577.083
+            ],
+            [
+              1858.334,
+              -4579.166
+            ],
+            [
+              1858.334,
+              -4574.999
+            ],
+            [
+              1860.417,
+              -4577.083
+            ],
+            [
+              1862.5,
+              -4579.166
+            ],
+            [
+              1862.5,
+              -4574.999
+            ],
+            [
+              1864.584,
+              -4577.083
+            ],
+            [
+              1866.667,
+              -4574.999
+            ]
+          ],
+          "note": "ACI-378 house by the Drag, ground floor (group 37)",
+          "cliff_depth": 60.0
+        },
+        {
+          "uid": 268784,
+          "floor": {
+            "zpak": "zep-models",
+            "groups": {
+              "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_051.WMO": "76eea2bd4355a48ea4a00ddc4bc96180e5c38478476967f112c93d6d415e7026"
+            },
+            "max_z": -3.5,
+            "min_nz": 0.5
+          },
+          "clearance": 0.25,
+          "clamp": true,
+          "keep": [
+            [
+              1975.0,
+              -4470.833
+            ],
+            [
+              1975.0,
+              -4466.666
+            ]
+          ],
+          "note": "ACI-378 alchemy house, ground floor (group 51)",
+          "cliff_depth": 60.0
+        },
+        {
+          "uid": 268784,
+          "floor": {
+            "zpak": "patch-open-azeroth",
+            "groups": {
+              "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_111.WMO": "31bb9f147acf5f551ef43cf99e54ff8ed18b15da31178b80a8fc1981ef07445a"
+            },
+            "max_z": 3.2,
+            "min_nz": 0.5
+          },
+          "clearance": 0.25,
+          "clamp": true,
+          "note": "ACI-378 IntHouseBBottom02 (group 111)",
+          "seam_tiles": [
+            "WORLD/MAPS/KALIMDOR/KALIMDOR_39_28.ADT"
+          ]
+        },
+        {
+          "uid": 268784,
+          "floor": {
+            "zpak": "patch-open-azeroth",
+            "groups": {
+              "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_138.WMO": "6036ac334126580da7e18eb7dc04db857b675832dc86ed2d32cd029241e2d578"
+            },
+            "max_z": -9.0,
+            "min_nz": 0.5
+          },
+          "clearance": 0.25,
+          "clamp": true,
+          "note": "ACI-378 auction house (group 138)",
+          "cliff_depth": 40.0
+        },
+        {
+          "uid": 268784,
+          "floor": {
+            "zpak": "patch-open-azeroth",
+            "groups": {
+              "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_046.WMO": "21bf9b26000924661699444590401e13d9805c4db52bd134dfbf18634983a2a1"
+            },
+            "max_z": 4.0,
+            "min_nz": 0.5
+          },
+          "clearance": 0.25,
+          "clamp": true,
+          "keep": [
+            [
+              1881.25,
+              -4606.25
+            ],
+            [
+              1881.25,
+              -4602.083
+            ],
+            [
+              1883.333,
+              -4612.5
+            ],
+            [
+              1883.333,
+              -4608.333
+            ],
+            [
+              1883.333,
+              -4604.167
+            ],
+            [
+              1883.333,
+              -4600.0
+            ]
+          ],
+          "note": "ACI-378 Gateway09 (group 46)",
+          "cliff_depth": 60.0
+        },
+        {
+          "uid": 268784,
+          "floor": {
+            "zpak": "patch-open-azeroth",
+            "groups": {
+              "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_108.WMO": "fe16581ec4557cd1ee099c460f73e191447cbb8da977344e9d9a450d256e7a61"
+            },
+            "max_z": 3.5,
+            "min_nz": 0.5
+          },
+          "clearance": 100.0,
+          "clamp": true,
+          "note": "ACI-378 house intHouseE, ground floor (group 108)"
+        },
+        {
+          "uid": 268784,
+          "floor": {
+            "zpak": "patch-open-azeroth",
+            "groups": {
+              "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_110.WMO": "36b89378a4dfc1a8c6f9471c189f3d1b337484abf015e054e72447cacf98f3db"
+            },
+            "max_z": 16.5,
+            "min_nz": 0.5
+          },
+          "clearance": 100.0,
+          "clamp": true,
+          "keep": [
+            [
+              1754.167,
+              -4304.167
+            ],
+            [
+              1756.25,
+              -4306.25
+            ],
+            [
+              1758.334,
+              -4312.5
+            ],
+            [
+              1758.334,
+              -4308.333
+            ]
+          ],
+          "note": "ACI-378 house intHouseE, middle floor (group 110)"
+        }
+      ],
+      "result_sha256": "32eb6b7fc58839fec2d2cb4e415d9dc658b762a7c3abb1a7d7bd0fad4b8ec20e"
+    },
+    "WORLD/MAPS/KALIMDOR/KALIMDOR_39_28.ADT": {
+      "base_sha256": "dfddc6f001147f54bd64a775b8836b6d36d52f94ab0b17105951ce029fe14b34",
+      "terrain_clear_wmo": [
+        {
+          "uid": 268784,
+          "floor": {
+            "zpak": "patch-open-azeroth",
+            "groups": {
+              "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_111.WMO": "31bb9f147acf5f551ef43cf99e54ff8ed18b15da31178b80a8fc1981ef07445a"
+            },
+            "max_z": 3.2,
+            "min_nz": 0.5
+          },
+          "clearance": 0.25,
+          "clamp": true,
+          "note": "ACI-378 IntHouseBBottom02 (group 111)",
+          "seam_tiles": [
+            "WORLD/MAPS/KALIMDOR/KALIMDOR_40_28.ADT"
+          ]
+        }
+      ],
+      "result_sha256": "31f9374c1b11a5f930a2b29662edca2d1f4f710489f938ac2fe62e246633d5da"
+    }
+  }
+}
