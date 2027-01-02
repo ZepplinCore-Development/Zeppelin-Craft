@@ -20258,5 +20258,181 @@
   ],
   "result_sha256": "847fb24e76b9bf03597126680f0deee54176cd936d2c48b32335ef83d7d17060",
   "base_winner": true
+ },
+ "creature/hawkstrider2/hawkstrider2_mount.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-750: the rear-up cry ($FD1, sound 12339) played 33 ms into MountSpecial, the beak opens from 800 to 2667 ms: fire it at 866 as the stock hawkstrider does. Attack events ($AH0) in MountSpecial and $FD1 in the attacks do not exist in stock and played extra cries: dropped.",
+  "base_sha256": "92d35d9c93448feb66a6c2da6456ec17ce43b8bbc5887b7346b12dae8763caab",
+  "result_sha256": "dbf4a899de215dc822dd58d2d7659e884704c11ee51def2fd40b768d6748d7db",
+  "ops": [
+   {
+    "op": "m2.event.times",
+    "index": 17,
+    "event": "$FD1",
+    "sequence": 13,
+    "expect_anim_id": 94,
+    "expect": [
+     33
+    ],
+    "value": [
+     866
+    ]
+   },
+   {
+    "op": "m2.event.times",
+    "index": 2,
+    "event": "$AH0",
+    "sequence": 13,
+    "expect_anim_id": 94,
+    "expect": [
+     100
+    ],
+    "value": []
+   },
+   {
+    "op": "m2.event.times",
+    "index": 5,
+    "event": "$AH0",
+    "sequence": 13,
+    "expect_anim_id": 94,
+    "expect": [
+     267
+    ],
+    "value": []
+   },
+   {
+    "op": "m2.event.times",
+    "index": 17,
+    "event": "$FD1",
+    "sequence": 0,
+    "expect_anim_id": 16,
+    "expect": [
+     67
+    ],
+    "value": []
+   },
+   {
+    "op": "m2.event.times",
+    "index": 17,
+    "event": "$FD1",
+    "sequence": 1,
+    "expect_anim_id": 508,
+    "expect": [
+     67
+    ],
+    "value": []
+   },
+   {
+    "op": "m2.event.times",
+    "index": 17,
+    "event": "$FD1",
+    "sequence": 2,
+    "expect_anim_id": 16,
+    "expect": [
+     33
+    ],
+    "value": []
+   },
+   {
+    "op": "m2.event.times",
+    "index": 17,
+    "event": "$FD1",
+    "sequence": 3,
+    "expect_anim_id": 510,
+    "expect": [
+     33
+    ],
+    "value": []
+   }
+  ],
+  "ship": []
+ },
+ "creature/hawkstrider2/hawkstrider2_mount_noarmor.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-750: the rear-up cry ($FD1, sound 12339) played 33 ms into MountSpecial, the beak opens from 800 to 2667 ms: fire it at 866 as the stock hawkstrider does. Attack events ($AH0) in MountSpecial and $FD1 in the attacks do not exist in stock and played extra cries: dropped.",
+  "base_sha256": "edbb58e346c71eef8cfd9e8c2397198cee45f30cded3ce8ae92e0415b2db09b4",
+  "result_sha256": "d5c43e4649e1699b63ac8f87b8bcbbdf0dfd99c28162c2a8b0d5edd8b3f1a1ac",
+  "ops": [
+   {
+    "op": "m2.event.times",
+    "index": 17,
+    "event": "$FD1",
+    "sequence": 13,
+    "expect_anim_id": 94,
+    "expect": [
+     33
+    ],
+    "value": [
+     866
+    ]
+   },
+   {
+    "op": "m2.event.times",
+    "index": 2,
+    "event": "$AH0",
+    "sequence": 13,
+    "expect_anim_id": 94,
+    "expect": [
+     267
+    ],
+    "value": []
+   },
+   {
+    "op": "m2.event.times",
+    "index": 5,
+    "event": "$AH0",
+    "sequence": 13,
+    "expect_anim_id": 94,
+    "expect": [
+     100
+    ],
+    "value": []
+   },
+   {
+    "op": "m2.event.times",
+    "index": 17,
+    "event": "$FD1",
+    "sequence": 0,
+    "expect_anim_id": 16,
+    "expect": [
+     67
+    ],
+    "value": []
+   },
+   {
+    "op": "m2.event.times",
+    "index": 17,
+    "event": "$FD1",
+    "sequence": 1,
+    "expect_anim_id": 508,
+    "expect": [
+     67
+    ],
+    "value": []
+   },
+   {
+    "op": "m2.event.times",
+    "index": 17,
+    "event": "$FD1",
+    "sequence": 2,
+    "expect_anim_id": 16,
+    "expect": [
+     33
+    ],
+    "value": []
+   },
+   {
+    "op": "m2.event.times",
+    "index": 17,
+    "event": "$FD1",
+    "sequence": 3,
+    "expect_anim_id": 510,
+    "expect": [
+     33
+    ],
+    "value": []
+   }
+  ],
+  "ship": []
  }
 }

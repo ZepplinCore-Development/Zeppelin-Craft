@@ -74370,8 +74370,8 @@
 "27024d03031d453ffc3f132bb9dfa1123ae525a7"
 ],
 "CREATURE/HAWKSTRIDER2/HAWKSTRIDER2_MOUNT.M2":[
-"patch-hd-creatures-mounts",
-"67ee9020cce250ede447b7d16eaecc5ad4f7af24"
+"patch-hd-creatures-mounts+fixed",
+"82e906632fd98df7c16d63818fc45a6058858120"
 ],
 "CREATURE/HAWKSTRIDER2/HAWKSTRIDER2_MOUNT00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -74418,8 +74418,8 @@
 "a513096fc844101556d46713d4b008af27a3a1a8"
 ],
 "CREATURE/HAWKSTRIDER2/HAWKSTRIDER2_MOUNT_NOARMOR.M2":[
-"patch-hd-creatures-mounts",
-"d201e33ef08cd6dcbfe71b186fcc7c9a8a2b11fd"
+"patch-hd-creatures-mounts+fixed",
+"10a4ad0879c9a5b04b5aa9c2bdb39591aba197b5"
 ],
 "CREATURE/HAWKSTRIDER2/HAWKSTRIDER2_MOUNT_NOARMOR00.SKIN":[
 "patch-hd-creatures-mounts",

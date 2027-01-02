@@ -709,6 +709,66 @@ def _op_sequence_length(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f"sequence[{index}] (animID {anim_id}).length {before} -> {value} ms"
 
 
+OFS_N_EVENTS = 0x100
+EVENT_STRIDE = 36
+EVENT_TRACK_OFFSET = 24     # M2TrackBase: int16 interpolation, int16 global sequence, M2Array of per-sequence times
+
+
+def _op_event_times(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """{"op": "m2.event.times", "index": 17, "event": "$FD1", "sequence": 13, "expect_anim_id": 94,
+        "expect": [33], "value": [866]}
+
+    Set when a model event fires in one sequence (milliseconds); an empty `value` stops it firing there. ACI-750: the
+    HD hawkstrider fires $FD1 (creaturesounddata.sound_fidget_id_1, the rear-up cry) 33 ms into MountSpecial, its beak
+    opens at 800; stock fires it at 866. Retail models use $FD1-$FD5 for other sounds than 3.3.5 does, so a converted
+    model can also carry one in an attack, where the client then plays the fidget cry. All fields are required, as
+    event and sequence indices only mean anything for the exact file. Edits in place, so there can be no more times
+    than before, and the sequence must keep its data in the .m2 (flag 0x20).
+    """
+    need = ('index', 'event', 'sequence', 'expect_anim_id', 'expect', 'value')
+    if any(k not in cfg for k in need):
+        raise M2OpError(f"m2.event.times requires {', '.join(need)}")
+    index, seq = int(cfg['index']), int(cfg['sequence'])
+    expect, value = [int(x) for x in cfg['expect']], [int(x) for x in cfg['value']]
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    n_seq, o_seq = struct.unpack_from('<2I', data, base + OFS_N_SEQUENCES)
+    n_ev, o_ev = struct.unpack_from('<2I', data, base + OFS_N_EVENTS)
+    if not 0 <= index < n_ev or not 0 <= seq < n_seq:
+        raise M2OpError(f"event {index} / sequence {seq}: model has {n_ev} event(s), {n_seq} sequence(s)")
+    at = base + o_ev + index * EVENT_STRIDE
+    name = bytes(data[at:at + 4]).decode('latin-1')
+    if name != cfg['event']:
+        raise M2OpError(f"event {index} is {name!r}, expected {cfg['event']!r}, refusing")
+    sq = base + o_seq + seq * SEQUENCE_STRIDE
+    anim_id = struct.unpack_from('<H', data, sq + SEQ_ANIM_ID_OFFSET)[0]
+    length = struct.unpack_from('<I', data, sq + SEQ_LENGTH_OFFSET)[0]
+    if anim_id != int(cfg['expect_anim_id']):
+        raise M2OpError(f"sequence {seq} has animID {anim_id}, expected {cfg['expect_anim_id']}, refusing")
+    if not struct.unpack_from('<I', data, sq + SEQ_FLAGS_OFFSET)[0] & SEQ_FLAG_PRIMARY:
+        raise M2OpError(f"sequence {seq} (animID {anim_id}) keeps its data outside the .m2, refusing")
+    n_out, o_out = struct.unpack_from('<2I', data, at + EVENT_TRACK_OFFSET + 4)
+    if seq >= n_out:
+        raise M2OpError(f"event {index} {name} has no entry for sequence {seq}")
+    entry = base + o_out + 8 * seq
+    n, o = struct.unpack_from('<2I', data, entry)
+    if base + o + 4 * n > len(data):
+        raise M2OpError(f"event {index} {name}: times run past EOF")
+    before = list(struct.unpack_from(f'<{n}I', data, base + o))
+    if before != expect:
+        raise M2OpError(f"event {index} {name} in sequence {seq} fires at {before}, expected {expect}, refusing")
+    if len(value) > n:
+        raise M2OpError(f"m2.event.times: {len(value)} times do not fit in place of {n}")
+    if value != sorted(value) or any(not 0 <= v <= length for v in value):
+        raise M2OpError(f"m2.event.times: {value} must be ascending and within 0-{length} ms")
+    if value:
+        struct.pack_into(f'<{len(value)}I', data, base + o, *value)
+        struct.pack_into('<I', data, entry, len(value))
+    else:
+        struct.pack_into('<2I', data, entry, 0, 0)
+    return f"event[{index}] {name} in sequence[{seq}] (animID {anim_id}) {before} -> {value} ms"
+
+
 # Collision block of the header: box (two C3Vectors), sphere radius, then count + offset of the triangle
 # indices, vertices and normals.
 OFS_COLLISION_BOX = 0xBC
@@ -1489,6 +1549,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.bone.swap_labels': _op_bone_swap_labels,
     'm2.sequence.flags': _op_sequence_flags,
     'm2.sequence.length': _op_sequence_length,
+    'm2.event.times': _op_event_times,
     'm2.collision.clear': _op_collision_clear,
     'm2.sequence.lookup': _op_sequence_lookup,
     'm2.particle.blend': _op_particle_blend,
