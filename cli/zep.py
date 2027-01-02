@@ -1117,6 +1117,7 @@ build.add_command(_dev_group)
 from commands.model import model
 import commands.model_bake  # noqa: F401  (registers component-bake)
 import commands.model_mounts  # noqa: F401  (registers mounts)
+import commands.model_ring  # noqa: F401  (registers ring-texture)
 cli.add_command(model)
 
 from commands.wxl import wxl

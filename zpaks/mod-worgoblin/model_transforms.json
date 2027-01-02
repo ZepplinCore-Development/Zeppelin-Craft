@@ -566,9 +566,9 @@
     ]
   },
   "CHARACTER/WORGEN/MALE/WORGENMALE.M2": {
-    "note": "F-030: Hair Color recolours the mane. The model had no hair texture (type 6): every mane, hair style and beard batch drew the skin's _Extra (type 8), so the mane followed skin colour and CharSections hair rows did nothing. Adds a type-6 texture and a texture-lookup combo for it; the .SKIN recipes point the fur batches at that combo. Textures: Scripts/Character Skins/worgen_mane_colour.py.",
+    "note": "F-030: Hair Color recolours the mane. The model had no hair texture (type 6): every mane, hair style and beard batch drew the skin's _Extra (type 8), so the mane followed skin colour and CharSections hair rows did nothing. Adds a type-6 texture and a texture-lookup combo for it; the .SKIN recipes point the fur batches at that combo. Textures: Scripts/Character Skins/worgen_mane_colour.py. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
     "base_sha256": "e64dcc6298d87e1f5b5e30bc47a666c3e767dab9729470571781a59d97c3c498",
-    "result_sha256": "959e479199d145d4d33bb701742a333242ab5fe751946ea16e93b617f43b9e62",
+    "result_sha256": "e2cb2d8e2ad7afa56f3a0f08240baba44cbd830fdd7758d993bd9bac601b9a83",
     "ops": [
       {
         "op": "m2.texture.add",
@@ -603,14 +603,16 @@
           7,
           9
         ]
-      }
+      },
+      {"op": "m2.texture.add", "type": 0, "flags": 0, "name": "Character\\Worgen\\Male\\WorgenMaleSkin00_00_Extra.blp", "expect_count": 10},
+      {"op": "m2.texlookup.set", "expect": [0, 6, 8, 1, 4, 1, 2, 3, 5, 7, 9], "values": [0, 6, 8, 1, 4, 1, 2, 3, 5, 7, 9, 10]}
     ]
   },
   "CHARACTER/WORGEN/MALE/WORGENMALE00.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
     "model": "CHARACTER/WORGEN/MALE/WORGENMALE.M2",
     "base_sha256": "3776be10fb7e2d95fde9678abc88a173b4b4db787d47f9de0472c15e9a7b5c70",
-    "result_sha256": "a9bad271a84ea54e335bedbe24f661cc51beba334d71ff3267bc3594644e02f8",
+    "result_sha256": "b6827b833300d96a2ce9afdac2b4198942cffe374efdb5c17b6f15d049dd30c1",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -662,14 +664,15 @@
         "submesh": 2,
         "expect_id": 0,
         "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 10}}]
-      }
+      },
+      {"op": "skin.uv_split", "geosets": [2, 6, 7, 8, 9, 10, 12, 13, 103, 105, 108, 113, 114, 115], "texcombo": 1, "parts": [{"name": "rings", "boxes": [[0.44, 0.86, 0.84, 1.01]], "combo_add": 10}, {"name": "skin"}]}
     ]
   },
   "CHARACTER/WORGEN/MALE/WORGENMALE01.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
     "model": "CHARACTER/WORGEN/MALE/WORGENMALE.M2",
     "base_sha256": "2359860d032170375c96214a595605eacc522ded9db5b524da4612f66afea58f",
-    "result_sha256": "aa72ec292dac42ce466b0a06986ff6b0641d1e7b4fbb2c8d02d1694b35737a6b",
+    "result_sha256": "5d44ccfe47ea2bffca5d314622161114b9a724528efdde99a6ef65b1892a4ecb",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -721,14 +724,15 @@
         "submesh": 2,
         "expect_id": 0,
         "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 10}}]
-      }
+      },
+      {"op": "skin.uv_split", "geosets": [2, 6, 7, 8, 9, 10, 12, 13, 103, 105, 108, 113, 114, 115], "texcombo": 1, "parts": [{"name": "rings", "boxes": [[0.44, 0.86, 0.84, 1.01]], "combo_add": 10}, {"name": "skin"}]}
     ]
   },
   "CHARACTER/WORGEN/MALE/WORGENMALE02.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
     "model": "CHARACTER/WORGEN/MALE/WORGENMALE.M2",
     "base_sha256": "0b474a9d1ebcd4e6f70e5fdaeb0e8619dda9b76e825ec516f399e4fbdce08f05",
-    "result_sha256": "4ad0ba52b0d435f737b07a12014f4a6de5bd5c13c9da8c24aa88506990e6b668",
+    "result_sha256": "35c382f4eddddd0075526a59c3f930ba204c916f43151d68cb65b2f0b8cf770e",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -780,14 +784,15 @@
         "submesh": 2,
         "expect_id": 0,
         "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 10}}]
-      }
+      },
+      {"op": "skin.uv_split", "geosets": [2, 6, 7, 8, 9, 10, 12, 13, 103, 105, 108, 113, 114, 115], "texcombo": 1, "parts": [{"name": "rings", "boxes": [[0.44, 0.86, 0.84, 1.01]], "combo_add": 10}, {"name": "skin"}]}
     ]
   },
   "CHARACTER/WORGEN/MALE/WORGENMALE03.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A blended second pass over them (material 1, hair texture) fades the mane's colour into the throat by the mane texture's alpha. Check with `zep model colour-split`. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
     "model": "CHARACTER/WORGEN/MALE/WORGENMALE.M2",
     "base_sha256": "8869002a470b760c63ad9e5306f0a6d59d7baa6f941a75b155a7dc6cf092d4c6",
-    "result_sha256": "5acce1a1eb0a451e3ede51bcdc5c586f499bb3b698cc38f69650a9222d4fbe88",
+    "result_sha256": "82cc5dfedd3b2e1f45a384260de5165c24cc75fe36f48f3c34ab403c3d5bd6fb",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -839,13 +844,14 @@
         "submesh": 4,
         "expect_id": 0,
         "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 10}}]
-      }
+      },
+      {"op": "skin.uv_split", "geosets": [2, 6, 7, 8, 9, 10, 12, 13, 103, 105, 108, 113, 114, 115], "texcombo": 1, "parts": [{"name": "rings", "boxes": [[0.44, 0.86, 0.84, 1.01]], "combo_add": 10}, {"name": "skin"}]}
     ]
   },
   "CHARACTER/WORGEN/FEMALE/WORGENFEMALE.M2": {
-    "note": "F-030: Hair Color recolours the mane. The model had no hair texture (type 6): every mane, hair style and beard batch drew the skin's _Extra (type 8), so the mane followed skin colour and CharSections hair rows did nothing. Adds a type-6 texture and a texture-lookup combo for it; the .SKIN recipes point the fur batches at that combo. Textures: Scripts/Character Skins/worgen_mane_colour.py.",
+    "note": "F-030: Hair Color recolours the mane. The model had no hair texture (type 6): every mane, hair style and beard batch drew the skin's _Extra (type 8), so the mane followed skin colour and CharSections hair rows did nothing. Adds a type-6 texture and a texture-lookup combo for it; the .SKIN recipes point the fur batches at that combo. Textures: Scripts/Character Skins/worgen_mane_colour.py. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
     "base_sha256": "9fc6a8a01c83dcbae1c3b0aaf8c37c3786f232472e7cfde72698644c7d933082",
-    "result_sha256": "de38c99022d64aa16af1e82357833b0848cd4f2f580a0db477bfff04210da105",
+    "result_sha256": "ae7788f485a036654e6f965a0dc2fb4d14bdcf202ccff6c86814ac1aa39ef79d",
     "ops": [
       {
         "op": "m2.texture.add",
@@ -878,14 +884,16 @@
           7,
           8
         ]
-      }
+      },
+      {"op": "m2.texture.add", "type": 0, "flags": 0, "name": "Character\\Worgen\\Female\\WorgenFemaleSkin00_00_Extra.blp", "expect_count": 9},
+      {"op": "m2.texlookup.set", "expect": [0, 6, 1, 4, 1, 2, 3, 5, 7, 8], "values": [0, 6, 1, 4, 1, 2, 3, 5, 7, 8, 9]}
     ]
   },
   "CHARACTER/WORGEN/FEMALE/WORGENFEMALE00.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A second, alpha-blended pass over the throat ruff (skin.overlay) draws the hair texture there; its fade lives in WorgenFemaleMane00_0N's alpha (worgen_female_hair_colour.py). Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A second, alpha-blended pass over the throat ruff (skin.overlay) draws the hair texture there; its fade lives in WorgenFemaleMane00_0N's alpha (worgen_female_hair_colour.py). Check with `zep model colour-split`. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
     "model": "CHARACTER/WORGEN/FEMALE/WORGENFEMALE.M2",
     "base_sha256": "feeb533b4cc6e85b8490ab8569cd0d8d488e7e0400313505d6bfebc189054cd9",
-    "result_sha256": "7e2027309ba324c52f1d844923a44e47ea9a79f12d795a7f0f2d07a56ff13e01",
+    "result_sha256": "daa8031f233628659b2182e670380b836d2b97c5324a4dc066de8b7de2ffd217",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -937,14 +945,15 @@
         "submesh": 2,
         "expect_id": 0,
         "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 9}}]
-      }
+      },
+      {"op": "skin.uv_split", "geosets": [2, 5, 7, 9, 10, 12, 14, 15, 16], "texcombo": 1, "parts": [{"name": "rings", "boxes": [[0.44, 0.86, 0.84, 1.01]], "combo_add": 9}, {"name": "skin"}]}
     ]
   },
   "CHARACTER/WORGEN/FEMALE/WORGENFEMALE01.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A second, alpha-blended pass over the throat ruff (skin.overlay) draws the hair texture there; its fade lives in WorgenFemaleMane00_0N's alpha (worgen_female_hair_colour.py). Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A second, alpha-blended pass over the throat ruff (skin.overlay) draws the hair texture there; its fade lives in WorgenFemaleMane00_0N's alpha (worgen_female_hair_colour.py). Check with `zep model colour-split`. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
     "model": "CHARACTER/WORGEN/FEMALE/WORGENFEMALE.M2",
     "base_sha256": "dce164978cc71cfd65c4f47630935042b7ac853633c3da53ca2e3e56574186c2",
-    "result_sha256": "4fb5c314f7151d5db17ec2515d1e2595c145fa9feefcf813878d5e9762022e40",
+    "result_sha256": "2ad7e54cb9eb4b2f5db2f8bed2f2f9f6fa96baf084f8a4d600793a22f95da622",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -996,14 +1005,15 @@
         "submesh": 2,
         "expect_id": 0,
         "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 9}}]
-      }
+      },
+      {"op": "skin.uv_split", "geosets": [2, 5, 7, 9, 10, 12, 14, 15, 16], "texcombo": 1, "parts": [{"name": "rings", "boxes": [[0.44, 0.86, 0.84, 1.01]], "combo_add": 9}, {"name": "skin"}]}
     ]
   },
   "CHARACTER/WORGEN/FEMALE/WORGENFEMALE02.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A second, alpha-blended pass over the throat ruff (skin.overlay) draws the hair texture there; its fade lives in WorgenFemaleMane00_0N's alpha (worgen_female_hair_colour.py). Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A second, alpha-blended pass over the throat ruff (skin.overlay) draws the hair texture there; its fade lives in WorgenFemaleMane00_0N's alpha (worgen_female_hair_colour.py). Check with `zep model colour-split`. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
     "model": "CHARACTER/WORGEN/FEMALE/WORGENFEMALE.M2",
     "base_sha256": "a4cfa822fc519860588c452b9ddb4aed4adbc7240714348dd3d0a0b0e364a63e",
-    "result_sha256": "6bb4919e21e3d796bfcc0e77ee54d932d36f616c6cb5a2987dab1aae567d5b5f",
+    "result_sha256": "3b91bb23dc4d4304e635d0a2c9e3c1b7317fa1c913d6892e8e2b28be8255814b",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -1055,14 +1065,15 @@
         "submesh": 3,
         "expect_id": 0,
         "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 9}}]
-      }
+      },
+      {"op": "skin.uv_split", "geosets": [2, 5, 7, 9, 10, 12, 14, 15, 16], "texcombo": 1, "parts": [{"name": "rings", "boxes": [[0.44, 0.86, 0.84, 1.01]], "combo_add": 9}, {"name": "skin"}]}
     ]
   },
   "CHARACTER/WORGEN/FEMALE/WORGENFEMALE03.SKIN": {
-    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A second, alpha-blended pass over the throat ruff (skin.overlay) draws the hair texture there; its fade lives in WorgenFemaleMane00_0N's alpha (worgen_female_hair_colour.py). Check with `zep model colour-split`.",
+    "note": "F-030: the mane / hair style / beard fur batches (textureComboIndex 1 = the skin's _Extra) move to the hair texture combo the .M2 recipe adds, split by UV island: the mouth, teeth and the braid bands / wraps stay on _Extra (they follow the skin), every other island (mane, ruff, braids, tufts, beards) follows Hair Color. ACI-460: the throat ruff is welded to the mane island but samples the _Extra's skin-tone throat patch; a 'throat' UV polygon (per triangle) keeps those triangles on _Extra so the neck follows skin colour. A second, alpha-blended pass over the throat ruff (skin.overlay) draws the hair texture there; its fade lives in WorgenFemaleMane00_0N's alpha (worgen_female_hair_colour.py). Check with `zep model colour-split`. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
     "model": "CHARACTER/WORGEN/FEMALE/WORGENFEMALE.M2",
     "base_sha256": "d9e76328e3b60152fec8d13938de183bfb45f2e5a353e815f979774d971b90f1",
-    "result_sha256": "86dfe65dcadcebbfd2c83cf4057844239df4e33b6ddcc1b9138cb6ef9966eb45",
+    "result_sha256": "8cd2603ae7c24e5654b7df9ecf446cc9f9fe0620f4b15b4eadcc4c1aa451d4ed",
     "ops": [
       {
         "op": "skin.uv_split",
@@ -1114,7 +1125,8 @@
         "submesh": 4,
         "expect_id": 0,
         "variants": [{"id": 0, "batch": {"material": 1, "texcombo": 9}}]
-      }
+      },
+      {"op": "skin.uv_split", "geosets": [2, 5, 7, 9, 10, 12, 14, 15, 16], "texcombo": 1, "parts": [{"name": "rings", "boxes": [[0.44, 0.86, 0.84, 1.01]], "combo_add": 9}, {"name": "skin"}]}
     ]
   }
 }

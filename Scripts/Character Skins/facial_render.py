@@ -91,7 +91,7 @@ def render(geosets,body,extra,view='front',size=300,box=(0,1.8,0.25)):
     for b in BAT:
         gid=SUB[b['sub']]['id']
         if gid!=0 and gid<=2000 and gid not in geosets: continue     # the client hides 0-2000 only (2001 feet, 21xx body)
-        if gid==0 and b['tex']<len(TEX) and TEX[b['tex']][0] not in (1,8,6): continue
+        if gid==0 and b['tex']<len(TEX) and TEX[b['tex']][0] not in (1,8,6) and not TEX[b['tex']][1].lower().endswith('_bands.blp'): continue   # eye glow
         blend=MAT[b['mat']][1]
         passes[1 if blend>=2 else 0].append((b,blend))
     for pi,lst in enumerate(passes):
@@ -123,7 +123,7 @@ def render(geosets,body,extra,view='front',size=300,box=(0,1.8,0.25)):
                 n/=np.linalg.norm(n,axis=-1,keepdims=True)+1e-9
                 sh=0.45+0.55*np.clip(n@light,0,1)
                 zs=zb[y0:y1+1,x0:x1+1]
-                vis=ins&(z>zs)
+                vis=ins&(z>zs if pi==0 else z>=zs-1e-4)     # an overlay drawn on the same mesh passes (client: less-equal)
                 if blend==1: vis&=c[...,3]>0.5
                 if pi==0:
                     img[y0:y1+1,x0:x1+1][vis]=c[...,:3][vis]*sh[...,None][vis]

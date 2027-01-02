@@ -99,6 +99,7 @@ the bytes of the model it belongs to (vertex positions and bone weights live the
       Optional "texcombo": n restricts the split to the batches drawing textureComboIndex n: a submesh
       with no such batch passes through whole, and combo_add changes only those batches (F-030 worgen:
       the mane's _Extra batches move to a hair texture while the body, mouth and hair ties keep theirs).
+      Optional "geosets": [104, ...] restricts the split to submeshes with those ids, the same way (ACF-230 rings).
       A part may carry "polys": [[[u, v], [u, v], ...], ...] (UV polygons): every TRIANGLE whose own UV centroid
       lies in one goes to that part, whatever its island says - a cut through the middle of a welded island
       (ACI-460 worgen: the throat ruff is welded to the mane; its triangles sample the skin-tone patch of the
@@ -338,6 +339,7 @@ def _op_uv_split(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
         raise ValueError('skin.uv_split: skin indexes past the model\'s vertices (wrong model?)')
     uv = [struct.unpack_from('<2f', model, o + 48 * i + 32) for i in range(n)]
     only = int(cfg['texcombo']) if 'texcombo' in cfg else None
+    ids = {int(g) for g in cfg['geosets']} if 'geosets' in cfg else None
 
     polys = [(i, poly) for i, p in enumerate(parts) for poly in p.get('polys') or []]
 
@@ -383,7 +385,8 @@ def _op_uv_split(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
         for t in tris:
             islands[find(t[0])].append(t)
         split = collections.defaultdict(list)
-        through = only is not None and not any(struct.unpack_from('<H', b, 16)[0] == only for b in by_sub[j])
+        through = (ids is not None and s['id'] not in ids) or \
+            (only is not None and not any(struct.unpack_from('<H', b, 16)[0] == only for b in by_sub[j]))
         if through:
             split[default[0]] = tris            # not a submesh this split is about: through whole, combos kept
         else:
@@ -394,10 +397,8 @@ def _op_uv_split(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
                     split[home if k is None else k].append(t)
         for i in sorted(split):
             start = len(idx)
-            if start > 0xFFFF:
-                raise ValueError('index start past 65535')
             f = list(struct.unpack_from('<10H', sk.subs[j]))
-            f[1], f[4], f[5] = 0, start, 3 * len(split[i])
+            f[1], f[4], f[5] = start >> 16, start & 0xFFFF, 3 * len(split[i])
             for t in split[i]:
                 idx.extend(t)
             nr = bytearray(sk.subs[j])
@@ -406,7 +407,7 @@ def _op_uv_split(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
             for b in by_sub[j]:
                 nb = bytearray(b)
                 combo = struct.unpack_from('<H', nb, 16)[0]
-                if only is None or combo == only:
+                if (only is None or combo == only) and not (through and ids is not None):
                     combo += int(parts[i].get('combo_add', 0))
                 struct.pack_into('<H', nb, 4, len(subs) - 1)
                 if struct.unpack_from('<H', b, 6)[0] == j:       # geosetIndex mirrors the submesh

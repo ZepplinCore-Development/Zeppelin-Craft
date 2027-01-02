@@ -5765,39 +5765,109 @@
  },
  "character/orc/female/orcfemale00.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows.",
+  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "bd03befb2f59e63a0cd556ce9aeb6d6d307956ab8af992b4d96859c5229a93b9",
-  "result_sha256": "5772c4189ea09803a2b01ece6530382bd078a31e0925ab4b74cfa5222a573524",
+  "result_sha256": "69cf77be947cb376278501ce84c2ec067e84578b6ce8da64b38a4c9ebcbd6c66",
   "ops": [
    {
     "op": "skin.geoset.copy",
     "from": 304,
     "to": [
      1602
+    ]
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     302,
+     303,
+     304,
+     305,
+     306,
+     307,
+     1602
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
     ]
    }
   ]
  },
  "character/orc/female/orcfemale01.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows.",
+  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "ccf69606f21209df9396b3264904c1b5c94658afb221105a3d2d0caa59699313",
-  "result_sha256": "cc14474287f2b45eb682e5c45437c10abc5f7ba98686f6d4764fb258089172e4",
+  "result_sha256": "cdd3e6399d3999d64737716ff246391923adac4966ae91a8375adb2d9d425bf7",
   "ops": [
    {
     "op": "skin.geoset.copy",
     "from": 304,
     "to": [
      1602
+    ]
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     302,
+     303,
+     304,
+     305,
+     306,
+     307,
+     1602
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
     ]
    }
   ]
  },
  "character/orc/female/orcfemale02.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows.",
+  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "4db4afd286033a22c49dfcc7e1a289aaa1fa54040554807356f91203cd5af1b0",
-  "result_sha256": "988be02218b004014685705b475959b90ed6af97e2351cca7cfbdb1ed7530492",
+  "result_sha256": "2a74c2f7b01767804a62b3c4ccc64413256953e2267ce6730db9d995416e266e",
   "ops": [
    {
     "op": "skin.geoset.copy",
@@ -5805,20 +5875,90 @@
     "to": [
      1602
     ]
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     302,
+     303,
+     304,
+     305,
+     306,
+     307,
+     1602
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ]
  },
  "character/orc/female/orcfemale03.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows.",
+  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "47458a97fbc2851fa976261e56c7a1719b561616817b511b590abca19c48ac8f",
-  "result_sha256": "8bb0e56e234c3c8d1d671ba17a20ed3bc90059ae9629637c3aab697169982c63",
+  "result_sha256": "0f70f1d53b6929de85e306d7b2a44bb79483db600ae656c7d1eaaec17ce357b3",
   "ops": [
    {
     "op": "skin.geoset.copy",
     "from": 304,
     "to": [
      1602
+    ]
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     302,
+     303,
+     304,
+     305,
+     306,
+     307,
+     1602
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
     ]
    }
   ]
@@ -7725,7 +7865,7 @@
  },
  "character/draenei/male/draeneimale00.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
+  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "0defc08a9ee348ae2dabb4eee7393a2e5d3a2593cf20950cb3be8150ef5b6c68",
   "ops": [
    {
@@ -7905,13 +8045,139 @@
      "208": -1,
      "1910": -1
     }
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 1,
+    "expect_id": 0,
+    "variants": [
+     {
+      "id": 0,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 20,
+    "expect_id": 8,
+    "variants": [
+     {
+      "id": 8,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 33,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 34,
+    "expect_id": 103,
+    "variants": [
+     {
+      "id": 103,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 35,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 36,
+    "expect_id": 105,
+    "variants": [
+     {
+      "id": 105,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 37,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 38,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 39,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
    }
   ],
-  "result_sha256": "967273a77f80d1a261488be9c0b072fa3d871ecff01a7b5970c83dcae0fe86c2"
+  "result_sha256": "417e507d0aaa603d07bc81b9669e51bf3a850dac6d81c621c0e4c380b8967fa0"
  },
  "character/draenei/male/draeneimale01.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
+  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "ce9d72b48dae75769b06cf88be1c6205864c8d5b86209fd444bd3d0635d98de5",
   "ops": [
    {
@@ -8091,13 +8357,223 @@
      "208": -1,
      "1910": -1
     }
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 1,
+    "expect_id": 0,
+    "variants": [
+     {
+      "id": 0,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 26,
+    "expect_id": 8,
+    "variants": [
+     {
+      "id": 8,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 27,
+    "expect_id": 8,
+    "variants": [
+     {
+      "id": 8,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 42,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 43,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 44,
+    "expect_id": 103,
+    "variants": [
+     {
+      "id": 103,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 45,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 46,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 47,
+    "expect_id": 105,
+    "variants": [
+     {
+      "id": 105,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 48,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 49,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 50,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 51,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 52,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 53,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
    }
   ],
-  "result_sha256": "0771683e71989403bea865c4512f805e8656e5e09feb3d07c5195be4532105aa"
+  "result_sha256": "430804d9b1f06d3b7a26f9d20ee78e6244c28204adbf1361a39511ec515fb7d4"
  },
  "character/draenei/male/draeneimale02.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
+  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "dd73d4427504a3f9a4218f1cbcc0fd69b4c53a96738fad678a7eeaa0daf1191b",
   "ops": [
    {
@@ -8277,13 +8753,279 @@
      "208": -1,
      "1910": -1
     }
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 1,
+    "expect_id": 0,
+    "variants": [
+     {
+      "id": 0,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 40,
+    "expect_id": 8,
+    "variants": [
+     {
+      "id": 8,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 67,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 68,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 69,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 70,
+    "expect_id": 103,
+    "variants": [
+     {
+      "id": 103,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 71,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 72,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 73,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 74,
+    "expect_id": 105,
+    "variants": [
+     {
+      "id": 105,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 75,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 76,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 77,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 78,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 79,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 80,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 81,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 82,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 83,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
    }
   ],
-  "result_sha256": "7e9f190256de01634ff5ae30463321340d543f185831acd31f73030e0658c43a"
+  "result_sha256": "d85c1af6457802fee458418e27dc3eb585288108bdc0995b343208bf552b9408"
  },
  "character/draenei/male/draeneimale03.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
+  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "e768052f84be66d76fd5b35dff4ef5473747fe4ba12d9f15fac07ab2dcfa4a12",
   "ops": [
    {
@@ -8463,9 +9205,569 @@
      "208": -1,
      "1910": -1
     }
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 2,
+    "expect_id": 0,
+    "variants": [
+     {
+      "id": 0,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 66,
+    "expect_id": 8,
+    "variants": [
+     {
+      "id": 8,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 67,
+    "expect_id": 8,
+    "variants": [
+     {
+      "id": 8,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 111,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 112,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 113,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 114,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 115,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 116,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 117,
+    "expect_id": 102,
+    "variants": [
+     {
+      "id": 102,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 118,
+    "expect_id": 103,
+    "variants": [
+     {
+      "id": 103,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 119,
+    "expect_id": 103,
+    "variants": [
+     {
+      "id": 103,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 120,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 121,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 122,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 123,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 124,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 125,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 126,
+    "expect_id": 104,
+    "variants": [
+     {
+      "id": 104,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 127,
+    "expect_id": 105,
+    "variants": [
+     {
+      "id": 105,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 128,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 129,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 130,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 131,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 132,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 133,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 134,
+    "expect_id": 106,
+    "variants": [
+     {
+      "id": 106,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 135,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 136,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 137,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 138,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 139,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 140,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 141,
+    "expect_id": 107,
+    "variants": [
+     {
+      "id": 107,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 143,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 144,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 145,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 146,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 147,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 148,
+    "expect_id": 108,
+    "variants": [
+     {
+      "id": 108,
+      "batch": {
+       "material": 1,
+       "texcombo": 12
+      }
+     }
+    ]
    }
   ],
-  "result_sha256": "7403ce353342ea5e79657b715af41e7061eabb11ffe59507c38f5435a1c3a6e9"
+  "result_sha256": "57f025df8a876c43ccea2c7f897d7a01b092f47b216ce37e789df7eb3c33a5c3"
  },
  "character/human/male/humanmale.m2": {
   "source": "patch-hd-creatures-mounts",
@@ -9362,7 +10664,7 @@
  },
  "character/draenei/male/draeneimale.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
+  "note": "F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "0483cc49fdb24b3e055f5a6df5003beb236958792596c828a0636ec99447f438",
   "ops": [
    {
@@ -9460,13 +10762,52 @@
     "expect_bone_lookup": 970,
     "skel_fdid": 1685880,
     "skel_sha256": "f30d9919cd0da59803d712ae0aad14d0890244613ad1799ecc6730a00519cd14"
+   },
+   {
+    "op": "m2.texture.add",
+    "type": 0,
+    "flags": 3,
+    "name": "Character\\Draenei\\Male\\DraeneiMale_Bands.blp",
+    "expect_count": 10
+   },
+   {
+    "op": "m2.texlookup.set",
+    "expect": [
+     1,
+     5,
+     2,
+     0,
+     3,
+     5,
+     7,
+     5,
+     4,
+     6,
+     8,
+     9
+    ],
+    "values": [
+     1,
+     5,
+     2,
+     0,
+     3,
+     5,
+     7,
+     5,
+     4,
+     6,
+     8,
+     9,
+     10
+    ]
    }
   ],
-  "result_sha256": "31a2b1a3fbadf3e17de688e38f6793f81ed0dea18854c049fd4b0d81baf7a32f"
+  "result_sha256": "246f92f6d430cd2470edd4cbc5ec57b9b06cc5a213ac80618faa64d5b8d29bfa"
  },
  "character/tauren/male/taurenmale.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail taurenmale_hd facial hair grafted (our rig = retail x 20/27, fur atlas u -> 0.75u + 0.25): facial hair 108-112 (retail 105/108/110/111/112), hair 208/209 (retail 209/210). NPC rows name none.",
+  "note": "F-230: retail taurenmale_hd facial hair grafted (our rig = retail x 20/27, fur atlas u -> 0.75u + 0.25): facial hair 108-112 (retail 105/108/110/111/112), hair 208/209 (retail 209/210). NPC rows name none. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "84c91b63b65a023b3bfdacb2d21a584a492b81a8c577e97d3ca01a332584f16d",
   "ops": [
    {
@@ -9518,13 +10859,50 @@
     "expect_bone_lookup": 1017,
     "skel_fdid": 1839011,
     "skel_sha256": "06a959f68a432c3d5603b7508a4512374d3ec94a39357a782314c435a68a8a38"
+   },
+   {
+    "op": "m2.texture.add",
+    "type": 0,
+    "flags": 0,
+    "name": "Character\\Tauren\\Male\\TaurenMaleSkin00_00_Extra.blp",
+    "expect_count": 9
+   },
+   {
+    "op": "m2.texlookup.set",
+    "expect": [
+     4,
+     2,
+     1,
+     0,
+     3,
+     4,
+     7,
+     4,
+     5,
+     6,
+     8
+    ],
+    "values": [
+     4,
+     2,
+     1,
+     0,
+     3,
+     4,
+     7,
+     4,
+     5,
+     6,
+     8,
+     9
+    ]
    }
   ],
-  "result_sha256": "74ee61c3b5ea423b76bac8fadb361b460835ffd1bfff3664a41e556ef57ae1e2"
+  "result_sha256": "0d818f0719196981b3712e9c0068f6ec2303acf5f953eaf8750442bf3021f9b0"
  },
  "character/tauren/male/taurenmale00.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail taurenmale_hd facial hair grafted (our rig = retail x 20/27, fur atlas u -> 0.75u + 0.25): facial hair 108-112 (retail 105/108/110/111/112), hair 208/209 (retail 209/210). NPC rows name none.",
+  "note": "F-230: retail taurenmale_hd facial hair grafted (our rig = retail x 20/27, fur atlas u -> 0.75u + 0.25): facial hair 108-112 (retail 105/108/110/111/112), hair 208/209 (retail 209/210). NPC rows name none. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "3e6398e477a45e3e87b9ff6dd36957ec829e61e321c95ebde10195c27e37dc1f",
   "ops": [
    {
@@ -9576,13 +10954,57 @@
     "expect_bone_lookup": 1017,
     "skel_fdid": 1839011,
     "skel_sha256": "06a959f68a432c3d5603b7508a4512374d3ec94a39357a782314c435a68a8a38"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     102,
+     103,
+     104,
+     105,
+     107,
+     108,
+     109,
+     110,
+     111,
+     112,
+     202,
+     203,
+     204,
+     206,
+     208,
+     209,
+     302,
+     303,
+     306,
+     307,
+     309
+    ],
+    "texcombo": 1,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        0.26,
+        0.63
+       ]
+      ],
+      "combo_add": 10
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "fee9198151e83b7996be639f4085d8ee30bae03d82bde29401b1048ea79477b2"
+  "result_sha256": "d43f1102398fd50258a75112f06b86a7d051b720b0cb4b96eefb90cfedd5c59f"
  },
  "character/tauren/male/taurenmale01.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail taurenmale_hd facial hair grafted (our rig = retail x 20/27, fur atlas u -> 0.75u + 0.25): facial hair 108-112 (retail 105/108/110/111/112), hair 208/209 (retail 209/210). NPC rows name none.",
+  "note": "F-230: retail taurenmale_hd facial hair grafted (our rig = retail x 20/27, fur atlas u -> 0.75u + 0.25): facial hair 108-112 (retail 105/108/110/111/112), hair 208/209 (retail 209/210). NPC rows name none. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "250527b8372fa9120e15eb1004fe1dd01c6bcb5321f8b8da8192cbfc031e0f1b",
   "ops": [
    {
@@ -9634,13 +11056,57 @@
     "expect_bone_lookup": 1017,
     "skel_fdid": 1839011,
     "skel_sha256": "06a959f68a432c3d5603b7508a4512374d3ec94a39357a782314c435a68a8a38"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     102,
+     103,
+     104,
+     105,
+     107,
+     108,
+     109,
+     110,
+     111,
+     112,
+     202,
+     203,
+     204,
+     206,
+     208,
+     209,
+     302,
+     303,
+     306,
+     307,
+     309
+    ],
+    "texcombo": 1,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        0.26,
+        0.63
+       ]
+      ],
+      "combo_add": 10
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "af9ec2ce60ec31e017307767342e191f0f7d98c01bfa47cad46461d68b4ed8e3"
+  "result_sha256": "bf0df5502df6286d23e8f61a9c51bbe26396c8db25d5d76f40c126c205031800"
  },
  "character/tauren/male/taurenmale02.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail taurenmale_hd facial hair grafted (our rig = retail x 20/27, fur atlas u -> 0.75u + 0.25): facial hair 108-112 (retail 105/108/110/111/112), hair 208/209 (retail 209/210). NPC rows name none.",
+  "note": "F-230: retail taurenmale_hd facial hair grafted (our rig = retail x 20/27, fur atlas u -> 0.75u + 0.25): facial hair 108-112 (retail 105/108/110/111/112), hair 208/209 (retail 209/210). NPC rows name none. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "d3d3662947abfb27c19536aaceccbb7bcaf9528e01f8c00e603df8d479442750",
   "ops": [
    {
@@ -9692,13 +11158,57 @@
     "expect_bone_lookup": 1017,
     "skel_fdid": 1839011,
     "skel_sha256": "06a959f68a432c3d5603b7508a4512374d3ec94a39357a782314c435a68a8a38"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     102,
+     103,
+     104,
+     105,
+     107,
+     108,
+     109,
+     110,
+     111,
+     112,
+     202,
+     203,
+     204,
+     206,
+     208,
+     209,
+     302,
+     303,
+     306,
+     307,
+     309
+    ],
+    "texcombo": 1,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        0.26,
+        0.63
+       ]
+      ],
+      "combo_add": 10
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "f5b6b249ece63bc85fb0fd16970ddf39ad0c04ed4b0ecff119b7da7e2296ab7c"
+  "result_sha256": "b9c05da2a5c8a5fb2d6838cbfe813683ab919a46742110328b3ae2a5bf67ef42"
  },
  "character/tauren/male/taurenmale03.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail taurenmale_hd facial hair grafted (our rig = retail x 20/27, fur atlas u -> 0.75u + 0.25): facial hair 108-112 (retail 105/108/110/111/112), hair 208/209 (retail 209/210). NPC rows name none.",
+  "note": "F-230: retail taurenmale_hd facial hair grafted (our rig = retail x 20/27, fur atlas u -> 0.75u + 0.25): facial hair 108-112 (retail 105/108/110/111/112), hair 208/209 (retail 209/210). NPC rows name none. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "6eae9e50d49476ba4c663ee8d440ad91d5b1db646cbce85406604459b4225d37",
   "ops": [
    {
@@ -9750,13 +11260,57 @@
     "expect_bone_lookup": 1017,
     "skel_fdid": 1839011,
     "skel_sha256": "06a959f68a432c3d5603b7508a4512374d3ec94a39357a782314c435a68a8a38"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     102,
+     103,
+     104,
+     105,
+     107,
+     108,
+     109,
+     110,
+     111,
+     112,
+     202,
+     203,
+     204,
+     206,
+     208,
+     209,
+     302,
+     303,
+     306,
+     307,
+     309
+    ],
+    "texcombo": 1,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        0.26,
+        0.63
+       ]
+      ],
+      "combo_add": 10
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "d7c5f26da4cfbbff6a543340736cdee71ab026cbb1658645193392e78c74afd4"
+  "result_sha256": "06600b3b4974a44740ca1d030dcfbe2600e929c1acf3f20eeb57046173cad739"
  },
  "character/dwarf/male/dwarfmale.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture: the byte-identical Creature\\AllianceRider2\\DwarfMale_Earrings_3590264.blp PATCH-Q ships for the patch-hd-everything pick; ACI-459). Retail beards / moustaches / brows are ours. NPC rows name none of them.",
+  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture: the byte-identical Creature\\AllianceRider2\\DwarfMale_Earrings_3590264.blp PATCH-Q ships for the patch-hd-everything pick; ACI-459). Retail beards / moustaches / brows are ours. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "80f1acd1e38a4f86ebd91d53ee2b633316700fdfcf67c87488ff2b9aa4ffbda4",
   "ops": [
    {
@@ -9835,13 +11389,50 @@
     "expect_bone_lookup": 897,
     "skel_fdid": 1892675,
     "skel_sha256": "277526263993f2f8e2bcd3c2d48c78a8ded5f35d60802438c7ada1ac986b0f85"
+   },
+   {
+    "op": "m2.texture.add",
+    "type": 0,
+    "flags": 0,
+    "name": "Character\\Dwarf\\Male\\DwarfMaleSkin00_00_Extra.blp",
+    "expect_count": 9
+   },
+   {
+    "op": "m2.texlookup.set",
+    "expect": [
+     3,
+     2,
+     1,
+     0,
+     3,
+     6,
+     3,
+     4,
+     5,
+     7,
+     8
+    ],
+    "values": [
+     3,
+     2,
+     1,
+     0,
+     3,
+     6,
+     3,
+     4,
+     5,
+     7,
+     8,
+     9
+    ]
    }
   ],
-  "result_sha256": "7c69c327157e0c24a70acba8d841a20c364839ed0f4770dd965aa75f7e373e0a"
+  "result_sha256": "2ca96003aa17d91ef402ceb0e8f4fbe98aaaa70c048231277c990600ffb611b0"
  },
  "character/dwarf/male/dwarfmale00.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture, DwarfMale_Earrings.blp). Retail beards / moustaches / brows are ours. NPC rows name none of them.",
+  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture, DwarfMale_Earrings.blp). Retail beards / moustaches / brows are ours. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "7bb4bb6aed24a32f06ea2c8e8eb9ab7f22fb18875c62b9301373397571a4ac1b",
   "ops": [
    {
@@ -9886,13 +11477,52 @@
     "expect_bone_lookup": 897,
     "skel_fdid": 1892675,
     "skel_sha256": "277526263993f2f8e2bcd3c2d48c78a8ded5f35d60802438c7ada1ac986b0f85"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     3,
+     5,
+     6,
+     9,
+     10,
+     11,
+     12,
+     102,
+     103,
+     104,
+     107,
+     110,
+     112,
+     305,
+     307,
+     310
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 4
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "ac13be4dfcf4b9b9841e7f7f3599c241f607e43c13e27bfe1670dd4e17ba2bcf"
+  "result_sha256": "257267c41e5ccafc6c1819157fa870a81cd2333d6eaa78574817d3492fd0e61b"
  },
  "character/dwarf/male/dwarfmale01.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture, DwarfMale_Earrings.blp). Retail beards / moustaches / brows are ours. NPC rows name none of them.",
+  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture, DwarfMale_Earrings.blp). Retail beards / moustaches / brows are ours. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "c08e904d1eb0162f74c5d83b7c4890ecbca8fe1c03d04f3cff1c58cd00ade11b",
   "ops": [
    {
@@ -9937,13 +11567,52 @@
     "expect_bone_lookup": 897,
     "skel_fdid": 1892675,
     "skel_sha256": "277526263993f2f8e2bcd3c2d48c78a8ded5f35d60802438c7ada1ac986b0f85"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     3,
+     5,
+     6,
+     9,
+     10,
+     11,
+     12,
+     102,
+     103,
+     104,
+     107,
+     110,
+     112,
+     305,
+     307,
+     310
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 4
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "9ca782f081d7ff9bf3dbe483a47e7829bd21a8528e90e59a4909af87baa7312b"
+  "result_sha256": "4f1d776da1af5e24c2561525338b4855135b738793f0b1ec67a3a23bb3d6371b"
  },
  "character/dwarf/male/dwarfmale02.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture, DwarfMale_Earrings.blp). Retail beards / moustaches / brows are ours. NPC rows name none of them.",
+  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture, DwarfMale_Earrings.blp). Retail beards / moustaches / brows are ours. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "d11c914992ce525911592bd32182292d0ff6230b14215bd71427c2ed07748d85",
   "ops": [
    {
@@ -9988,13 +11657,52 @@
     "expect_bone_lookup": 897,
     "skel_fdid": 1892675,
     "skel_sha256": "277526263993f2f8e2bcd3c2d48c78a8ded5f35d60802438c7ada1ac986b0f85"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     3,
+     5,
+     6,
+     9,
+     10,
+     11,
+     12,
+     102,
+     103,
+     104,
+     107,
+     110,
+     112,
+     305,
+     307,
+     310
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 4
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "179b4141e8f5f2de6ef19352eef9254b1d42a2eb0ef97ec222ee0287d1a95b14"
+  "result_sha256": "77feef73bf6583db609464ef154f3f42fad113e2661f04798e8383bd18da6645"
  },
  "character/dwarf/male/dwarfmale03.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture, DwarfMale_Earrings.blp). Retail beards / moustaches / brows are ours. NPC rows name none of them.",
+  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture, DwarfMale_Earrings.blp). Retail beards / moustaches / brows are ours. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "4ec9472f2c56847a806637ca1321faa8999d7a2ba8fc88448dd92b206ea54db3",
   "ops": [
    {
@@ -10039,14 +11747,53 @@
     "expect_bone_lookup": 897,
     "skel_fdid": 1892675,
     "skel_sha256": "277526263993f2f8e2bcd3c2d48c78a8ded5f35d60802438c7ada1ac986b0f85"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     3,
+     5,
+     6,
+     9,
+     10,
+     11,
+     12,
+     102,
+     103,
+     104,
+     107,
+     110,
+     112,
+     305,
+     307,
+     310
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 4
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "08b4064adf411d2cc9a485e7bf69745ed07d8d9d4d1cf3f125c50d47b5c77ec0"
+  "result_sha256": "0795d1346f13cd4fecd5d834055b1d60fd26c11a4d32838da888611b622c910f"
  },
  "character/orc/male/orcmale.m2": [
   {
    "source": "patch-hd-creatures-mounts",
-   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",
+   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
    "base_sha256": "a6422a7b67f710985970448ba38d4b894858bb69cd467bdf444f7bc70c0880c5",
    "ops": [
     {
@@ -10182,13 +11929,50 @@
      "expect_bone_lookup": 897,
      "skel_fdid": 1964411,
      "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
+    },
+    {
+     "op": "m2.texture.add",
+     "type": 0,
+     "flags": 0,
+     "name": "Character\\Orc\\Male\\OrcMaleSkin00_00_Extra.blp",
+     "expect_count": 9
+    },
+    {
+     "op": "m2.texlookup.set",
+     "expect": [
+      4,
+      2,
+      1,
+      0,
+      4,
+      6,
+      4,
+      3,
+      5,
+      7,
+      8
+     ],
+     "values": [
+      4,
+      2,
+      1,
+      0,
+      4,
+      6,
+      4,
+      3,
+      5,
+      7,
+      8,
+      9
+     ]
     }
    ],
-   "result_sha256": "71a6db1d77f3cb742dce4aacf68fb204059748a55570f669dde5009d458e96bf"
+   "result_sha256": "6c5873b2bff2bc5d10f083e1159c098a0052251f9fd33ac2da08ab5c82b6dcaa"
   },
   {
    "source": "projectreforged-wotlk-1.5.5",
-   "note": "I-470: the pack labels a mirrored bone pair left-for-right (keyBoneId + boneNameCRC on the wrong side vs stock and retail). The model itself skins by index and looks fine; ZepEquipModels matches collection bones by label, so retail boot/collection pieces followed the opposite ankle (boots slipped off the feet). Swap the labels back; geometry untouched. F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw Creature\\Maghar_Male\\orcmale_hd_3623305.blp, hair texture wraps like retail's (ACI-458). Skin-textured retail parts left out. NPC rows name none of them. ACI-746: under a robe or trousers the painted stripes jumped at the waist, up to 7 pixels at the back. The two lower rings of the waist move in height to meet the trousers and the robe skirt, the top of the skirt (1302) moves sideways to where the trousers (1301) have it, fading out downwards.",
+   "note": "I-470: the pack labels a mirrored bone pair left-for-right (keyBoneId + boneNameCRC on the wrong side vs stock and retail). The model itself skins by index and looks fine; ZepEquipModels matches collection bones by label, so retail boot/collection pieces followed the opposite ankle (boots slipped off the feet). Swap the labels back; geometry untouched. F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw Creature\\Maghar_Male\\orcmale_hd_3623305.blp, hair texture wraps like retail's (ACI-458). Skin-textured retail parts left out. NPC rows name none of them. ACI-746: under a robe or trousers the painted stripes jumped at the waist, up to 7 pixels at the back. The two lower rings of the waist move in height to meet the trousers and the robe skirt, the top of the skirt (1302) moves sideways to where the trousers (1301) have it, fading out downwards. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
    "base_sha256": "281f7c81f432f4917bff16f6107773c50ae14770727c9d604a70d7b5fe364a88",
    "ops": [
     {
@@ -11991,15 +13775,52 @@
        ]
       }
      ]
+    },
+    {
+     "op": "m2.texture.add",
+     "type": 0,
+     "flags": 0,
+     "name": "Character\\Orc\\Male\\OrcMaleSkin00_00_Extra.blp",
+     "expect_count": 6
+    },
+    {
+     "op": "m2.texlookup.set",
+     "expect": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5
+     ],
+     "values": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      6
+     ]
     }
    ],
-   "result_sha256": "8af8aa4a985696ea0ed4730de5cfb6f132d3858f18471ef22dea3dad1b350a13"
+   "result_sha256": "104b0f87b5dd744b7dc63a865d4b8dd96a63f640264e6bf053e6c1c16ea885b5"
   }
  ],
  "character/orc/male/orcmale00.skin": [
   {
    "source": "patch-hd-creatures-mounts",
-   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",
+   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
    "base_sha256": "c55c0d88f6956865409b7bd4230115088507e55d35d30d3a5ddb05d9361ebc94",
    "ops": [
     {
@@ -12101,13 +13922,48 @@
      "expect_bone_lookup": 897,
      "skel_fdid": 1964411,
      "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
+    },
+    {
+     "op": "skin.uv_split",
+     "geosets": [
+      2,
+      3,
+      5,
+      6,
+      7,
+      10,
+      11,
+      104,
+      105,
+      106,
+      107,
+      108
+     ],
+     "texcombo": 7,
+     "parts": [
+      {
+       "name": "rings",
+       "boxes": [
+        [
+         0.0,
+         0.0,
+         1.01,
+         1.01
+        ]
+       ],
+       "combo_add": 4
+      },
+      {
+       "name": "skin"
+      }
+     ]
     }
    ],
-   "result_sha256": "15553635296364b592267553ecac1ae5f8b75997b6410a73e50816cdb5599bda"
+   "result_sha256": "2bb81dae4c60d5d2224049c9b63037537c1eb2c8ffdf99b950af06a86e99346d"
   },
   {
    "source": "projectreforged-wotlk-1.5.5",
-   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw Creature\\Maghar_Male\\orcmale_hd_3623305.blp, hair texture wraps like retail's (ACI-458). Skin-textured retail parts left out. NPC rows name none of them.",
+   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw Creature\\Maghar_Male\\orcmale_hd_3623305.blp, hair texture wraps like retail's (ACI-458). Skin-textured retail parts left out. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
    "base_sha256": "6ab619be8e0a71881c860b553fee534e451b67900d8fa3cb4193fb3fdf34813e",
    "ops": [
     {
@@ -12250,14 +14106,49 @@
      "expect_bone_lookup": 578,
      "skel_fdid": 1964411,
      "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
+    },
+    {
+     "op": "skin.uv_split",
+     "geosets": [
+      2,
+      3,
+      5,
+      6,
+      7,
+      10,
+      11,
+      104,
+      105,
+      106,
+      107,
+      108
+     ],
+     "texcombo": 2,
+     "parts": [
+      {
+       "name": "rings",
+       "boxes": [
+        [
+         0.0,
+         0.0,
+         1.01,
+         1.01
+        ]
+       ],
+       "combo_add": 9
+      },
+      {
+       "name": "skin"
+      }
+     ]
     }
    ],
-   "result_sha256": "e4fd4bee2b634e48c29f069e325506bea84de3a77995f56ed16e9ff86cb676f6"
+   "result_sha256": "b690f89deb53b332aa7614172b97943feab3dfe2538f426144b41e030da1918f"
   }
  ],
  "character/orc/male/orcmale01.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",
+  "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "c81144a948167a9e1616ec09d809a759ad7abcbc605183501ba55718b4469201",
   "ops": [
    {
@@ -12359,13 +14250,48 @@
     "expect_bone_lookup": 897,
     "skel_fdid": 1964411,
     "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     10,
+     11,
+     104,
+     105,
+     106,
+     107,
+     108
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 4
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "29461af44e85c711f8b653425569390c0bf86727fbf8dbefa53d01b389d54abc"
+  "result_sha256": "80e0d56735ae9a64ec40497ef155fa21cef6861ce8eeef5e46c454039a6deeb6"
  },
  "character/orc/male/orcmale02.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",
+  "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "95b885326f8167abbc749000c36f2191fd4887109bd0161930f34e84a22bf134",
   "ops": [
    {
@@ -12467,13 +14393,48 @@
     "expect_bone_lookup": 897,
     "skel_fdid": 1964411,
     "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     10,
+     11,
+     104,
+     105,
+     106,
+     107,
+     108
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 4
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "84eedfa0b9d7829975ce4cb91c0f196382a08a631047001776c3ed0c9ec3bdfe"
+  "result_sha256": "d82b03ee29f999e78ce5add2acf0bd8dd37bfd897faed2e38dd0264f7d199e20"
  },
  "character/orc/male/orcmale03.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",
+  "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them. ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "7c1b798f000ebda69d5dbb03e82bfa3298cfaa7e7bc7b3a8f00cbb1aeb793bd0",
   "ops": [
    {
@@ -12575,9 +14536,44 @@
     "expect_bone_lookup": 897,
     "skel_fdid": 1964411,
     "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
+   },
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     10,
+     11,
+     104,
+     105,
+     106,
+     107,
+     108
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 4
+     },
+     {
+      "name": "skin"
+     }
+    ]
    }
   ],
-  "result_sha256": "f793c67885cd0974654fd6efbe9466b294006ecfd504f32b3db745290476ad25"
+  "result_sha256": "e13428a6c36cfe8a2edf677eb381a0bbe8a7a80cc8d2519c337def201c2ba2c8"
  },
  "character/gnome/male/gnomemale.m2": {
   "source": "patch-hd-creatures-mounts",
@@ -22026,7 +24022,7 @@
  },
  "character/orc/female/orcfemale.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.11, y 0.0, min share 0.1, head at -0.002,-0.056,1.92,0.4, view -38,8).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.11, y 0.0, min share 0.1, head at -0.002,-0.056,1.92,0.4, view -38,8). ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
   "base_sha256": "a90f46d9be317bb59a9463dd68f0da46b24253ebc7bab2ee23ee9fe197ac57fd",
   "ops": [
    {
@@ -22043,9 +24039,778 @@
      1.92
     ],
     "fov": 0.8285
+   },
+   {
+    "op": "m2.texture.add",
+    "type": 0,
+    "flags": 0,
+    "name": "Character\\Orc\\Female\\OrcFemaleSkin00_00_Extra.blp",
+    "expect_count": 8
+   },
+   {
+    "op": "m2.texlookup.set",
+    "expect": [
+     7,
+     1,
+     0,
+     6,
+     1,
+     4,
+     1,
+     2,
+     3,
+     5
+    ],
+    "values": [
+     7,
+     1,
+     0,
+     6,
+     1,
+     4,
+     1,
+     2,
+     3,
+     5,
+     8
+    ]
    }
   ],
-  "result_sha256": "35e8497b6c0d44018b813e21b187c77f2e7b17f647044a85b5c4cb544401b76d",
+  "result_sha256": "4ed436ddaf96a0cd36d5c95fb0019fe211fddbdd352fc846ec850a4f36a2807f",
+  "base_winner": true
+ },
+ "character/bloodelf/female/bloodelffemale.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "7af43561203830373cae13d04fb3cd9b395f2efe462cb562e7b5ee07a7e063b6",
+  "ops": [
+   {
+    "op": "m2.texture.add",
+    "type": 0,
+    "flags": 0,
+    "name": "Character\\BloodElf\\Female\\BloodElfFemaleSkin00_00_Extra.blp",
+    "expect_count": 9
+   },
+   {
+    "op": "m2.texlookup.set",
+    "expect": [
+     4,
+     2,
+     0,
+     3,
+     1,
+     4,
+     7,
+     4,
+     5,
+     6,
+     8
+    ],
+    "values": [
+     4,
+     2,
+     0,
+     3,
+     1,
+     4,
+     7,
+     4,
+     5,
+     6,
+     8,
+     9
+    ]
+   }
+  ],
+  "result_sha256": "1147428d44fde3b8982f27d070d7fe0ba2bfee1a31dec7dfeed4ff06445c51fb",
+  "base_winner": true
+ },
+ "character/bloodelf/female/bloodelffemale00.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "cb05962a4ba6e37914a40eb857d27119105cc2f239782758cdc811b78303c26d",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     302,
+     303,
+     304,
+     305,
+     306,
+     307,
+     308,
+     309,
+     310,
+     311
+    ],
+    "texcombo": 8,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "77b6f0b2a6010bf99bfa1517709fd1ec517f16655e32c39914c7d4826682dfa8",
+  "base_winner": true
+ },
+ "character/bloodelf/female/bloodelffemale01.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "4d688c7ac24419fde8cca3c88a02e967a37c51fe8777e0fb2a12a30c1d164ad5",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     302,
+     303,
+     304,
+     305,
+     306,
+     307,
+     308,
+     309,
+     310,
+     311
+    ],
+    "texcombo": 8,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "03b66e5076519569a18cc15914164a888a562449b95eb822b1d831f285403877",
+  "base_winner": true
+ },
+ "character/bloodelf/female/bloodelffemale02.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "418a6b0f77614d1476cbac23c8a918886654b4f53ef901ed4f8d49ede199f52c",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     302,
+     303,
+     304,
+     305,
+     306,
+     307,
+     308,
+     309,
+     310,
+     311
+    ],
+    "texcombo": 8,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "1964937a9da694677380a537e1a65010ec53db1dd7db48d715912af148ed0118",
+  "base_winner": true
+ },
+ "character/bloodelf/female/bloodelffemale03.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "e680e5488d11355d76c3d6330705d3e0a74be3fba0f0d7aa3966fb4fb7e36176",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     302,
+     303,
+     304,
+     305,
+     306,
+     307,
+     308,
+     309,
+     310,
+     311
+    ],
+    "texcombo": 8,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        1.01,
+        1.01
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "7d07d57d286dae7a7db1c87d4219995263a60599bc2cee8b7fde47c3a1bc4521",
+  "base_winner": true
+ },
+ "character/troll/female/trollfemale.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "086427fbd8cc6a827c20019e2d00445b91c89e6b29ce9b64542528e18e4470eb",
+  "ops": [
+   {
+    "op": "m2.texture.add",
+    "type": 0,
+    "flags": 0,
+    "name": "Character\\Troll\\Female\\TrollFemaleSkin00_00_Extra.blp",
+    "expect_count": 8
+   },
+   {
+    "op": "m2.texlookup.set",
+    "expect": [
+     3,
+     1,
+     0,
+     2,
+     3,
+     6,
+     3,
+     4,
+     5,
+     7
+    ],
+    "values": [
+     3,
+     1,
+     0,
+     2,
+     3,
+     6,
+     3,
+     4,
+     5,
+     7,
+     8
+    ]
+   }
+  ],
+  "result_sha256": "108c112f930878ca85d5d6749a6724bbec41c56da61282e99cd06ca324bc34fc",
+  "base_winner": true
+ },
+ "character/troll/female/trollfemale00.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "d990e8a49a62aa695196e5a2dd20eefde38edf4a807d0825b9e87f43eaa3bb08",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     702
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.3,
+        0.18,
+        0.35
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "28f17fcb64ad65753084fbe367380b6305256ca786c1153e84743587e825edbf",
+  "base_winner": true
+ },
+ "character/troll/female/trollfemale01.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "6fd719ed09d1e81c1b86f61cffa6c2d0ced11cacf3610d078687495d47b23b86",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     702
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.3,
+        0.18,
+        0.35
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "5b38b20807420fef96759784378d0af903b74b11ecb80c52ab52f6c2ac4edd45",
+  "base_winner": true
+ },
+ "character/troll/female/trollfemale02.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "5b5958f68ed6a004aeda01405e0987fa2bc21e487ab764fa28cf02919753479e",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     702
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.3,
+        0.18,
+        0.35
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "6204fb0e23733e0ee57a37758d2a66462c86badb965ead1c299c6db716e0cf37",
+  "base_winner": true
+ },
+ "character/troll/female/trollfemale03.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "46fa9aba49c2e1556ee4cb6a291b46d6be0051d8be202eae92a1202de8131c21",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     702
+    ],
+    "texcombo": 7,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.3,
+        0.18,
+        0.35
+       ]
+      ],
+      "combo_add": 3
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "7acc4f7a4589527bdd67d80b4afa3ffcf18caccf21d3dd5dcdc5c17615f29410",
+  "base_winner": true
+ },
+ "character/tauren/female/taurenfemale.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "6116701cb3254c4171c6a9d0789247f32e396049c8055f73aaace7b26ff9c79b",
+  "ops": [
+   {
+    "op": "m2.texture.add",
+    "type": 0,
+    "flags": 0,
+    "name": "Character\\Tauren\\Female\\TaurenFemaleSkin00_00_Extra.blp",
+    "expect_count": 9
+   },
+   {
+    "op": "m2.texlookup.set",
+    "expect": [
+     3,
+     2,
+     1,
+     0,
+     8,
+     3,
+     6,
+     3,
+     4,
+     5,
+     7
+    ],
+    "values": [
+     3,
+     2,
+     1,
+     0,
+     8,
+     3,
+     6,
+     3,
+     4,
+     5,
+     7,
+     9
+    ]
+   }
+  ],
+  "result_sha256": "475cb8dbcccb1c7cab0ffe2f11f749824ee503cb9c01cf186f7555e418fbaaee",
+  "base_winner": true
+ },
+ "character/tauren/female/taurenfemale00.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "e933f5f1e4f2415619b35249877fadcbe200647fb9d1a73b21fdc6daffcb5558",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     202,
+     203,
+     204,
+     205,
+     302
+    ],
+    "texcombo": 1,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        0.26,
+        0.63
+       ]
+      ],
+      "combo_add": 10
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "e77d19df266147f5206fa1e0f718202ad8f36d0cff3830b125070f20a5044b2c",
+  "base_winner": true
+ },
+ "character/tauren/female/taurenfemale01.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "786ccbc8cacebf5b1af4dd381927cb98e0ea2baffe3ee1cd3ccf6c7cf155b8d2",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     202,
+     203,
+     204,
+     205,
+     302
+    ],
+    "texcombo": 1,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        0.26,
+        0.63
+       ]
+      ],
+      "combo_add": 10
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "e5c77362b6f41a3743999a570f3806ab9706efd0519a7ddce6b6133694882dc2",
+  "base_winner": true
+ },
+ "character/tauren/female/taurenfemale02.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "b57756175f30fde9577ca60d29f80ec516452331b420cddc22c366479bca3c63",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     202,
+     203,
+     204,
+     205,
+     302
+    ],
+    "texcombo": 1,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        0.26,
+        0.63
+       ]
+      ],
+      "combo_add": 10
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "1291ec43354208a06b5d8cbc12dab86512d110f4dc4bfcea6b39feb8d1e90642",
+  "base_winner": true
+ },
+ "character/tauren/female/taurenfemale03.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "b8ed4f7927f8f7cf40b4c55ed5f0573cf9b783e681c2b13aaf487442a29d5ab3",
+  "ops": [
+   {
+    "op": "skin.uv_split",
+    "geosets": [
+     202,
+     203,
+     204,
+     205,
+     302
+    ],
+    "texcombo": 1,
+    "parts": [
+     {
+      "name": "rings",
+      "boxes": [
+       [
+        0.0,
+        0.0,
+        0.26,
+        0.63
+       ]
+      ],
+      "combo_add": 10
+     },
+     {
+      "name": "skin"
+     }
+    ]
+   }
+  ],
+  "result_sha256": "cb99ebdd76a7eb16e27ded9ed58788101598a3e7c6e0cf6d7d2072ff4fbe0c6e",
+  "base_winner": true
+ },
+ "character/draenei/female/draeneifemale.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "ca02a3ce02b693a7b6b2691191e5e9ca29d3a2d36479ea4923d49188bbc4a168",
+  "ops": [
+   {
+    "op": "m2.texture.add",
+    "type": 0,
+    "flags": 0,
+    "name": "Character\\Draenei\\Female\\DraeneiFemale_Bands.blp",
+    "expect_count": 8
+   },
+   {
+    "op": "m2.texlookup.set",
+    "expect": [
+     1,
+     4,
+     0,
+     2,
+     3,
+     6,
+     3,
+     3,
+     5,
+     7
+    ],
+    "values": [
+     1,
+     4,
+     0,
+     2,
+     3,
+     6,
+     3,
+     3,
+     5,
+     7,
+     8
+    ]
+   }
+  ],
+  "result_sha256": "279380dbeeb12301957405bee218ea367b0a2c6d10d647079f246cc64ebad0d9",
+  "base_winner": true
+ },
+ "character/draenei/female/draeneifemale00.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "9f6ee0ea24774e6e2da35e078573f08ae62187d687aae8a241cf5e1509f19a37",
+  "ops": [
+   {
+    "op": "skin.overlay",
+    "submesh": 1,
+    "expect_id": 0,
+    "variants": [
+     {
+      "id": 0,
+      "batch": {
+       "material": 1,
+       "texcombo": 10
+      }
+     }
+    ]
+   }
+  ],
+  "result_sha256": "e11b482374a1b428a84efbcefd85d9abb168dc5c6fcb40ee888d799f1d33673e",
+  "base_winner": true
+ },
+ "character/draenei/female/draeneifemale01.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "ebd1ed4ef6b25cffd5d877c057b2f6f93712a9b8f86523ebc1ba5a955265b660",
+  "ops": [
+   {
+    "op": "skin.overlay",
+    "submesh": 1,
+    "expect_id": 0,
+    "variants": [
+     {
+      "id": 0,
+      "batch": {
+       "material": 1,
+       "texcombo": 10
+      }
+     }
+    ]
+   }
+  ],
+  "result_sha256": "977974c0598fe4db1ada838d5a5f27f610708e1636e8d7f9a337fc09f5f2bae3",
+  "base_winner": true
+ },
+ "character/draenei/female/draeneifemale02.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "3664806a4d5f7f376bc29fd700d7de6c67c7b3cf7f6bcabfbfd71d166d0356b7",
+  "ops": [
+   {
+    "op": "skin.overlay",
+    "submesh": 1,
+    "expect_id": 0,
+    "variants": [
+     {
+      "id": 0,
+      "batch": {
+       "material": 1,
+       "texcombo": 10
+      }
+     }
+    ]
+   }
+  ],
+  "result_sha256": "df3dac10040be382d914ff774ecb69c6be1560808a01e9c00ba5fc17994aa3dc",
+  "base_winner": true
+ },
+ "character/draenei/female/draeneifemale03.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACF-230 rings: the rings, piercings and bands move from the skin's _Extra texture to a fixed one, so they keep their colour on every skin (zep model ring-texture, cli/lib/ring_texture.py).",
+  "base_sha256": "e1f75a3bf707c9d0deebcdb4787ed5b64acff7522814ba8be7cc959b30aed665",
+  "ops": [
+   {
+    "op": "skin.overlay",
+    "submesh": 1,
+    "expect_id": 0,
+    "variants": [
+     {
+      "id": 0,
+      "batch": {
+       "material": 1,
+       "texcombo": 10
+      }
+     }
+    ]
+   },
+   {
+    "op": "skin.overlay",
+    "submesh": 2,
+    "expect_id": 0,
+    "variants": [
+     {
+      "id": 0,
+      "batch": {
+       "material": 1,
+       "texcombo": 10
+      }
+     }
+    ]
+   }
+  ],
+  "result_sha256": "1cc0a6aac7738a09b971d066e4732310590479a378c8346c1515c50c51864f1a",
   "base_winner": true
  }
 }
