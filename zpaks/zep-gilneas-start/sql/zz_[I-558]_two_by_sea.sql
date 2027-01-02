@@ -236,3 +236,10 @@ INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event
 DELETE FROM spell_script_names WHERE spell_id = 68659;
 INSERT INTO spell_script_names (spell_id, ScriptName) VALUES
   (68659, 'spell_ioc_launch');
+-- Effect 0 (DUMMY) of the Cata spell also has target B = 8 TARGET_UNIT_DEST_AREA_ENTRY with a 20 yd
+-- radius, which stock 66218 does not have. Without a condition an ENTRY target takes everyone, and
+-- the script flings every PLAYER the spell hits: a second player already on the ship was thrown too.
+-- Creatures only for effect 0; the rider is hit by effect 1 (passenger 0).
+DELETE FROM conditions WHERE SourceTypeOrReferenceId = 13 AND SourceGroup = 1 AND SourceEntry = 68659;
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, ErrorType, ErrorTextId, ScriptName, Comment) VALUES
+  (13, 1, 68659, 0, 0, 31, 0, 3, 0, 0, 0, 0, 0, '', 'Forsaken Catapult Launch - area dummy at the landing point hits creatures only, never other players');
