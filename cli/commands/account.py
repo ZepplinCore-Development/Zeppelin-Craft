@@ -2,7 +2,8 @@
 Account management for Zeppelin-Craft CLI.
 
 Commands:
-    zep account create    Create a new game account
+    zep world account create    Create a new game account
+    zep world account delete    Delete an account and its characters
 """
 
 import hashlib
@@ -107,3 +108,45 @@ def account_create(username, password):
     """
     account_id = create_account(username, password)
     click.echo(click.style(f"Account created: {username.upper()} (id: {account_id})", fg='green'))
+
+
+@account.command('delete')
+@click.argument('username')
+@click.option('--yes', is_flag=True, help='Really delete; without it only shows what would go.')
+@click.option('--logged-in', is_flag=True, help='Allow an account somebody has logged in on.')
+def account_delete(username, yes, logged_in):
+    """Delete one game account, its characters and everything they own.
+
+    Exact name only. Shows the account and its characters; --yes saves every row to
+    logs/account-delete/*.sql, deletes them in one transaction and counts again.
+
+    Refuses: online, GM account, a character in a guild or arena team, with an auction or with
+    player mail holding items or money, a filled Item Vault, and (without --logged-in) an account
+    that was ever logged in on. One test character only: `zep world char delete`.
+
+    The running server keeps the characters' names in memory until its next restart.
+
+    Examples:
+        zep world account delete RNDBOT0
+        zep world account delete RNDBOT0 --yes
+    """
+    from lib import account_delete as A
+    try:
+        acc, chars = A.look(username)
+        click.echo(f"{acc['username']} (id {acc['id']}), created {acc['joindate']}, last login "
+                   f"{acc['last_login'] or 'never'}, GM level {acc['gm']}, {len(chars)} characters")
+        for c in chars:
+            click.echo(f"  {c['name']} (guid {c['guid']}), level {c['level']}{', ONLINE' if c['online'] != '0' else ''}")
+        A.refuse_if_needed(acc, chars, logged_in)
+        if not yes:
+            tgt = A.targets(acc, chars)
+            n = A.counts(tgt)
+            click.echo(f"would delete {sum(n)} rows in {sum(1 for x in n if x)} tables; nothing changed (add --yes)")
+            return
+        path, done = A.delete(acc, chars, logged_in)
+    except A.Refused as e:
+        raise click.ClickException(f'refused: {e}')
+    except RuntimeError as e:
+        raise click.ClickException(str(e))
+    click.echo(click.style(f"Deleted {acc['username']}: {sum(done.values())} rows in {len(done)} tables", fg='green'))
+    click.echo(f'backup: {path}')
