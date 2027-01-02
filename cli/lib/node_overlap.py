@@ -141,7 +141,7 @@ class ModelGeo:
         solid = set()
         for k in range(n_bat):
             sub, mat = struct.unpack_from('<H', skin, o_bat + 24 * k + 4)[0], \
-                struct.unpack_from('<H', skin, o_bat + 24 * k + 12)[0]
+                struct.unpack_from('<H', skin, o_bat + 24 * k + 10)[0]      # materialIndex (12 = layer)
             if mat < len(blend) and blend[mat] in modes:
                 solid.add(sub)
         keep = np.zeros(n_i, bool)

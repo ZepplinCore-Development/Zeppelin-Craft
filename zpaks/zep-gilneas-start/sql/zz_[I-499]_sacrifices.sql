@@ -17,7 +17,7 @@
 -- Re-authored as SmartAI per the house ride recipe (I-349 Bastia, 14293 Krennan ride):
 --   board (phase 1) -> rider bar 900954 (Throw Torch override, dbc/[I-499]_spell.sql) ->
 --   summon Crowley 35230, who boards seat 5107 himself and says his line ->
---   leg 352310 -> jump -> leg 352311 -> jump -> leg 352312 to the cathedral steps ->
+--   legs 352310, 352311, 352312 (+ laps 352313), 352314 to the cathedral steps ->
 --   strip the bar, Sanctuary 88467 (drops the chasing pack), Eject All 50630, despawn.
 --   The rider stepping off early despawns horse and Crowley (the donor did the same).
 -- Generator side: creatures.py AI_NAME_PORTS 35230/35231 -> SmartAI; profile GILNEAS
@@ -30,12 +30,6 @@
 -- ACI-540 (2026-12-16 user reports, Joplin ACI-540 has the full record):
 --   * torched stalkers died on the spot ("killing the worgen, not rounding them up"): they now
 --     follow the horse as a passive, burning pack (section 1b) and scatter at the cathedral;
---   * the horse ran through walls: SAI `waypoints` legs are straight unpathed spline legs
---     (SmartAI::StartPath -> MoveSplinePath), and the donor points hug the corners of the
---     square blocks in the Military District plaza and cross the cathedral-yard wall; leg 2
---     and leg 3 get detour points (section 4);
---   * the jumps were a 10 yd high hop: MoveJump apex = speedZ^2 / (2 * 19.29), so the donor's
---     speedZ 20 is 10.4 yd over a 13 yd jump (section 5).
 -- ACI-540 (2026-12-20 user report):
 --   * the stalkers were aggressive and ran at the horse unasked: they are DEFENSIVE now (row 9),
 --     only the torch rounds one up;
@@ -54,6 +48,9 @@
 --     to all burning stalkers within 100 yd, other riders' packs included (the lap passes 60 yd from
 --     the cathedral). A stalker now checks itself whether its own horse is gone (section 1b);
 --   * a pack at the horse's own speed never closes a gap: stragglers run faster (section 1b).
+-- ACI-540 (2027-01-02 user report, "goes through a caravan ... a jump when there's no reason to jump"):
+--   * new route along the drawn streets, both jumps removed: nothing stood at either (section 4);
+--   * the "south square" cannon 14090302 moved into the fountain garden, beside the new route.
 -- This file sorts after the AUTO files, so it overrides two AUTO-owned sets by DELETE-by-id
 -- + INSERT: the 35229 Bloodfang Stalker SAI (AUTO 65_smart_scripts) and the 67063 Throw
 -- Torch target conditions (AUTO 70_conditions). Regenerating the AUTO files keeps this
@@ -193,84 +190,251 @@ INSERT INTO creature_text (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Langu
   (35230, 1, 0, 'You''ll never catch us, you blasted mongrels!', 14, 0, 100, 0, 0, 0, 35497, 0, 'Lord Darius Crowley (horse) - on the ride (I-499)');
 
 -- ============================================================
--- 4. The route (donor MoveSmoothPath arrays; map 654 -> map 0 is offset 0) + detours.
---    The two MoveJump targets sit between the legs (section 5, actionlists 3523101/2).
---    SmartAI::StartPath runs a `waypoints` path as ONE spline with straight legs between the
---    points (MoveSplinePath, no pathfinding, no smoothing), so a leg cuts every corner between
---    its points. The donor points hug the corners of the four square blocks in the plaza west
---    of the bridge and cross the thin wall of the cathedral yard: the horse ran through them
---    (ACI-540). Detour points (comment 'new:') keep the donor loop; every leg was sampled every
---    0.5 yd against data/mmaps (cli/lib/navmesh_checker/mmap_query): none is more than 0.9 yd
---    off the navmesh (the bridge deck, donor 12-13 of leg 2, is a WMO floor and reads 1.06).
---    Point z = .map heightmap. Point ids are not referenced by SAI (WAYPOINT_ENDED uses 0 =
---    any point of the path).
+-- 4. The route (ACI-540, 2027-01-02: redrawn, no jumps)
 -- ============================================================
--- Leg 3 is three paths (ACI-540, 2027-01-02): 352312 ends at the gap in the cathedral-yard wall, the
--- fork. Straight on = 352313, a 343 yd / ~38 s lap north up the street and round the east blocks
--- back to the same fork (147 stalker spawns within 20 yd); left = 352314, through the gap to the
--- steps. Without a lap the ride is the old one. The lap's new street points were sampled like the
--- rest and against the server collision (vmaps, 1.5 yd to each side): clear.
+-- The donor's loop (plaza, bridge, gardens, street, cathedral), but along the streets as they are
+-- DRAWN: round the trees and the parked stagecoach, between the hedges, past both fountains, through
+-- the gates beside their fallen leaves, between the cannons and rebels on the cathedral steps. The old
+-- points were checked against navmesh and vmaps only, which know no hedges: 98 object hits.
+-- SmartAI::StartPath runs a path as ONE spline with straight legs (no pathfinding, no smoothing),
+-- so the curves are points. Planner: Zeppelin-Tools/f219-runs/aci540/route/plan.py. After any edit:
+--   zep world terrain route-scenery <this file> --id 352310 ... --id 352314    (must find nothing)
+--   python3 route/server.py <this file>        (vmaps + navmesh: the pack walks on the mesh)
+-- 352310 plaza -> 352311 bridge -> 352312 gardens, street and back to the gate in the cathedral-yard
+-- wall = the fork (372 + 42 + 378 yd). Then 352313 = the lap (295 yd, ~32 s: round the long hedge,
+-- up the street, through the fountain garden, back to the fork) while the rider is short of 30, or
+-- 352314 = up the cathedral steps. Point ids are not referenced by SAI.
+-- `waypoints` is read at server start only.
 DELETE FROM waypoints WHERE entry IN (352310, 352311, 352312, 352313, 352314);
 INSERT INTO waypoints (`entry`, `pointid`, `position_x`, `position_y`, `position_z`, `point_comment`) VALUES
-  (352310, 1, -1736.61, 1658.84, 20.48, 'Sacrifices leg 1, 1/2 - donor 1/2'),
-  (352310, 2, -1731.24, 1659.45, 20.48, 'Sacrifices leg 1, 2/2 - donor 2/2, jump next'),
-  (352311, 1, -1707.74, 1674.33, 20.56, 'Sacrifices leg 2, 1/18 - donor 1/15'),
-  (352311, 2, -1685.93, 1684.10, 20.61, 'Sacrifices leg 2, 2/18 - donor 2/15'),
-  (352311, 3, -1679.50, 1682.00, 20.50, 'Sacrifices leg 2, 3/18 - new: west of the NW plaza block (donor 3 cut through it)'),
-  (352311, 4, -1661.50, 1682.00, 20.49, 'Sacrifices leg 2, 4/18 - new: round its north-west corner'),
-  (352311, 5, -1661.50, 1624.00, 20.49, 'Sacrifices leg 2, 5/18 - new: north of both blocks (donor 3-4 ran along their tops)'),
-  (352311, 6, -1688.00, 1624.00, 20.49, 'Sacrifices leg 2, 6/18 - new: down the gap between the blocks (donor 4-5 cut the NE block)'),
-  (352311, 7, -1699.27, 1592.87, 20.48, 'Sacrifices leg 2, 7/18 - donor 5/15'),
-  (352311, 8, -1704.00, 1601.50, 20.59, 'Sacrifices leg 2, 8/18 - new: north of the SE block (donor 6 sat inside it)'),
-  (352311, 9, -1722.06, 1608.05, 20.48, 'Sacrifices leg 2, 9/18 - donor 7/15'),
-  (352311, 10, -1696.48, 1652.67, 20.48, 'Sacrifices leg 2, 10/18 - donor 8/15'),
-  (352311, 11, -1704.00, 1667.00, 20.84, 'Sacrifices leg 2, 11/18 - new: round the tip of the small block (donor 8-9 clipped it)'),
-  (352311, 12, -1695.58, 1696.04, 20.19, 'Sacrifices leg 2, 12/18 - donor 9/15'),
-  (352311, 13, -1669.93, 1707.13, 20.49, 'Sacrifices leg 2, 13/18 - donor 10/15'),
-  (352311, 14, -1631.29, 1711.24, 20.48, 'Sacrifices leg 2, 14/18 - donor 11/15'),
-  (352311, 15, -1624.15, 1711.35, 22.09, 'Sacrifices leg 2, 15/18 - donor 12/15'),
-  (352311, 16, -1613.37, 1711.46, 22.68, 'Sacrifices leg 2, 16/18 - donor 13/15'),
-  (352311, 17, -1596.80, 1711.54, 20.48, 'Sacrifices leg 2, 17/18 - donor 14/15'),
-  (352311, 18, -1589.77, 1711.36, 20.48, 'Sacrifices leg 2, 18/18 - donor 15/15, jump next'),
-  (352312, 1, -1560.38, 1707.39, 20.485, 'Sacrifices leg 3, 1/18 - donor 1/23'),
-  (352312, 2, -1545.91, 1704.00, 20.485, 'Sacrifices leg 3, 2/18 - donor 2/23'),
-  (352312, 3, -1545.61, 1667.73, 20.486, 'Sacrifices leg 3, 3/18 - donor 3/23'),
-  (352312, 4, -1541.53, 1641.19, 20.484, 'Sacrifices leg 3, 4/18 - donor 4/23'),
-  (352312, 5, -1528.36, 1623.41, 20.485, 'Sacrifices leg 3, 5/18 - donor 5/23'),
-  (352312, 6, -1493.87, 1641.12, 20.485, 'Sacrifices leg 3, 6/18 - donor 6/23'),
-  (352312, 7, -1472.26, 1649.06, 20.485, 'Sacrifices leg 3, 7/18 - donor 7/23'),
-  (352312, 8, -1458.14, 1650.80, 20.485, 'Sacrifices leg 3, 8/18 - donor 8/23'),
-  (352312, 9, -1434.93, 1622.39, 20.485, 'Sacrifices leg 3, 9/18 - donor 9/23'),
-  (352312, 10, -1412.84, 1577.23, 20.481, 'Sacrifices leg 3, 10/18 - donor 10/23'),
-  (352312, 11, -1410.55, 1557.72, 20.472, 'Sacrifices leg 3, 11/18 - donor 11/23'),
-  (352312, 12, -1428.58, 1545.91, 20.598, 'Sacrifices leg 3, 12/18 - donor 12/23'),
-  (352312, 13, -1456.51, 1524.52, 20.596, 'Sacrifices leg 3, 13/18 - donor 13/23'),
-  (352312, 14, -1473.89, 1520.94, 20.632, 'Sacrifices leg 3, 14/18 - donor 14/23'),
-  (352312, 15, -1487.81, 1528.81, 20.744, 'Sacrifices leg 3, 15/18 - donor 15/23'),
-  (352312, 16, -1486.06, 1537.53, 20.621, 'Sacrifices leg 3, 16/18 - donor 16/23'),
-  (352312, 17, -1484.54, 1555.14, 20.878, 'Sacrifices leg 3, 17/18 - donor 17/23'),
-  (352312, 18, -1481.00, 1576.10, 20.49, 'Sacrifices leg 3, 18/18 - new: to the gap in the cathedral-yard wall (donor 18 sat on the wall) = the fork: lap 352313 or cathedral 352314'),
-  (352313, 1, -1486.00, 1582.00, 20.49, 'Sacrifices lap, 1/16 - new: past the gap, straight on'),
-  (352313, 2, -1488.30, 1602.00, 20.49, 'Sacrifices lap, 2/16 - new: north up the street'),
-  (352313, 3, -1490.50, 1630.00, 20.49, 'Sacrifices lap, 3/16 - new: north up the street'),
-  (352313, 4, -1484.00, 1643.00, 20.49, 'Sacrifices lap, 4/16 - new: into leg 3 again'),
-  (352313, 5, -1472.26, 1649.06, 20.485, 'Sacrifices lap, 5/16 - = leg 3 point 7'),
-  (352313, 6, -1458.14, 1650.80, 20.485, 'Sacrifices lap, 6/16 - = leg 3 point 8'),
-  (352313, 7, -1434.93, 1622.39, 20.485, 'Sacrifices lap, 7/16 - = leg 3 point 9'),
-  (352313, 8, -1412.84, 1577.23, 20.481, 'Sacrifices lap, 8/16 - = leg 3 point 10'),
-  (352313, 9, -1410.55, 1557.72, 20.472, 'Sacrifices lap, 9/16 - = leg 3 point 11'),
-  (352313, 10, -1428.58, 1545.91, 20.598, 'Sacrifices lap, 10/16 - = leg 3 point 12'),
-  (352313, 11, -1456.51, 1524.52, 20.596, 'Sacrifices lap, 11/16 - = leg 3 point 13'),
-  (352313, 12, -1473.89, 1520.94, 20.632, 'Sacrifices lap, 12/16 - = leg 3 point 14'),
-  (352313, 13, -1487.81, 1528.81, 20.744, 'Sacrifices lap, 13/16 - = leg 3 point 15'),
-  (352313, 14, -1486.06, 1537.53, 20.621, 'Sacrifices lap, 14/16 - = leg 3 point 16'),
-  (352313, 15, -1484.54, 1555.14, 20.878, 'Sacrifices lap, 15/16 - = leg 3 point 17'),
-  (352313, 16, -1481.00, 1576.10, 20.49, 'Sacrifices lap, 16/16 - = leg 3 point 18 = the fork'),
-  (352314, 1, -1487.80, 1583.50, 20.49, 'Sacrifices last leg, 1/5 - new: through the gap (donor 19 was across the wall)'),
-  (352314, 2, -1505.43, 1577.94, 20.663, 'Sacrifices last leg, 2/5 - donor 20/23'),
-  (352314, 3, -1515.92, 1575.88, 26.085, 'Sacrifices last leg, 3/5 - donor 21/23'),
-  (352314, 4, -1533.57, 1580.88, 26.739, 'Sacrifices last leg, 4/5 - donor 22/23'),
-  (352314, 5, -1541.82, 1574.20, 29.204, 'Sacrifices last leg, 5/5 - donor 23/23, cathedral steps beside Tobias');
+  (352310, 1, -1738.20, 1659.80, 20.500, 'Sacrifices plaza, 1/76'),
+  (352310, 2, -1729.30, 1660.81, 20.502, 'Sacrifices plaza, 2/76'),
+  (352310, 3, -1725.14, 1662.16, 20.502, 'Sacrifices plaza, 3/76'),
+  (352310, 4, -1720.94, 1664.66, 20.518, 'Sacrifices plaza, 4/76'),
+  (352310, 5, -1708.94, 1673.30, 20.539, 'Sacrifices plaza, 5/76'),
+  (352310, 6, -1706.40, 1674.42, 20.673, 'Sacrifices plaza, 6/76'),
+  (352310, 7, -1700.09, 1676.07, 20.830, 'Sacrifices plaza, 7/76'),
+  (352310, 8, -1693.55, 1680.81, 20.636, 'Sacrifices plaza, 8/76'),
+  (352310, 9, -1688.12, 1683.39, 20.673, 'Sacrifices plaza, 9/76'),
+  (352310, 10, -1684.00, 1684.32, 20.566, 'Sacrifices plaza, 10/76'),
+  (352310, 11, -1677.62, 1684.41, 20.519, 'Sacrifices plaza, 11/76'),
+  (352310, 12, -1674.04, 1683.77, 20.519, 'Sacrifices plaza, 12/76'),
+  (352310, 13, -1672.27, 1682.41, 20.519, 'Sacrifices plaza, 13/76'),
+  (352310, 14, -1671.71, 1680.62, 20.519, 'Sacrifices plaza, 14/76'),
+  (352310, 15, -1671.84, 1674.63, 20.509, 'Sacrifices plaza, 15/76'),
+  (352310, 16, -1671.30, 1671.40, 20.507, 'Sacrifices plaza, 16/76'),
+  (352310, 17, -1670.06, 1668.92, 20.509, 'Sacrifices plaza, 17/76'),
+  (352310, 18, -1665.25, 1662.42, 20.510, 'Sacrifices plaza, 18/76'),
+  (352310, 19, -1664.31, 1660.36, 20.510, 'Sacrifices plaza, 19/76'),
+  (352310, 20, -1663.79, 1658.22, 20.510, 'Sacrifices plaza, 20/76'),
+  (352310, 21, -1664.02, 1635.77, 20.510, 'Sacrifices plaza, 21/76'),
+  (352310, 22, -1664.48, 1631.45, 20.510, 'Sacrifices plaza, 22/76'),
+  (352310, 23, -1665.36, 1629.32, 20.510, 'Sacrifices plaza, 23/76'),
+  (352310, 24, -1666.76, 1627.42, 20.510, 'Sacrifices plaza, 24/76'),
+  (352310, 25, -1669.55, 1624.69, 20.510, 'Sacrifices plaza, 25/76'),
+  (352310, 26, -1672.22, 1622.69, 20.510, 'Sacrifices plaza, 26/76'),
+  (352310, 27, -1675.66, 1621.34, 20.510, 'Sacrifices plaza, 27/76'),
+  (352310, 28, -1683.23, 1620.32, 20.510, 'Sacrifices plaza, 28/76'),
+  (352310, 29, -1685.28, 1619.25, 20.510, 'Sacrifices plaza, 29/76'),
+  (352310, 30, -1687.06, 1617.71, 20.510, 'Sacrifices plaza, 30/76'),
+  (352310, 31, -1688.45, 1615.88, 20.510, 'Sacrifices plaza, 31/76'),
+  (352310, 32, -1689.18, 1613.86, 20.510, 'Sacrifices plaza, 32/76'),
+  (352310, 33, -1689.22, 1612.15, 20.510, 'Sacrifices plaza, 33/76'),
+  (352310, 34, -1688.52, 1607.75, 20.509, 'Sacrifices plaza, 34/76'),
+  (352310, 35, -1689.16, 1604.75, 20.506, 'Sacrifices plaza, 35/76'),
+  (352310, 36, -1690.42, 1602.80, 20.506, 'Sacrifices plaza, 36/76'),
+  (352310, 37, -1692.41, 1600.64, 20.567, 'Sacrifices plaza, 37/76'),
+  (352310, 38, -1696.49, 1597.36, 20.506, 'Sacrifices plaza, 38/76'),
+  (352310, 39, -1699.02, 1596.63, 20.506, 'Sacrifices plaza, 39/76'),
+  (352310, 40, -1701.68, 1596.81, 20.506, 'Sacrifices plaza, 40/76'),
+  (352310, 41, -1713.14, 1601.18, 20.590, 'Sacrifices plaza, 41/76'),
+  (352310, 42, -1716.65, 1603.65, 20.689, 'Sacrifices plaza, 42/76'),
+  (352310, 43, -1719.75, 1606.56, 20.533, 'Sacrifices plaza, 43/76'),
+  (352310, 44, -1720.80, 1608.39, 20.506, 'Sacrifices plaza, 44/76'),
+  (352310, 45, -1721.18, 1610.92, 20.506, 'Sacrifices plaza, 45/76'),
+  (352310, 46, -1720.88, 1613.65, 20.506, 'Sacrifices plaza, 46/76'),
+  (352310, 47, -1720.10, 1615.81, 20.506, 'Sacrifices plaza, 47/76'),
+  (352310, 48, -1715.55, 1621.93, 20.506, 'Sacrifices plaza, 48/76'),
+  (352310, 49, -1711.90, 1628.42, 20.506, 'Sacrifices plaza, 49/76'),
+  (352310, 50, -1709.50, 1631.42, 20.508, 'Sacrifices plaza, 50/76'),
+  (352310, 51, -1699.88, 1641.44, 20.510, 'Sacrifices plaza, 51/76'),
+  (352310, 52, -1698.50, 1643.36, 20.510, 'Sacrifices plaza, 52/76'),
+  (352310, 53, -1697.57, 1645.48, 20.510, 'Sacrifices plaza, 53/76'),
+  (352310, 54, -1697.02, 1650.25, 20.510, 'Sacrifices plaza, 54/76'),
+  (352310, 55, -1697.32, 1658.60, 20.510, 'Sacrifices plaza, 55/76'),
+  (352310, 56, -1697.92, 1660.82, 20.509, 'Sacrifices plaza, 56/76'),
+  (352310, 57, -1698.71, 1662.36, 20.518, 'Sacrifices plaza, 57/76'),
+  (352310, 58, -1701.83, 1665.50, 20.812, 'Sacrifices plaza, 58/76'),
+  (352310, 59, -1702.78, 1667.17, 20.863, 'Sacrifices plaza, 59/76'),
+  (352310, 60, -1703.18, 1669.81, 20.752, 'Sacrifices plaza, 60/76'),
+  (352310, 61, -1703.19, 1676.23, 20.871, 'Sacrifices plaza, 61/76'),
+  (352310, 62, -1702.92, 1679.11, 20.739, 'Sacrifices plaza, 62/76'),
+  (352310, 63, -1702.15, 1681.80, 20.574, 'Sacrifices plaza, 63/76'),
+  (352310, 64, -1701.05, 1683.84, 20.427, 'Sacrifices plaza, 64/76'),
+  (352310, 65, -1697.44, 1688.84, 20.351, 'Sacrifices plaza, 65/76'),
+  (352310, 66, -1695.39, 1694.67, 20.251, 'Sacrifices plaza, 66/76'),
+  (352310, 67, -1694.65, 1695.57, 20.244, 'Sacrifices plaza, 67/76'),
+  (352310, 68, -1693.30, 1696.45, 20.256, 'Sacrifices plaza, 68/76'),
+  (352310, 69, -1688.65, 1698.18, 20.332, 'Sacrifices plaza, 69/76'),
+  (352310, 70, -1676.57, 1704.01, 20.511, 'Sacrifices plaza, 70/76'),
+  (352310, 71, -1670.54, 1706.36, 20.519, 'Sacrifices plaza, 71/76'),
+  (352310, 72, -1665.79, 1706.96, 20.519, 'Sacrifices plaza, 72/76'),
+  (352310, 73, -1646.39, 1707.20, 20.506, 'Sacrifices plaza, 73/76'),
+  (352310, 74, -1643.67, 1707.88, 20.506, 'Sacrifices plaza, 74/76'),
+  (352310, 75, -1638.20, 1710.34, 20.506, 'Sacrifices plaza, 75/76'),
+  (352310, 76, -1631.30, 1711.30, 20.506, 'Sacrifices plaza, 76/76'),
+  (352311, 1, -1627.50, 1711.40, 21.380, 'Sacrifices bridge, 1/12'),
+  (352311, 2, -1624.00, 1711.40, 22.125, 'Sacrifices bridge, 2/12'),
+  (352311, 3, -1621.00, 1711.40, 22.367, 'Sacrifices bridge, 3/12'),
+  (352311, 4, -1618.00, 1711.40, 22.612, 'Sacrifices bridge, 4/12'),
+  (352311, 5, -1615.00, 1711.40, 22.704, 'Sacrifices bridge, 5/12'),
+  (352311, 6, -1612.00, 1711.40, 22.704, 'Sacrifices bridge, 6/12'),
+  (352311, 7, -1609.00, 1711.40, 22.682, 'Sacrifices bridge, 7/12'),
+  (352311, 8, -1606.00, 1711.40, 22.282, 'Sacrifices bridge, 8/12'),
+  (352311, 9, -1603.00, 1711.40, 21.897, 'Sacrifices bridge, 9/12'),
+  (352311, 10, -1600.00, 1711.40, 21.318, 'Sacrifices bridge, 10/12'),
+  (352311, 11, -1596.80, 1711.50, 20.500, 'Sacrifices bridge, 11/12'),
+  (352311, 12, -1586.00, 1711.50, 20.504, 'Sacrifices bridge, 12/12'),
+  (352312, 1, -1581.00, 1711.40, 20.504, 'Sacrifices garden and street, 1/74'),
+  (352312, 2, -1574.13, 1710.50, 20.504, 'Sacrifices garden and street, 2/74'),
+  (352312, 3, -1565.56, 1708.05, 20.504, 'Sacrifices garden and street, 3/74'),
+  (352312, 4, -1557.89, 1703.77, 20.504, 'Sacrifices garden and street, 4/74'),
+  (352312, 5, -1556.22, 1702.28, 20.504, 'Sacrifices garden and street, 5/74'),
+  (352312, 6, -1555.27, 1700.78, 20.504, 'Sacrifices garden and street, 6/74'),
+  (352312, 7, -1554.46, 1698.14, 20.504, 'Sacrifices garden and street, 7/74'),
+  (352312, 8, -1554.10, 1694.79, 20.504, 'Sacrifices garden and street, 8/74'),
+  (352312, 9, -1553.97, 1676.85, 20.504, 'Sacrifices garden and street, 9/74'),
+  (352312, 10, -1553.56, 1667.19, 20.504, 'Sacrifices garden and street, 10/74'),
+  (352312, 11, -1552.93, 1663.98, 20.504, 'Sacrifices garden and street, 11/74'),
+  (352312, 12, -1550.17, 1656.23, 20.505, 'Sacrifices garden and street, 12/74'),
+  (352312, 13, -1549.87, 1646.86, 20.510, 'Sacrifices garden and street, 13/74'),
+  (352312, 14, -1549.14, 1644.68, 20.513, 'Sacrifices garden and street, 14/74'),
+  (352312, 15, -1546.82, 1640.64, 20.515, 'Sacrifices garden and street, 15/74'),
+  (352312, 16, -1544.96, 1636.00, 20.515, 'Sacrifices garden and street, 16/74'),
+  (352312, 17, -1543.94, 1634.56, 20.515, 'Sacrifices garden and street, 17/74'),
+  (352312, 18, -1542.18, 1633.10, 20.515, 'Sacrifices garden and street, 18/74'),
+  (352312, 19, -1536.29, 1630.28, 20.515, 'Sacrifices garden and street, 19/74'),
+  (352312, 20, -1531.84, 1627.14, 20.514, 'Sacrifices garden and street, 20/74'),
+  (352312, 21, -1528.40, 1625.56, 20.519, 'Sacrifices garden and street, 21/74'),
+  (352312, 22, -1523.19, 1624.42, 20.534, 'Sacrifices garden and street, 22/74'),
+  (352312, 23, -1517.43, 1624.63, 20.551, 'Sacrifices garden and street, 23/74'),
+  (352312, 24, -1510.10, 1627.43, 20.569, 'Sacrifices garden and street, 24/74'),
+  (352312, 25, -1504.49, 1628.35, 20.551, 'Sacrifices garden and street, 25/74'),
+  (352312, 26, -1502.39, 1629.15, 20.550, 'Sacrifices garden and street, 26/74'),
+  (352312, 27, -1500.45, 1630.91, 20.551, 'Sacrifices garden and street, 27/74'),
+  (352312, 28, -1498.02, 1635.14, 20.552, 'Sacrifices garden and street, 28/74'),
+  (352312, 29, -1496.66, 1636.62, 20.550, 'Sacrifices garden and street, 29/74'),
+  (352312, 30, -1490.02, 1638.98, 20.528, 'Sacrifices garden and street, 30/74'),
+  (352312, 31, -1483.87, 1643.47, 20.514, 'Sacrifices garden and street, 31/74'),
+  (352312, 32, -1474.50, 1648.61, 20.507, 'Sacrifices garden and street, 32/74'),
+  (352312, 33, -1472.32, 1649.40, 20.507, 'Sacrifices garden and street, 33/74'),
+  (352312, 34, -1469.51, 1649.94, 20.507, 'Sacrifices garden and street, 34/74'),
+  (352312, 35, -1463.61, 1650.50, 20.507, 'Sacrifices garden and street, 35/74'),
+  (352312, 36, -1460.29, 1650.47, 20.507, 'Sacrifices garden and street, 36/74'),
+  (352312, 37, -1458.67, 1650.00, 20.507, 'Sacrifices garden and street, 37/74'),
+  (352312, 38, -1457.44, 1649.03, 20.507, 'Sacrifices garden and street, 38/74'),
+  (352312, 39, -1454.45, 1642.59, 20.507, 'Sacrifices garden and street, 39/74'),
+  (352312, 40, -1442.15, 1628.19, 20.507, 'Sacrifices garden and street, 40/74'),
+  (352312, 41, -1438.86, 1622.59, 20.507, 'Sacrifices garden and street, 41/74'),
+  (352312, 42, -1437.48, 1620.82, 20.507, 'Sacrifices garden and street, 42/74'),
+  (352312, 43, -1434.93, 1619.23, 20.507, 'Sacrifices garden and street, 43/74'),
+  (352312, 44, -1430.69, 1618.62, 20.507, 'Sacrifices garden and street, 44/74'),
+  (352312, 45, -1429.03, 1618.09, 20.507, 'Sacrifices garden and street, 45/74'),
+  (352312, 46, -1427.14, 1616.83, 20.507, 'Sacrifices garden and street, 46/74'),
+  (352312, 47, -1425.21, 1614.76, 20.507, 'Sacrifices garden and street, 47/74'),
+  (352312, 48, -1424.05, 1612.76, 20.507, 'Sacrifices garden and street, 48/74'),
+  (352312, 49, -1423.29, 1610.08, 20.507, 'Sacrifices garden and street, 49/74'),
+  (352312, 50, -1422.89, 1601.24, 20.507, 'Sacrifices garden and street, 50/74'),
+  (352312, 51, -1422.35, 1597.97, 20.505, 'Sacrifices garden and street, 51/74'),
+  (352312, 52, -1414.59, 1580.23, 20.502, 'Sacrifices garden and street, 52/74'),
+  (352312, 53, -1413.99, 1577.71, 20.501, 'Sacrifices garden and street, 53/74'),
+  (352312, 54, -1414.06, 1575.14, 20.500, 'Sacrifices garden and street, 54/74'),
+  (352312, 55, -1415.19, 1569.75, 20.501, 'Sacrifices garden and street, 55/74'),
+  (352312, 56, -1416.28, 1567.71, 20.501, 'Sacrifices garden and street, 56/74'),
+  (352312, 57, -1417.82, 1565.91, 20.502, 'Sacrifices garden and street, 57/74'),
+  (352312, 58, -1420.76, 1563.49, 20.504, 'Sacrifices garden and street, 58/74'),
+  (352312, 59, -1426.10, 1560.69, 20.505, 'Sacrifices garden and street, 59/74'),
+  (352312, 60, -1432.35, 1556.46, 20.505, 'Sacrifices garden and street, 60/74'),
+  (352312, 61, -1440.31, 1552.87, 20.505, 'Sacrifices garden and street, 61/74'),
+  (352312, 62, -1442.44, 1552.37, 20.505, 'Sacrifices garden and street, 62/74'),
+  (352312, 63, -1444.15, 1552.35, 20.505, 'Sacrifices garden and street, 63/74'),
+  (352312, 64, -1447.11, 1553.20, 20.505, 'Sacrifices garden and street, 64/74'),
+  (352312, 65, -1452.72, 1556.25, 20.505, 'Sacrifices garden and street, 65/74'),
+  (352312, 66, -1459.34, 1557.86, 20.505, 'Sacrifices garden and street, 66/74'),
+  (352312, 67, -1463.48, 1559.35, 20.505, 'Sacrifices garden and street, 67/74'),
+  (352312, 68, -1467.11, 1561.77, 20.505, 'Sacrifices garden and street, 68/74'),
+  (352312, 69, -1474.17, 1568.73, 20.505, 'Sacrifices garden and street, 69/74'),
+  (352312, 70, -1475.94, 1570.90, 20.505, 'Sacrifices garden and street, 70/74'),
+  (352312, 71, -1478.43, 1575.19, 20.505, 'Sacrifices garden and street, 71/74'),
+  (352312, 72, -1480.14, 1577.31, 20.505, 'Sacrifices garden and street, 72/74'),
+  (352312, 73, -1482.26, 1579.00, 20.505, 'Sacrifices garden and street, 73/74'),
+  (352312, 74, -1486.50, 1581.50, 20.505, 'Sacrifices garden and street, 74/74'),
+  (352313, 1, -1499.09, 1593.24, 20.505, 'Sacrifices lap, 1/52'),
+  (352313, 2, -1508.03, 1603.50, 20.507, 'Sacrifices lap, 2/52'),
+  (352313, 3, -1509.40, 1605.93, 20.507, 'Sacrifices lap, 3/52'),
+  (352313, 4, -1509.96, 1608.17, 20.507, 'Sacrifices lap, 4/52'),
+  (352313, 5, -1509.97, 1610.99, 20.508, 'Sacrifices lap, 5/52'),
+  (352313, 6, -1509.38, 1613.22, 20.512, 'Sacrifices lap, 6/52'),
+  (352313, 7, -1508.22, 1615.23, 20.518, 'Sacrifices lap, 7/52'),
+  (352313, 8, -1504.43, 1620.17, 20.532, 'Sacrifices lap, 8/52'),
+  (352313, 9, -1500.94, 1626.22, 20.546, 'Sacrifices lap, 9/52'),
+  (352313, 10, -1497.50, 1630.80, 20.548, 'Sacrifices lap, 10/52'),
+  (352313, 11, -1495.47, 1636.22, 20.548, 'Sacrifices lap, 11/52'),
+  (352313, 12, -1494.30, 1637.72, 20.547, 'Sacrifices lap, 12/52'),
+  (352313, 13, -1488.12, 1639.93, 20.513, 'Sacrifices lap, 13/52'),
+  (352313, 14, -1481.97, 1644.37, 20.520, 'Sacrifices lap, 14/52'),
+  (352313, 15, -1473.40, 1649.06, 20.507, 'Sacrifices lap, 15/52'),
+  (352313, 16, -1470.20, 1649.83, 20.507, 'Sacrifices lap, 16/52'),
+  (352313, 17, -1464.32, 1650.45, 20.507, 'Sacrifices lap, 17/52'),
+  (352313, 18, -1460.94, 1650.53, 20.507, 'Sacrifices lap, 18/52'),
+  (352313, 19, -1458.83, 1650.07, 20.507, 'Sacrifices lap, 19/52'),
+  (352313, 20, -1457.08, 1648.51, 20.507, 'Sacrifices lap, 20/52'),
+  (352313, 21, -1455.47, 1644.38, 20.507, 'Sacrifices lap, 21/52'),
+  (352313, 22, -1454.29, 1642.37, 20.507, 'Sacrifices lap, 22/52'),
+  (352313, 23, -1441.98, 1627.97, 20.507, 'Sacrifices lap, 23/52'),
+  (352313, 24, -1437.62, 1620.95, 20.507, 'Sacrifices lap, 24/52'),
+  (352313, 25, -1435.10, 1619.28, 20.507, 'Sacrifices lap, 25/52'),
+  (352313, 26, -1430.44, 1618.56, 20.507, 'Sacrifices lap, 26/52'),
+  (352313, 27, -1428.41, 1617.76, 20.507, 'Sacrifices lap, 27/52'),
+  (352313, 28, -1426.25, 1616.00, 20.507, 'Sacrifices lap, 28/52'),
+  (352313, 29, -1424.33, 1613.36, 20.507, 'Sacrifices lap, 29/52'),
+  (352313, 30, -1423.25, 1609.81, 20.507, 'Sacrifices lap, 30/52'),
+  (352313, 31, -1422.87, 1600.96, 20.507, 'Sacrifices lap, 31/52'),
+  (352313, 32, -1422.28, 1597.71, 20.505, 'Sacrifices lap, 32/52'),
+  (352313, 33, -1415.34, 1582.09, 20.503, 'Sacrifices lap, 33/52'),
+  (352313, 34, -1414.15, 1578.74, 20.501, 'Sacrifices lap, 34/52'),
+  (352313, 35, -1414.03, 1575.33, 20.500, 'Sacrifices lap, 35/52'),
+  (352313, 36, -1415.30, 1569.51, 20.501, 'Sacrifices lap, 36/52'),
+  (352313, 37, -1417.03, 1566.76, 20.501, 'Sacrifices lap, 37/52'),
+  (352313, 38, -1419.83, 1564.16, 20.503, 'Sacrifices lap, 38/52'),
+  (352313, 39, -1426.33, 1560.55, 20.505, 'Sacrifices lap, 39/52'),
+  (352313, 40, -1431.77, 1556.79, 20.505, 'Sacrifices lap, 40/52'),
+  (352313, 41, -1440.55, 1552.79, 20.505, 'Sacrifices lap, 41/52'),
+  (352313, 42, -1442.68, 1552.34, 20.505, 'Sacrifices lap, 42/52'),
+  (352313, 43, -1444.82, 1552.45, 20.505, 'Sacrifices lap, 43/52'),
+  (352313, 44, -1447.35, 1553.31, 20.505, 'Sacrifices lap, 44/52'),
+  (352313, 45, -1452.54, 1556.18, 20.505, 'Sacrifices lap, 45/52'),
+  (352313, 46, -1461.01, 1558.37, 20.505, 'Sacrifices lap, 46/52'),
+  (352313, 47, -1465.40, 1560.45, 20.505, 'Sacrifices lap, 47/52'),
+  (352313, 48, -1468.42, 1562.96, 20.505, 'Sacrifices lap, 48/52'),
+  (352313, 49, -1474.67, 1569.29, 20.505, 'Sacrifices lap, 49/52'),
+  (352313, 50, -1480.01, 1577.18, 20.505, 'Sacrifices lap, 50/52'),
+  (352313, 51, -1482.09, 1578.90, 20.505, 'Sacrifices lap, 51/52'),
+  (352313, 52, -1486.50, 1581.50, 20.505, 'Sacrifices lap, 52/52'),
+  (352314, 1, -1490.11, 1581.97, 20.505, 'Sacrifices cathedral, 1/14'),
+  (352314, 2, -1492.88, 1581.91, 20.505, 'Sacrifices cathedral, 2/14'),
+  (352314, 3, -1504.60, 1579.70, 20.505, 'Sacrifices cathedral, 3/14'),
+  (352314, 4, -1508.00, 1579.50, 22.124, 'Sacrifices cathedral, 4/14'),
+  (352314, 5, -1511.00, 1579.50, 23.724, 'Sacrifices cathedral, 5/14'),
+  (352314, 6, -1514.00, 1579.50, 24.926, 'Sacrifices cathedral, 6/14'),
+  (352314, 7, -1517.00, 1579.80, 26.060, 'Sacrifices cathedral, 7/14'),
+  (352314, 8, -1519.50, 1580.00, 26.549, 'Sacrifices cathedral, 8/14'),
+  (352314, 9, -1524.00, 1580.10, 26.558, 'Sacrifices cathedral, 9/14'),
+  (352314, 10, -1528.00, 1578.80, 26.561, 'Sacrifices cathedral, 10/14'),
+  (352314, 11, -1531.00, 1577.60, 26.903, 'Sacrifices cathedral, 11/14'),
+  (352314, 12, -1534.00, 1576.90, 27.754, 'Sacrifices cathedral, 12/14'),
+  (352314, 13, -1537.50, 1576.80, 28.524, 'Sacrifices cathedral, 13/14'),
+  (352314, 14, -1540.80, 1576.60, 29.229, 'Sacrifices cathedral, 14/14');
 
 -- ============================================================
 -- 5. Crowley's Horse 35231
@@ -292,8 +456,8 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (35231, 0, 4, 0, 27, 1, 100, 0, 0, 0, 0, 0, 75, 900954, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - rider aboard -> rider bar 900954 (Throw Torch)'),
   (35231, 0, 5, 0, 17, 0, 100, 0, 35230, 0, 0, 0, 64, 1, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - remember Crowley (stored target 1)'),
   (35231, 0, 6, 0, 58, 0, 100, 0, 0, 352314, 0, 0, 45, 4, 1, 0, 0, 0, 0, 9, 900970, 0, 60, 1, 0, 0, 0, 0, 'Sacrifices - at the cathedral: the Rebel Cannon there fires the final barrage at the pack (ACI-540). Own row, not in the row 10 chain: a row SmartAIMgr skips (e.g. 900970 not loaded yet) would cut the eject off; id 6 runs before row 10''s eject'),
-  (35231, 0, 8, 0, 58, 0, 100, 0, 0, 352310, 0, 0, 80, 3523101, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - leg 1 done -> jump, leg 2'),
-  (35231, 0, 9, 0, 58, 0, 100, 0, 0, 352311, 0, 0, 80, 3523102, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - leg 2 done -> jump, leg 3'),
+  (35231, 0, 8, 0, 58, 0, 100, 0, 0, 352310, 0, 0, 80, 3523101, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - plaza done -> bridge'),
+  (35231, 0, 9, 0, 58, 0, 100, 0, 0, 352311, 0, 0, 80, 3523102, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - bridge done -> gardens and street'),
   (35231, 0, 10, 11, 58, 0, 100, 0, 0, 352314, 0, 0, 28, 900954, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - at the cathedral: strip the rider bar before the eject'),
   (35231, 0, 11, 12, 61, 0, 100, 0, 0, 0, 0, 0, 86, 88467, 2, 29, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - the rider casts Sanctuary on himself (drops the chasing pack)'),
   (35231, 0, 12, 13, 61, 0, 100, 0, 0, 0, 0, 0, 22, 3, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - phase 3: ride over'),
@@ -319,21 +483,15 @@ INSERT INTO conditions (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`,
 
 -- Actionlists: event_param1/2 = delay BEFORE the row. The 600 s FORCE_DESPAWN is a stall
 -- net (never strand a rider); the earliest armed despawn wins, so the end rows still rule.
--- JUMP_TO_POS uses target SELF + target_x/y/z (target 8 is a no-op in AC). MoveJump: apex =
--- speedZ^2 / (2 * 19.29), duration = distance / speedXY. The donor's 15/20 made a 10.4 yd hop
--- over the ~13 yd gaps in 0.9 s ("very vertical"); 12/10 is a 2.6 yd arc over ~1.1 s, which is
--- what gravity gives for that flight time (apex = g T^2 / 8). The horse leaves 0.25 s after the
--- leg ends (was 1 s standing still) and the next leg starts 1.3 s after take-off.
+-- A leg starts from an actionlist, never from the event that ended the last one.
 DELETE FROM smart_scripts WHERE source_type = 9 AND entryorguid IN (3523000, 3523100, 3523101, 3523102, 3523103, 3523104);
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
   (3523100, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 22, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - phase 2: riding (next boarding is Crowley)'),
   (3523100, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 12, 35230, 8, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - summon Lord Darius Crowley (boards seat 5107 himself)'),
   (3523100, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 41, 600000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - stall net'),
   (3523100, 9, 3, 0, 0, 0, 100, 0, 2500, 2500, 0, 0, 53, 2, 352310, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - go (forcedMovement 2 = RUN)'),
-  (3523101, 9, 0, 0, 0, 0, 100, 0, 250, 250, 0, 0, 97, 12, 10, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1718.71, 1662.46, 20.50, 0, 'Sacrifices - jump 1 (donor target; speeds 12/10: 2.6 yd arc over 1.1 s, ACI-540)'),
-  (3523101, 9, 1, 0, 0, 0, 100, 0, 1300, 1300, 0, 0, 53, 2, 352311, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - leg 2'),
-  (3523102, 9, 0, 0, 0, 0, 100, 0, 250, 250, 0, 0, 97, 12, 10, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1576.42, 1713.106, 20.484, 0, 'Sacrifices - jump 2 (donor target; speeds 12/10: 2.6 yd arc over 1.1 s, ACI-540)'),
-  (3523102, 9, 1, 0, 0, 0, 100, 0, 1300, 1300, 0, 0, 53, 2, 352312, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - leg 3'),
+  (3523101, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 53, 2, 352311, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - over the bridge'),
+  (3523102, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 53, 2, 352312, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - gardens, street, back to the fork'),
   (3523103, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 53, 2, 352313, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - another lap of the east blocks (ACI-540)'),
   (3523104, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 53, 2, 352314, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - last leg, to the cathedral steps (ACI-540)'),
   (3523000, 9, 0, 0, 0, 0, 100, 0, 500, 500, 0, 0, 11, 46598, 2, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Crowley (horse) - ride his summoner, the horse (46598, triggered; seat 5107)'),
@@ -417,13 +575,12 @@ INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted
   (900970, 1, 0, 0, 1, 0, 0, 0);
 
 -- Spawns beside the road (spots = stalker spawn points, so on the ground and on the mesh),
--- facing the road. Guid block 14090300-14090309 (ACF-242 hand spawns). Distance along the
--- 954 yd route / time into the ~105 s ride: 390 yd / 43 s, 617 / 68 s, 794 / 87 s, cathedral.
+-- facing the road. Guid block 14090300-14090309 (ACF-242 hand spawns).
 DELETE FROM creature WHERE guid BETWEEN 14090300 AND 14090309;
 INSERT INTO creature (guid, id, map, spawnMask, phaseMask, position_x, position_y, position_z, orientation, spawntimesecs, wander_distance, MovementType, Comment) VALUES
   (14090300, 900970, 0, 1, 8, -1640.00, 1725.90, 21.296, 4.712, 300, 0, 0, 'ACI-540 Sacrifices Rebel Cannon - street before the bridge'),
   (14090301, 900970, 0, 1, 8, -1484.08, 1655.13, 20.569, 4.900, 300, 0, 0, 'ACI-540 Sacrifices Rebel Cannon - leg 3 east road'),
-  (14090302, 900970, 0, 1, 8, -1440.58, 1519.75, 20.891, 1.700, 300, 0, 0, 'ACI-540 Sacrifices Rebel Cannon - leg 3 south square'),
+  (14090302, 900970, 0, 1, 8, -1430.00, 1536.00, 20.615, 2.100, 300, 0, 0, 'ACI-540 Sacrifices Rebel Cannon - fountain garden'),
   (14090303, 900970, 0, 1, 8, -1520.50, 1590.00, 26.540, 3.400, 300, 0, 0, 'ACI-540 Sacrifices Rebel Cannon - cathedral terrace, final barrage');
 
 DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 900970;
