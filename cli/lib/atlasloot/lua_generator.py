@@ -223,7 +223,8 @@ class LuaGenerator:
                 item_class=item['item_class'],
                 item_subclass=item['item_subclass'],
                 inventory_type=item['inventory_type'],
-                drop_chance=drop_chance
+                drop_chance=drop_chance,
+                required_skill=item.get('required_skill', 0)
             )
             self.lines.append(item_line)
             self.current_line_num += 1
@@ -410,7 +411,8 @@ class LuaGenerator:
                 item_class=item['item_class'],
                 item_subclass=item['item_subclass'],
                 inventory_type=item['inventory_type'],
-                drop_chance=drop_chance
+                drop_chance=drop_chance,
+                required_skill=item.get('required_skill', 0)
             )
             self.lines.append(item_line)
             self.current_line_num += 1

@@ -93,7 +93,7 @@ ITEM_CLASS_CODES = {
     5: "#e3#",   # Reagent
     6: "#e6#",   # Projectile
     7: "#e7#",   # Trade Goods
-    9: "#e2#",   # Recipe
+    9: "",       # Recipe (handled by RECIPE_SKILL_CODES)
     11: "#e11#", # Quiver
     12: "#m3#",  # Quest Item
     13: "#e5#",  # Key
@@ -101,8 +101,27 @@ ITEM_CLASS_CODES = {
     16: "#e12#", # Glyph
 }
 
+# Profession codes for recipes (item_template.RequiredSkill -> AtlasLoot code).
+# The skill decides, not the subclass: custom recipes sit in subclass 0 (Technique: ...) and
+# a few stock ones in the wrong subclass (Pattern: Icy Scale Bracers).
+RECIPE_SKILL_CODES = {
+    129: "#p6#",   # First Aid
+    164: "#p2#",   # Blacksmithing
+    165: "#p7#",   # Leatherworking
+    171: "#p1#",   # Alchemy
+    185: "#p3#",   # Cooking
+    186: "#p23#",  # Mining
+    197: "#p8#",   # Tailoring
+    202: "#p5#",   # Engineering
+    333: "#p4#",   # Enchanting
+    356: "#p24#",  # Fishing
+    755: "#p12#",  # Jewelcrafting
+    773: "#p25#",  # Inscription (our addition to TextParsing.lua)
+}
+RECIPE_BOOK_CODE = "#e10#"  # Book: class tomes and codices need no profession
 
-def get_item_codes(item_class, item_subclass, inventory_type, quality):
+
+def get_item_codes(item_class, item_subclass, inventory_type, quality, required_skill=0):
     """
     Generate AtlasLoot codes for an item based on its database properties.
 
@@ -111,6 +130,7 @@ def get_item_codes(item_class, item_subclass, inventory_type, quality):
         item_subclass: item_template.subclass
         inventory_type: item_template.InventoryType
         quality: item_template.Quality
+        required_skill: item_template.RequiredSkill (names the profession of a recipe)
 
     Returns:
         tuple: (quality_code, type_code) for AtlasLoot Lua format
@@ -129,6 +149,8 @@ def get_item_codes(item_class, item_subclass, inventory_type, quality):
         else:
             # Cloth/Leather/Mail/Plate/Shield - use armor type code
             type_code = ARMOR_TYPE_CODES.get(item_subclass, "")
+    elif item_class == 9:  # Recipe
+        type_code = RECIPE_SKILL_CODES.get(required_skill, RECIPE_BOOK_CODE)
     else:
         # For other item classes (consumables, quest items, etc.)
         type_code = ITEM_CLASS_CODES.get(item_class, "")
@@ -159,7 +181,7 @@ def format_drop_chance(chance):
 
 
 def get_lua_item_line(line_num, item_id, item_name, quality, item_class,
-                      item_subclass, inventory_type, drop_chance, icon=""):
+                      item_subclass, inventory_type, drop_chance, icon="", required_skill=0):
     """
     Generate a complete AtlasLoot Lua table entry for an item.
 
@@ -173,12 +195,13 @@ def get_lua_item_line(line_num, item_id, item_name, quality, item_class,
         inventory_type: Inventory slot type
         drop_chance: Drop percentage
         icon: Optional icon override (usually empty)
+        required_skill: item_template.RequiredSkill (recipes)
 
     Returns:
         str: Formatted Lua table entry
     """
     quality_code, type_code = get_item_codes(item_class, item_subclass,
-                                              inventory_type, quality)
+                                              inventory_type, quality, required_skill)
     chance_str = format_drop_chance(drop_chance)
 
     # Build the Lua line

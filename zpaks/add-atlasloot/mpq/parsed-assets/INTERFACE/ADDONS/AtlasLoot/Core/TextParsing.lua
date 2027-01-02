@@ -46,6 +46,7 @@ function AtlasLoot_FixText(text)
     text = gsub(text, "#p22#", (GetSpellInfo(17040)));	-- Master Hammersmith
     text = gsub(text, "#p23#", (GetSpellInfo(2575)));	-- Mining
     text = gsub(text, "#p24#", (GetSpellInfo(63275)));	-- Fishing
+    text = gsub(text, "#p25#", (GetSpellInfo(45357)));	-- Inscription (ACI-060)
 
     -- Reputation
     text = gsub(text, "#r1#", BabbleFaction["Neutral"]);

@@ -181,6 +181,7 @@ class LootDatabase:
                 it.InventoryType as inventory_type,
                 it.class as item_class,
                 it.subclass as item_subclass,
+                it.RequiredSkill as required_skill,
                 clt.Chance as drop_chance,
                 clt.GroupId as group_id
             FROM creature_loot_template clt
@@ -369,6 +370,7 @@ class LootDatabase:
                 it.InventoryType as inventory_type,
                 it.class as item_class,
                 it.subclass as item_subclass,
+                it.RequiredSkill as required_skill,
                 rlt.Chance as drop_chance,
                 rlt.GroupId as group_id
             FROM reference_loot_template rlt
@@ -496,6 +498,7 @@ class LootDatabase:
                 it.InventoryType as inventory_type,
                 it.class as item_class,
                 it.subclass as item_subclass,
+                it.RequiredSkill as required_skill,
                 clt.Chance as drop_chance,
                 clt.GroupId as group_id
             FROM creature_loot_template clt
@@ -770,6 +773,7 @@ class LootDatabase:
                 it.InventoryType as inventory_type,
                 it.class as item_class,
                 it.subclass as item_subclass,
+                it.RequiredSkill as required_skill,
                 glt.Chance as drop_chance,
                 glt.GroupId as group_id
             FROM gameobject_loot_template glt

@@ -42,7 +42,7 @@ def _drops(entry, min_chance=0):
     Gilneas), so such a zone hides rows below that chance."""
     lootid = _q(f"SELECT lootid FROM creature_template WHERE entry = {entry}")[0][0]
     rows = _q("SELECT it.entry, it.name, it.Quality, it.class, it.subclass, it.InventoryType, clt.Chance, it.startquest, "
-              f"it.displayid FROM creature_loot_template clt JOIN item_template it ON it.entry = clt.Item "
+              f"it.displayid, it.RequiredSkill FROM creature_loot_template clt JOIN item_template it ON it.entry = clt.Item "
               f"WHERE clt.Entry = {lootid} AND clt.Reference = 0 AND clt.Chance >= {float(min_chance)} AND (it.Quality >= 2 OR it.startquest > 0) "
               "ORDER BY it.startquest > 0 DESC, it.Quality DESC, clt.Chance DESC")
     out, seen = [], set()
@@ -53,7 +53,7 @@ def _drops(entry, min_chance=0):
         seen.add(name)
         out.append(dict(item_id=int(r[0]), item_name=name, quality=int(r[2]), item_class=int(r[3]),
                         item_subclass=int(r[4]), inventory_type=int(r[5]), drop_chance=float(r[6]),
-                        display=int(r[8])))
+                        display=int(r[8]), required_skill=int(r[9])))
     return out
 
 
@@ -97,7 +97,8 @@ def zone_pages(plan):
         n += 1
         for d in drops:
             cur.append('\t\t' + get_lua_item_line(n, d['item_id'], _lua(d['item_name']), d['quality'], d['item_class'],
-                                                d['item_subclass'], d['inventory_type'], d['drop_chance']).strip())
+                                                d['item_subclass'], d['inventory_type'], d['drop_chance'],
+                                                required_skill=d['required_skill']).strip())
             n += 1
         n += 1  # gap after each rare
     flush()

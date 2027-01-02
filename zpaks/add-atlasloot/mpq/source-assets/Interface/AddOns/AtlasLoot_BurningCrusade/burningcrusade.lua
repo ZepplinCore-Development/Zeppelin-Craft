@@ -141,7 +141,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["AuchCryptsAvatar"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Avatar of the Martyred", "=q5=CHANCE TO DROP"};
-    { 2, 57484, "", "=q1=Technique: Scroll of Holy Resistance VI", "=ds=#e2#", "", "15.0%" };
+    { 2, 57484, "", "=q1=Technique: Scroll of Holy Resistance VI", "=ds=#p25#", "", "15.0%" };
 	};
 
 	AtlasLoot_Data["AuchCryptsExarch"] = {
@@ -149,8 +149,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 3, 58735, "", "=q1=Mark of the Fallen Exarch", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Exarch Maladaar", "=q5=CHANCE TO DROP"};
-    { 6, 57484, "", "=q1=Technique: Scroll of Holy Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 7, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e2#", "", "15.0%" };
+    { 6, 57484, "", "=q1=Technique: Scroll of Holy Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 7, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e10#", "", "15.0%" };
     { 9, 0, "AO_Unknown", "=q6=Exarch Maladaar", "=q5=ONE WILL DROP"};
     { 10, 27411, "", "=q3=Slippers of Serenity", "=ds=#a1#", "", "16.7%" };
     { 11, 27412, "", "=q3=Ironstaff of Regeneration", "=ds=#w9#", "", "16.7%" };
@@ -165,8 +165,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 3, 58735, "", "=q1=Mark of the Fallen Exarch", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Exarch Maladaar", "=q5=CHANCE TO DROP"};
-    { 6, 57484, "", "=q1=Technique: Scroll of Holy Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 7, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e2#", "", "15.0%" };
+    { 6, 57484, "", "=q1=Technique: Scroll of Holy Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 7, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e10#", "", "15.0%" };
     { 9, 0, "AO_Unknown", "=q6=Exarch Maladaar", "=q5=ONE WILL DROP"};
     { 10, 27411, "", "=q3=Slippers of Serenity", "=ds=#a1#", "", "16.7%" };
     { 11, 27412, "", "=q3=Ironstaff of Regeneration", "=ds=#w9#", "", "16.7%" };
@@ -184,8 +184,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 5, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "100%" };
     { 7, 0, "RoM_stellar_dice", "=q6=Exarch Maladaar (1)", "=q5=CHANCE TO DROP"};
     { 8, 59338, "", "=q3=Ornate Gem Cache", "=ds=#e10#", "", "46.0%" };
-    { 9, 57484, "", "=q1=Technique: Scroll of Holy Resistance VI", "=ds=#e2#", "", "25.0%" };
-    { 10, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e2#", "", "25.0%" };
+    { 9, 57484, "", "=q1=Technique: Scroll of Holy Resistance VI", "=ds=#p25#", "", "25.0%" };
+    { 10, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e10#", "", "25.0%" };
     { 16, 0, "AO_Unknown", "=q6=Exarch Maladaar (1)", "=q5=ONE WILL DROP"};
     { 17, 27523, "", "=q3=Exarch's Diamond Band", "=ds=#s13#", "", "16.7%" };
     { 18, 27867, "", "=q3=Boots of the Unjust", "=ds=#a2#", "", "16.7%" };
@@ -205,7 +205,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 3, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 4, 58733, "", "=q1=Ring of Shaffar", "=ds=#m3#", "", "100%" };
     { 6, 0, "RoM_stellar_dice", "=q6=Nexus-Prince Shaffar", "=q5=CHANCE TO DROP"};
-    { 7, 22921, "", "=q1=Recipe: Major Frost Protection Potion", "=ds=#e2#", "", "10.0%" };
+    { 7, 22921, "", "=q1=Recipe: Major Frost Protection Potion", "=ds=#p1#", "", "10.0%" };
     { 9, 0, "AO_Unknown", "=q6=Nexus-Prince Shaffar", "=q5=ONE WILL DROP"};
     { 10, 25953, "", "=q3=Ethereal Warp-Bow", "=ds=#w2#", "", "16.7%" };
     { 11, 25954, "", "=q3=Sigil of Shaffar", "=ds=#s2#", "", "16.7%" };
@@ -221,7 +221,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 3, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 4, 58733, "", "=q1=Ring of Shaffar", "=ds=#m3#", "", "100%" };
     { 6, 0, "RoM_stellar_dice", "=q6=Nexus-Prince Shaffar", "=q5=CHANCE TO DROP"};
-    { 7, 22921, "", "=q1=Recipe: Major Frost Protection Potion", "=ds=#e2#", "", "10.0%" };
+    { 7, 22921, "", "=q1=Recipe: Major Frost Protection Potion", "=ds=#p1#", "", "10.0%" };
     { 9, 0, "AO_Unknown", "=q6=Nexus-Prince Shaffar", "=q5=ONE WILL DROP"};
     { 10, 25953, "", "=q3=Ethereal Warp-Bow", "=ds=#w2#", "", "16.7%" };
     { 11, 25954, "", "=q3=Sigil of Shaffar", "=ds=#s2#", "", "16.7%" };
@@ -240,7 +240,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 6, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "100%" };
     { 8, 0, "RoM_stellar_dice", "=q6=Nexus-Prince Shaffar (1)", "=q5=CHANCE TO DROP"};
     { 9, 59338, "", "=q3=Ornate Gem Cache", "=ds=#e10#", "", "46.0%" };
-    { 10, 22921, "", "=q1=Recipe: Major Frost Protection Potion", "=ds=#e2#", "", "10.0%" };
+    { 10, 22921, "", "=q1=Recipe: Major Frost Protection Potion", "=ds=#p1#", "", "10.0%" };
     { 12, 0, "AO_Unknown", "=q6=Nexus-Prince Shaffar (1)", "=q5=ONE WILL DROP"};
     { 13, 27827, "", "=q3=Lucid Dream Bracers", "=ds=#a2#", "", "16.7%" };
     { 14, 27828, "", "=q3=Warp-Scarab Brooch", "=ds=#s14#", "", "16.7%" };
@@ -361,7 +361,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 27633, "", "=q1=Terokk's Mask", "=ds=#m3#", "", "100%" };
     { 3, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Darkweaver Syth", "=q5=CHANCE TO DROP"};
-    { 6, 24160, "", "=q3=Design: Khorium Inferno Band", "=ds=#e2#", "", "10.0%" };
+    { 6, 24160, "", "=q3=Design: Khorium Inferno Band", "=ds=#p12#", "", "10.0%" };
     { 8, 0, "AO_Unknown", "=q6=Darkweaver Syth", "=q5=ONE WILL DROP"};
     { 9, 27914, "", "=q3=Moonstrider Boots", "=ds=#a2#", "", "16.7%" };
     { 10, 27915, "", "=q3=Sky-Hunter Swift Boots", "=ds=#a3#", "", "16.7%" };
@@ -376,7 +376,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 27633, "", "=q1=Terokk's Mask", "=ds=#m3#", "", "100%" };
     { 3, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Darkweaver Syth", "=q5=CHANCE TO DROP"};
-    { 6, 24160, "", "=q3=Design: Khorium Inferno Band", "=ds=#e2#", "", "10.0%" };
+    { 6, 24160, "", "=q3=Design: Khorium Inferno Band", "=ds=#p12#", "", "10.0%" };
     { 8, 0, "AO_Unknown", "=q6=Darkweaver Syth", "=q5=ONE WILL DROP"};
     { 9, 27914, "", "=q3=Moonstrider Boots", "=ds=#a2#", "", "16.7%" };
     { 10, 27915, "", "=q3=Sky-Hunter Swift Boots", "=ds=#a3#", "", "16.7%" };
@@ -393,7 +393,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 4, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 5, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 7, 0, "RoM_stellar_dice", "=q6=Darkweaver Syth (1)", "=q5=CHANCE TO DROP"};
-    { 8, 24160, "", "=q3=Design: Khorium Inferno Band", "=ds=#e2#", "", "10.0%" };
+    { 8, 24160, "", "=q3=Design: Khorium Inferno Band", "=ds=#p12#", "", "10.0%" };
     { 10, 0, "AO_Unknown", "=q6=Darkweaver Syth (1)", "=q5=ONE WILL DROP"};
     { 11, 27914, "", "=q3=Moonstrider Boots", "=ds=#a2#", "", "16.7%" };
     { 12, 27915, "", "=q3=Sky-Hunter Swift Boots", "=ds=#a3#", "", "16.7%" };
@@ -731,7 +731,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 4, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "100%" };
     { 6, 0, "RoM_stellar_dice", "=q6=Epoch Hunter (1)", "=q5=CHANCE TO DROP"};
     { 7, 59338, "", "=q3=Ornate Gem Cache", "=ds=#e10#", "", "46.0%" };
-    { 8, 24173, "", "=q4=Design: Circlet of Arcane Might", "=ds=#e2#", "", "10.0%" };
+    { 8, 24173, "", "=q4=Design: Circlet of Arcane Might", "=ds=#p12#", "", "10.0%" };
     { 10, 0, "AO_Unknown", "=q6=Epoch Hunter (1)", "=q5=ONE WILL DROP"};
     { 11, 28222, "", "=q3=Reaver of the Infinites", "=ds=#w1#", "", "16.7%" };
     { 12, 28223, "", "=q3=Arcanist's Stone", "=ds=#s14#", "", "16.7%" };
@@ -755,7 +755,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["CoTHillsbradSkarloc"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Captain Skarloc", "=q5=CHANCE TO DROP"};
-    { 2, 22927, "", "=q1=Recipe: Ironshield Potion", "=ds=#e2#", "", "10.0%" };
+    { 2, 22927, "", "=q1=Recipe: Ironshield Potion", "=ds=#p1#", "", "10.0%" };
     { 4, 0, "AO_Unknown", "=q6=Captain Skarloc", "=q5=ONE WILL DROP"};
     { 5, 27424, "", "=q3=Amani Venom-Axe", "=ds=#w1#", "", "20.0%" };
     { 6, 27426, "", "=q3=Northshire Battlemace", "=ds=#w6#", "", "20.0%" };
@@ -766,7 +766,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["CoTHillsbradSkarlocMYTHIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Captain Skarloc", "=q5=CHANCE TO DROP"};
-    { 2, 22927, "", "=q1=Recipe: Ironshield Potion", "=ds=#e2#", "", "10.0%" };
+    { 2, 22927, "", "=q1=Recipe: Ironshield Potion", "=ds=#p1#", "", "10.0%" };
     { 4, 0, "AO_Unknown", "=q6=Captain Skarloc", "=q5=ONE WILL DROP"};
     { 5, 27424, "", "=q3=Amani Venom-Axe", "=ds=#w1#", "", "20.0%" };
     { 6, 27426, "", "=q3=Northshire Battlemace", "=ds=#w6#", "", "20.0%" };
@@ -779,7 +779,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Captain Skarloc (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Captain Skarloc (1)", "=q5=CHANCE TO DROP"};
-    { 5, 22927, "", "=q1=Recipe: Ironshield Potion", "=ds=#e2#", "", "10.0%" };
+    { 5, 22927, "", "=q1=Recipe: Ironshield Potion", "=ds=#p1#", "", "10.0%" };
     { 7, 0, "AO_Unknown", "=q6=Captain Skarloc (1)", "=q5=ONE WILL DROP"};
     { 8, 28216, "", "=q3=Dathrohan's Ceremonial Hammer", "=ds=#w6#", "", "16.7%" };
     { 9, 28217, "", "=q3=Tarren Mill Vitality Locket", "=ds=#s2#", "", "16.7%" };
@@ -793,7 +793,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Chrono Lord Deja (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Chrono Lord Deja (1)", "=q5=CHANCE TO DROP"};
-    { 5, 29675, "", "=q2=Pattern: Arcane Armor Kit", "=ds=#e2#", "", "10.0%" };
+    { 5, 29675, "", "=q2=Pattern: Arcane Armor Kit", "=ds=#p7#", "", "10.0%" };
     { 7, 0, "AO_Unknown", "=q6=Chrono Lord Deja (1)", "=q5=ONE WILL DROP"};
     { 8, 27987, "", "=q3=Melmorta's Twilight Longbow", "=ds=#w2#", "", "16.7%" };
     { 9, 27988, "", "=q3=Burnoose of Shifting Ages", "=ds=#a1#", "", "16.7%" };
@@ -1076,8 +1076,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["CFRSlaveMennu"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Mennu the Betrayer", "=q5=CHANCE TO DROP"};
-    { 2, 29674, "", "=q2=Pattern: Nature Armor Kit", "=ds=#e2#", "", "10.0%" };
-    { 3, 57626, "", "=q6=Pattern: Master Riding Crop", "=ds=#e2#", "", "10.0%" };
+    { 2, 29674, "", "=q2=Pattern: Nature Armor Kit", "=ds=#p7#", "", "10.0%" };
+    { 3, 57626, "", "=q6=Pattern: Master Riding Crop", "=ds=#p7#", "", "10.0%" };
     { 5, 0, "AO_Unknown", "=q6=Mennu the Betrayer", "=q5=ONE WILL DROP"};
     { 6, 24356, "", "=q3=Wastewalker Shiv", "=ds=#w4#", "", "20.0%" };
     { 7, 24357, "", "=q3=Vest of Living Lightning", "=ds=#a3#", "", "20.0%" };
@@ -1088,8 +1088,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["CFRSlaveMennuMYTHIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Mennu the Betrayer", "=q5=CHANCE TO DROP"};
-    { 2, 29674, "", "=q2=Pattern: Nature Armor Kit", "=ds=#e2#", "", "10.0%" };
-    { 3, 57626, "", "=q6=Pattern: Master Riding Crop", "=ds=#e2#", "", "10.0%" };
+    { 2, 29674, "", "=q2=Pattern: Nature Armor Kit", "=ds=#p7#", "", "10.0%" };
+    { 3, 57626, "", "=q6=Pattern: Master Riding Crop", "=ds=#p7#", "", "10.0%" };
     { 5, 0, "AO_Unknown", "=q6=Mennu the Betrayer", "=q5=ONE WILL DROP"};
     { 6, 24356, "", "=q3=Wastewalker Shiv", "=ds=#w4#", "", "20.0%" };
     { 7, 24357, "", "=q3=Vest of Living Lightning", "=ds=#a3#", "", "20.0%" };
@@ -1102,7 +1102,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Mennu the Betrayer (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Mennu the Betrayer (1)", "=q5=CHANCE TO DROP"};
-    { 5, 29674, "", "=q2=Pattern: Nature Armor Kit", "=ds=#e2#", "", "10.0%" };
+    { 5, 29674, "", "=q2=Pattern: Nature Armor Kit", "=ds=#p7#", "", "10.0%" };
     { 7, 0, "AO_Unknown", "=q6=Mennu the Betrayer (1)", "=q5=ONE WILL DROP"};
     { 8, 27541, "", "=q3=Archery Belt of the Broken", "=ds=#a3#", "", "16.7%" };
     { 9, 27542, "", "=q3=Cord of Belief", "=ds=#a1#", "", "16.7%" };
@@ -1166,7 +1166,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Mekgineer Steamrigger (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Mekgineer Steamrigger (1)", "=q5=CHANCE TO DROP"};
-    { 5, 23887, "", "=q3=Schematic: Rocket Boots Xtreme", "=ds=#e2#", "", "38.0%" };
+    { 5, 23887, "", "=q3=Schematic: Rocket Boots Xtreme", "=ds=#p5#", "", "38.0%" };
     { 7, 0, "AO_Unknown", "=q6=Mekgineer Steamrigger (1)", "=q5=ONE WILL DROP"};
     { 8, 27790, "", "=q3=Mask of Penance", "=ds=#a4#", "", "20.0%" };
     { 9, 27791, "", "=q3=Serpentcrest Life-Staff", "=ds=#w9#", "", "20.0%" };
@@ -1179,7 +1179,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Warlord Kalithresh", "=q5=ALL WILL DROP"};
     { 2, 58738, "", "=q1=Opressor Trident", "=ds=#m3#", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Warlord Kalithresh", "=q5=CHANCE TO DROP"};
-    { 5, 24313, "", "=q4=Pattern: Battlecast Hood", "=ds=#e2#", "", "10.0%" };
+    { 5, 24313, "", "=q4=Pattern: Battlecast Hood", "=ds=#p8#", "", "10.0%" };
     { 6, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 8, 0, "AO_Unknown", "=q6=Warlord Kalithresh", "=q5=ONE WILL DROP"};
     { 9, 27737, "", "=q3=Moonglade Shoulders", "=ds=#a2#", "", "16.7%" };
@@ -1201,7 +1201,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Warlord Kalithresh", "=q5=ALL WILL DROP"};
     { 2, 58738, "", "=q1=Opressor Trident", "=ds=#m3#", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Warlord Kalithresh", "=q5=CHANCE TO DROP"};
-    { 5, 24313, "", "=q4=Pattern: Battlecast Hood", "=ds=#e2#", "", "10.0%" };
+    { 5, 24313, "", "=q4=Pattern: Battlecast Hood", "=ds=#p8#", "", "10.0%" };
     { 6, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 8, 0, "AO_Unknown", "=q6=Warlord Kalithresh", "=q5=ONE WILL DROP"};
     { 9, 27737, "", "=q3=Moonglade Shoulders", "=ds=#a2#", "", "16.7%" };
@@ -1227,7 +1227,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 5, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "100%" };
     { 7, 0, "RoM_stellar_dice", "=q6=Warlord Kalithresh (1)", "=q5=CHANCE TO DROP"};
     { 8, 59338, "", "=q3=Ornate Gem Cache", "=ds=#e10#", "", "46.0%" };
-    { 9, 24313, "", "=q4=Pattern: Battlecast Hood", "=ds=#e2#", "", "10.0%" };
+    { 9, 24313, "", "=q4=Pattern: Battlecast Hood", "=ds=#p8#", "", "10.0%" };
     { 11, 0, "AO_Unknown", "=q6=Warlord Kalithresh (1)", "=q5=ONE WILL DROP"};
     { 12, 29243, "", "=q4=Wave-Fury Vambraces", "=ds=#a3#", "", "25.0%" };
     { 13, 29351, "", "=q4=Wrathtide Longbow", "=ds=#w2#", "", "25.0%" };
@@ -1253,7 +1253,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Hydromancer Thespia", "=q5=ALL WILL DROP"};
     { 2, 30828, "", "=q1=Vial of Underworld Loam", "=ds=#m3#", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Hydromancer Thespia", "=q5=CHANCE TO DROP"};
-    { 5, 29673, "", "=q2=Pattern: Frost Armor Kit", "=ds=#e2#", "", "10.0%" };
+    { 5, 29673, "", "=q2=Pattern: Frost Armor Kit", "=ds=#p7#", "", "10.0%" };
     { 7, 0, "AO_Unknown", "=q6=Hydromancer Thespia", "=q5=ONE WILL DROP"};
     { 8, 27508, "", "=q3=Incanter's Gloves", "=ds=#a1#", "", "20.0%" };
     { 9, 27783, "", "=q3=Moonrage Girdle", "=ds=#a2#", "", "20.0%" };
@@ -1266,7 +1266,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Hydromancer Thespia", "=q5=ALL WILL DROP"};
     { 2, 30828, "", "=q1=Vial of Underworld Loam", "=ds=#m3#", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Hydromancer Thespia", "=q5=CHANCE TO DROP"};
-    { 5, 29673, "", "=q2=Pattern: Frost Armor Kit", "=ds=#e2#", "", "10.0%" };
+    { 5, 29673, "", "=q2=Pattern: Frost Armor Kit", "=ds=#p7#", "", "10.0%" };
     { 7, 0, "AO_Unknown", "=q6=Hydromancer Thespia", "=q5=ONE WILL DROP"};
     { 8, 27508, "", "=q3=Incanter's Gloves", "=ds=#a1#", "", "20.0%" };
     { 9, 27783, "", "=q3=Moonrage Girdle", "=ds=#a2#", "", "20.0%" };
@@ -1280,7 +1280,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 3, 30828, "", "=q1=Vial of Underworld Loam", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Hydromancer Thespia (1)", "=q5=CHANCE TO DROP"};
-    { 6, 29673, "", "=q2=Pattern: Frost Armor Kit", "=ds=#e2#", "", "13.0%" };
+    { 6, 29673, "", "=q2=Pattern: Frost Armor Kit", "=ds=#p7#", "", "13.0%" };
     { 8, 0, "AO_Unknown", "=q6=Hydromancer Thespia (1)", "=q5=ONE WILL DROP"};
     { 9, 27508, "", "=q3=Incanter's Gloves", "=ds=#a1#", "", "20.0%" };
     { 10, 27783, "", "=q3=Moonrage Girdle", "=ds=#a2#", "", "20.0%" };
@@ -1291,7 +1291,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["CFRSteamSteamrigger"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Mekgineer Steamrigger", "=q5=CHANCE TO DROP"};
-    { 2, 23887, "", "=q3=Schematic: Rocket Boots Xtreme", "=ds=#e2#", "", "8.00%" };
+    { 2, 23887, "", "=q3=Schematic: Rocket Boots Xtreme", "=ds=#p5#", "", "8.00%" };
     { 4, 0, "AO_Unknown", "=q6=Mekgineer Steamrigger", "=q5=ONE WILL DROP"};
     { 5, 27790, "", "=q3=Mask of Penance", "=ds=#a4#", "", "20.0%" };
     { 6, 27791, "", "=q3=Serpentcrest Life-Staff", "=ds=#w9#", "", "20.0%" };
@@ -1302,7 +1302,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["CFRSteamSteamriggerMYTHIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Mekgineer Steamrigger", "=q5=CHANCE TO DROP"};
-    { 2, 23887, "", "=q3=Schematic: Rocket Boots Xtreme", "=ds=#e2#", "", "8.00%" };
+    { 2, 23887, "", "=q3=Schematic: Rocket Boots Xtreme", "=ds=#p5#", "", "8.00%" };
     { 4, 0, "AO_Unknown", "=q6=Mekgineer Steamrigger", "=q5=ONE WILL DROP"};
     { 5, 27790, "", "=q3=Mask of Penance", "=ds=#a4#", "", "20.0%" };
     { 6, 27791, "", "=q3=Serpentcrest Life-Staff", "=ds=#w9#", "", "20.0%" };
@@ -1315,7 +1315,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Hungarfen (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Hungarfen (1)", "=q5=CHANCE TO DROP"};
-    { 5, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#e2#", "", "25.0%" };
+    { 5, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#p25#", "", "25.0%" };
     { 7, 0, "AO_Unknown", "=q6=Hungarfen (1)", "=q5=ONE WILL DROP"};
     { 8, 27743, "", "=q3=Girdle of Living Flame", "=ds=#a3#", "", "16.7%" };
     { 9, 27744, "", "=q3=Idol of Ursoc", "", "", "16.7%" };
@@ -1359,7 +1359,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Swamplord Musel'ek (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Swamplord Musel'ek (1)", "=q5=CHANCE TO DROP"};
-    { 5, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#e2#", "", "25.0%" };
+    { 5, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#p25#", "", "25.0%" };
     { 7, 0, "AO_Unknown", "=q6=Swamplord Musel'ek (1)", "=q5=ONE WILL DROP"};
     { 8, 27762, "", "=q3=Weathered Band of the Swamplord", "=ds=#s13#", "", "16.7%" };
     { 9, 27763, "", "=q3=Crown of the Forest Lord", "=ds=#a2#", "", "16.7%" };
@@ -1371,7 +1371,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["CFRUnderHungarfen"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Hungarfen", "=q5=CHANCE TO DROP"};
-    { 2, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#e2#", "", "15.0%" };
+    { 2, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#p25#", "", "15.0%" };
     { 4, 0, "AO_Unknown", "=q6=Hungarfen", "=q5=ONE WILL DROP"};
     { 5, 24413, "", "=q3=Totem of the Thunderhead", "", "", "20.0%" };
     { 6, 24450, "", "=q3=Manaspark Gloves", "=ds=#a1#", "", "20.0%" };
@@ -1382,7 +1382,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["CFRUnderHungarfenMYTHIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Hungarfen", "=q5=CHANCE TO DROP"};
-    { 2, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#e2#", "", "15.0%" };
+    { 2, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#p25#", "", "15.0%" };
     { 4, 0, "AO_Unknown", "=q6=Hungarfen", "=q5=ONE WILL DROP"};
     { 5, 24413, "", "=q3=Totem of the Thunderhead", "", "", "20.0%" };
     { 6, 24450, "", "=q3=Manaspark Gloves", "=ds=#a1#", "", "20.0%" };
@@ -1393,7 +1393,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["CFRUnderSwamplord"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Swamplord Musel'ek", "=q5=CHANCE TO DROP"};
-    { 2, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#e2#", "", "15.0%" };
+    { 2, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#p25#", "", "15.0%" };
     { 4, 0, "AO_Unknown", "=q6=Swamplord Musel'ek", "=q5=ONE WILL DROP"};
     { 5, 24453, "", "=q3=Zangartooth Shortblade", "=ds=#w4#", "", "20.0%" };
     { 6, 24454, "", "=q3=Cloak of Enduring Swiftness", "=ds=#a1#", "", "20.0%" };
@@ -1404,7 +1404,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["CFRUnderSwamplordMYTHIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Swamplord Musel'ek", "=q5=CHANCE TO DROP"};
-    { 2, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#e2#", "", "15.0%" };
+    { 2, 57479, "", "=q1=Technique: Scroll of Nature Resistance VI", "=ds=#p25#", "", "15.0%" };
     { 4, 0, "AO_Unknown", "=q6=Swamplord Musel'ek", "=q5=ONE WILL DROP"};
     { 5, 24453, "", "=q3=Zangartooth Shortblade", "=ds=#w4#", "", "20.0%" };
     { 6, 24454, "", "=q3=Cloak of Enduring Swiftness", "=ds=#a1#", "", "20.0%" };
@@ -1706,7 +1706,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["KaraAttumen"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Attumen the Huntsman", "=q5=CHANCE TO DROP"};
-    { 2, 23809, "", "=q3=Schematic: Stabilized Eternium Scope", "=ds=#e2#", "", "8.00%" };
+    { 2, 23809, "", "=q3=Schematic: Stabilized Eternium Scope", "=ds=#p5#", "", "8.00%" };
     { 3, 30480, "", "=q4=Fiery Warhorse's Reins", "=ds=#e10#", "", "1.00%" };
     { 16, 0, "AO_Unknown", "=q6=Attumen the Huntsman", "=q5=ONE WILL DROP"};
     { 17, 28453, "", "=q4=Bracers of the White Stag", "=ds=#a2#", "", "8.33%" };
@@ -1727,7 +1727,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Moroes", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Moroes", "=q5=CHANCE TO DROP"};
-    { 5, 22559, "", "=q3=Formula: Enchant Weapon - Mongoose", "=ds=#e2#", "", "5.00%" };
+    { 5, 22559, "", "=q3=Formula: Enchant Weapon - Mongoose", "=ds=#p4#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Moroes", "=q5=ONE WILL DROP"};
     { 17, 28524, "", "=q4=Emerald Ripper", "=ds=#w4#", "", "8.33%" };
     { 18, 28525, "", "=q4=Signet of Unshakable Faith", "=ds=#s15#", "", "8.33%" };
@@ -1811,7 +1811,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Terestian Illhoof", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Terestian Illhoof", "=q5=CHANCE TO DROP"};
-    { 5, 22561, "", "=q3=Formula: Enchant Weapon - Soulfrost", "=ds=#e2#", "", "5.00%" };
+    { 5, 22561, "", "=q3=Formula: Enchant Weapon - Soulfrost", "=ds=#p4#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Terestian Illhoof", "=q5=ONE WILL DROP"};
     { 17, 28652, "", "=q4=Cincture of Will", "=ds=#a1#", "", "8.33%" };
     { 18, 28653, "", "=q4=Shadowvine Cloak of Infusion", "=ds=#a1#", "", "8.33%" };
@@ -1832,7 +1832,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 23933, "", "=q1=Medivh's Journal", "=ds=#m3#", "", "100%" };
     { 3, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Shade of Aran", "=q5=CHANCE TO DROP"};
-    { 6, 22560, "", "=q3=Formula: Enchant Weapon - Sunfire", "=ds=#e2#", "", "5.00%" };
+    { 6, 22560, "", "=q3=Formula: Enchant Weapon - Sunfire", "=ds=#p4#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Shade of Aran", "=q5=ONE WILL DROP"};
     { 17, 28663, "", "=q4=Boots of the Incorrupt", "=ds=#a1#", "", "8.33%" };
     { 18, 28666, "", "=q4=Pauldrons of the Justice-Seeker", "=ds=#a4#", "", "8.33%" };
@@ -1981,7 +1981,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["SMTDelrissa"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Priestess Delrissa", "=q5=CHANCE TO DROP"};
-    { 2, 35756, "", "=q3=Formula: Enchant Cloak - Steelweave", "=ds=#e2#", "", "20.0%" };
+    { 2, 35756, "", "=q3=Formula: Enchant Cloak - Steelweave", "=ds=#p4#", "", "20.0%" };
     { 4, 0, "AO_Unknown", "=q6=Priestess Delrissa", "=q5=ONE WILL DROP"};
     { 5, 34783, "", "=q3=Nightstrike", "=ds=#w11#", "", "16.7%" };
     { 6, 34788, "", "=q3=Duskhallow Mantle", "=ds=#a1#", "", "16.7%" };
@@ -1993,7 +1993,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["SMTDelrissaMYTHIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Priestess Delrissa", "=q5=CHANCE TO DROP"};
-    { 2, 35756, "", "=q3=Formula: Enchant Cloak - Steelweave", "=ds=#e2#", "", "20.0%" };
+    { 2, 35756, "", "=q3=Formula: Enchant Cloak - Steelweave", "=ds=#p4#", "", "20.0%" };
     { 4, 0, "AO_Unknown", "=q6=Priestess Delrissa", "=q5=ONE WILL DROP"};
     { 5, 34783, "", "=q3=Nightstrike", "=ds=#w11#", "", "16.7%" };
     { 6, 34788, "", "=q3=Duskhallow Mantle", "=ds=#a1#", "", "16.7%" };
@@ -2007,7 +2007,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Priestess Delrissa (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Priestess Delrissa (1)", "=q5=CHANCE TO DROP"};
-    { 5, 35756, "", "=q3=Formula: Enchant Cloak - Steelweave", "=ds=#e2#", "", "20.0%" };
+    { 5, 35756, "", "=q3=Formula: Enchant Cloak - Steelweave", "=ds=#p4#", "", "20.0%" };
     { 7, 0, "AO_Unknown", "=q6=Priestess Delrissa (1)", "=q5=ONE WILL DROP"};
     { 8, 34470, "", "=q4=Timbal's Focusing Crystal", "=ds=#s14#", "", "25.0%" };
     { 9, 34471, "", "=q4=Vial of the Sunwell", "=ds=#s14#", "", "25.0%" };
@@ -2022,7 +2022,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 4, 34157, "", "=q1=Head of Kael'thas", "=ds=#m3#", "", "100%" };
     { 5, 34160, "", "=q1=The Signet Ring of Prince Kael'thas", "=ds=#m3#", "", "100%" };
     { 7, 0, "RoM_stellar_dice", "=q6=Kael'thas Sunstrider (1)", "=q5=CHANCE TO DROP"};
-    { 8, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#e2#", "", "25.0%" };
+    { 8, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#p25#", "", "25.0%" };
     { 9, 35504, "", "=q3=Phoenix Hatchling", "=ds=#e10#", "", "8.00%" };
     { 10, 35513, "", "=q4=Swift White Hawkstrider", "=ds=#e10#", "", "5.00%" };
     { 11, 35275, "", "=q3=Orb of the Sin'dorei", "", "", "3.00%" };
@@ -2044,7 +2044,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 34157, "", "=q1=Head of Kael'thas", "=ds=#m3#", "", "100%" };
     { 3, 58745, "", "=q1=Necro-demon Crystal", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Kael'thas Sunstrider", "=q5=CHANCE TO DROP"};
-    { 6, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#e2#", "", "15.0%" };
+    { 6, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#p25#", "", "15.0%" };
     { 7, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 8, 35504, "", "=q3=Phoenix Hatchling", "=ds=#e10#", "", "8.00%" };
     { 10, 0, "AO_Unknown", "=q6=Kael'thas Sunstrider", "=q5=ONE WILL DROP"};
@@ -2068,7 +2068,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 34157, "", "=q1=Head of Kael'thas", "=ds=#m3#", "", "100%" };
     { 3, 58745, "", "=q1=Necro-demon Crystal", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Kael'thas Sunstrider", "=q5=CHANCE TO DROP"};
-    { 6, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#e2#", "", "15.0%" };
+    { 6, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#p25#", "", "15.0%" };
     { 7, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 8, 35504, "", "=q3=Phoenix Hatchling", "=ds=#e10#", "", "8.00%" };
     { 10, 0, "AO_Unknown", "=q6=Kael'thas Sunstrider", "=q5=ONE WILL DROP"};
@@ -2318,8 +2318,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["TKArcDalliah"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Dalliah the Doomsayer", "=q5=CHANCE TO DROP"};
-    { 2, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 3, 24308, "", "=q4=Pattern: Whitemend Pants", "=ds=#e2#", "", "10.0%" };
+    { 2, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 3, 24308, "", "=q4=Pattern: Whitemend Pants", "=ds=#p8#", "", "10.0%" };
     { 5, 0, "AO_Unknown", "=q6=Dalliah the Doomsayer", "=q5=ONE WILL DROP"};
     { 6, 28386, "", "=q3=Nether Core's Control Rod", "=ds=#w12#", "", "20.0%" };
     { 7, 28387, "", "=q3=Lamp of Peaceful Repose", "=ds=#s15#", "", "20.0%" };
@@ -2330,8 +2330,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["TKArcDalliahMYTHIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Dalliah the Doomsayer", "=q5=CHANCE TO DROP"};
-    { 2, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 3, 24308, "", "=q4=Pattern: Whitemend Pants", "=ds=#e2#", "", "10.0%" };
+    { 2, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 3, 24308, "", "=q4=Pattern: Whitemend Pants", "=ds=#p8#", "", "10.0%" };
     { 5, 0, "AO_Unknown", "=q6=Dalliah the Doomsayer", "=q5=ONE WILL DROP"};
     { 6, 28386, "", "=q3=Nether Core's Control Rod", "=ds=#w12#", "", "20.0%" };
     { 7, 28387, "", "=q3=Lamp of Peaceful Repose", "=ds=#s15#", "", "20.0%" };
@@ -2344,8 +2344,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Dalliah the Doomsayer (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Dalliah the Doomsayer (1)", "=q5=CHANCE TO DROP"};
-    { 5, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#e2#", "", "25.0%" };
-    { 6, 24308, "", "=q4=Pattern: Whitemend Pants", "=ds=#e2#", "", "10.0%" };
+    { 5, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#p25#", "", "25.0%" };
+    { 6, 24308, "", "=q4=Pattern: Whitemend Pants", "=ds=#p8#", "", "10.0%" };
     { 8, 0, "AO_Unknown", "=q6=Dalliah the Doomsayer (1)", "=q5=ONE WILL DROP"};
     { 9, 28386, "", "=q3=Nether Core's Control Rod", "=ds=#w12#", "", "20.0%" };
     { 10, 28387, "", "=q3=Lamp of Peaceful Repose", "=ds=#s15#", "", "20.0%" };
@@ -2411,7 +2411,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["TKBotThorngrin"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Thorngrin the Tender", "=q5=CHANCE TO DROP"};
-    { 2, 24310, "", "=q4=Pattern: Battlecast Pants", "=ds=#e2#", "", "10.0%" };
+    { 2, 24310, "", "=q4=Pattern: Battlecast Pants", "=ds=#p8#", "", "10.0%" };
     { 4, 0, "AO_Unknown", "=q6=Thorngrin the Tender", "=q5=ONE WILL DROP"};
     { 5, 28322, "", "=q3=Runed Dagger of Solace", "=ds=#w4#", "", "20.0%" };
     { 6, 28323, "", "=q3=Ring of Umbral Doom", "=ds=#s13#", "", "20.0%" };
@@ -2422,7 +2422,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["TKBotThorngrinMYTHIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Thorngrin the Tender", "=q5=CHANCE TO DROP"};
-    { 2, 24310, "", "=q4=Pattern: Battlecast Pants", "=ds=#e2#", "", "10.0%" };
+    { 2, 24310, "", "=q4=Pattern: Battlecast Pants", "=ds=#p8#", "", "10.0%" };
     { 4, 0, "AO_Unknown", "=q6=Thorngrin the Tender", "=q5=ONE WILL DROP"};
     { 5, 28322, "", "=q3=Runed Dagger of Solace", "=ds=#w4#", "", "20.0%" };
     { 6, 28323, "", "=q3=Ring of Umbral Doom", "=ds=#s13#", "", "20.0%" };
@@ -2435,7 +2435,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Thorngrin the Tender (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Thorngrin the Tender (1)", "=q5=CHANCE TO DROP"};
-    { 5, 24310, "", "=q4=Pattern: Battlecast Pants", "=ds=#e2#", "", "10.0%" };
+    { 5, 24310, "", "=q4=Pattern: Battlecast Pants", "=ds=#p8#", "", "10.0%" };
     { 7, 0, "AO_Unknown", "=q6=Thorngrin the Tender (1)", "=q5=ONE WILL DROP"};
     { 8, 28322, "", "=q3=Runed Dagger of Solace", "=ds=#w4#", "", "20.0%" };
     { 9, 28323, "", "=q3=Ring of Umbral Doom", "=ds=#s13#", "", "20.0%" };
@@ -2449,8 +2449,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 31085, "", "=q1=Top Shard of the Arcatraz Key", "=ds=#m3#", "", "100%" };
     { 3, 58742, "", "=q1=Arcane Warp Shard", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Warp Splinter", "=q5=CHANCE TO DROP"};
-    { 6, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 7, 24311, "", "=q4=Pattern: Whitemend Hood", "=ds=#e2#", "", "10.0%" };
+    { 6, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 7, 24311, "", "=q4=Pattern: Whitemend Hood", "=ds=#p8#", "", "10.0%" };
     { 8, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Warp Splinter", "=q5=ONE WILL DROP"};
     { 17, 28228, "", "=q3=Beast Lord Cuirass", "=ds=#a3#", "", "14.3%" };
@@ -2467,8 +2467,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 31085, "", "=q1=Top Shard of the Arcatraz Key", "=ds=#m3#", "", "100%" };
     { 3, 58742, "", "=q1=Arcane Warp Shard", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Warp Splinter", "=q5=CHANCE TO DROP"};
-    { 6, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 7, 24311, "", "=q4=Pattern: Whitemend Hood", "=ds=#e2#", "", "10.0%" };
+    { 6, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 7, 24311, "", "=q4=Pattern: Whitemend Hood", "=ds=#p8#", "", "10.0%" };
     { 8, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Warp Splinter", "=q5=ONE WILL DROP"};
     { 17, 28228, "", "=q3=Beast Lord Cuirass", "=ds=#a3#", "", "14.3%" };
@@ -2488,8 +2488,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 5, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "100%" };
     { 7, 0, "RoM_stellar_dice", "=q6=Warp Splinter (1)", "=q5=CHANCE TO DROP"};
     { 8, 59338, "", "=q3=Ornate Gem Cache", "=ds=#e10#", "", "46.0%" };
-    { 9, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#e2#", "", "25.0%" };
-    { 10, 24311, "", "=q4=Pattern: Whitemend Hood", "=ds=#e2#", "", "10.0%" };
+    { 9, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#p25#", "", "25.0%" };
+    { 10, 24311, "", "=q4=Pattern: Whitemend Hood", "=ds=#p8#", "", "10.0%" };
     { 12, 0, "AO_Unknown", "=q6=Warp Splinter (1)", "=q5=ONE WILL DROP"};
     { 13, 29258, "", "=q4=Boots of Ethereal Manipulation", "=ds=#a1#", "", "25.0%" };
     { 14, 29262, "", "=q4=Boots of the Endless Hunt", "=ds=#a3#", "", "25.0%" };
@@ -2526,8 +2526,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["TKMechCapacitus"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Mechano-Lord Capacitus", "=q5=CHANCE TO DROP"};
-    { 2, 35582, "", "=q3=Schematic: Rocket Boots Xtreme Lite", "=ds=#e2#", "", "20.0%" };
-    { 3, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#e2#", "", "15.0%" };
+    { 2, 35582, "", "=q3=Schematic: Rocket Boots Xtreme Lite", "=ds=#p5#", "", "20.0%" };
+    { 3, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#p25#", "", "15.0%" };
     { 5, 0, "AO_Unknown", "=q6=Mechano-Lord Capacitus", "=q5=ONE WILL DROP"};
     { 6, 28253, "", "=q3=Plasma Rat's Hyper-Scythe", "=ds=#w7#", "", "20.0%" };
     { 7, 28254, "", "=q3=Warp Engineer's Prismatic Chain", "=ds=#s2#", "", "20.0%" };
@@ -2538,8 +2538,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["TKMechCapacitusMYTHIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Mechano-Lord Capacitus", "=q5=CHANCE TO DROP"};
-    { 2, 35582, "", "=q3=Schematic: Rocket Boots Xtreme Lite", "=ds=#e2#", "", "20.0%" };
-    { 3, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#e2#", "", "15.0%" };
+    { 2, 35582, "", "=q3=Schematic: Rocket Boots Xtreme Lite", "=ds=#p5#", "", "20.0%" };
+    { 3, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#p25#", "", "15.0%" };
     { 5, 0, "AO_Unknown", "=q6=Mechano-Lord Capacitus", "=q5=ONE WILL DROP"};
     { 6, 28253, "", "=q3=Plasma Rat's Hyper-Scythe", "=ds=#w7#", "", "20.0%" };
     { 7, 28254, "", "=q3=Warp Engineer's Prismatic Chain", "=ds=#s2#", "", "20.0%" };
@@ -2552,8 +2552,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Mechano-Lord Capacitus (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Mechano-Lord Capacitus (1)", "=q5=CHANCE TO DROP"};
-    { 5, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#e2#", "", "25.0%" };
-    { 6, 35582, "", "=q3=Schematic: Rocket Boots Xtreme Lite", "=ds=#e2#", "", "38.0%" };
+    { 5, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#p25#", "", "25.0%" };
+    { 6, 35582, "", "=q3=Schematic: Rocket Boots Xtreme Lite", "=ds=#p5#", "", "38.0%" };
     { 8, 0, "AO_Unknown", "=q6=Mechano-Lord Capacitus (1)", "=q5=ONE WILL DROP"};
     { 9, 28253, "", "=q3=Plasma Rat's Hyper-Scythe", "=ds=#w7#", "", "20.0%" };
     { 10, 28254, "", "=q3=Warp Engineer's Prismatic Chain", "=ds=#s2#", "", "20.0%" };
@@ -2567,9 +2567,9 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 31086, "", "=q1=Bottom Shard of the Arcatraz Key", "=ds=#m3#", "", "100%" };
     { 3, 58743, "", "=q1=Arcane Abacus", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Pathaleon the Calculator", "=q5=CHANCE TO DROP"};
-    { 6, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 7, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#e2#", "", "15.0%" };
-    { 8, 21907, "", "=q3=Pattern: Arcanoweave Robe", "=ds=#e2#", "", "10.0%" };
+    { 6, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 7, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#p25#", "", "15.0%" };
+    { 8, 21907, "", "=q3=Pattern: Arcanoweave Robe", "=ds=#p8#", "", "10.0%" };
     { 9, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Pathaleon the Calculator", "=q5=ONE WILL DROP"};
     { 17, 28202, "", "=q3=Moonglade Robe", "=ds=#a2#", "", "16.7%" };
@@ -2592,9 +2592,9 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 31086, "", "=q1=Bottom Shard of the Arcatraz Key", "=ds=#m3#", "", "100%" };
     { 3, 58743, "", "=q1=Arcane Abacus", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Pathaleon the Calculator", "=q5=CHANCE TO DROP"};
-    { 6, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 7, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#e2#", "", "15.0%" };
-    { 8, 21907, "", "=q3=Pattern: Arcanoweave Robe", "=ds=#e2#", "", "10.0%" };
+    { 6, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 7, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#p25#", "", "15.0%" };
+    { 8, 21907, "", "=q3=Pattern: Arcanoweave Robe", "=ds=#p8#", "", "10.0%" };
     { 9, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Pathaleon the Calculator", "=q5=ONE WILL DROP"};
     { 17, 28202, "", "=q3=Moonglade Robe", "=ds=#a2#", "", "16.7%" };
@@ -2620,9 +2620,9 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 5, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "100%" };
     { 7, 0, "RoM_stellar_dice", "=q6=Pathaleon the Calculator (1)", "=q5=CHANCE TO DROP"};
     { 8, 59338, "", "=q3=Ornate Gem Cache", "=ds=#e10#", "", "46.0%" };
-    { 9, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#e2#", "", "25.0%" };
-    { 10, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#e2#", "", "25.0%" };
-    { 11, 21910, "", "=q4=Pattern: Spellfire Robe", "=ds=#e2#", "", "10.0%" };
+    { 9, 57459, "", "=q1=Technique: Scroll of Fire Resistance VI", "=ds=#p25#", "", "25.0%" };
+    { 10, 57498, "", "=q1=Technique: Scroll of Armor Warding VI", "=ds=#p25#", "", "25.0%" };
+    { 11, 21910, "", "=q4=Pattern: Spellfire Robe", "=ds=#p8#", "", "10.0%" };
     { 13, 0, "AO_Unknown", "=q6=Pathaleon the Calculator (1)", "=q5=ONE WILL DROP"};
     { 14, 29251, "", "=q4=Boots of the Pious", "=ds=#a1#", "", "25.0%" };
     { 15, 29362, "", "=q4=The Sun Eater", "=ds=#w10#", "", "25.0%" };
@@ -2771,7 +2771,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Nalorakk", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Nalorakk", "=q5=CHANCE TO DROP"};
-    { 5, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#e2#", "", "5.00%" };
+    { 5, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#p4#", "", "5.00%" };
     { 7, 0, "AO_Unknown", "=q6=Nalorakk", "=q5=ONE WILL DROP"};
     { 8, 33191, "", "=q4=Jungle Stompers", "=ds=#a4#", "", "14.3%" };
     { 9, 33203, "", "=q4=Robes of Heavenly Purpose", "=ds=#a1#", "", "14.3%" };
@@ -2786,7 +2786,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Akil'zon", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Akil'zon", "=q5=CHANCE TO DROP"};
-    { 5, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#e2#", "", "5.00%" };
+    { 5, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#p4#", "", "5.00%" };
     { 7, 0, "AO_Unknown", "=q6=Akil'zon", "=q5=ONE WILL DROP"};
     { 8, 33214, "", "=q4=Akil'zon's Talonblade", "=ds=#w10#", "", "14.3%" };
     { 9, 33215, "", "=q4=Bloodstained Elven Battlevest", "=ds=#a4#", "", "14.3%" };
@@ -2801,7 +2801,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Jan'alai", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Jan'alai", "=q5=CHANCE TO DROP"};
-    { 5, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#e2#", "", "5.00%" };
+    { 5, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#p4#", "", "5.00%" };
     { 7, 0, "AO_Unknown", "=q6=Jan'alai", "=q5=ONE WILL DROP"};
     { 8, 33326, "", "=q4=Bulwark of the Amani Empire", "=ds=#w8#", "", "14.3%" };
     { 9, 33328, "", "=q4=Arrow-fall Chestguard", "=ds=#a3#", "", "14.3%" };
@@ -2816,7 +2816,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Halazzi", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Halazzi", "=q5=CHANCE TO DROP"};
-    { 5, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#e2#", "", "5.00%" };
+    { 5, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#p4#", "", "5.00%" };
     { 7, 0, "AO_Unknown", "=q6=Halazzi", "=q5=ONE WILL DROP"};
     { 8, 33297, "", "=q4=The Savage's Choker", "=ds=#s2#", "", "14.3%" };
     { 9, 33299, "", "=q4=Spaulders of the Advocate", "=ds=#a4#", "", "14.3%" };
@@ -2832,7 +2832,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Hex Lord Malacrass", "=q5=CHANCE TO DROP"};
     { 5, 34029, "", "=q4=Tiny Voodoo Mask", "=ds=#s14#", "", "30.0%" };
-    { 6, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#e2#", "", "5.00%" };
+    { 6, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#p4#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Hex Lord Malacrass", "=q5=ONE WILL DROP"};
     { 17, 33298, "", "=q4=Prowler's Strikeblade", "=ds=#w4#", "", "7.69%" };
     { 18, 33388, "", "=q4=Heartless", "=ds=#w10#", "", "7.69%" };
@@ -2854,7 +2854,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 3, 33102, "", "=q4=Blood of Zul'jin", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Zul'jin", "=q5=CHANCE TO DROP"};
-    { 6, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#e2#", "", "5.00%" };
+    { 6, 33307, "", "=q3=Formula: Enchant Weapon - Executioner", "=ds=#p4#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Zul'jin", "=q5=ONE WILL DROP"};
     { 17, 33466, "", "=q4=Loop of Cursed Bones", "=ds=#s2#", "", "8.33%" };
     { 18, 33467, "", "=q4=Blade of Twisted Visions", "=ds=#w10#", "", "8.33%" };
@@ -2953,7 +2953,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Grand Warlock Nethekurse", "=q5=ALL WILL DROP"};
     { 2, 23735, "", "=q1=Grand Warlock's Amulet", "=ds=#m3#", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Grand Warlock Nethekurse", "=q5=CHANCE TO DROP"};
-    { 5, 24312, "", "=q4=Pattern: Spellstrike Hood", "=ds=#e2#", "", "10.0%" };
+    { 5, 24312, "", "=q4=Pattern: Spellstrike Hood", "=ds=#p8#", "", "10.0%" };
     { 7, 0, "AO_Unknown", "=q6=Grand Warlock Nethekurse", "=q5=ONE WILL DROP"};
     { 8, 27517, "", "=q3=Bands of Nethekurse", "=ds=#a1#", "", "20.0%" };
     { 9, 27518, "", "=q3=Ivory Idol of the Moongoddess", "", "", "20.0%" };
@@ -2966,7 +2966,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Grand Warlock Nethekurse", "=q5=ALL WILL DROP"};
     { 2, 23735, "", "=q1=Grand Warlock's Amulet", "=ds=#m3#", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Grand Warlock Nethekurse", "=q5=CHANCE TO DROP"};
-    { 5, 24312, "", "=q4=Pattern: Spellstrike Hood", "=ds=#e2#", "", "10.0%" };
+    { 5, 24312, "", "=q4=Pattern: Spellstrike Hood", "=ds=#p8#", "", "10.0%" };
     { 7, 0, "AO_Unknown", "=q6=Grand Warlock Nethekurse", "=q5=ONE WILL DROP"};
     { 8, 27517, "", "=q3=Bands of Nethekurse", "=ds=#a1#", "", "20.0%" };
     { 9, 27518, "", "=q3=Ivory Idol of the Moongoddess", "", "", "20.0%" };
@@ -2981,7 +2981,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 3, 25462, "", "=q1=Tome of Dusk", "=ds=#m3#", "", "100%" };
     { 4, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 6, 0, "RoM_stellar_dice", "=q6=Grand Warlock Nethekurse (1)", "=q5=CHANCE TO DROP"};
-    { 7, 24312, "", "=q4=Pattern: Spellstrike Hood", "=ds=#e2#", "", "10.0%" };
+    { 7, 24312, "", "=q4=Pattern: Spellstrike Hood", "=ds=#p8#", "", "10.0%" };
     { 9, 0, "AO_Unknown", "=q6=Grand Warlock Nethekurse (1)", "=q5=ONE WILL DROP"};
     { 10, 27517, "", "=q3=Bands of Nethekurse", "=ds=#a1#", "", "20.0%" };
     { 11, 27518, "", "=q3=Ivory Idol of the Moongoddess", "", "", "20.0%" };
@@ -3158,7 +3158,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 3, 30808, "", "=q1=Book of Fel Names", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Blackheart the Inciter", "=q5=CHANCE TO DROP"};
-    { 6, 25728, "", "=q3=Pattern: Stylin' Purple Hat", "=ds=#e2#", "", "10.0%" };
+    { 6, 25728, "", "=q3=Pattern: Stylin' Purple Hat", "=ds=#p7#", "", "10.0%" };
     { 8, 0, "AO_Unknown", "=q6=Blackheart the Inciter", "=q5=ONE WILL DROP"};
     { 9, 27468, "", "=q3=Moonglade Handwraps", "=ds=#a2#", "", "16.7%" };
     { 10, 27890, "", "=q3=Wand of the Netherwing", "=ds=#w12#", "", "16.7%" };
@@ -3173,7 +3173,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 3, 30808, "", "=q1=Book of Fel Names", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Blackheart the Inciter", "=q5=CHANCE TO DROP"};
-    { 6, 25728, "", "=q3=Pattern: Stylin' Purple Hat", "=ds=#e2#", "", "10.0%" };
+    { 6, 25728, "", "=q3=Pattern: Stylin' Purple Hat", "=ds=#p7#", "", "10.0%" };
     { 8, 0, "AO_Unknown", "=q6=Blackheart the Inciter", "=q5=ONE WILL DROP"};
     { 9, 27468, "", "=q3=Moonglade Handwraps", "=ds=#a2#", "", "16.7%" };
     { 10, 27890, "", "=q3=Wand of the Netherwing", "=ds=#w12#", "", "16.7%" };
@@ -3189,7 +3189,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 3, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 30808, "", "=q1=Book of Fel Names", "=ds=#m3#", "", "100%" };
     { 6, 0, "RoM_stellar_dice", "=q6=Blackheart the Inciter (1)", "=q5=CHANCE TO DROP"};
-    { 7, 25728, "", "=q3=Pattern: Stylin' Purple Hat", "=ds=#e2#", "", "10.0%" };
+    { 7, 25728, "", "=q3=Pattern: Stylin' Purple Hat", "=ds=#p7#", "", "10.0%" };
     { 9, 0, "AO_Unknown", "=q6=Blackheart the Inciter (1)", "=q5=ONE WILL DROP"};
     { 10, 27468, "", "=q3=Moonglade Handwraps", "=ds=#a2#", "", "16.7%" };
     { 11, 27890, "", "=q3=Wand of the Netherwing", "=ds=#w12#", "", "16.7%" };
@@ -3204,8 +3204,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 3, 30827, "", "=q1=Lexicon Demonica", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Grandmaster Vorpil", "=q5=CHANCE TO DROP"};
-    { 6, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 7, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e2#", "", "12.0%" };
+    { 6, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 7, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e10#", "", "12.0%" };
     { 9, 0, "AO_Unknown", "=q6=Grandmaster Vorpil", "=q5=ONE WILL DROP"};
     { 10, 27775, "", "=q3=Hallowed Pauldrons", "=ds=#a1#", "", "20.0%" };
     { 11, 27897, "", "=q3=Breastplate of Many Graces", "=ds=#a4#", "", "20.0%" };
@@ -3219,8 +3219,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 3, 30827, "", "=q1=Lexicon Demonica", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Grandmaster Vorpil", "=q5=CHANCE TO DROP"};
-    { 6, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 7, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e2#", "", "12.0%" };
+    { 6, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 7, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e10#", "", "12.0%" };
     { 9, 0, "AO_Unknown", "=q6=Grandmaster Vorpil", "=q5=ONE WILL DROP"};
     { 10, 27775, "", "=q3=Hallowed Pauldrons", "=ds=#a1#", "", "20.0%" };
     { 11, 27897, "", "=q3=Breastplate of Many Graces", "=ds=#a4#", "", "20.0%" };
@@ -3235,8 +3235,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 3, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 30827, "", "=q1=Lexicon Demonica", "=ds=#m3#", "", "100%" };
     { 6, 0, "RoM_stellar_dice", "=q6=Grandmaster Vorpil (1)", "=q5=CHANCE TO DROP"};
-    { 7, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#e2#", "", "25.0%" };
-    { 8, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e2#", "", "25.0%" };
+    { 7, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#p25#", "", "25.0%" };
+    { 8, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e10#", "", "25.0%" };
     { 10, 0, "AO_Unknown", "=q6=Grandmaster Vorpil (1)", "=q5=ONE WILL DROP"};
     { 11, 27775, "", "=q3=Hallowed Pauldrons", "=ds=#a1#", "", "20.0%" };
     { 12, 27897, "", "=q3=Breastplate of Many Graces", "=ds=#a4#", "", "20.0%" };
@@ -3250,9 +3250,9 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 3, 58739, "", "=q1=Primordial Essence", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Murmur", "=q5=CHANCE TO DROP"};
-    { 6, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 7, 24309, "", "=q4=Pattern: Spellstrike Pants", "=ds=#e2#", "", "10.0%" };
-    { 8, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e2#", "", "10.0%" };
+    { 6, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 7, 24309, "", "=q4=Pattern: Spellstrike Pants", "=ds=#p8#", "", "10.0%" };
+    { 8, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e10#", "", "10.0%" };
     { 9, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Murmur", "=q5=ONE WILL DROP"};
     { 17, 27778, "", "=q3=Spaulders of Oblivion", "=ds=#a1#", "", "8.33%" };
@@ -3274,9 +3274,9 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 28558, "", "=q1=Spirit Shard", "=ds=#m3#", "", "100%" };
     { 3, 58739, "", "=q1=Primordial Essence", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=Murmur", "=q5=CHANCE TO DROP"};
-    { 6, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 7, 24309, "", "=q4=Pattern: Spellstrike Pants", "=ds=#e2#", "", "10.0%" };
-    { 8, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e2#", "", "10.0%" };
+    { 6, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 7, 24309, "", "=q4=Pattern: Spellstrike Pants", "=ds=#p8#", "", "10.0%" };
+    { 8, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e10#", "", "10.0%" };
     { 9, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 16, 0, "AO_Unknown", "=q6=Murmur", "=q5=ONE WILL DROP"};
     { 17, 27778, "", "=q3=Spaulders of Oblivion", "=ds=#a1#", "", "8.33%" };
@@ -3302,9 +3302,9 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 6, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "100%" };
     { 8, 0, "RoM_stellar_dice", "=q6=Murmur (1)", "=q5=CHANCE TO DROP"};
     { 9, 59338, "", "=q3=Ornate Gem Cache", "=ds=#e10#", "", "46.0%" };
-    { 10, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#e2#", "", "25.0%" };
-    { 11, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e2#", "", "25.0%" };
-    { 12, 24309, "", "=q4=Pattern: Spellstrike Pants", "=ds=#e2#", "", "10.0%" };
+    { 10, 57474, "", "=q1=Technique: Scroll of Shadow Resistance VI", "=ds=#p25#", "", "25.0%" };
+    { 11, 58338, "", "=q3=Codex: Prayer of Spirit II", "=ds=#e10#", "", "25.0%" };
+    { 12, 24309, "", "=q4=Pattern: Spellstrike Pants", "=ds=#p8#", "", "10.0%" };
     { 14, 0, "AO_Unknown", "=q6=Murmur (1)", "=q5=ONE WILL DROP"};
     { 15, 29261, "", "=q4=Girdle of Ferocity", "=ds=#a3#", "", "25.0%" };
     { 16, 29353, "", "=q4=Shockwave Truncheon", "=ds=#w6#", "", "25.0%" };
@@ -3327,7 +3327,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["TKMechSepethrea"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Nethermancer Sepethrea", "=q5=CHANCE TO DROP"};
-    { 2, 22920, "", "=q1=Recipe: Major Fire Protection Potion", "=ds=#e2#", "", "10.0%" };
+    { 2, 22920, "", "=q1=Recipe: Major Fire Protection Potion", "=ds=#p1#", "", "10.0%" };
     { 4, 0, "AO_Unknown", "=q6=Nethermancer Sepethrea", "=q5=ONE WILL DROP"};
     { 5, 28258, "", "=q3=Nethershrike", "=ds=#w11#", "", "20.0%" };
     { 6, 28259, "", "=q3=Cosmic Lifeband", "=ds=#s13#", "", "20.0%" };
@@ -3338,7 +3338,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 
 	AtlasLoot_Data["TKMechSepethreaMYTHIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Nethermancer Sepethrea", "=q5=CHANCE TO DROP"};
-    { 2, 22920, "", "=q1=Recipe: Major Fire Protection Potion", "=ds=#e2#", "", "10.0%" };
+    { 2, 22920, "", "=q1=Recipe: Major Fire Protection Potion", "=ds=#p1#", "", "10.0%" };
     { 4, 0, "AO_Unknown", "=q6=Nethermancer Sepethrea", "=q5=ONE WILL DROP"};
     { 5, 28258, "", "=q3=Nethershrike", "=ds=#w11#", "", "20.0%" };
     { 6, 28259, "", "=q3=Cosmic Lifeband", "=ds=#s13#", "", "20.0%" };
@@ -3351,7 +3351,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Nethermancer Sepethrea (1)", "=q5=ALL WILL DROP"};
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Nethermancer Sepethrea (1)", "=q5=CHANCE TO DROP"};
-    { 5, 22920, "", "=q1=Recipe: Major Fire Protection Potion", "=ds=#e2#", "", "10.0%" };
+    { 5, 22920, "", "=q1=Recipe: Major Fire Protection Potion", "=ds=#p1#", "", "10.0%" };
     { 7, 0, "AO_Unknown", "=q6=Nethermancer Sepethrea (1)", "=q5=ONE WILL DROP"};
     { 8, 28258, "", "=q3=Nethershrike", "=ds=#w11#", "", "20.0%" };
     { 9, 28259, "", "=q3=Cosmic Lifeband", "=ds=#s13#", "", "20.0%" };
@@ -3364,8 +3364,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=High Botanist Freywinn", "=q5=ALL WILL DROP"};
     { 2, 31744, "", "=q1=Botanist's Field Guide", "=ds=#m3#", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=High Botanist Freywinn", "=q5=CHANCE TO DROP"};
-    { 5, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 6, 23617, "", "=q3=Plans: Earthpeace Breastplate", "=ds=#e2#", "", "10.0%" };
+    { 5, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 6, 23617, "", "=q3=Plans: Earthpeace Breastplate", "=ds=#p2#", "", "10.0%" };
     { 8, 0, "AO_Unknown", "=q6=High Botanist Freywinn", "=q5=ONE WILL DROP"};
     { 9, 28315, "", "=q3=Stormreaver Warblades", "=ds=#w13#", "", "20.0%" };
     { 10, 28316, "", "=q3=Aegis of the Sunbird", "=ds=#w8#", "", "20.0%" };
@@ -3378,8 +3378,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=High Botanist Freywinn", "=q5=ALL WILL DROP"};
     { 2, 31744, "", "=q1=Botanist's Field Guide", "=ds=#m3#", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=High Botanist Freywinn", "=q5=CHANCE TO DROP"};
-    { 5, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#e2#", "", "15.0%" };
-    { 6, 23617, "", "=q3=Plans: Earthpeace Breastplate", "=ds=#e2#", "", "10.0%" };
+    { 5, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#p25#", "", "15.0%" };
+    { 6, 23617, "", "=q3=Plans: Earthpeace Breastplate", "=ds=#p2#", "", "10.0%" };
     { 8, 0, "AO_Unknown", "=q6=High Botanist Freywinn", "=q5=ONE WILL DROP"};
     { 9, 28315, "", "=q3=Stormreaver Warblades", "=ds=#w13#", "", "20.0%" };
     { 10, 28316, "", "=q3=Aegis of the Sunbird", "=ds=#w8#", "", "20.0%" };
@@ -3393,8 +3393,8 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 2, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
     { 3, 31744, "", "=q1=Botanist's Field Guide", "=ds=#m3#", "", "100%" };
     { 5, 0, "RoM_stellar_dice", "=q6=High Botanist Freywinn (1)", "=q5=CHANCE TO DROP"};
-    { 6, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#e2#", "", "25.0%" };
-    { 7, 23617, "", "=q3=Plans: Earthpeace Breastplate", "=ds=#e2#", "", "14.0%" };
+    { 6, 57464, "", "=q1=Technique: Scroll of Frost Resistance VI", "=ds=#p25#", "", "25.0%" };
+    { 7, 23617, "", "=q3=Plans: Earthpeace Breastplate", "=ds=#p2#", "", "14.0%" };
     { 9, 0, "AO_Unknown", "=q6=High Botanist Freywinn (1)", "=q5=ONE WILL DROP"};
     { 10, 28315, "", "=q3=Stormreaver Warblades", "=ds=#w13#", "", "20.0%" };
     { 11, 28316, "", "=q3=Aegis of the Sunbird", "=ds=#w8#", "", "20.0%" };
@@ -3542,7 +3542,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 	AtlasLoot_Data["HCRampWatchkeeper"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Watchkeeper Gargolmar", "=q5=ALL WILL DROP"};
     { 2, 23881, "", "=q1=Gargolmar's Hand", "=ds=#m3#", "", "100%" };
-    { 3, 57207, "", "=q2=Schematic: Fel Iron Arrows", "=ds=#e2#", "", "100%" };
+    { 3, 57207, "", "=q2=Schematic: Fel Iron Arrows", "=ds=#p5#", "", "100%" };
     { 5, 0, "AO_Unknown", "=q6=Watchkeeper Gargolmar", "=q5=ONE WILL DROP"};
     { 6, 24020, "", "=q3=Shadowrend Longblade", "=ds=#w10#", "", "20.0%" };
     { 7, 24021, "", "=q3=Light-Touched Breastplate", "=ds=#a4#", "", "20.0%" };
@@ -3554,7 +3554,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 	AtlasLoot_Data["HCRampWatchkeeperMYTHIC"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6=Watchkeeper Gargolmar", "=q5=ALL WILL DROP"};
     { 2, 23881, "", "=q1=Gargolmar's Hand", "=ds=#m3#", "", "100%" };
-    { 3, 57207, "", "=q2=Schematic: Fel Iron Arrows", "=ds=#e2#", "", "100%" };
+    { 3, 57207, "", "=q2=Schematic: Fel Iron Arrows", "=ds=#p5#", "", "100%" };
     { 5, 0, "AO_Unknown", "=q6=Watchkeeper Gargolmar", "=q5=ONE WILL DROP"};
     { 6, 24020, "", "=q3=Shadowrend Longblade", "=ds=#w10#", "", "20.0%" };
     { 7, 24021, "", "=q3=Light-Touched Breastplate", "=ds=#a4#", "", "20.0%" };
@@ -3567,7 +3567,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Watchkeeper Gargolmar (1)", "=q5=ALL WILL DROP"};
     { 2, 23881, "", "=q1=Gargolmar's Hand", "=ds=#m3#", "", "100%" };
     { 3, 29434, "", "=q4=Badge of Justice", "", "", "100%" };
-    { 4, 57207, "", "=q2=Schematic: Fel Iron Arrows", "=ds=#e2#", "", "100%" };
+    { 4, 57207, "", "=q2=Schematic: Fel Iron Arrows", "=ds=#p5#", "", "100%" };
     { 6, 0, "AO_Unknown", "=q6=Watchkeeper Gargolmar (1)", "=q5=ONE WILL DROP"};
     { 7, 27447, "", "=q3=Bracers of Just Rewards", "=ds=#a4#", "", "20.0%" };
     { 8, 27448, "", "=q3=Cloak of the Everliving", "=ds=#a1#", "", "20.0%" };
@@ -3714,7 +3714,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Harbinger Skyriss", "=q5=ALL WILL DROP"};
     { 2, 58744, "", "=q1=Qiraji Hive Mind", "=ds=#m3#", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Harbinger Skyriss", "=q5=CHANCE TO DROP"};
-    { 5, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#e2#", "", "15.0%" };
+    { 5, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#p25#", "", "15.0%" };
     { 6, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 8, 0, "AO_Unknown", "=q6=Harbinger Skyriss", "=q5=ONE WILL DROP"};
     { 9, 28205, "", "=q3=Breastplate of the Bold", "=ds=#a4#", "", "16.7%" };
@@ -3736,7 +3736,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 1, 0, "AO_ChestWithTreasures", "=q6=Harbinger Skyriss", "=q5=ALL WILL DROP"};
     { 2, 58744, "", "=q1=Qiraji Hive Mind", "=ds=#m3#", "", "100%" };
     { 4, 0, "RoM_stellar_dice", "=q6=Harbinger Skyriss", "=q5=CHANCE TO DROP"};
-    { 5, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#e2#", "", "15.0%" };
+    { 5, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#p25#", "", "15.0%" };
     { 6, 23572, "", "=q3=Primal Nether", "=ds=#e7#", "", "5.00%" };
     { 8, 0, "AO_Unknown", "=q6=Harbinger Skyriss", "=q5=ONE WILL DROP"};
     { 9, 28205, "", "=q3=Breastplate of the Bold", "=ds=#a4#", "", "16.7%" };
@@ -3761,7 +3761,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 4, 33861, "", "=q1=The Scroll of Skyriss", "=ds=#m3#", "", "100%" };
     { 5, 59338, "", "=q3=Ornate Gem Cache", "=ds=#e10#", "", "100%" };
     { 7, 0, "RoM_stellar_dice", "=q6=Harbinger Skyriss (1)", "=q5=CHANCE TO DROP"};
-    { 8, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#e2#", "", "25.0%" };
+    { 8, 57469, "", "=q1=Technique: Scroll of Arcane Resistance VI", "=ds=#p25#", "", "25.0%" };
     { 10, 0, "AO_Unknown", "=q6=Harbinger Skyriss (1)", "=q5=ONE WILL DROP"};
     { 11, 28205, "", "=q3=Breastplate of the Bold", "=ds=#a4#", "", "16.7%" };
     { 12, 28231, "", "=q3=Tidefury Chestpiece", "=ds=#a3#", "", "16.7%" };
