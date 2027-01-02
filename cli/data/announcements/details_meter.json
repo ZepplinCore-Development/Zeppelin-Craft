@@ -1,0 +1,24 @@
+{
+ "key": "details_meter",
+ "kicker": "Included addon",
+ "title": "Details! Damage Meter",
+ "opener": "The Details! damage meter now comes with the game, with nothing to download or set up.",
+ "blurb": "The Details! damage meter comes with the game. There is nothing to download or set up: it is ready on every new character.",
+ "points": [
+  "Sits in the right chat panel; the Loot / Trade tab beside it brings your chat back",
+  "Hover a bar for a quick look at spells and targets, or click it for the full breakdown",
+  "Tracks healing, damage taken, deaths, interrupts and dispels too",
+  "Adjusted for our server: known crashes fixed, custom creatures recognised"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf193/meter.png",
+   "caption": "The meter in the chat panel"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf193/breakdown.png",
+   "caption": "The breakdown window"
+  }
+ ],
+ "issue": "ACF-193"
+}
