@@ -2592,7 +2592,7 @@ local BabbleFaction = AtlasLoot_GetLocaleLibBabble("LibBabble-Faction-3.0")
 
 	AtlasLoot_Data["Onyxia40"] = {
     { 1, 0, "AO_ChestWithTreasures", "=q6="..BabbleBoss["Onyxia"], "=q5=ALWAYS DROPS" };
-    { 2, 59306, "", "=q4=Blackwing Armor Cache - Helm", "=ds=#e10# (x2)", "", "100%" };
+    { 2, 59306, "", "=q4=Blackwing Armor Cache - Helm", "=ds=#e25# (x2)", "", "100%" };
     { 3, 18423, "", "=q4=Head of Onyxia", "=ds=#m3#", "", "100%" };
     { 4, 17966, "", "=q2=Onyxia Hide Backpack", "=ds=#e1#", "", "100%" };
     { 6, 0, "RoM_stellar_dice", "=q6="..BabbleBoss["Onyxia"], "=q5=CHANCE TO DROP" };
@@ -5327,11 +5327,11 @@ local BabbleFaction = AtlasLoot_GetLocaleLibBabble("LibBabble-Faction-3.0")
     { 10, 23050, "", "=q4=Cloak of the Necropolis", "=ds=#a1#", "", "10.0%" };
     { 11, 23242, "", "=q4=Claw of the Frost Wyrm", "=ds=#w13#", "", "10.0%" };
     { 13, 0, "AO_Unknown", "=q6=Sapphiron", "=q5=ONE WILL DROP"};
-    { 14, 23545, "", "=q4=Power of the Scourge", "=ds=#m3#", "", "50.0%" };
-    { 15, 23547, "", "=q4=Resilience of the Scourge", "=ds=#m3#", "", "50.0%" };
+    { 14, 23545, "", "=q4=Power of the Scourge", "=ds=#s3# #e17#", "", "50.0%" };
+    { 15, 23547, "", "=q4=Resilience of the Scourge", "=ds=#s3# #e17#", "", "50.0%" };
     { 16, 0, "AO_Unknown", "=q6=Sapphiron", "=q5=ONE WILL DROP"};
-    { 17, 23548, "", "=q4=Might of the Scourge", "=ds=#m3#", "", "50.0%" };
-    { 18, 23549, "", "=q4=Fortitude of the Scourge", "=ds=#m3#", "", "50.0%" };
+    { 17, 23548, "", "=q4=Might of the Scourge", "=ds=#s3# #e17#", "", "50.0%" };
+    { 18, 23549, "", "=q4=Fortitude of the Scourge", "=ds=#s3# #e17#", "", "50.0%" };
 	};
 
 	AtlasLoot_Data["Naxx40Thaddius"] = {
@@ -8350,7 +8350,7 @@ local BabbleFaction = AtlasLoot_GetLocaleLibBabble("LibBabble-Faction-3.0")
     { 21, 6469, "", "=q3=Venomstrike", "=ds=#w2#", "", "25.0%" };
     { 22, 10411, "", "=q2=Footpads of the Fang", "=ds=#a2#", "", "25.0%" };
     { 24, 0, "INV_Box_01", "=q6="..BabbleBoss["Verdan the Everliving"], "" };
-    { 25, 901706, "", "=q1=Everliving Spore", "=ds=#m3#", "", "100%" };
+    { 25, 58706, "", "=q1=Everliving Spore", "=ds=#m3#", "", "100%" };
     { 26, 6443, "", "=q1=Deviate Hide", "=ds=#m3#", "", "80.0%" };
     { 27, 57476, "", "=q2=Technique: Scroll of Nature Resistance II", "=ds=#p25#", "", "15.0%" };
     { 29, 6630, "", "=q3=Seedcloud Buckler", "=ds=#w8#", "", "40.0%" };
@@ -10777,7 +10777,7 @@ local BabbleFaction = AtlasLoot_GetLocaleLibBabble("LibBabble-Faction-3.0")
 		{ 2, 29467, "", "=q4=Black War Ram", "=ds=#e12#", "50000 #alliance#", ""};
 		{ 3, 29468, "", "=q4=Black War Steed Bridle", "=ds=#e12#", "50000 #alliance#", ""};
 		{ 4, 29471, "", "=q4=Reins of the Black War Tiger", "=ds=#e12#", "50000 #alliance#", ""};
-		{ 5, 35906, "", "=q4=Reins of the Black War Elekk", "=ds#e12#=", "50000 #alliance#", ""};
+		{ 5, 35906, "", "=q4=Reins of the Black War Elekk", "=ds=#e12#", "50000 #alliance#", ""};
 		{ 7, 18863, "", "=q3=Insignia of the Alliance", "=ds=#s14#", "2805 #alliance#", ""};
 		{ 8, 18856, "", "=q3=Insignia of the Alliance", "=ds=#s14#", "2805 #alliance#", ""};
 		{ 9, 18859, "", "=q3=Insignia of the Alliance", "=ds=#s14#", "2805 #alliance#", ""};
@@ -10890,19 +10890,19 @@ local BabbleFaction = AtlasLoot_GetLocaleLibBabble("LibBabble-Faction-3.0")
 		{ 1, 0, "INV_Misc_Head_Centaur_01", "=q6=#r2#", ""};
 		{ 2, 6789, "", "=q2=Ceremonial Centaur Blanket", "=q1=#m4#: =ds=#s4#"};
 		{ 3, 6788, "", "=q2=Magram Hunter's Belt", "=q1=#m4#: =ds=#s10#, #a2#"};
-		{ 4, 200306, "", "=q2=Centaur Longbow", "=ds=#w2#"};
+		{ 4, 58317, "", "=q2=Centaur Longbow", "=ds=#w2#"};
 		{ 6, 0, "INV_Misc_Head_Centaur_01", "=q6=#r3#", ""};
-		{ 7, 200307, "", "=q2=Centaur Stompers", "=ds=#s12#, #a2#"};
-		{ 8, 200308, "", "=q2=Packrunner Harness", "=ds=#s5#, #a3#"};
-		{ 9, 200309, "", "=q2=Windwatcher Sash", "=ds=#s10#, #a1#"};
+		{ 7, 58318, "", "=q2=Centaur Stompers", "=ds=#s12#, #a2#"};
+		{ 8, 58319, "", "=q2=Packrunner Harness", "=ds=#s5#, #a3#"};
+		{ 9, 58320, "", "=q2=Windwatcher Sash", "=ds=#s10#, #a1#"};
 		{ 16, 0, "INV_Misc_Head_Centaur_01", "=q6=#r4#", ""};
-		{ 17, 200301, "", "=q3=Ceremonial Magram Dagger", "=ds=#h1#, #w4#"};
-		{ 18, 200302, "", "=q3=Gauntlets of the Khan", "=ds=#s9#, #a4#"};
-		{ 19, 200303, "", "=q3=Magram Windstriker", "=ds=#w2#"};
+		{ 17, 58312, "", "=q3=Ceremonial Magram Dagger", "=ds=#h1#, #w4#"};
+		{ 18, 58313, "", "=q3=Gauntlets of the Khan", "=ds=#s9#, #a4#"};
+		{ 19, 58314, "", "=q3=Magram Windstriker", "=ds=#w2#"};
 		{ 21, 0, "INV_Misc_Head_Centaur_01", "=q6=#r5#", ""};
-		{ 22, 200300, "", "=q4=Dar''kar of the Third Khan", "=ds=#h2#, #w1#"};
-		{ 23, 200304, "", "=q3=Centaur Battle Harness", "=ds=#s5#, #a2#"};
-		{ 24, 200305, "", "=q3=Dustguider Sash", "=ds=#s10#, #a1#"};
+		{ 22, 58311, "", "=q4=Dar'kar of the Third Khan", "=ds=#h2#, #w1#"};
+		{ 23, 58315, "", "=q3=Centaur Battle Harness", "=ds=#s5#, #a2#"};
+		{ 24, 58316, "", "=q3=Dustguider Sash", "=ds=#s10#, #a1#"};
 		Back = "REPMENU_ORIGINALWOW";
 	};
 
@@ -10915,17 +10915,17 @@ local BabbleFaction = AtlasLoot_GetLocaleLibBabble("LibBabble-Faction-3.0")
 		{ 2, 6773, "", "=q2=Gelkis Marauder Chain", "=q1=#m4#: =ds=#s5#, #a3#"};
 		{ 3, 6774, "", "=q2=Uthek's Finger", "=q1=#m4#: =ds=#s15#"};
 		{ 5, 0, "INV_Misc_Head_Centaur_01", "=q6=#r3#", ""};
-		{ 6, 200316, "", "=q2=Centaur Skullcap", "=ds=#s1#, #a2#"};
-		{ 7, 200317, "", "=q2=Grips of the Unified Storm", "=ds=#s9#, #a1#"};
-		{ 8, 200318, "", "=q2=Warleader Sash", "=ds=#s10#, #a2#"};
+		{ 6, 58327, "", "=q2=Centaur Skullcap", "=ds=#s1#, #a2#"};
+		{ 7, 58328, "", "=q2=Grips of the Unified Storm", "=ds=#s9#, #a1#"};
+		{ 8, 58329, "", "=q2=Warleader Sash", "=ds=#s10#, #a2#"};
 		{ 16, 0, "INV_Misc_Head_Centaur_01", "=q6=#r4#", ""};
-		{ 17, 200311, "", "=q3=Ceremonial Centaur Ring", "=ds=#s13#"};
-		{ 18, 200312, "", "=q3=Gelkis Earthbinder", "=ds=#h3#, #w6#"};
-		{ 19, 200313, "", "=q3=Maraudine Oath Pauldrons", "=ds=#s3#, #a4#"};
+		{ 17, 58322, "", "=q3=Ceremonial Centaur Ring", "=ds=#s13#"};
+		{ 18, 58323, "", "=q3=Gelkis Earthbinder", "=ds=#h3#, #w6#"};
+		{ 19, 58324, "", "=q3=Maraudine Oath Pauldrons", "=ds=#s3#, #a4#"};
 		{ 21, 0, "INV_Misc_Head_Centaur_01", "=q6=#r5#", ""};
-		{ 22, 200310, "", "=q4=Batu''kar of the Second Khan", "=ds=#h2#, #w9#"};
-		{ 23, 200314, "", "=q3=Windbinder Gloves", "=ds=#s9#, #a1#"};
-		{ 24, 200315, "", "=q3=Mantle of Centaur Authority", "=ds=#s3#, #a3#"};
+		{ 22, 58321, "", "=q4=Batu'kar of the Second Khan", "=ds=#h2#, #w9#"};
+		{ 23, 58325, "", "=q3=Windbinder Gloves", "=ds=#s9#, #a1#"};
+		{ 24, 58326, "", "=q3=Mantle of Centaur Authority", "=ds=#s3#, #a3#"};
 		Back = "REPMENU_ORIGINALWOW";
 	};
 

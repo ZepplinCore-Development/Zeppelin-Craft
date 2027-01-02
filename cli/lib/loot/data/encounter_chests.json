@@ -138,6 +138,23 @@
         {"type": "creature", "id": 18432, "header": "Nazan", "header_sub": "Quest Item"},
         {"type": "gameobject", "id": 185169, "header": "Reinforced Fel Iron Chest", "header_sub": ""}
       ]
+    },
+    {
+      "key": "HCRampVazrudenMYTHIC",
+      "gameobject_id": 185169,
+      "loot_id": 0,
+      "name": "Vazruden + Reinforced Fel Iron Chest (Mythic)",
+      "tier": "outland_dungeon",
+      "dungeon": "Hellfire Ramparts (Mythic)",
+      "encounter_label": "Vazruden the Herald (multi-source, Mythic)",
+      "encounter_bosses": [9103004, 9103003],
+      "f074_in_scope": false,
+      "atlasloot_section_type": "tbc_multi_source",
+      "atlasloot_sources": [
+        {"type": "creature", "id": 17537, "header": "Vazruden the Herald", "header_sub": "Quest Item"},
+        {"type": "creature", "id": 17536, "header": "Nazan", "header_sub": "Quest Item"},
+        {"type": "gameobject", "id": 185169, "header": "Reinforced Fel Iron Chest", "header_sub": ""}
+      ]
     }
   ]
 }

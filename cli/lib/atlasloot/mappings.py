@@ -119,6 +119,15 @@ ITEM_CODE_OVERRIDES = {
     58100: MOUNT,  # Giant Murloc (subclass 0)
 }
 
+# Head and shoulder enchants are class 12 (Quest) in the database; spellid_1 tells them apart
+# (spell.equipped_item_inventorytype_mask 2 = head, 8 = shoulder)
+HEAD_ENCHANT, SHOULDER_ENCHANT = '#s1# #e17#', '#s3# #e17#'
+ENCHANT_SPELL_CODES = {
+    **dict.fromkeys((35443, 35445, 35447, 35452, 35453, 35454, 35455, 35456, 35457, 35458,
+                     37889, 37891), HEAD_ENCHANT),                                  # Outland Arcanums
+    **dict.fromkeys((29467, 29475, 29480, 29483, 35441), SHOULDER_ENCHANT),         # of the Scourge; Endurance
+}
+
 FLAG_HAS_LOOT = 0x4           # item_template.Flags: can be opened
 BAG_FAMILY_KEYS = 0x100
 ALL_CLASSES = 0x5FF           # every playable class bit
@@ -182,6 +191,8 @@ def get_item_codes(item):
 
     if item.get('item_id') in ITEM_CODE_OVERRIDES:
         type_code = ITEM_CODE_OVERRIDES[item['item_id']]
+    elif item_class == 12 and item.get('spell_1') in ENCHANT_SPELL_CODES:
+        type_code = ENCHANT_SPELL_CODES[item['spell_1']]
     elif item_class == 2:
         type_code = WEAPON_TYPE_CODES.get(subclass, "")
     elif item_class == 4:
