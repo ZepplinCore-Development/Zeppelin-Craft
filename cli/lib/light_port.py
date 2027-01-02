@@ -21,6 +21,10 @@ Conversion (checked against Open Azeroth's 4.3.4 imports of LightParams 832/853/
   Dropped fog keys  --drop-fog-keys P:T leaves time T out of float bands 0/1 (fog end, fog start) of params P, so the
                     client interpolates across it. ACI-553: 869 (Cata 654 coast) has FogEnd 0 at 12:00 = a solid fog
                     wall on an open map (gen_retail_light.py FOG_KEY_DROP drops the same key from the HD fog).
+  Town light        --town-light: one sphere for a whole town whose Cata lights leave gaps between them (dome()).
+                    ACI-553: Gilneas City's five 867 lights are 82-121 yd spheres; the base light 832 (clear for the
+                    first 48 yd) showed between them, over the canal and in some streets. Lights inside the town with
+                    other params (the Cathedral Quarter's 2696 / 2697) paint over the dome: --repoint them.
   Time keys         LightData.Time (0-2880 half-minutes), the same scale as 3.3.5 bands. Up to 16 keys.
 """
 import csv
@@ -394,3 +398,15 @@ def zone_light_sql(spheres, ids, to_map, params):
                    '  `params_death` = %d,\n  `params_unk_1` = 0,\n  `params_unk_2` = 0,\n  `params_unk_3` = 0;'
                    % (nid, to_map, (ORIGIN - y) * 36, z * 36, (ORIGIN - x) * 36, fs * 36, fe * 36, *params))
     return out
+
+
+DOME_DEPTH = 400.0      # yd below the ground: behind every small light (drawn under them), before the zone spheres
+
+
+def dome(x, y, ground, full, fade, depth=DOME_DEPTH):
+    """One Light sphere that covers a whole town evenly: (x, y, z, falloff start, falloff end).
+
+    full / fade = horizontal reach on the ground (yd) of weight 1 and weight 0. The centre lies `depth` under the
+    ground, so the lights with their centre in the town are nearer and still blend over it, and the reach shrinks with
+    height (a centre ON the ground would reach `full` yd up as well)."""
+    return (x, y, ground - depth, (full ** 2 + depth ** 2) ** 0.5, (fade ** 2 + depth ** 2) ** 0.5)

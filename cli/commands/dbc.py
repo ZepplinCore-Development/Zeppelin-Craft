@@ -613,12 +613,16 @@ def _cascade_after_modify(config, sql_path: Path, no_cascade: bool):
 @click.option('--zone-ids', default=None, help='First Light ID for the --zone-light spheres (consecutive)')
 @click.option('--zone-height', type=float, default=300.0, show_default=True,
               help='--zone-light coverage height above the ground / sea (yd)')
+@click.option('--town-light', default=None, help='ID:P:X,Y,Z,FULL,FADE - one Light sphere giving a whole town the look of '
+              'our light P: weight 1 within FULL yd of X,Y (ground height Z), 0 at FADE yd')
+@click.option('--repoint', default='', help='A,B:P - UPDATE our existing lights A,B to the params of our light P')
 @click.option('--replace', is_flag=True, help='Re-run: IDs and params already written by this task\'s files are '
               'regenerated instead of refused')
 @click.option('--dry-run', is_flag=True)
 @click.pass_context
 def dbc_light_port(ctx, lights, zpak, task_id, from_map, to_map, offset, new_ids, fog_end_ref, drop_fog_keys,
-                   linear_fog, fog_far, fog_source, zone_light, zone_ids, zone_height, replace, dry_run):
+                   linear_fog, fog_far, fog_source, zone_light, zone_ids, zone_height, town_light, repoint, replace,
+                   dry_run):
     """Port Cataclysm Light rows (+ LightParams/IntBand/FloatBand they need) into zpak DBC SQL (ACI-553).
 
     \b
@@ -642,12 +646,14 @@ def dbc_light_port(ctx, lights, zpak, task_id, from_map, to_map, offset, new_ids
       - --zone-light: Cata's ZoneLight (polygon, every height) is the zone's base light; without it the countryside
         edges and everything 100+ yd up fall back to map 0's global light 1. The spheres are centred high above the
         ground so they blend first, under the zone's own lights; the run prints a simulated blend check.
+      - --town-light / --repoint: Cata's town lights are small spheres with the base light between them, which reads
+        as fog switching off and on while you walk. One sphere under the town fills the gaps.
 
     \b
     Example (ACI-553, Cata Gilneas 654 coast lights onto map 0, Gilneas zone light, linear fog):
       zep dbc edit light-port 1966,2788-2793 --zpak zep-gilneas-start --task ACI-553 --from-map 654 --to-map 0 \\
           --fog-end-ref 832 --drop-fog-keys 869:1440 --linear-fog 832,860,861,867 --zone-light 157 \\
-          --zone-ids 3000 --replace
+          --zone-ids 3000 --town-light 3018:2695:-1615,1490,20,340,460 --repoint 2696,2697:2695 --replace
     """
     from lib import light_port as lpt
     drops = {}
@@ -742,7 +748,32 @@ def dbc_light_port(ctx, lights, zpak, task_id, from_map, to_map, offset, new_ids
             raise click.ClickException('more than 31 lights in range at one point: the HD fog would drop some')
         zone_rows = lpt.zone_light_sql(spheres, zone_new, to_map, zone_params)
 
-    check_ids = [i for i in ours + zone_new if i not in owned['light']]
+    def params_of(lid):
+        r = q('SELECT params_clear, params_clear_underwater, params_storm, params_storm_underwater, params_death '
+              'FROM light WHERE id = %d AND map_id = %d' % (lid, to_map))
+        if not r:
+            raise click.ClickException('light %d is not on our map %d' % (lid, to_map))
+        return [int(v) for v in r[0]]
+
+    town_rows, town_new = [], []
+    if town_light:
+        tid, like, geo = town_light.split(':')
+        tx, ty, tz, full, fade = (float(v) for v in geo.split(','))
+        town_new, tp = [int(tid)], params_of(int(like))
+        sphere = lpt.dome(tx, ty, tz, full, fade)
+        town_rows += lpt.zone_light_sql([sphere], town_new, to_map, tp)
+        click.echo('town light %s: params %s, centre (%.0f, %.0f, %.0f), falloff %.0f-%.0f yd'
+                   % (tid, tp, *sphere))
+    if repoint:
+        who, like = repoint.split(':')
+        tp = params_of(int(like))
+        cols = ('params_clear', 'params_clear_underwater', 'params_storm', 'params_storm_underwater', 'params_death')
+        for lid in lpt.parse_ids(who):
+            params_of(lid)
+            town_rows.append('UPDATE `light` SET %s WHERE `id` = %d;'
+                             % (', '.join('`%s` = %d' % c for c in zip(cols, tp)), lid))
+
+    check_ids = [i for i in ours + zone_new + town_new if i not in owned['light']]
     taken = q('SELECT id FROM light WHERE id IN (%s)' % ','.join(map(str, check_ids))) if check_ids else []
     if taken:
         raise click.ClickException('Light IDs already in the DBC database: %s' % ', '.join(r[0] for r in taken))
@@ -755,6 +786,9 @@ def dbc_light_port(ctx, lights, zpak, task_id, from_map, to_map, offset, new_ids
     if zone_rows:
         files['light'] += ['-- [%s] Cata ZoneLight %d as Light spheres (zep dbc edit light-port --zone-light)'
                            % (task_id, zone_light)] + zone_rows
+    if town_rows:
+        files['light'] += ['-- [%s] one even light over the whole town (zep dbc edit light-port --town-light / --repoint)'
+                           % task_id] + town_rows
     for p in new_params:
         if fog_end_ref is None:
             raise click.ClickException('LightParams %d is not in the DBC database: give --fog-end-ref' % p)

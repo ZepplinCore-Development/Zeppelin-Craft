@@ -425,3 +425,23 @@ INSERT INTO `light` SET
   `params_unk_1` = 0,
   `params_unk_2` = 0,
   `params_unk_3` = 0;
+-- [ACI-553] one even light over the whole town (zep dbc edit light-port --town-light / --repoint)
+DELETE FROM `light` WHERE `id` = 3018;
+INSERT INTO `light` SET
+  `id` = 3018,
+  `map_id` = 0,
+  `pos_x` = 560759.9760,
+  `pos_y` = -13680.0000,
+  `pos_z` = 672539.9760,
+  `falloff_start` = 18899.1428,
+  `falloff_end` = 21945.2409,
+  `params_clear` = 867,
+  `params_clear_underwater` = 845,
+  `params_storm` = 867,
+  `params_storm_underwater` = 845,
+  `params_death` = 3,
+  `params_unk_1` = 0,
+  `params_unk_2` = 0,
+  `params_unk_3` = 0;
+UPDATE `light` SET `params_clear` = 867, `params_clear_underwater` = 845, `params_storm` = 867, `params_storm_underwater` = 845, `params_death` = 3 WHERE `id` = 2696;
+UPDATE `light` SET `params_clear` = 867, `params_clear_underwater` = 845, `params_storm` = 867, `params_storm_underwater` = 845, `params_death` = 3 WHERE `id` = 2697;
