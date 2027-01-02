@@ -269,26 +269,10 @@ local function BlizzardOptions()
 						type = "header",
 						name = L["Character Frame"]
 					},
-					enable = {
-						order = 2,
-						type = "toggle",
-						name = L["Enhanced Character Frame"]
-					},
 					modelFrames = {
 						order = 3,
 						type = "toggle",
 						name = L["Enhanced Model Frames"]
-					},
-					animations = {
-						order = 4,
-						type = "toggle",
-						name = L["Smooth Animations"],
-						get = function(info) return E.db.enhanced.character.animations end,
-						set = function(info, value)
-							E.db.enhanced.character.animations = value
-							E:StaticPopup_Show("PRIVATE_RL")
-						end,
-						disabled = function() return not E.private.enhanced.character.enable end
 					},
 					paperdollBackgrounds = {
 						order = 5,
@@ -296,7 +280,6 @@ local function BlizzardOptions()
 						name = L["Paperdoll Backgrounds"],
 						guiInline = true,
 						get = function(info) return E.db.enhanced.character[info[#info]] end,
-						disabled = function() return not E.private.enhanced.character.enable end,
 						args = {
 							characterBackground = {
 								order = 1,
@@ -316,7 +299,7 @@ local function BlizzardOptions()
 									E.db.enhanced.character.desaturateCharacter = value
 									CHAR:UpdateCharacterModelFrame()
 								end,
-								disabled = function() return not E.private.enhanced.character.enable or not E.db.enhanced.character.characterBackground end
+								disabled = function() return not E.db.enhanced.character.characterBackground end
 							},
 							spacer = {
 								order = 3,
@@ -341,7 +324,7 @@ local function BlizzardOptions()
 									E.db.enhanced.character.desaturatePet = value
 									CHAR:UpdatePetModelFrame()
 								end,
-								disabled = function() return not E.private.enhanced.character.enable or not E.db.enhanced.character.petBackground end
+								disabled = function() return not E.db.enhanced.character.petBackground end
 							},
 							spacer2 = {
 								order = 6,
@@ -366,7 +349,7 @@ local function BlizzardOptions()
 									E.db.enhanced.character.desaturateInspect = value
 									CHAR:UpdateInspectModelFrame()
 								end,
-								disabled = function() return not E.private.enhanced.character.enable or not E.db.enhanced.character.inspectBackground end
+								disabled = function() return not E.db.enhanced.character.inspectBackground end
 							},
 							spacer3 = {
 								order = 9,
@@ -391,7 +374,7 @@ local function BlizzardOptions()
 									E.db.enhanced.character.desaturateCompanion = value
 									CHAR:UpdateCompanionModelFrame()
 								end,
-								disabled = function() return not E.private.enhanced.character.enable or not E.db.enhanced.character.companionBackground end
+								disabled = function() return not E.db.enhanced.character.companionBackground end
 							}
 						}
 					}

@@ -424,11 +424,7 @@ function MF:Initialize()
 	end
 
 	if E.myclass == "HUNTER" then
-		if E.private.enhanced.character.enable then
-			PetPaperDollPetInfo:Point("TOPLEFT", PetPaperDollFrame, 24, -81)
-		else
-			PetPaperDollPetInfo:Point("TOPLEFT", PetPaperDollFrame, 24, -76)
-		end
+		PetPaperDollPetInfo:Point("TOPLEFT", PetPaperDollFrame, 24, -81)
 		PetStablePetInfo:Point("TOPLEFT", PetStableModel, 5, -5)
 	end
 

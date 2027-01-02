@@ -2,7 +2,7 @@
 -- raises that percentage, so the stock line "Your block stops N damage" is wrong.
 -- ZepBlockData.lua is generated at every PATCH-A parse-build from worldserver.conf (Block.*) and
 -- acore_world.zep_block_value_per_pct; with Block.PercentMode off the stock text stays.
--- ZepBlock_GetTooltip() is also used by the ElvUI_Enhanced character frame, so both sheets say the same.
+-- ZepBlock_GetTooltip() is also used by the wide character window (ZepCharacterPanel.lua).
 
 function ZepBlock_GetTooltip()
 	local data = ZepBlockData;

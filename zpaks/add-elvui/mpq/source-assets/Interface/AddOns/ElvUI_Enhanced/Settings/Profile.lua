@@ -39,7 +39,6 @@ P.enhanced = {
 		dpsLinks = false,
 	},
 	character = {
-		animations = false,
 		characterBackground = false,
 		petBackground = false,
 		inspectBackground = false,
