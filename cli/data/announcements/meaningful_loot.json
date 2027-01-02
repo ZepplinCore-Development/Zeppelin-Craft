@@ -1,0 +1,14 @@
+{
+ "key": "meaningful_loot",
+ "kicker": "Improvement",
+ "title": "Meaningful Loot",
+ "opener": "Creatures no longer drop a few coppers or silver, and quests pay three times the money instead.",
+ "blurb": "No more stopping at every corpse for a handful of copper. Creatures leave the small change out, and quests make up for it.",
+ "points": [
+  "Creatures that used to drop less than 1 gold now drop no money at all",
+  "Bigger purses stay: raid bosses such as Lucifron still drop their gold",
+  "Quests pay three times the normal money, and three times the extra gold at max level",
+  "Grey items are sold for you the moment you loot them, and the chat shows what you got"
+ ],
+ "issue": "ACF-073"
+}
