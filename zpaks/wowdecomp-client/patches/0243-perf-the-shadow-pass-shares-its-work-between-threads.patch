@@ -1,0 +1,1197 @@
+From 012208f9b264eca79313668a7676db30ee270ae2 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 00:43:22 +0800
+Subject: [PATCH] perf: the shadow pass shares its work between threads
+ (ACI-480)
+
+- ZepLanes: up to three helper threads work along with the game thread
+- casters are animated on them, doodads once a frame instead of once a map
+- draw lists are sorted and sun billboards turned in parts
+- bone palettes of the shadow lists go straight into the Vulkan palette ring
+- hdShadowThreads (not saved): 1 on, 0 the old way, 2 palettes the old way
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUjP3rpVHmo4ccfurt
+---
+ Engine/Source/Base/ZepLanes.cpp               | 145 +++++++++
+ Engine/Source/Base/ZepLanes.h                 |  29 ++
+ .../CGxDeviceVulkan/wxl/compat/src/Seams.cpp  |   2 +
+ .../CGxDeviceVulkan/wxl/src/native/Draw.cpp   |   8 +
+ .../wxl/src/vulkan/Pipelines.cpp              |   1 +
+ .../wxl/src/vulkan/Pipelines.hpp              |   4 +
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |   1 +
+ .../wxl/src/vulkan/pipelines/Record.cpp       |  28 +-
+ .../wxl/src/vulkan/pipelines/State.cpp        |   1 +
+ Engine/Source/Gx/GxSeam.cpp                   |   4 +
+ Engine/Source/Gx/GxSeam.h                     |  26 ++
+ Engine/Source/Model2/M2Model.cpp              | 281 +++++++++++++++++-
+ Engine/Source/Model2/M2Model.h                |   8 +-
+ .../WorldClient/HD/HdCataRenderPerf.cpp       |   2 +-
+ WoW/Source/WorldClient/HD/HdCataRenderPerf.h  |   4 +-
+ WoW/Source/WorldClient/HD/HdTime.cpp          |   3 +
+ WoW/Source/WorldClient/HD/HdTime.h            |   1 +
+ WoW/Source/WorldClient/ShadowQuery.cpp        | 191 +++++++-----
+ 18 files changed, 662 insertions(+), 77 deletions(-)
+ create mode 100644 Engine/Source/Base/ZepLanes.cpp
+ create mode 100644 Engine/Source/Base/ZepLanes.h
+
+diff --git a/Engine/Source/Base/ZepLanes.cpp b/Engine/Source/Base/ZepLanes.cpp
+new file mode 100644
+index 00000000..4da67410
+--- /dev/null
++++ b/Engine/Source/Base/ZepLanes.cpp
+@@ -0,0 +1,145 @@
++#include "Engine/Source/Base/ZepLanes.h"
++#include <atomic>
++#include <condition_variable>
++#include <mutex>
++#include <thread>
++#include <emmintrin.h>
++
++// Zeppelin ACI-480. A loop is open from the moment its fields are written until the caller has run out of pieces. A helper
++// counts itself in (s_inside) BEFORE it looks whether the loop is open, and the caller closes the loop BEFORE it waits for
++// s_inside to become 0; all of that is sequentially consistent, so a helper either sees the loop closed and reads none of
++// its fields, or the caller sees the helper and waits for it.
++namespace {
++    struct Loop {
++        ZepLanes::Body body = nullptr;
++        void* context = nullptr;
++        uint32_t count = 0;
++        uint32_t piece = 1;
++        uint32_t floatMode = 0; // the caller's MXCSR: the same rounding on every thread
++    };
++
++    Loop s_loop;
++    alignas(64) std::atomic<uint32_t> s_next{ 0 };
++    alignas(64) std::atomic<uint32_t> s_inside{ 0 };
++    alignas(64) std::atomic<bool> s_open{ false };
++    std::atomic<uint32_t> s_serial{ 0 };
++    std::atomic<uint32_t> s_asleep{ 0 };
++
++    // Never destroyed: the helpers still wait on it while the process ends.
++    struct Bed {
++        std::mutex lock;
++        std::condition_variable wake;
++    };
++
++    Bed* s_bed = nullptr;
++    bool s_enabled = true;
++    int32_t s_helpers = -1; // not started yet
++
++    void Work(uint32_t lane) {
++        const Loop& loop = s_loop;
++
++        for (;;) {
++            const uint32_t begin = s_next.fetch_add(loop.piece, std::memory_order_relaxed);
++
++            if (begin >= loop.count) {
++                return;
++            }
++
++            const uint32_t end = loop.count - begin < loop.piece ? loop.count : begin + loop.piece;
++            loop.body(loop.context, begin, end, lane);
++        }
++    }
++
++    void Helper(uint32_t lane) {
++        uint32_t seen = 0;
++
++        for (;;) {
++            // The loops of a frame's shadow pass follow each other closely: look a while (about a tenth of a
++            // millisecond) before going to sleep.
++            for (uint32_t i = 0; i < 3000 && s_serial.load(std::memory_order_acquire) == seen; i++) {
++                _mm_pause();
++            }
++
++            if (s_serial.load(std::memory_order_seq_cst) == seen) {
++                std::unique_lock<std::mutex> hold(s_bed->lock);
++                s_asleep.fetch_add(1, std::memory_order_seq_cst);
++                s_bed->wake.wait(hold, [seen] { return s_serial.load(std::memory_order_seq_cst) != seen; });
++                s_asleep.fetch_sub(1, std::memory_order_seq_cst);
++            }
++
++            seen = s_serial.load(std::memory_order_seq_cst);
++            s_inside.fetch_add(1, std::memory_order_seq_cst);
++
++            if (s_open.load(std::memory_order_seq_cst)) {
++                _mm_setcsr(s_loop.floatMode);
++                Work(lane);
++                _mm_sfence(); // a body may have written to write-combined memory
++            }
++
++            s_inside.fetch_sub(1, std::memory_order_seq_cst);
++        }
++    }
++
++    void Start() {
++        // The record thread, the graphics driver's threads and the system need room as well.
++        const int32_t threads = static_cast<int32_t>(std::thread::hardware_concurrency());
++        int32_t helpers = threads / 2 - 1;
++        helpers = helpers < 0 ? 0 : helpers > static_cast<int32_t>(ZepLanes::MAX_LANES) - 1 ? static_cast<int32_t>(ZepLanes::MAX_LANES) - 1 : helpers;
++
++        s_bed = new Bed;
++
++        for (int32_t i = 0; i < helpers; i++) {
++            std::thread(Helper, static_cast<uint32_t>(i + 1)).detach(); // they live with the process, asleep while unused
++        }
++
++        s_helpers = helpers;
++    }
++}
++
++void ZepLanes::Enable(bool on) {
++    s_enabled = on;
++}
++
++bool ZepLanes::Enabled() {
++    return s_enabled;
++}
++
++void ZepLanes::For(uint32_t count, uint32_t piece, Body body, void* context) {
++    if (!count) {
++        return;
++    }
++
++    if (s_enabled && count > piece && s_helpers < 0) {
++        Start();
++    }
++
++    if (!s_enabled || count <= piece || s_helpers <= 0) {
++        body(context, 0, count, 0);
++        return;
++    }
++
++    s_loop.body = body;
++    s_loop.context = context;
++    s_loop.count = count;
++    s_loop.piece = piece;
++    s_loop.floatMode = _mm_getcsr() & ~0x3Fu; // without the exception flags of the past
++    s_next.store(0, std::memory_order_relaxed);
++    s_open.store(true, std::memory_order_seq_cst);
++    s_serial.fetch_add(1, std::memory_order_seq_cst);
++
++    if (s_asleep.load(std::memory_order_seq_cst)) {
++        { std::lock_guard<std::mutex> hold(s_bed->lock); }
++        s_bed->wake.notify_all();
++    }
++
++    Work(0);
++    s_open.store(false, std::memory_order_seq_cst);
++
++    for (uint32_t i = 0; s_inside.load(std::memory_order_seq_cst); i++) {
++        if (i < 20000) {
++            _mm_pause();
++        } else {
++            std::this_thread::yield(); // a helper the system has put aside in the middle of its piece
++        }
++    }
++}
+diff --git a/Engine/Source/Base/ZepLanes.h b/Engine/Source/Base/ZepLanes.h
+new file mode 100644
+index 00000000..30983b11
+--- /dev/null
++++ b/Engine/Source/Base/ZepLanes.h
+@@ -0,0 +1,29 @@
++#ifndef ENGINE_SOURCE_BASE_ZEP_LANES_H
++#define ENGINE_SOURCE_BASE_ZEP_LANES_H
++
++#include <cstdint>
++#include <type_traits>
++
++// Zeppelin ACI-480: a loop shared between the calling (game) thread and a few helper threads. For() returns when every
++// index is done; nothing of the loop runs after it. The caller works along, so a helper that wakes late costs nothing.
++// Called by the game thread alone, never from inside a loop. The body must write only what belongs to its indices or to
++// its lane (0 = the caller, up to MAX_LANES - 1) and must not call the engine's device or script.
++namespace ZepLanes {
++    constexpr uint32_t MAX_LANES = 4;
++    typedef void (*Body)(void* context, uint32_t begin, uint32_t end, uint32_t lane);
++
++    // off: For() runs the whole loop on the caller. On a processor with few threads that is always so.
++    void Enable(bool on);
++    bool Enabled();
++
++    // [0, count) in pieces of `piece` indices.
++    void For(uint32_t count, uint32_t piece, Body body, void* context);
++
++    template <class Fn>
++    inline void For(uint32_t count, uint32_t piece, Fn&& fn) {
++        typedef typename std::remove_reference<Fn>::type Callable;
++        For(count, piece, [](void* context, uint32_t begin, uint32_t end, uint32_t lane) { (*static_cast<Callable*>(context))(begin, end, lane); }, &fn);
++    }
++}
++
++#endif
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/compat/src/Seams.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/compat/src/Seams.cpp
+index 785aea01..c4cc3adc 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/compat/src/Seams.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/compat/src/Seams.cpp
+@@ -9,6 +9,7 @@
+ #include "wxlcompat/Seams.hpp"
+ 
+ #include "native/Present.hpp"
++#include "vulkan/Pipelines.hpp"   // Zeppelin ACI-480: ReservePalettes
+ #include "Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h"
+ #include "shaders/Translated.hpp"
+ #include "wxl/PluginApi.h"
+@@ -154,6 +155,7 @@ namespace wxlcompat
+     {
+         g_enabled = on;
+         g_gxShaderKnown = on ? &ShaderKnown : nullptr;
++        g_gxPaletteReserve = on ? &wxlvk::vk::pipelines::ReservePalettes : nullptr;   // Zeppelin ACI-480
+         g_gxModelScene  = on ? &ModelScene : nullptr;   // Zeppelin I-442
+         g_gxUiModel     = on ? &UiModel : nullptr;      // Zeppelin I-442
+         if (!on) wxlvk::native::present::NoteModelScene(false);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Draw.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Draw.cpp
+index 2f52dc39..5faebe80 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Draw.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Draw.cpp
+@@ -495,11 +495,19 @@ namespace
+             repeat.shaders = wxlvk::native::impl::g_shaderGeneration;
+             if (DrawRepeat(device, batch, indexed, table, repeat))
+             {
++                if (g_gxPalettePlace.m_rows) ++g_gxPalettesPlaced;
+                 if (phase.on) ++g_targetDraws;
+                 phase.End(perf::kDrawRecord);
+                 return;
+             }
+         }
++        if (g_gxPalettePlace.m_rows)   // Zeppelin ACI-480: not from the engine's own palette (GxSeam.h): into the registers with it
++        {
++            g_gxPalettePlace.m_rows = 0;
++            ++g_gxPalettesRefused;
++            g_gxPalettePlace.m_toConstants();
++            FlushConstants();
++        }
+         const unsigned shaderStates[2] = { gxdev::kRsVertexShader, gxdev::kRsPixelShader };
+         for (unsigned id : shaderStates)
+         {
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+index 390d9936..17e24ac5 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+@@ -504,6 +504,7 @@ namespace wxlvk::vk::pipelines
+         s.ringCursor[ringSlot] = 0;
+         s.lastSlice[ringSlot].valid = false;   // its bytes are about to be rewritten
+         s.boneCursor[ringSlot]  = 0;
++        ++s.boneFrame;   // Zeppelin ACI-480
+         s.lastPalette[ringSlot] = State::LastPalette();
+         s.paletteGroup[ringSlot] = State::PaletteGroup();
+         // A new command buffer: nothing bound is trusted.
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+index 8a9e529c..916126d4 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+@@ -71,6 +71,8 @@ namespace wxlvk::vk::loader
+     struct Device;
+ }
+ 
++struct GxPaletteBlock;   // Zeppelin ACI-480: GxSeam.h
++
+ namespace wxlvk::vk::pipelines
+ {
+     /// How many frame-in-flight slots the descriptor pools and rings are made for. Must equal the
+@@ -139,6 +141,8 @@ namespace wxlvk::vk::pipelines
+     void RepeatKeep(const RepeatKey& key);
+     wxlvk::draw::Cmd* RepeatFind(const RepeatKey& key, VkRenderPass pass, uint32_t frameSlot, uint32_t& which);
+     bool RepeatRecord(VkCommandBuffer cmd, uint32_t which, bool textureMoved);
++    /// Zeppelin ACI-480: GxSeam.h g_gxPaletteReserve.
++    bool ReservePalettes(uint32_t bytes, GxPaletteBlock* out);
+ 
+     // Zeppelin ACI-475: the record thread (pipelines/Emit.cpp). With it on, Record() decides a draw here and the
+     // thread records its binds and the draw call. Everything else that records drains it first, through the device
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index 89e347f3..d420a051 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -557,6 +557,7 @@ namespace wxlvk::vk::pipelines::detail
+         memory::Buffer        boneRing[kRingSlots];
+         uint32_t              boneCursor[kRingSlots] = {};
+         uint32_t              boneAlign   = 1;
++        uint64_t              boneFrame   = 1;   ///< Zeppelin ACI-480: another number whenever a boneCursor goes back to 0
+         struct LastPalette
+         {
+             bool     valid  = false;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+index 6b7c69fe..5efec315 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+@@ -650,6 +650,24 @@ namespace wxlvk::vk::pipelines
+         if (keep) Keep(pass, c, dr, e);
+     }
+ 
++    // Zeppelin ACI-480: a run of the slot's palette ring for the engine to fill. A quarter of the ring stays for the draws after
++    // the shadow maps, which take the 256-row slices when it is full.
++    bool ReservePalettes(uint32_t bytes, GxPaletteBlock* out)
++    {
++        if (!s.ready || !s.bonesReady || s.split || wxlvk::capture::Open()) return false;
++        const uint32_t slot = s.ringSlot;
++        memory::Buffer& ring = s.boneRing[slot];
++        const uint32_t size = (bytes + s.boneAlign - 1) / s.boneAlign * s.boneAlign;
++        if (!ring.block.mapped || size > kBoneRingBytes / 4 * 3 || s.boneCursor[slot] > kBoneRingBytes / 4 * 3 - size) return false;
++        out->m_align  = s.boneAlign;
++        out->m_slot   = slot;
++        out->m_frame  = s.boneFrame;
++        out->m_offset = s.boneCursor[slot];
++        out->m_mapped = static_cast<uint8_t*>(ring.block.mapped) + out->m_offset;
++        s.boneCursor[slot] += size;
++        return true;
++    }
++
+     void RepeatForget() { g_keptCount = g_keptNext = 0; }
+ 
+     void RepeatKeep(const RepeatKey& key)
+@@ -682,7 +700,12 @@ namespace wxlvk::vk::pipelines
+             return false;
+         if (wxlvk::vk::wind::Observe(c, k.frameSlot)) return false;   // a swaying tree: another pipeline
+         const bool ownRows = entry->vertexRows > Cmd::kPaletteBase;   // the module reads c31.. from the slice
+-        if (entry->bones && !PaletteFits(ringSlot, c)) return false;
++        // Zeppelin ACI-480: a palette the engine has written into the ring itself, if this module reads just its bones
++        const GxPalettePlace& place = g_gxPalettePlace;
++        const bool placed = place.m_rows && entry->bones && !ownRows && !entry->paletteWhole
++                            && entry->paletteFixedEnd <= shaders::kPaletteFixedAt && place.m_slot == ringSlot && place.m_frame == s.boneFrame;
++        if (place.m_rows && !placed) return false;   // the registers it would read are out of date
++        if (entry->bones && !placed && !PaletteFits(ringSlot, c)) return false;
+         if (ownRows && s.ringCursor[ringSlot] + kRingRange > kRingBytes) return false;
+         if (textureMoved)
+         {
+@@ -720,7 +743,8 @@ namespace wxlvk::vk::pipelines
+         else ++s.stats.slicesReused;
+         if (entry->bones)
+         {
+-            e.paletteOffset = PlacePalette(c, entry, ringSlot);
++            if (placed) memory::FlushHost(s.boneRing[ringSlot].block);
++            e.paletteOffset = placed ? place.m_offset : PlacePalette(c, entry, ringSlot);
+             ++s.stats.bonesDraws;
+         }
+         if (entry->dynamicBias) ++s.stats.depthBiasDraws;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/State.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/State.cpp
+index cb0984d7..1e3ab379 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/State.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/State.cpp
+@@ -153,6 +153,7 @@ namespace wxlvk::vk::pipelines::detail
+             for (memory::Buffer& b : slot) memory::DestroyBuffer(b);
+         for (memory::Buffer& b : s.boneRing) memory::DestroyBuffer(b);
+         for (uint32_t& c : s.boneCursor) c = 0;
++        ++s.boneFrame;   // Zeppelin ACI-480
+         s.bonesReady = false;
+         for (uint32_t& c : s.ringCursor) c = 0;
+         for (uint32_t& a : s.ringActive) a = 0;
+diff --git a/Engine/Source/Gx/GxSeam.cpp b/Engine/Source/Gx/GxSeam.cpp
+index f15dfccf..3ba8619b 100644
+--- a/Engine/Source/Gx/GxSeam.cpp
++++ b/Engine/Source/Gx/GxSeam.cpp
+@@ -13,6 +13,10 @@ uint32_t g_gxMotionPart = 0;
+ void (*g_gxMotionForget)(const void* owner) = nullptr;
+ uint32_t g_gxPaletteRows = 0;                                   // Zeppelin ACI-480 (GxSeam.h)
+ uint32_t g_gxShadowList = 0;
++bool (*g_gxPaletteReserve)(uint32_t bytes, GxPaletteBlock* out) = nullptr;
++GxPalettePlace g_gxPalettePlace;
++uint64_t g_gxPalettesPlaced = 0;
++uint64_t g_gxPalettesRefused = 0;
+ float g_gxModelReach = 0.0f;
+ float g_gxDrawSphere[4] = {0.0f, 0.0f, 0.0f, -1.0f};
+ uint32_t g_gxMirrorMark = 4;
+diff --git a/Engine/Source/Gx/GxSeam.h b/Engine/Source/Gx/GxSeam.h
+index 1ec516d9..6e17d250 100644
+--- a/Engine/Source/Gx/GxSeam.h
++++ b/Engine/Source/Gx/GxSeam.h
+@@ -74,6 +74,32 @@ extern void (*g_gxMotionForget)(const void* owner);
+ extern uint32_t g_gxPaletteRows;
+ extern uint32_t g_gxShadowList;
+ 
++// Zeppelin ACI-480: bone palettes the engine writes itself, from several threads, into the memory the graphics card reads.
++// g_gxPaletteReserve: `bytes` of this frame's palette memory (0: only m_align); false: none to be had, write the
++// constants as usual. Set by the Vulkan device, null otherwise. A palette starts at a multiple of m_align in the block and
++// holds the rows the registers from c31 up would hold. The block must be complete before the first draw that names it.
++// g_gxPalettePlace: set around a draw of a shadow list (g_gxShadowList) whose palette is such a one: m_rows of it at
++// m_offset; the registers from c31 up are then out of date. When the device cannot use it (m_rows != 0 still), it calls
++// m_toConstants, which writes them, and draws the usual way. The two counters: draws of each kind, ever.
++struct GxPaletteBlock {
++    uint8_t* m_mapped = nullptr;
++    uint32_t m_offset = 0;
++    uint32_t m_align = 1;
++    uint32_t m_slot = 0;    // the device's, as is m_frame: another frame's block is never drawn from
++    uint64_t m_frame = 0;
++};
++struct GxPalettePlace {
++    uint32_t m_rows = 0;    // 0: no such palette, the registers hold it
++    uint32_t m_offset = 0;
++    uint32_t m_slot = 0;
++    uint64_t m_frame = 0;
++    void (*m_toConstants)() = nullptr;
++};
++extern bool (*g_gxPaletteReserve)(uint32_t bytes, GxPaletteBlock* out);
++extern GxPalettePlace g_gxPalettePlace;
++extern uint64_t g_gxPalettesPlaced;
++extern uint64_t g_gxPalettesRefused;
++
+ // Zeppelin ACI-480: how far the next draws reach, for the Cata water's mirror (which leaves out what its water cannot show).
+ // g_gxModelReach: the farthest vertex of the model drawn from the model's own origin (yards, unscaled), set around a model
+ // batch's draw; 0 = not known. g_gxDrawSphere: the bounding sphere of the terrain drawn, in the frame's VIEW space (xyz,
+diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
+index 86273895..4e786224 100644
+--- a/Engine/Source/Model2/M2Model.cpp
++++ b/Engine/Source/Model2/M2Model.cpp
+@@ -17,6 +17,7 @@
+ #include "Engine/Source/Base/Handle.h"
+ #include "Engine/Source/Base/ObjectAlloc.h"
+ #include "Engine/Source/Base/SIMD.h"
++#include "Engine/Source/Base/ZepLanes.h" // Zeppelin ACI-480
+ #include "Engine/Source/BlizzardCore/SFile2-Core.h"
+ #include "Engine/Source/Gx/CGxBuf.h"
+ #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+@@ -2985,9 +2986,179 @@ static inline void PrefetchShadowCaster(const CModelBatchList& list, uint32_t in
+     }
+ }
+ 
++// Zeppelin ACI-480: the bone palettes of a whole shadow list, written by several threads straight into the memory the
++// graphics card reads (GxSeam.h GxPaletteBlock), before the list is drawn. The usual way is draw by draw: bones to the
++// constant cache, to the device's copy of it, to that memory. Same rows, same draws.
++bool CM2Model::s_placeShadowPalettes = true;
++
++namespace {
++    struct ShadowPalette {
++        const CModelBatch* entries; // one copy of the section a model
++        const uint16_t* combos;
++        uint32_t instances;
++        uint32_t boneCount;
++        uint32_t offset;            // bytes, in the block
++        bool shared;                // the one before it holds these rows
++    };
++
++    std::vector<ShadowPalette> s_palettes; // of the list being drawn, in the order of its draws
++    std::vector<uint32_t> s_firstPalette;  // per batch of the list: its first one
++    GxPaletteBlock s_paletteBlock;
++    const ShadowPalette* s_paletteDrawn = nullptr;
++
++    void WritePaletteRows(const ShadowPalette& palette, float* out) {
++        for (uint32_t n = 0; n < palette.instances; n++) {
++            const C44Matrix* bones = palette.entries[n].m_model->m_boneMatrices;
++
++            for (uint32_t i = 0; i < palette.boneCount; i++) {
++                if (i + 12 < palette.boneCount) {
++                    _mm_prefetch(reinterpret_cast<const char*>(&bones[palette.combos[i + 12]].a0), _MM_HINT_T0);
++                }
++
++                const C44Matrix& bone = bones[palette.combos[i]];
++                __m128 a = _mm_loadu_ps(&bone.a0);
++                __m128 b = _mm_loadu_ps(&bone.b0);
++                __m128 c = _mm_loadu_ps(&bone.c0);
++                __m128 d = _mm_loadu_ps(&bone.d0);
++                _MM_TRANSPOSE4_PS(a, b, c, d);
++                _mm_storeu_ps(out, a);
++                _mm_storeu_ps(out + 4, b);
++                _mm_storeu_ps(out + 8, c);
++                out += 12;
++            }
++        }
++    }
++
++    // The device draws this one the usual way after all: its rows go into the constants.
++    void PaletteToConstants() {
++        WritePaletteRows(*s_paletteDrawn, g_theGxDevicePtr->ShaderConstantsLock(GxSh_Vertex) + 31 * 4);
++        g_theGxDevicePtr->ShaderConstantsUnlock(GxSh_Vertex, 31, 3 * s_paletteDrawn->instances * s_paletteDrawn->boneCount);
++    }
++
++    struct PalettePlaceScope {
++        PalettePlaceScope(const ShadowPalette* palette) {
++            if (palette) {
++                s_paletteDrawn = palette;
++                g_gxPalettePlace.m_slot = s_paletteBlock.m_slot;
++                g_gxPalettePlace.m_frame = s_paletteBlock.m_frame;
++                g_gxPalettePlace.m_offset = s_paletteBlock.m_offset + palette->offset;
++                g_gxPalettePlace.m_toConstants = PaletteToConstants;
++                g_gxPalettePlace.m_rows = 3 * palette->instances * palette->boneCount;
++            }
++        }
++        ~PalettePlaceScope() { g_gxPalettePlace.m_rows = 0; }
++    };
++}
++
++// The section a batch of a shadow list draws (as RenderModelBatchListShadowMap finds it).
++static const M2SkinSection* ShadowSection(const CModelBatch& entry) {
++    const CM2Model* model = entry.m_model;
++
++    if (model->m_optGeo) {
++        const M2ModelOptGeo* optGeo = model->m_optGeo;
++        return entry.m_shadowGroup ? &optGeo->m_shadowGroups[entry.m_shadowGroup - 1].m_section : &optGeo->m_skinSections[optGeo->m_batches[entry.m_batchIndex].m_skinSectionIndex];
++    }
++
++    return &model->m_shared->m_skinSections[model->m_shared->m_skinData->m_batches[entry.m_batchIndex].m_skinSectionIndex];
++}
++
++// False: nothing is placed, the list is drawn as ever.
++static bool PlaceShadowPalettes(const CModelBatchList& list) {
++    if (!CM2Model::s_placeShadowPalettes || !ZepLanes::Enabled() || !g_gxPaletteReserve || list.m_count < 32 || !g_gxPaletteReserve(0, &s_paletteBlock)) {
++        return false;
++    }
++
++    s_palettes.clear();
++    s_firstPalette.resize(list.m_count);
++    const uint32_t align = s_paletteBlock.m_align;
++    uint32_t bytes = 0;
++    const CM2Model* prevModel = nullptr;
++
++    for (uint32_t i = 0; i < list.m_count; i += list.m_batches[i].m_count) {
++        const CModelBatch& entry = list.m_batches[i];
++
++        if (i + 8 < list.m_count) {
++            _mm_prefetch(reinterpret_cast<const char*>(&list.m_batches[i + 8].m_model->m_optGeo), _MM_HINT_T0);
++        }
++
++        const M2SkinSection* section = ShadowSection(entry);
++        const uint32_t total = entry.m_count;
++        uint32_t instances = total;
++
++        if (total > 1) {
++            instances = entry.m_model->m_shared->AllocInstances(total);
++
++            if (!instances) {
++                return false;
++            }
++
++            if (instances > total) {
++                instances = total;
++            }
++        }
++
++        s_firstPalette[i] = static_cast<uint32_t>(s_palettes.size());
++
++        for (uint32_t done = 0; done < total; done += instances) {
++            ShadowPalette palette;
++            palette.entries = &entry + done;
++            palette.boneCount = section->m_boneCount;
++            palette.combos = palette.boneCount ? &entry.m_model->m_shared->m_data->m_boneCombos[section->m_boneComboIndex] : nullptr;
++            palette.instances = total - done < instances ? total - done : instances;
++            palette.offset = bytes;
++            palette.shared = false;
++
++            if (total == 1 && prevModel == entry.m_model) {
++                const ShadowPalette& last = s_palettes.back();
++
++                if (last.combos == palette.combos && last.boneCount >= palette.boneCount) {
++                    palette.offset = last.offset;
++                    palette.shared = true;
++                }
++            }
++
++            if (!palette.shared) {
++                const uint32_t size = 48 * palette.instances * palette.boneCount;
++                bytes += (size + align - 1) / align * align;
++            }
++
++            s_palettes.push_back(palette);
++        }
++
++        prevModel = total == 1 ? entry.m_model : nullptr;
++    }
++
++    if (!g_gxPaletteReserve(bytes, &s_paletteBlock)) {
++        return false;
++    }
++
++    ZepLanes::For(static_cast<uint32_t>(s_palettes.size()), 16, [](uint32_t begin, uint32_t end, uint32_t) {
++        for (uint32_t i = begin; i < end; i++) {
++            if (i + 3 < end) {
++                _mm_prefetch(reinterpret_cast<const char*>(&s_palettes[i + 3].entries->m_model->m_boneMatrices), _MM_HINT_T0);
++            }
++
++            if (i + 1 < end) {
++                const ShadowPalette& next = s_palettes[i + 1];
++                const C44Matrix* bones = next.entries->m_model->m_boneMatrices;
++
++                for (uint32_t b = 0; b < next.boneCount && b < 12; b++) {
++                    _mm_prefetch(reinterpret_cast<const char*>(&bones[next.combos[b]].a0), _MM_HINT_T0);
++                }
++            }
++
++            if (!s_palettes[i].shared) {
++                WritePaletteRows(s_palettes[i], reinterpret_cast<float*>(s_paletteBlock.m_mapped + s_palettes[i].offset));
++            }
++        }
++    });
++    _mm_sfence();
++    return true;
++}
++
+ // VERIFY: be5156ea manual
+ // OFFSET: 0x00829BA0
+-void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection, uint32_t indexCount) {
++void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection, uint32_t indexCount, bool placed) {
+     if (!untextured) {
+         M2Data* data = this->m_shared->m_data;
+         uint16_t textureIndex = data->m_textureCombos[batch->m_textureComboIndex];
+@@ -3018,6 +3189,12 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
+         instances = total;
+     }
+ 
++    const ShadowPalette* palette = placed ? &s_palettes[s_firstPalette[index]] : nullptr; // Zeppelin ACI-480
++
++    if (palette) {
++        instances = palette->instances;
++    }
++
+     if (total > 1) {
+         this->m_shared->SetIndices();
+         this->m_shared->SetVertices(0);
+@@ -3036,7 +3213,9 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
+         }
+ 
+         // Zeppelin ACI-480: also when this section reads more bones than the last upload held (shadow groups)
+-        if (total > 1 || !prevSection || section->m_boneComboIndex != prevSection->m_boneComboIndex || section->m_boneCount > prevSection->m_boneCount) {
++        if (palette) {
++            // written already (PlaceShadowPalettes)
++        } else if (total > 1 || !prevSection || section->m_boneComboIndex != prevSection->m_boneComboIndex || section->m_boneCount > prevSection->m_boneCount) {
+             float* constants = g_theGxDevicePtr->ShaderConstantsLock(GxSh_Vertex) + 31 * 4;
+             uint32_t registers = 0;
+ 
+@@ -3080,6 +3259,12 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
+         }
+ 
+         GxPaletteScope paletteScope(3 * instances * section->m_boneCount); // Zeppelin ACI-480 (GxSeam.h)
++        PalettePlaceScope placeScope(palette);
++
++        if (palette) {
++            palette++;
++        }
++
+         gxBatch.m_count = instances * indexCount; // Zeppelin ACI-480 (stock: section->m_indexCount)
+         gxBatch.m_maxIndex = static_cast<uint16_t>(instances * this->m_shared->m_skinData->m_vertices.m_count - 1);
+         g_theGxDevicePtr->Draw(&gxBatch, 1);
+@@ -3096,6 +3281,7 @@ void CM2Model::RenderModelBatchListShadowMap(int32_t untextured, const CModelBat
+         ~ListScope() { g_gxShadowList = 0; }
+     } listScope;
+ 
++    const bool placed = PlaceShadowPalettes(list); // Zeppelin ACI-480
+     M2SkinSection* prevSection = nullptr;
+     CM2Model* prevModel = nullptr;
+     uint32_t i = 0;
+@@ -3138,7 +3324,7 @@ void CM2Model::RenderModelBatchListShadowMap(int32_t untextured, const CModelBat
+             indexCount = group->m_indexCount;
+         }
+ 
+-        model->RenderBatchShadowMap(untextured, batch, list, i, section, prevSection, indexCount);
++        model->RenderBatchShadowMap(untextured, batch, list, i, section, prevSection, indexCount, placed);
+         i += entry->m_count;
+         prevSection = section;
+     }
+@@ -3844,6 +4030,7 @@ M2BatchRange::M2BatchRange() {
+ // OFFSET: 0x0082BE60
+ CM2Model::CM2Model() {
+     this->m_hdMirrorMark = 0; // Zeppelin ACI-480
++    this->m_shadowPass = 0;
+     this->m_hdMirrorDraw = 0;
+     this->m_scaleSq = 0.0f;
+     this->m_refCount = 1;
+@@ -7282,7 +7469,31 @@ void CModelBatchList::Optimize() {
+         s_keys[i].index = i;
+     }
+ 
+-    std::sort(s_keys.begin(), s_keys.end());
++    if (this->m_count < 512 || !ZepLanes::Enabled()) {
++        std::sort(s_keys.begin(), s_keys.end());
++    } else {
++        // four quarters, then merged; no two keys are equal, so the order is the one std::sort gives
++        static std::vector<Key> s_halves;
++        static uint32_t s_edge[5];
++        s_halves.resize(this->m_count);
++
++        for (uint32_t i = 0; i < 5; i++) {
++            s_edge[i] = static_cast<uint32_t>(static_cast<uint64_t>(this->m_count) * i / 4);
++        }
++
++        ZepLanes::For(4, 1, [](uint32_t begin, uint32_t end, uint32_t) {
++            for (uint32_t i = begin; i < end; i++) {
++                std::sort(s_keys.data() + s_edge[i], s_keys.data() + s_edge[i + 1]);
++            }
++        });
++        ZepLanes::For(2, 1, [](uint32_t begin, uint32_t end, uint32_t) {
++            for (uint32_t i = begin; i < end; i++) {
++                Key* keys = s_keys.data();
++                std::merge(keys + s_edge[i * 2], keys + s_edge[i * 2 + 1], keys + s_edge[i * 2 + 1], keys + s_edge[i * 2 + 2], s_halves.data() + s_edge[i * 2]);
++            }
++        });
++        std::merge(s_halves.begin(), s_halves.begin() + s_edge[2], s_halves.begin() + s_edge[2], s_halves.end(), s_keys.begin());
++    }
+ 
+     for (uint32_t i = 0; i < this->m_count; i++) {
+         s_sorted[i] = this->m_batches[s_keys[i].index];
+@@ -8175,6 +8386,63 @@ void CM2Model::PrefetchShadowGatherParts() const {
+     prefetch(this->m_optGeo);
+ }
+ 
++// Zeppelin ACI-480: a quarter of the shadow pass was the animation of casters the camera does not see (the ones it sees
++// were animated before), and of every doodad once per map. AnimateMT was made to run beside itself (CM2Scene::AnimateThread):
++// it writes to its own model and what is attached to it alone. So whole trees are shared out between threads. What is
++// attached to something, not initialised yet or animated already is left to GatherModelBatchesShadowMap, as ever.
++uint32_t CM2Model::s_shadowPass = 0;
++
++void CM2Model::AnimateShadowTree() {
++    if (HdIsInvisibleMarker(this->m_shared)) {
++        return;
++    }
++
++    this->AnimateSM();
++
++    for (CM2Model* child = this->m_attachList; child; child = child->m_attachNext) {
++        if (child->m_fFlags & 1) {
++            child->AnimateShadowTree();
++        }
++    }
++}
++
++void CM2Model::PrepareShadowCasters(CM2Model* const* models, uint32_t count) {
++    static std::vector<CM2Model*> s_casters;
++
++    if (!CM2Model::s_shadowPass) {
++        return;
++    }
++
++    s_casters.clear();
++
++    for (uint32_t i = 0; i < count; i++) {
++        if (i + 10 < count) {
++            models[i + 10]->PrefetchShadowGather();
++        }
++
++        if (i + 4 < count) {
++            models[i + 4]->PrefetchShadowGatherParts();
++        }
++
++        CM2Model* model = models[i];
++
++        // the mark also keeps a model that comes twice from being animated by two threads
++        if ((model->m_fFlags & 1) && !model->m_attachParent && model->m_shadowPass != CM2Model::s_shadowPass) {
++            model->m_shadowPass = CM2Model::s_shadowPass;
++
++            if (model->m_frameStamp != model->m_scene->m_frameStamp) {
++                s_casters.push_back(model);
++            }
++        }
++    }
++
++    ZepLanes::For(static_cast<uint32_t>(s_casters.size()), 4, [](uint32_t begin, uint32_t end, uint32_t) {
++        for (uint32_t i = begin; i < end; i++) {
++            s_casters[i]->AnimateShadowTree();
++        }
++    });
++}
++
+ // VERIFY: 3596777a manual
+ // OFFSET: 0x00834660
+ void CM2Model::GatherModelBatchesShadowMap(CModelBatchList& untextured, CModelBatchList& textured) {
+@@ -8196,7 +8464,10 @@ void CM2Model::GatherModelBatchesShadowMap(CModelBatchList& untextured, CModelBa
+         this->InitializeLoaded();
+     }
+ 
+-    this->AnimateSM();
++    // Zeppelin ACI-480: done already, by PrepareShadowCasters (nothing moves between the maps of one pass)
++    if (!CM2Model::s_shadowPass || this->m_shadowPass != CM2Model::s_shadowPass) {
++        this->AnimateSM();
++    }
+ 
+     M2SkinProfile* skin = this->m_shared->m_skinData;
+     bool optimized = this->m_optGeo != nullptr;
+diff --git a/Engine/Source/Model2/M2Model.h b/Engine/Source/Model2/M2Model.h
+index 3ec992e8..fa7bdb55 100644
+--- a/Engine/Source/Model2/M2Model.h
++++ b/Engine/Source/Model2/M2Model.h
+@@ -245,6 +245,7 @@ class CM2Model {
+     /* 02E4 */ uint32_t m_hitTestGroup;
+     /* 02E8 */ uint32_t m_handle;
+     /* 02EC */ uint32_t m_hdMirrorMark; // Zeppelin ACI-480 (stock: unused): GxSeam.h g_gxMirrorMark
++    uint32_t m_shadowPass; // Zeppelin ACI-480: the shadow pass (s_shadowPass) PrepareShadowCasters took it in
+     uint32_t m_hdMirrorDraw; // Zeppelin ACI-480: the same for its own batches alone, asked with its bones (CM2Scene)
+ 
+     // Zeppelin ACI-480: what this frame's culling found (GxSeam.h g_gxMirrorMark). A model it did not ask about goes with
+@@ -271,6 +272,11 @@ class CM2Model {
+ 
+     static int32_t __stdcall SequenceCallback(void* callback, CM2Model* model, uint32_t boneId, uint32_t sequenceId, int32_t interrupted, uint32_t time, uint32_t sequenceIndex, uint32_t startTime, uint64_t param);
+     static bool s_mergeShadowBatches; // Zeppelin ACI-480: hdShadowMerge
++    static uint32_t s_shadowPass; // Zeppelin ACI-480: another number for every frame's shadow pass, 0 outside of it
++    static bool s_placeShadowPalettes; // Zeppelin ACI-480: hdShadowThreads
++    // Zeppelin ACI-480: the animation GatherModelBatchesShadowMap will ask for, for all of them, on several threads
++    static void PrepareShadowCasters(CM2Model* const* models, uint32_t count);
++    void AnimateShadowTree();
+     static void RenderModelBatchesShadowMap(const CModelBatchList& untextured, const CModelBatchList& textured);
+     static void RenderModelBatchListShadowMap(int32_t untextured, const CModelBatchList& list);
+     static void TransformVertices_cpp(CM2Model* model, M2SkinSection* section, uint8_t* vertices, int32_t texCoord);
+@@ -408,7 +414,7 @@ class CM2Model {
+     void LinkToCallbackListTail();
+     int32_t OnSequenceInterrupted(uint32_t boneId, uint16_t boneIndex);
+     void ProcessCallbacksRecursive();
+-    void RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection, uint32_t indexCount);
++    void RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection, uint32_t indexCount, bool placed);
+     uint32_t BuildShadowGroups(uint32_t indexCount); // Zeppelin ACI-480
+     void RenderModelBatchesForProjectedTexture();
+     int32_t Release();
+diff --git a/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp b/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
+index 735b0452..58358116 100644
+--- a/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
+@@ -42,7 +42,7 @@ constexpr const char* names[NS]={"render","prepareMap","wmoPrepare","terrain","w
+  "shadowGather","shadowQueryWmo","shadowQueryTerrain","shadowBand0","shadowBand1","shadowBand2","shadowDrawWmo","shadowDrawM2","shadowBillboards","shadowCapture"};
+ static_assert(size_t(Stage::StagesBloom)-size_t(Stage::StagesAfterOpaque)+1==EVTPERF_STAGE_POINTS,"a stage per device point");
+ static_assert(size_t(Stage::LoopPaint)-size_t(Stage::LoopWait)+1==EVTPERF_COUNT,"Stage loop order must follow EvtPerfPhase");
+-constexpr const char* counterNames[NC]={"wmoDefs","wmoGroups","rootWaits","groupWaits","asyncReads","horizonAll","horizonCandidates","horizonFallbacks","horizonMismatch","grassChunks","grassDraws","grassFills","grassSingleModel","grassMixedModels","grassInsts","grassPackVertices","grassPackAcquires","grassPackFull","grassPackIndices","grassPackIndexFull","grassPackEvicts","grassFillSkipped","cullChunksTested","cullChunksKept","cullClipUpdates","cullDoodadsTested","mirrorModels","mirrorTerrain","mirrorUnseenModels","mirrorWaterBoxes","shadowWmoGroups0","shadowWmoGroups1","shadowWmoGroups2","shadowM2Batches0","shadowM2Batches1","shadowM2Batches2"};
++constexpr const char* counterNames[NC]={"wmoDefs","wmoGroups","rootWaits","groupWaits","asyncReads","horizonAll","horizonCandidates","horizonFallbacks","horizonMismatch","grassChunks","grassDraws","grassFills","grassSingleModel","grassMixedModels","grassInsts","grassPackVertices","grassPackAcquires","grassPackFull","grassPackIndices","grassPackIndexFull","grassPackEvicts","grassFillSkipped","cullChunksTested","cullChunksKept","cullClipUpdates","cullDoodadsTested","mirrorModels","mirrorTerrain","mirrorUnseenModels","mirrorWaterBoxes","shadowWmoGroups0","shadowWmoGroups1","shadowWmoGroups2","shadowM2Batches0","shadowM2Batches1","shadowM2Batches2","shadowPalettesPlaced","shadowPalettesRefused"};
+ // Zeppelin I-480: the processor's time stamp counter, scaled to nanoseconds once (20 ms against the system clock at the
+ // first call). The system clock itself cost about 9% of the main thread with the log on: several thousand scopes a frame.
+ uint64_t Clock(){return uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());}
+diff --git a/WoW/Source/WorldClient/HD/HdCataRenderPerf.h b/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
+index 417b755c..d45c5bcd 100644
+--- a/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
++++ b/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
+@@ -44,7 +44,9 @@ enum class Counter:uint32_t {WmoDefs,WmoGroups,RootWaits,GroupWaits,AsyncReads,H
+  // cannot reflect, and the boxes of its water.
+  MirrorModels,MirrorTerrain,MirrorUnseenModels,MirrorWaterBoxes,
+  // Zeppelin F-223A: what each shadow band drew: map object groups and M2 batches (untextured + textured, before instancing).
+- ShadowWmoGroups0,ShadowWmoGroups1,ShadowWmoGroups2,ShadowM2Batches0,ShadowM2Batches1,ShadowM2Batches2,Count};
++ ShadowWmoGroups0,ShadowWmoGroups1,ShadowWmoGroups2,ShadowM2Batches0,ShadowM2Batches1,ShadowM2Batches2,
++ // Zeppelin ACI-480: shadow draws whose bone palette the helper threads wrote, and those the device drew the usual way after all.
++ ShadowPalettesPlaced,ShadowPalettesRefused,Count};
+ void Initialize(); void Shutdown(); bool Enabled();
+ // Zeppelin F-234: Lua event dispatch (FrameScript_SignalEvent), outermost only; the depth is reset every frame.
+ void LuaEventEnter(); void LuaEventLeave();
+diff --git a/WoW/Source/WorldClient/HD/HdTime.cpp b/WoW/Source/WorldClient/HD/HdTime.cpp
+index b418efed..0f3d42ac 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.cpp
++++ b/WoW/Source/WorldClient/HD/HdTime.cpp
+@@ -22,6 +22,7 @@ namespace {
+     CVar* s_hdShadowViewCull = nullptr; // Zeppelin ACI-475
+     CVar* s_hdShadowInnerSkip = nullptr; // Zeppelin ACI-475
+     CVar* s_hdShadowMerge = nullptr; // Zeppelin ACI-480
++    CVar* s_hdShadowThreads = nullptr; // Zeppelin ACI-480
+     CVar* s_hdShadowCasterFade = nullptr;
+     CVar* s_hdShadowSunRefresh = nullptr;
+     CVar* s_hdShadowSunMin = nullptr;
+@@ -53,6 +54,7 @@ namespace {
+         s_hdShadowNearLive = CVar::Register("hdShadowNearLive", "HD: 1 = with the world shadows drawn in tiles, the near shadow map (40 yards) is still redrawn every frame, so turning windmills, flags and birds cast one shadow that moves with them (no frozen copy), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowViewCull = CVar::Register("hdShadowViewCull", "HD: 1 = with the Vulkan soft sun shadows, a cascade drawn every frame takes only the casters whose shadow can reach the view (a padded footprint, so turning never uncovers a missing one), 0 = every caster in the cascade (A/B)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowMerge = CVar::Register("hdShadowMerge", "HD: 1 = a character's opaque parts go into each shadow map as one draw (same picture, less CPU), 0 = part by part (A/B)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_hdShadowThreads = CVar::Register("hdShadowThreads", "HD: 1 = the shadow maps' casters are animated, sorted and handed to the graphics card by several threads (same picture, less time on the game's thread), 0 = by the game's thread alone, 2 = test: as 1 with the bone palettes written the old way (A/B). Not saved", 0, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowInnerSkip = CVar::Register("hdShadowInnerSkip", "HD: 1 = with the Vulkan soft sun shadows, a cascade drawn every frame leaves out the casters deep inside the cascade before it (inside its blend zone less 4 yards, where the outer one is never read), 0 = every cascade draws them all again (A/B)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowCasterFade = CVar::Register("hdShadowCasterFade", "HD: 1 = bushes and trees stay in the near shadow maps (their shadows no longer blink as you move), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowSunRefresh = CVar::Register("hdShadowSunRefresh", "HD: rebuild a cached sun shadow map once the sun has turned this many degrees (.01 to 5)", 1, "0.5", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+@@ -140,6 +142,7 @@ int32_t HD::ShadowBillboardMode() {
+ // Zeppelin I-475 (Mado). Read once per CShadowQuery::Update / DayNight update, not per tile or vertex.
+ bool HD::ShadowSunCacheFix() { RegisterCVars(); return s_hdShadowSunCacheFix && s_hdShadowSunCacheFix->m_intValue != 0; }
+ bool HD::ShadowMerge() { RegisterCVars(); return !s_hdShadowMerge || s_hdShadowMerge->m_intValue != 0; }
++int HD::ShadowThreads() { RegisterCVars(); return s_hdShadowThreads ? s_hdShadowThreads->m_intValue : 1; }
+ bool HD::ShadowInnerSkip() { RegisterCVars(); return !s_hdShadowInnerSkip || s_hdShadowInnerSkip->m_intValue != 0; }
+ bool HD::ShadowViewCull() { RegisterCVars(); return !s_hdShadowViewCull || s_hdShadowViewCull->m_intValue != 0; }
+ int HD::ShadowFarInterval() { RegisterCVars(); const int n = s_hdShadowFarInterval ? s_hdShadowFarInterval->m_intValue : 1; return n < 1 ? 1 : (n > 4 ? 4 : n); }
+diff --git a/WoW/Source/WorldClient/HD/HdTime.h b/WoW/Source/WorldClient/HD/HdTime.h
+index f8527df8..62f93379 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.h
++++ b/WoW/Source/WorldClient/HD/HdTime.h
+@@ -36,6 +36,7 @@ namespace HD {
+     // Zeppelin I-475: Mado's 2026-11-03 shadow fixes (see CShadowCache::ConfigureSunCache / ConfigureTexelSnap)
+     bool ShadowSunCacheFix();        // hdShadowSunCacheFix: cached maps keep the sun direction they were drawn with
+     bool ShadowMerge();              // hdShadowMerge (ACI-480): a character's opaque parts go into the shadow maps as one draw
++    int ShadowThreads();             // hdShadowThreads (ACI-480): the shadow pass shares its work out between threads
+     bool ShadowInnerSkip();          // hdShadowInnerSkip (ACI-475): outer cascades skip casters deep inside the inner one
+     bool ShadowViewCull();           // hdShadowViewCull (ACI-475): every-frame cascades culled to a padded view footprint
+     int ShadowFarInterval();         // hdShadowFarInterval (F-223A): every-frame cascades 1-2 redrawn every Nth frame, in turn
+diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
+index a79ff98e..82caad60 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.cpp
++++ b/WoW/Source/WorldClient/ShadowQuery.cpp
+@@ -6,6 +6,8 @@
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+ #include "Engine/Source/ConsoleBase/Types.h"
+ #include "Engine/Source/Storm/H/storm.h"
++#include "Engine/Source/Base/ZepLanes.h" // Zeppelin ACI-480
++#include "Engine/Source/Gx/GxSeam.h" // Zeppelin ACI-480: g_gxPalettesPlaced
+ #include <xmmintrin.h>
+ #include <cmath>
+ #include <algorithm> // HD: hdShadowBillboard
+@@ -137,12 +139,26 @@ void CShadowQuery::Update() {
+     CShadowCache::ConfigureLiveNearBand(HD::ShadowNearLive()); // Zeppelin ACI-475: hdShadowNearLive
+     CShadowCache::ConfigureFarInterval(HD::ShadowFarInterval()); // Zeppelin F-223A: hdShadowFarInterval
+     CM2Model::s_mergeShadowBatches = HD::ShadowMerge(); // Zeppelin ACI-480: hdShadowMerge
++    // Zeppelin ACI-480: hdShadowThreads
++    static uint32_t s_shadowPasses = 0;
++    const int32_t threads = HD::ShadowThreads();
++    ZepLanes::Enable(threads != 0);
++    CM2Model::s_placeShadowPalettes = threads != 2;
++    s_shadowPasses += s_shadowPasses == 0xFFFFFFFF ? 2 : 1;
++    CM2Model::s_shadowPass = threads ? s_shadowPasses : 0;
+     CShadowCache::PreUpdate(direction);
+     C3Vector viewer(0.0f, 0.0f, 0.0f);
+     GetViewerPosition(&viewer);
+     CShadowCache::SetDebugParams(1.0f, 0);
+     CShadowCache::Update(viewer, useCullFrustum);
+     CShadowCache::PostUpdate();
++    CM2Model::s_shadowPass = 0;
++    static uint64_t s_placed = 0;
++    static uint64_t s_refused = 0;
++    HD::CataRenderPerf::Add(HD::CataRenderPerf::Counter::ShadowPalettesPlaced, g_gxPalettesPlaced - s_placed);
++    HD::CataRenderPerf::Add(HD::CataRenderPerf::Counter::ShadowPalettesRefused, g_gxPalettesRefused - s_refused);
++    s_placed = g_gxPalettesPlaced;
++    s_refused = g_gxPalettesRefused;
+ #ifdef WOWDECOMP_VULKAN
+     if (HD::VulkanShadows::TakePcfReload()) {
+         CMap::InitializePCFShaders(); // HD: hdSunShadows switched PCF filtering, as the hwPCF callback does
+@@ -444,28 +460,34 @@ namespace {
+         C44Matrix saved;
+     };
+ 
+-    std::vector<HdSavedBone> s_hdSavedBones;
+     std::vector<CM2Model*> s_hdBillboardModels;
+-    std::vector<C44Matrix> s_hdBoneDelta;
+-    std::vector<uint8_t> s_hdBoneMoved;    // 0 = as animated, 1 = moved, 2 = moved and s_hdBoneDelta holds by how much
+-    std::vector<uint32_t> s_hdBoneSaved;   // a moved bone's place in s_hdSavedBones
++
++    // Zeppelin ACI-480: the models are shared out between threads, each with its own of these
++    struct HdBillboardLane {
++        std::vector<HdSavedBone> saved;
++        std::vector<C44Matrix> delta;
++        std::vector<uint8_t> moved;         // 0 = as animated, 1 = moved, 2 = moved and delta holds by how much
++        std::vector<uint32_t> savedAt;      // a moved bone's place in saved
++    };
++
++    HdBillboardLane s_hdBillboardLanes[ZepLanes::MAX_LANES];
+ 
+     // How far a bone was moved, worked out only when a bone hangs under it: leaf cards mostly carry none (ACI-480).
+     // false = it was flat and cannot be undone, its children stay where they are.
+-    bool HdBoneDelta(const CM2Model* model, uint32_t bone) {
+-        if (s_hdBoneMoved[bone] == 1) {
+-            const C44Matrix& original = s_hdSavedBones[s_hdBoneSaved[bone]].saved;
++    bool HdBoneDelta(HdBillboardLane& lane, const CM2Model* model, uint32_t bone) {
++        if (lane.moved[bone] == 1) {
++            const C44Matrix& original = lane.saved[lane.savedAt[bone]].saved;
+             const float det = original.Determinant();
+ 
+             if (fabsf(det) > 0.0000001f) {
+-                s_hdBoneDelta[bone] = original.Inverse(det) * model->m_boneMatrices[bone];
+-                s_hdBoneMoved[bone] = 2;
++                lane.delta[bone] = original.Inverse(det) * model->m_boneMatrices[bone];
++                lane.moved[bone] = 2;
+             } else {
+-                s_hdBoneMoved[bone] = 0;
++                lane.moved[bone] = 0;
+             }
+         }
+ 
+-        return s_hdBoneMoved[bone] != 0;
++        return lane.moved[bone] != 0;
+     }
+ 
+     // Same math as the billboard block of CM2Model::Animate, done in a camera placed at the sun.
+@@ -558,7 +580,10 @@ namespace {
+ 
+     // Rewrites the billboard bones (and the bones hanging under them) of the models about to cast; RestoreBillboards undoes it.
+     void HdShadowBillboards(const ShadowQueryBuffers& buffers, const C44Matrix& inverseView, int32_t mode, const C3Vector& sun) {
+-        s_hdSavedBones.clear();
++        for (HdBillboardLane& lane : s_hdBillboardLanes) {
++            lane.saved.clear();
++        }
++
+         s_hdBillboardModels.clear();
+ 
+         if (mode <= 0) {
+@@ -597,67 +622,78 @@ namespace {
+ 
+         C44Matrix fromSun = toSun.Inverse(toSunDet);
+ 
+-        for (size_t m = 0; m < s_hdBillboardModels.size(); m++) {
+-            CM2Model* model = s_hdBillboardModels[m];
+-
+-            if (m + 3 < s_hdBillboardModels.size()) {
+-                _mm_prefetch(reinterpret_cast<const char*>(&s_hdBillboardModels[m + 3]->m_boneMatrices), _MM_HINT_T0);
+-            }
+-
+-            if (!model->m_boneMatrices) {
+-                continue;
+-            }
+-
+-            M2Data* data = model->m_shared->m_data;
+-            uint32_t count = data->m_bones.m_count;
+-            s_hdBoneDelta.resize(count);
+-            s_hdBoneSaved.resize(count);
+-            s_hdBoneMoved.assign(count, 0);
++        ZepLanes::For(static_cast<uint32_t>(s_hdBillboardModels.size()), 4, [&](uint32_t begin, uint32_t end, uint32_t laneIndex) {
++            HdBillboardLane& lane = s_hdBillboardLanes[laneIndex];
+ 
+-            for (uint32_t i = 0; i < count; i++) {
+-                M2CompBone& boneData = data->m_bones[i];
+-                uint32_t billboard = boneData.m_flags & 0x78;
+-                uint16_t parent = boneData.m_parentIndex;
+-                bool parentMoved = parent < count && parent < i && s_hdBoneMoved[parent] && (mode == 2 || HdBoneDelta(model, parent));
++            for (uint32_t m = begin; m < end; m++) {
++                CM2Model* model = s_hdBillboardModels[m];
+ 
+-                if (!billboard && !parentMoved) {
+-                    continue;
++                if (m + 3 < end) {
++                    _mm_prefetch(reinterpret_cast<const char*>(&s_hdBillboardModels[m + 3]->m_boneMatrices), _MM_HINT_T0);
+                 }
+ 
+-                C44Matrix& bone = model->m_boneMatrices[i];
+-                C44Matrix original = bone;
+-                s_hdBoneSaved[i] = static_cast<uint32_t>(s_hdSavedBones.size());
+-                s_hdSavedBones.push_back({ &bone, original });
+-
+-                if (mode == 2) {
+-                    // Test: the billboard parts cast nothing (all their vertices fall on one point).
+-                    bone.a0 = bone.a1 = bone.a2 = 0.0f;
+-                    bone.b0 = bone.b1 = bone.b2 = 0.0f;
+-                    bone.c0 = bone.c1 = bone.c2 = 0.0f;
+-                    s_hdBoneMoved[i] = 1;
++                if (!model->m_boneMatrices) {
+                     continue;
+                 }
+ 
+-                if (parentMoved) {
+-                    // Child of a turned bone: follow it, like Animate does with the parent matrix.
+-                    bone = bone * s_hdBoneDelta[parent];
+-                }
++                M2Data* data = model->m_shared->m_data;
++                uint32_t count = data->m_bones.m_count;
++                lane.delta.resize(count);
++                lane.savedAt.resize(count);
++                lane.moved.assign(count, 0);
+ 
+-                if (billboard) {
+-                    HdSunBillboard(bone, billboard, boneData.m_pivot, toSun, fromSun);
+-                }
++                for (uint32_t i = 0; i < count; i++) {
++                    M2CompBone& boneData = data->m_bones[i];
++                    uint32_t billboard = boneData.m_flags & 0x78;
++                    uint16_t parent = boneData.m_parentIndex;
++                    bool parentMoved = parent < count && parent < i && lane.moved[parent] && (mode == 2 || HdBoneDelta(lane, model, parent));
++
++                    if (!billboard && !parentMoved) {
++                        continue;
++                    }
++
++                    C44Matrix& bone = model->m_boneMatrices[i];
++                    C44Matrix original = bone;
++                    lane.savedAt[i] = static_cast<uint32_t>(lane.saved.size());
++                    lane.saved.push_back({ &bone, original });
++
++                    if (mode == 2) {
++                        // Test: the billboard parts cast nothing (all their vertices fall on one point).
++                        bone.a0 = bone.a1 = bone.a2 = 0.0f;
++                        bone.b0 = bone.b1 = bone.b2 = 0.0f;
++                        bone.c0 = bone.c1 = bone.c2 = 0.0f;
++                        lane.moved[i] = 1;
++                        continue;
++                    }
++
++                    if (parentMoved) {
++                        // Child of a turned bone: follow it, like Animate does with the parent matrix.
++                        bone = bone * lane.delta[parent];
++                    }
++
++                    if (billboard) {
++                        HdSunBillboard(bone, billboard, boneData.m_pivot, toSun, fromSun);
++                    }
+ 
+-                s_hdBoneMoved[i] = 1;
++                    lane.moved[i] = 1;
++                }
+             }
+-        }
++        });
+     }
+ 
+     void HdRestoreBillboards() {
+-        for (auto it = s_hdSavedBones.rbegin(); it != s_hdSavedBones.rend(); ++it) {
+-            *it->bone = it->saved;
+-        }
++        ZepLanes::For(ZepLanes::MAX_LANES, 1, [](uint32_t begin, uint32_t end, uint32_t) {
++            for (uint32_t i = begin; i < end; i++) {
++                std::vector<HdSavedBone>& saved = s_hdBillboardLanes[i].saved;
++
++                for (auto it = saved.rbegin(); it != saved.rend(); ++it) {
++                    *it->bone = it->saved;
++                }
++
++                saved.clear();
++            }
++        });
+ 
+-        s_hdSavedBones.clear();
+         s_hdBillboardModels.clear();
+     }
+ }
+@@ -817,6 +853,13 @@ void CShadowQuery::GatherShadowCasters(CShadowCacheQueryData& data, int32_t firs
+     maxRadius[2] = 10000.0f;
+     minRadius[2] = 10.0f;
+ 
++    // Zeppelin ACI-480: first who casts into what, then the animation they still need (several threads), then their batches
++    // in the order they were found.
++    static std::vector<CM2Model*> s_casters;
++    static std::vector<int32_t> s_casterBands;
++    s_casters.clear();
++    s_casterBands.clear();
++
+     for (CMapEntity* entity = CMap::entityList.Head(); entity; entity = CMap::entityList.Next(entity)) {
+         if (entity->m_staticFlags & 0x4) {
+             continue;
+@@ -887,11 +930,28 @@ void CShadowQuery::GatherShadowCasters(CShadowCacheQueryData& data, int32_t firs
+ 
+             if (extents.t.x >= bbox.b.x && extents.t.y >= bbox.b.y && extents.t.z >= bbox.b.z && extents.b.x <= bbox.t.x && extents.b.y <= bbox.t.y && extents.b.z <= bbox.t.z && minRadius[band] <= entity->m_sphere.r && ((flags & 0x20000) || maxRadius[band] >= entity->m_sphere.r)) {
+                 if (data.m_bandFrustums[band].Cull(bbox) && (!data.m_useCullFrustum[band] || data.m_cullFrustums[band].CullInv(bbox) != WorldCull_notOutside)) {
+-                    model->GatherModelBatchesShadowMap(CShadowQuery::s_bandBuffers[band].m_untextured, CShadowQuery::s_bandBuffers[band].m_textured);
++                    s_casters.push_back(model);
++                    s_casterBands.push_back(band);
+                 }
+             }
+         }
+     }
++
++    const uint32_t count = static_cast<uint32_t>(s_casters.size());
++    CM2Model::PrepareShadowCasters(s_casters.data(), count);
++
++    for (uint32_t i = 0; i < count; i++) {
++        if (i + 10 < count) {
++            s_casters[i + 10]->PrefetchShadowGather();
++        }
++
++        if (i + 4 < count) {
++            s_casters[i + 4]->PrefetchShadowGatherParts();
++        }
++
++        ShadowQueryBuffers& buffers = CShadowQuery::s_bandBuffers[s_casterBands[i]];
++        s_casters[i]->GatherModelBatchesShadowMap(buffers.m_untextured, buffers.m_textured);
++    }
+ }
+ 
+ // VERIFY: 7278bb56 manual
+@@ -1352,13 +1412,15 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
+         doodad->m_shadowStamps[band] = CShadowQuery::s_stamp;
+         CM2Model* model = doodad->m_model;
+ 
+-        if (model && (doodad->m_flags & MAPOBJ_FLAG_PREPARED)) {
++        // both kinds wanted (World Shadow Detail at its highest): no need to ask the model for its kind
++        if (model && (doodad->m_flags & MAPOBJ_FLAG_PREPARED) && ((queryFlags & 0xC) == 0xC || (model->GetBillboardBoneCount() ? (queryFlags & 0x4) : (queryFlags & 0x8)))) {
+             s_casterModels.push_back(model);
+         }
+     }
+ 
+     // 4. the casters
+     const size_t count = s_casterModels.size();
++    CM2Model::PrepareShadowCasters(s_casterModels.data(), static_cast<uint32_t>(count)); // Zeppelin ACI-480
+ 
+     for (size_t i = 0; i < count; i++) {
+         if (i + 10 < count) {
+@@ -1369,12 +1431,7 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
+             s_casterModels[i + 4]->PrefetchShadowGatherParts();
+         }
+ 
+-        CM2Model* model = s_casterModels[i];
+-
+-        // both kinds wanted (World Shadow Detail at its highest): no need to ask the model for its kind
+-        if ((queryFlags & 0xC) == 0xC || (model->GetBillboardBoneCount() ? (queryFlags & 0x4) : (queryFlags & 0x8))) {
+-            model->GatherModelBatchesShadowMap(CShadowQuery::s_bandBuffers[band].m_untextured, CShadowQuery::s_bandBuffers[band].m_textured);
+-        }
++        s_casterModels[i]->GatherModelBatchesShadowMap(CShadowQuery::s_bandBuffers[band].m_untextured, CShadowQuery::s_bandBuffers[band].m_textured);
+     }
+ }
+ 
+-- 
+2.34.1
+
