@@ -20234,5 +20234,29 @@
    }
   ],
   "base_winner": true
+ },
+ "creature/felbat/felbat.m2": {
+  "source": "patch-hd-everything",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.3, y 0.0, min share 0.3, head at 1.75,0,2.92,1.3, view -15,-28).",
+  "base_sha256": "068dd5c8a498c1e178d700d1f0c0294bd793cc928561f0ea35d9a834736ce2e1",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 1,
+    "pos": [
+     4.6127,
+     -0.7671,
+     1.3442
+    ],
+    "target": [
+     1.75,
+     0.0,
+     2.92
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "847fb24e76b9bf03597126680f0deee54176cd936d2c48b32335ef83d7d17060",
+  "base_winner": true
  }
 }
