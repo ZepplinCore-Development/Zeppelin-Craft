@@ -95,5 +95,130 @@
     }
    }
   }
+ },
+ "creature/gargoyle/gargoyle.m2": {
+  "note": "ACI-749: the scales are patch-hd-everything's (stock minus 0.6), made for its own gargoyle mesh (5.6 yd in Stand). The mesh that ships is patch-hd-creatures-mounts', built at stock size (2.64 yd, stock 2.70), so every display keeps its stock scale. Take these rows out if patch-hd-everything's mesh is ever picked.",
+  "rows": {
+   "7533": {
+    "creature_model_scale": 1.0,
+    "only_if": {
+     "creature_model_scale": "0.4000000059604645"
+    }
+   },
+   "7534": {
+    "creature_model_scale": 1.0,
+    "only_if": {
+     "creature_model_scale": "0.4000000059604645"
+    }
+   },
+   "7616": {
+    "creature_model_scale": 3.0,
+    "only_if": {
+     "creature_model_scale": "2.4000000953674316"
+    }
+   },
+   "7854": {
+    "creature_model_scale": 1.0,
+    "only_if": {
+     "creature_model_scale": "0.4000000059604645"
+    }
+   },
+   "7855": {
+    "creature_model_scale": 1.15,
+    "only_if": {
+     "creature_model_scale": "0.5500000119209290"
+    }
+   },
+   "7856": {
+    "creature_model_scale": 1.3,
+    "only_if": {
+     "creature_model_scale": "0.6999999880790710"
+    }
+   },
+   "11071": {
+    "creature_model_scale": 1.15,
+    "only_if": {
+     "creature_model_scale": "0.5500000119209290"
+    }
+   },
+   "14696": {
+    "creature_model_scale": 2.0,
+    "only_if": {
+     "creature_model_scale": "1.3999999761581420"
+    }
+   },
+   "14709": {
+    "creature_model_scale": 1.25,
+    "only_if": {
+     "creature_model_scale": "0.6499999761581421"
+    }
+   },
+   "14710": {
+    "creature_model_scale": 1.5,
+    "only_if": {
+     "creature_model_scale": "0.8999999761581421"
+    }
+   },
+   "17311": {
+    "creature_model_scale": 1.5,
+    "only_if": {
+     "creature_model_scale": "0.8999999761581421"
+    }
+   },
+   "25753": {
+    "creature_model_scale": 1.5,
+    "only_if": {
+     "creature_model_scale": "0.8999999761581421"
+    }
+   },
+   "26799": {
+    "creature_model_scale": 1.5,
+    "only_if": {
+     "creature_model_scale": "0.8999999761581421"
+    }
+   },
+   "26800": {
+    "creature_model_scale": 1.5,
+    "only_if": {
+     "creature_model_scale": "0.8999999761581421"
+    }
+   },
+   "26801": {
+    "creature_model_scale": 1.5,
+    "only_if": {
+     "creature_model_scale": "0.8999999761581421"
+    }
+   },
+   "26802": {
+    "creature_model_scale": 1.5,
+    "only_if": {
+     "creature_model_scale": "0.8999999761581421"
+    }
+   },
+   "26803": {
+    "creature_model_scale": 1.5,
+    "only_if": {
+     "creature_model_scale": "0.8999999761581421"
+    }
+   },
+   "26804": {
+    "creature_model_scale": 1.5,
+    "only_if": {
+     "creature_model_scale": "0.8999999761581421"
+    }
+   },
+   "30403": {
+    "creature_model_scale": 2.0,
+    "only_if": {
+     "creature_model_scale": "1.3999999761581420"
+    }
+   },
+   "25625": {
+    "creature_model_scale": 2.0,
+    "only_if": {
+     "creature_model_scale": "1.3999999761581420"
+    }
+   }
+  }
  }
 }
