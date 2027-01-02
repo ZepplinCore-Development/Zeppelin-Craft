@@ -8,9 +8,10 @@ Per boss and difficulty (Trash entries are skipped):
   SAME_LOOT     a harder difficulty drops exactly the items of an easier one (nothing new for the harder mode).
   (chest encounters - council fights, gunship, events - skip NO_CREATURE and NO_MECHANICS: no single boss)
   NO_MECHANICS  the boss casts nothing we can find (no script casts, SmartAI casts or template auras).
-  SAME_MECHANICS  (instances built from casts) a harder difficulty uses exactly the abilities of the easier one
+  SAME_MECHANICS  (instances built from casts) a harder difficulty adds no ability to those of the easier one
                 (SmartAI event_flags 0x02-0x10 and C++ IsHeroic() are what differ); stronger spelldifficulty
-                variants are named in the detail but are not a new mechanic. What its script does on that difficulty only
+                variants are named in the detail but are not a new mechanic, nor is a spell of its own called
+                'Heroic X' next to X (Arugal's Heroic Void Bolt), nor an ability it loses. What its script does on that difficulty only
                 without casting (summons, action lists, C++ events: boss_spells.other_mechanics) is one. Dungeons with a stock Heroic mode (every
                 TBC and WotLK 5-man) are exempt: a stock Heroic that only swaps in stronger variants stays as is.
   NO_MECHANICS  per difficulty too (instances built from casts): the creature exists there but casts nothing
@@ -40,6 +41,13 @@ IGNORE_UNLISTED = {'Dual Wield', 'Attack', 'Auto Shot', 'Shoot', 'Throw', 'Berse
 
 def _norm(x: str) -> str:
     return re.sub(r'[^a-z0-9]', '', (x or '').lower())
+
+
+def _mechanic(title: str, known: Set[str]) -> str:
+    """Normalised title; 'Heroic Void Bolt' or 'Void Bolt (Mythic)' is the Void Bolt of a harder difficulty when the boss
+    has a Void Bolt too (`known`: his titles, normalised), not another mechanic. Heroic Strike stays itself."""
+    base = _norm(re.sub(r'^(?:Heroic|Mythic)\s+|\s*\((?:Heroic|Mythic)\)$', '', title or ''))
+    return base if base in known else _norm(title)
 
 
 def stock_heroic(inst: dict) -> bool:
@@ -85,7 +93,6 @@ def report(db, collected: dict) -> List[dict]:
             if c:
                 want.add(c)
                 want |= {ct.get(c, {}).get(f'difficulty_entry_{k}') or 0 for k in (1, 2, 3)} - {0}
-    casts = boss_casts(db, want)
     from lib import boss_spells
     whose = {}                            # id(encounter) -> the creatures its page is written from, as in journal.build
     for inst in insts:
@@ -93,6 +100,7 @@ def report(db, collected: dict) -> List[dict]:
             by = boss_spells.casters(boss_spells.page_key(inst['map'], inst['exp']) or inst['map'], e['name'])
             whose[id(e)] = (inst.get('raid'), set(by.values()) or set(e.get('group') or []) or
                             {next((c for _, c in sorted((e.get('cres') or {}).items()) if c), e['creature'])} - {0, None})
+    casts = boss_casts(db, want.union(*(v for _, v in whose.values())))
     others = {raid: boss_spells.other_mechanics(db, set().union(*(v for r, v in whose.values() if bool(r) == raid)), raid)
               for raid in (False, True)}
     spell_names = {}
@@ -115,6 +123,8 @@ def report(db, collected: dict) -> List[dict]:
                     mine |= casts.get(c, set())
                     for k in (1, 2, 3):
                         mine |= casts.get(ct.get(c, {}).get(f'difficulty_entry_{k}') or 0, set())
+            for c in whose[id(e)][1]:
+                mine |= casts.get(c, set())           # Balnazzar: every cast is in Dathrohan's script
             mine.discard(0)
             wide = _widen(db, mine)
             for d in [x for x, _, _ in inst['diffs']]:
@@ -140,7 +150,8 @@ def report(db, collected: dict) -> List[dict]:
                     row(d, 'LOW_LOOT', f"{n} piece(s), want {bar}+")
             if mine and len(inst['diffs']) > 1 and 'retail_only' in e and not e.get('chest'):
                 leaves = [x for x in e['sections'] if x[1] == 2 and (x[4] or x[5])]
-                on = lambda d: frozenset(_norm(x[2]) for x in leaves if not (len(x) > 7 and x[7]) or d in x[7])
+                known = {_norm(x[2]) for x in leaves}
+                on = lambda d: frozenset(_mechanic(x[2], known) for x in leaves if not (len(x) > 7 and x[7]) or d in x[7])
                 order = [x for x, _, _ in inst['diffs'] if x in cres and cres[x] and (not e.get('only') or x in e['only'])]
                 extra = [others[bool(inst.get('raid'))].get(c, {}) for c in whose[id(e)][1]]
                 does = lambda d: {n for o in extra for n, ds in o.items() if d in ds}
@@ -150,10 +161,13 @@ def report(db, collected: dict) -> List[dict]:
                     if not on(b):
                         row(b, 'NO_MECHANICS', 'casts nothing on this difficulty (its ability rows are flagged '
                                                'for other difficulties only)')
-                    elif on(a) == on(b) and not stock_heroic(inst):
+                    elif on(b) <= on(a) and not stock_heroic(inst):
                         at = lambda x, d: (x[8] or {}).get(d, x[5]) if len(x) > 8 else x[5]
                         stronger = [x[2] for x in leaves if at(x, b) != at(x, a)]
-                        row(b, 'SAME_MECHANICS', f"same abilities as {labels.get(a, a)}"
+                        names = {_mechanic(x[2], known): x[2] for x in leaves}
+                        lost = sorted(names[x] for x in on(a) - on(b))
+                        row(b, 'SAME_MECHANICS', (f"nothing new over {labels.get(a, a)}, and without {', '.join(lost)}" if lost
+                                                  else f"same abilities as {labels.get(a, a)}")
                             + (f"; other spell version: {', '.join(stronger)}" if stronger else ''))
                 if not inst.get('raid') and 2 in order and 1 in order:
                     at = lambda x, d: (x[8] or {}).get(d, x[5]) if len(x) > 8 else x[5]
