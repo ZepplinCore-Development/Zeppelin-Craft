@@ -2,27 +2,18 @@
 -- Family 14 masks: 64 (0x40) = bandage recipes, 16384 (0x4000) = bandage heals.
 -- Two masks, so the cast time effect never touches the channel and the heal effect never touches the recipe.
 
--- Bandage crafts take 5 to 10 seconds, rising with the cloth
+-- Bandage crafts take 3 to 4 seconds, half a second more for a Heavy one and for the last three cloths
 -- Stock is cast_time_index 16 (1.5 sec) on all of them.
--- SpellCastTimes: 6 = 5 sec, 171 = 6, 32 = 7, 170 = 8, 204 = 9, 7 = 10 (all flat, no per-level change)
+-- SpellCastTimes: 14 = 3 sec, 22 = 3.5, 15 = 4 (all flat, no per-level change)
 
--- 5 sec: Linen, Heavy Linen
-UPDATE `spell` SET `cast_time_index` = 6, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (3275, 3276);
+-- 3 sec: Linen, Wool, Silk, Mageweave
+UPDATE `spell` SET `cast_time_index` = 14, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (3275, 3277, 7928, 10840);
 
--- 6 sec: Wool, Heavy Wool
-UPDATE `spell` SET `cast_time_index` = 171, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (3277, 3278);
+-- 3.5 sec: Heavy Linen, Heavy Wool, Heavy Silk, Heavy Mageweave, Runecloth, Netherweave, Frostweave
+UPDATE `spell` SET `cast_time_index` = 22, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (3276, 3278, 7929, 10841, 18629, 27032, 45545);
 
--- 7 sec: Silk, Heavy Silk, Mageweave
-UPDATE `spell` SET `cast_time_index` = 32, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (7928, 7929, 10840);
-
--- 8 sec: Heavy Mageweave, Runecloth, Heavy Runecloth
-UPDATE `spell` SET `cast_time_index` = 170, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (10841, 18629, 18630);
-
--- 9 sec: Netherweave, Heavy Netherweave
-UPDATE `spell` SET `cast_time_index` = 204, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (27032, 27033);
-
--- 10 sec: Frostweave, Heavy Frostweave
-UPDATE `spell` SET `cast_time_index` = 7, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (45545, 45546);
+-- 4 sec: Heavy Runecloth, Heavy Netherweave, Heavy Frostweave
+UPDATE `spell` SET `cast_time_index` = 15, `spell_class_set` = 14, `spell_class_mask_1` = 64 WHERE `id` IN (18630, 27033, 45546);
 
 -- Bandage heals, one tick per second: every bandage item, battleground ones included
 UPDATE `spell` SET `spell_class_set` = 14, `spell_class_mask_1` = 16384 WHERE `id` IN (
