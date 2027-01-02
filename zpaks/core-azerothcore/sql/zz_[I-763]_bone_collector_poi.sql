@@ -1,4 +1,4 @@
--- ACI-763 quest 5501 Bone Collector: the area covers all 15 Kodo Bones objects (stock left out 31369 in the north and ran through the edge ones)
+-- ACI-763 quest 5501 Bone Collector: the area covers all 15 Kodo Bones objects (stock left out 31369 in the west and ran through the edge ones)
 -- quest POIs: zep world quest poi-area 5501 --objective 4 --go 176751,176752 --map 1
 -- WMA 101, 12 pts - 5501 obj 4: 15 points round -1336 1917
 DELETE FROM `quest_poi` WHERE `QuestID` IN (5501);
