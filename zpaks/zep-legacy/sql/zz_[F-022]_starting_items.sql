@@ -735,16 +735,16 @@ INSERT INTO `playercreateinfo_item` SET
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
     `classMask` = 1,
-    `itemid` = 44855,
+    `itemid` = 117,
     `amount` = 10,
-    `Note` = 'Teldrassil Sweet Potato - Worgen Warrior (F-168)';
+    `Note` = 'Tough Jerky - Worgen Warrior (F-168)';
 
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
     `classMask` = 4,
-    `itemid` = 44855,
+    `itemid` = 117,
     `amount` = 10,
-    `Note` = 'Teldrassil Sweet Potato - Worgen Hunter (F-168)';
+    `Note` = 'Tough Jerky - Worgen Hunter (F-168)';
 
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
@@ -756,16 +756,16 @@ INSERT INTO `playercreateinfo_item` SET
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
     `classMask` = 8,
-    `itemid` = 44855,
+    `itemid` = 117,
     `amount` = 10,
-    `Note` = 'Teldrassil Sweet Potato - Worgen Rogue (F-168)';
+    `Note` = 'Tough Jerky - Worgen Rogue (F-168)';
 
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
     `classMask` = 16,
-    `itemid` = 44855,
+    `itemid` = 117,
     `amount` = 10,
-    `Note` = 'Teldrassil Sweet Potato - Worgen Priest (F-168)';
+    `Note` = 'Tough Jerky - Worgen Priest (F-168)';
 
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
@@ -777,9 +777,9 @@ INSERT INTO `playercreateinfo_item` SET
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
     `classMask` = 128,
-    `itemid` = 44855,
+    `itemid` = 117,
     `amount` = 10,
-    `Note` = 'Teldrassil Sweet Potato - Worgen Mage (F-168)';
+    `Note` = 'Tough Jerky - Worgen Mage (F-168)';
 
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
@@ -791,9 +791,9 @@ INSERT INTO `playercreateinfo_item` SET
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
     `classMask` = 256,
-    `itemid` = 44855,
+    `itemid` = 117,
     `amount` = 10,
-    `Note` = 'Teldrassil Sweet Potato - Worgen Warlock (F-168)';
+    `Note` = 'Tough Jerky - Worgen Warlock (F-168)';
 
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
@@ -805,9 +805,9 @@ INSERT INTO `playercreateinfo_item` SET
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
     `classMask` = 1024,
-    `itemid` = 44855,
+    `itemid` = 117,
     `amount` = 10,
-    `Note` = 'Teldrassil Sweet Potato - Worgen Druid (F-168)';
+    `Note` = 'Tough Jerky - Worgen Druid (F-168)';
 
 INSERT INTO `playercreateinfo_item` SET
     `raceMask` = 2048,
