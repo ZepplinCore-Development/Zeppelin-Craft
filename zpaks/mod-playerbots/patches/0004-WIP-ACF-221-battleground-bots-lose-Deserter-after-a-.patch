@@ -1,0 +1,56 @@
+From f501d75b3fb4c6e9262200adf8b9b954d4236bc4 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 00:42:25 +0800
+Subject: [PATCH] WIP: ACF-221 - battleground bots lose Deserter after a server
+ stop in mid-match
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
+---
+ src/Bot/RandomPlayerbotBattleground.cpp | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/src/Bot/RandomPlayerbotBattleground.cpp b/src/Bot/RandomPlayerbotBattleground.cpp
+index 480e9913..56302036 100644
+--- a/src/Bot/RandomPlayerbotBattleground.cpp
++++ b/src/Bot/RandomPlayerbotBattleground.cpp
+@@ -30,6 +30,7 @@ constexpr uint32 PARK_MAP = 37;
+ Position const ParkSpots[2] = {{1065.61f, -16.17f, 317.11f, 2.22f}, {-123.07f, 856.83f, 298.24f, 5.52f}};
+ 
+ constexpr uint32 BATTLEGROUND_MIN_LEVEL = 10;
++constexpr uint32 SPELL_DESERTER = 26013;
+ constexpr uint32 LEVEL_CHANGES_PER_UPDATE = 3;  // dressing a bot is slow, so spread it over several updates
+ 
+ struct BattlegroundNeed
+@@ -128,6 +129,10 @@ void RandomPlayerbotMgr::UpdateBattlegroundBots()
+             bot->SpawnCorpseBones();
+         }
+ 
++        // Deserter punishes players who walk out. A bot in a match gets it too when the server stops
++        if (bot->IsDeserter())
++            bot->RemoveAurasDueToSpell(SPELL_DESERTER);
++
+         // A new character: spread them over the level brackets
+         if (bot->GetLevel() < BATTLEGROUND_MIN_LEVEL || !GetValue(bot, "level"))
+         {
+@@ -183,7 +188,7 @@ void RandomPlayerbotMgr::UpdateBattlegroundBots()
+         {
+             Player* bot = *itr;
+             if (bot->GetTeamId() != need.team || bot->GetLevel() < need.minLevel || bot->GetLevel() > need.maxLevel ||
+-                bot->IsDeserter() || !bot->GetBGAccessByLevel(need.bgTypeId))
++                !bot->GetBGAccessByLevel(need.bgTypeId))
+             {
+                 ++itr;
+                 continue;
+@@ -209,7 +214,7 @@ void RandomPlayerbotMgr::UpdateBattlegroundBots()
+         {
+             Player* bot = *itr;
+             uint32 const lowest = std::max(need.minLevel, LowestLevelFor(bot));
+-            if (bot->GetTeamId() != need.team || lowest > need.maxLevel || bot->IsDeserter() ||
++            if (bot->GetTeamId() != need.team || lowest > need.maxLevel ||
+                 (bot->GetLevel() >= need.minLevel && bot->GetLevel() <= need.maxLevel))
+             {
+                 ++itr;
+-- 
+2.34.1
+
