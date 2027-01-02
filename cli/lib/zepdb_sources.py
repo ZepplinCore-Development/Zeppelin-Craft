@@ -88,12 +88,28 @@ class ItemSources:
         self.cond: Dict[tuple, Tuple[bool, tuple]] = {}
         for key, groups in rows.items():
             aura = all(any(r['c'] == C_AURA and not r['n'] for r in g) for g in groups.values())
-            texts = [[t for r in g if (t := self._cond_text(r))] for g in groups.values()]
+            texts = [self._group_texts(g) for g in groups.values()]
             if all(texts):                                  # a group without a text = a way in we cannot put in words
                 notes = tuple(dict.fromkeys(' and '.join(t) for t in texts))
                 self.cond[key] = (aura, (' or '.join(notes),))
             else:
                 self.cond[key] = (aura, ())
+
+    def _group_texts(self, rows) -> List[str]:
+        """Notes of the conditions that must hold together; the progression stages among them become one span."""
+        stages, rest = [], []
+        for r in rows:
+            (stages if r['c'] == C_QUEST_DONE and 66000 < r['v'] <= 66018 else rest).append(r)
+        out = [t for r in rest if (t := self._cond_text(r))]
+        first = max((r['v'] - 66000 for r in stages if not r['n']), default=0)      # stage N is reached: quest 66000 + N done
+        end = min((r['v'] - 66000 for r in stages if r['n']), default=0)            # ... and over once that quest is done
+        if first and end:
+            out.insert(0, f'progression stage {first}' + (f' to {end - 1}' if end - 1 > first else ''))
+        elif first:
+            out.insert(0, f'from progression stage {first}')
+        elif end:
+            out.insert(0, f'before progression stage {end}')
+        return out
 
     def _cond_text(self, r) -> str:
         c, v, no = r['c'], r['v'], r['n']
@@ -105,7 +121,19 @@ class ItemSources:
             return f'{side} only' if side else ''
         if c == C_DIFFICULTY:
             return f'{"not " if no else ""}@mode{v}'
-        if no:
+        if no:                                              # an aura, spell or map that must be absent is not named
+            if c == C_QUEST_DONE:
+                return f'before the quest {s.quest[v]["LogTitle"]} is done' if v in s.quest else ''
+            if c == C_QUEST:
+                return f'not while on the quest {s.quest[v]["LogTitle"]}' if v in s.quest else ''
+            if c == C_EVENT:
+                return f'not during {s.event[v]}' if v in s.event else ''
+            if c == C_ITEM:
+                name = (s.items.get(v) or {}).get('name')
+                return f'without {name}' if name else ''
+            if c == C_RACE:
+                names = [n for i, n in self.it.races.items() if v >> (i - 1) & 1]
+                return f'not for {", ".join(names)}' if names else ''
             return ''
         if c == C_REP and v in s.faction:
             rank = next((n for n in range(8) if r['v2'] >> n & 1), 0)
@@ -113,8 +141,6 @@ class ItemSources:
         if c == C_SKILL:
             return s.skill_name.get(v, 'skill') + (f' {r["v2"]}' if r['v2'] > 1 else '')
         if c == C_QUEST_DONE:
-            if 66000 < v <= 66018:
-                return f'progression stage {v - 66000}'
             return f'after the quest {s.quest[v]["LogTitle"]}' if v in s.quest else 'after a quest'
         if c == C_QUEST:
             return f'on the quest {s.quest[v]["LogTitle"]}' if v in s.quest else 'on a quest'
@@ -609,9 +635,11 @@ class ItemSources:
                 for n in range(1, 25):
                     if r[f'item_{n}'] > 0:
                         self._kit[r[f'item_{n}']][r['class']].add(r['race'])
-            for r in self.it.db.w('SELECT race, class, itemid, amount FROM playercreateinfo_item'):
-                if r['amount'] > 0:
-                    self._kit[r['itemid']][r['class']].add(r['race'])
+            for r in self.it.db.w('SELECT raceMask, classMask, itemid FROM playercreateinfo_item WHERE amount > 0'):
+                races = [i for i in self.it.races if r['raceMask'] >> (i - 1) & 1] if r['raceMask'] else [0]
+                classes = [i for i in self.it.player_classes if r['classMask'] >> (i - 1) & 1] if r['classMask'] else [0]
+                for c in classes:
+                    self._kit[r['itemid']][c].update(races)
         rows = []
         for c, races in sorted(self._kit[item].items() if item in self._kit else ()):
             names = [self.it.races[i] for i in sorted(races) if i in self.it.races]
