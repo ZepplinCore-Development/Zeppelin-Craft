@@ -3607,9 +3607,31 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 	};
 
 	AtlasLoot_Data["HCRampVazrudenMYTHIC"] = {
-    { 1, 0, "AO_ChestWithTreasures", "=q6=Vazruden", "=q5=ALL WILL DROP"};
+    { 1, 0, "AO_ChestWithTreasures", "=q6=Vazruden the Herald", "=q5=ALL WILL DROP"};
     { 2, 23890, "", "=q1=Ominous Letter", "=ds=#m3#", "", "100%" };
     { 3, 23892, "", "=q1=Ominous Letter", "=ds=#m3#", "", "100%" };
+    { 5, 0, "AO_ChestWithTreasures", "=q6=Nazan", "=q5=ALL WILL DROP"};
+    { 6, 23901, "", "=q1=Nazan's Head", "=ds=#m3#", "", "100%" };
+    { 7, 33833, "", "=q1=Nazan's Riding Crop", "=ds=#m3#", "", "100%" };
+    { 9, 0, "AO_ChestWithTreasures", "=q6=Reinforced Fel Iron Chest", "=q5=ALL WILL DROP"};
+    { 10, 29434, "", "=q4=Badge of Justice", "=ds=#m17#", "", "100%" };
+    { 12, 0, "RoM_stellar_dice", "=q6=Reinforced Fel Iron Chest", "=q5=CHANCE TO DROP"};
+    { 13, 59338, "", "=q3=Ornate Gem Cache", "=ds=#e25#", "", "30.0%" };
+    { 14, 29238, "", "=q4=Lion's Heart Girdle", "=ds=#a4#", "", "25.0%" };
+    { 15, 29264, "", "=q4=Tree-Mender's Belt", "=ds=#a2#", "", "25.0%" };
+    { 16, 29346, "", "=q4=Feltooth Eviscerator", "=ds=#w4#", "", "25.0%" };
+    { 17, 32077, "", "=q4=Wrath Infused Gauntlets", "=ds=#a3#", "", "25.0%" };
+    { 18, 27457, "", "=q3=Life Bearer's Gauntlets", "=ds=#a4#", "", "20.0%" };
+    { 19, 27458, "", "=q3=Oceansong Kilt", "=ds=#a3#", "", "20.0%" };
+    { 20, 27459, "", "=q3=Vambraces of Daring", "=ds=#a4#", "", "20.0%" };
+    { 21, 27460, "", "=q3=Reavers' Ring", "=ds=#s13#", "", "20.0%" };
+    { 22, 27461, "", "=q3=Chestguard of the Prowler", "=ds=#a2#", "", "20.0%" };
+    { 24, 0, "AO_Unknown", "=q6=Reinforced Fel Iron Chest", "=q5=ONE WILL DROP"};
+    { 25, 27452, "", "=q3=Light Scribe Bands", "=ds=#a1#", "", "20.0%" };
+    { 26, 27453, "", "=q3=Averinn's Ring of Slaying", "=ds=#s13#", "", "20.0%" };
+    { 27, 27454, "", "=q3=Volcanic Pauldrons", "=ds=#a3#", "", "20.0%" };
+    { 28, 27455, "", "=q3=Irondrake Faceguard", "=ds=#a4#", "", "20.0%" };
+    { 29, 27456, "", "=q3=Raiments of Nature's Breath", "=ds=#a2#", "", "20.0%" };
 	};
 
 	AtlasLoot_Data["HCRampVazrudenHEROIC"] = {
@@ -5502,7 +5524,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 25, 35392, "", "=q3=Seer's Ringmail Gloves", "=ds=#s9#, #a3#"};
     { 26, 35377, "", "=q3=Stalker's Chain Gauntlets", "=ds=#s9#, #a3#"};
     { 27, 35371, "", "=q3=Wyrmhide Gloves", "=ds=#s9#, #a2#"};
-    { 28, 29197, "", "=q2=Arcanum of Fire Warding", "=ds=#m3#"};
+    { 28, 29197, "", "=q2=Arcanum of Fire Warding", "=ds=#s1# #e17#"};
     { 29, 24001, "", "=q1=Recipe: Elixir of Major Agility", "=ds=#p1#"};
     { 30, 24004, "", "=q1=Thrallmar Tabard", "=ds=#s7#"};
     Next = "Thrallmar2";
@@ -5516,7 +5538,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 4, 31358, "", "=q3=Design: Dawnstone Crab", "=ds=#p12#"};
     { 5, 32882, "", "=q3=Hellfire Shot", "=ds=#w18#"};
     { 6, 34201, "", "=q3=Pattern: Netherscale Ammo Pouch", "=ds=#p7#"};
-    { 7, 29190, "", "=q2=Arcanum of Renewal", "=ds=#m3#"};
+    { 7, 29190, "", "=q2=Arcanum of Renewal", "=ds=#s1# #e17#"};
     { 8, 30637, "", "=q1=Flamewrought Key", "=ds=#e9#"};
     { 9, 24003, "", "=q1=Formula: Enchant Chest - Exceptional Stats", "=ds=#p4#"};
     { 16, 0, "INV_BannerPVP_01", "=q6=#r5#", ""};
@@ -5533,7 +5555,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
 	AtlasLoot_Data["VioletEye1"] = {
     { 1, 0, "spell_holy_mindsooth", "=q6=#r3#", ""};
     { 2, 31401, "", "=q4=Design: The Frozen Eye", "=ds=#p12#"};
-    { 3, 29187, "", "=q2=Inscription of Endurance", "=ds=#m3#"};
+    { 3, 29187, "", "=q2=Inscription of Endurance", "=ds=#s3# #e17#"};
     { 4, 33209, "", "=q1=Recipe: Flask of Chromatic Wonder", "=ds=#p1#"};
     { 5, 58331, "", "=q1=Violet Eye Tabard", "=ds=#s7#"};
     { 7, 0, "spell_holy_mindsooth", "=q6=#r4#", ""};
@@ -5572,7 +5594,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 24, 34670, "", "=q3=Seeker's Gavel", "=ds=#h3#, #w6#"};
     { 25, 34666, "", "=q3=The Sunbreaker", "=ds=#h1#, #w10#"};
     { 26, 34674, "", "=q3=Truestrike Crossbow", "=ds=#w3#"};
-    { 27, 29193, "", "=q2=Arcanum of the Gladiator", "=ds=#m3#"};
+    { 27, 29193, "", "=q2=Arcanum of the Gladiator", "=ds=#s1# #e17#"};
     Next = "SunOffensive2";
     Back = "REPMENU_BURNINGCRUSADE";
 	};
@@ -5615,7 +5637,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 20, 35395, "", "=q3=Seer's Ringmail Shoulderpads", "=ds=#s3#, #a3#"};
     { 21, 35380, "", "=q3=Stalker's Chain Spaulders", "=ds=#s3#, #a3#"};
     { 22, 35375, "", "=q3=Wyrmhide Robe", "=ds=#s5#, #a2#"};
-    { 23, 29195, "", "=q2=Arcanum of Arcane Warding", "=ds=#m3#"};
+    { 23, 29195, "", "=q2=Arcanum of Arcane Warding", "=ds=#s1# #e17#"};
     { 24, 28273, "", "=q2=Formula: Enchant Gloves - Major Healing", "=ds=#p4#"};
     { 25, 31781, "", "=q1=Sha'tar Tabard", "=ds=#s7#"};
     Next = "Shatar2";
@@ -5629,7 +5651,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 4, 29180, "", "=q3=Blessed Scale Girdle", "=ds=#s10#, #a3#"};
     { 5, 24182, "", "=q3=Design: Talasite Owl", "=ds=#p12#"};
     { 6, 29179, "", "=q3=Xi'ri's Gift", "=ds=#s14#"};
-    { 7, 29191, "", "=q2=Arcanum of Power", "=ds=#m3#"};
+    { 7, 29191, "", "=q2=Arcanum of Power", "=ds=#s1# #e17#"};
     { 8, 28281, "", "=q2=Formula: Enchant Weapon - Major Healing", "=ds=#p4#"};
     { 9, 22915, "", "=q2=Recipe: Transmute Primal Air to Fire", "=ds=#p1#"};
     { 10, 22537, "", "=q1=Formula: Enchant Ring - Healing Power", "=ds=#p4#"};
@@ -5714,7 +5736,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 18, 35391, "", "=q3=Seer's Ringmail Chestguard", "=ds=#s5#, #a3#"};
     { 19, 35378, "", "=q3=Stalker's Chain Helm", "=ds=#s1#, #a3#"};
     { 20, 35373, "", "=q3=Wyrmhide Legguards", "=ds=#s11#, #a2#"};
-    { 21, 29199, "", "=q2=Arcanum of Shadow Warding", "=ds=#m3#"};
+    { 21, 29199, "", "=q2=Arcanum of Shadow Warding", "=ds=#s1# #e17#"};
     { 22, 22538, "", "=q1=Formula: Enchant Ring - Stats", "=ds=#p4#"};
     { 23, 31778, "", "=q1=Lower City Tabard", "=ds=#s7#"};
     Next = "LowerCity2";
@@ -5730,7 +5752,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 6, 30841, "", "=q3=Lower City Prayerbook", "=ds=#s14#"};
     { 7, 34200, "", "=q3=Pattern: Quiver of a Thousand Feathers", "=ds=#p7#"};
     { 8, 30835, "", "=q3=Salvager's Hauberk", "=ds=#s5#, #a3#"};
-    { 9, 30846, "", "=q2=Arcanum of the Outcast", "=ds=#m3#"};
+    { 9, 30846, "", "=q2=Arcanum of the Outcast", "=ds=#s1# #e17#"};
     { 10, 30633, "", "=q1=Auchenai Key", "=ds=#e9#"};
     { 11, 22910, "", "=q1=Recipe: Elixir of Major Shadow Power", "=ds=#p1#"};
     { 16, 0, "Spell_Holy_ChampionsBond", "=q6=#r5#", ""};
@@ -5762,7 +5784,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 16, 35393, "", "=q3=Seer's Ringmail Headpiece", "=ds=#s1#, #a3#"};
     { 17, 35376, "", "=q3=Stalker's Chain Armor", "=ds=#s5#, #a3#"};
     { 18, 35372, "", "=q3=Wyrmhide Helm", "=ds=#s1#, #a2#"};
-    { 19, 29198, "", "=q2=Arcanum of Frost Warding", "=ds=#m3#"};
+    { 19, 29198, "", "=q2=Arcanum of Frost Warding", "=ds=#s1# #e17#"};
     { 20, 28272, "", "=q2=Formula: Enchant Gloves - Major Spellpower", "=ds=#p4#"};
     { 21, 29713, "", "=q2=Pattern: Drums of Panic", "=ds=#p7#"};
     { 22, 22536, "", "=q1=Formula: Enchant Ring - Spellpower", "=ds=#p4#"};
@@ -5778,7 +5800,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 4, 24181, "", "=q3=Design: Living Ruby Serpent", "=ds=#p12#"};
     { 5, 24174, "", "=q3=Design: Pendant of Frozen Flame", "=ds=#p12#"};
     { 6, 29184, "", "=q3=Timewarden's Leggings", "=ds=#s11#, #a4#"};
-    { 7, 29186, "", "=q2=Arcanum of the Defender", "=ds=#m3#"};
+    { 7, 29186, "", "=q2=Arcanum of the Defender", "=ds=#s1# #e17#"};
     { 8, 30635, "", "=q1=Key of Time", "=ds=#e9#"};
     { 10, 0, "Ability_Warrior_VictoryRush", "=q6=#r5#", ""};
     { 11, 29183, "", "=q4=Bindings of the Timewalker", "=ds=#s8#, #a1#"};
@@ -6079,7 +6101,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 21, 35379, "", "=q3=Stalker's Chain Leggings", "=ds=#s11#, #a3#"};
     { 22, 25838, "", "=q3=Warden's Hauberk", "=ds=#s5#, #a2#"};
     { 23, 35374, "", "=q3=Wyrmhide Spaulders", "=ds=#s3#, #a2#"};
-    { 24, 29194, "", "=q2=Arcanum of Nature Warding", "=ds=#m3#"};
+    { 24, 29194, "", "=q2=Arcanum of Nature Warding", "=ds=#s1# #e17#"};
     { 25, 23618, "", "=q2=Plans: Adamantite Sharpening Stone", "=ds=#p2#"};
     { 26, 28632, "", "=q2=Plans: Adamantite Weightstone", "=ds=#p2#"};
     { 27, 31804, "", "=q1=Cenarion Expedition Tabard", "=ds=#s7#"};
@@ -6098,7 +6120,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 5, 29173, "", "=q3=Strength of the Untamed", "=ds=#s2#"};
     { 6, 31949, "", "=q3=Warden's Arrow", "=ds=#w17#"};
     { 7, 29174, "", "=q3=Watcher's Cowl", "=ds=#s1#, #a1#"};
-    { 8, 29192, "", "=q2=Arcanum of Ferocity", "=ds=#m3#"};
+    { 8, 29192, "", "=q2=Arcanum of Ferocity", "=ds=#s1# #e17#"};
     { 9, 28271, "", "=q2=Formula: Enchant Gloves - Precise Strikes", "=ds=#p4#"};
     { 10, 22918, "", "=q2=Recipe: Transmute Primal Water to Air", "=ds=#p1#"};
     { 11, 30623, "", "=q1=Reservoir Key", "=ds=#e9#"};
@@ -6184,7 +6206,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 25, 35473, "", "=q3=Seer's Ringmail Gloves", "=ds=#s9#, #a3#"};
     { 26, 35475, "", "=q3=Stalker's Chain Gauntlets", "=ds=#s9#, #a3#"};
     { 27, 35471, "", "=q3=Wyrmhide Gloves", "=ds=#s9#, #a2#"};
-    { 28, 29196, "", "=q2=Arcanum of Fire Warding", "=ds=#m3#"};
+    { 28, 29196, "", "=q2=Arcanum of Fire Warding", "=ds=#s1# #e17#"};
     { 29, 23999, "", "=q1=Honor Hold Tabard", "=ds=#s7#"};
     { 30, 22905, "", "=q1=Recipe: Elixir of Major Agility", "=ds=#p1#"};
     Next = "HonorHold2";
@@ -6198,7 +6220,7 @@ local BabbleZone = AtlasLoot_GetLocaleLibBabble("LibBabble-Zone-3.0")
     { 4, 29166, "", "=q3=Hellforged Halberd", "=ds=#h2#, #w7#"};
     { 5, 34218, "", "=q3=Pattern: Netherscale Ammo Pouch", "=ds=#p7#"};
     { 6, 29169, "", "=q3=Ring of Convalescence", "=ds=#s13#"};
-    { 7, 29189, "", "=q2=Arcanum of Renewal", "=ds=#m3#"};
+    { 7, 29189, "", "=q2=Arcanum of Renewal", "=ds=#s1# #e17#"};
     { 8, 30622, "", "=q1=Flamewrought Key", "=ds=#e9#"};
     { 9, 22547, "", "=q1=Formula: Enchant Chest - Exceptional Stats", "=ds=#p4#"};
     { 16, 0, "INV_BannerPVP_02", "=q6=#r5#", ""};
