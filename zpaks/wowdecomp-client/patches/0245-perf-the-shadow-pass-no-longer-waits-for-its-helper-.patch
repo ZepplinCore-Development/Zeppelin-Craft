@@ -1,4 +1,4 @@
-From 49abef07a7ea4e3ee078801035a9c142c49bfa63 Mon Sep 17 00:00:00 2001
+From dda54fc30796e9f06c5117c8ae9601ae18abe9ca Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 3 Jan 2027 02:36:09 +0800
 Subject: [PATCH] perf: the shadow pass no longer waits for its helper threads
@@ -25,8 +25,8 @@ Claude-Session: https://claude.ai/code/session_01UHcJJT5SFMLiW2CqAJSEAZ
  Engine/Source/Gx/GxSeam.h                     |   3 +-
  Engine/Source/Model2/M2Model.cpp              | 357 +++++++---------
  Engine/Source/Model2/M2Model.h                |  18 +-
- WoW/Source/WorldClient/ShadowQuery.cpp        | 397 ++++++++++++------
- 11 files changed, 608 insertions(+), 439 deletions(-)
+ WoW/Source/WorldClient/ShadowQuery.cpp        | 395 ++++++++++++------
+ 11 files changed, 610 insertions(+), 435 deletions(-)
 
 diff --git a/Engine/Source/Base/ZepLanes.cpp b/Engine/Source/Base/ZepLanes.cpp
 index 4da67410..d6d082e3 100644
@@ -1038,7 +1038,7 @@ index fa7bdb55..c71ba894 100644
      void RenderModelBatchesForProjectedTexture();
      int32_t Release();
 diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
-index 9094651d..cd5699af 100644
+index 9094651d..86e26b38 100644
 --- a/WoW/Source/WorldClient/ShadowQuery.cpp
 +++ b/WoW/Source/WorldClient/ShadowQuery.cpp
 @@ -10,6 +10,9 @@
@@ -1550,28 +1550,7 @@ index 9094651d..cd5699af 100644
  }
  
  // VERIFY: 7278bb56 manual
-@@ -1278,7 +1427,6 @@ namespace {
- 
-     NearDoodads s_nearDoodads[3];
-     std::vector<CMapDoodadDef*> s_casterDoodads;
--    std::vector<CM2Model*> s_casterModels;
- 
-     inline void Prefetch(const void* address) {
-         _mm_prefetch(static_cast<const char*>(address), _MM_HINT_T0);
-@@ -1389,7 +1537,6 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
- 
-     // 2. the ones in the map
-     s_casterDoodads.clear();
--    s_casterModels.clear();
- 
-     for (const NearDoodad& entry : nearby.entries) {
-         if (maxSize < entry.sphere.r || !extents.Intersects(entry.box) || ShadowBeyondFade(data, band, entry.sphere.c, entry.fadeLevel)) {
-@@ -1415,25 +1562,11 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
-         // both kinds wanted (World Shadow Detail at its highest): no need to ask the model for its kind
-         // a switched-off one (Zeppelin ACF-261: a cut tree) casts nothing
-         if (model && (doodad->m_flags & (MAPOBJ_FLAG_PREPARED | MAPOBJ_FLAG_DISABLED)) == MAPOBJ_FLAG_PREPARED && ((queryFlags & 0xC) == 0xC || (model->GetBillboardBoneCount() ? (queryFlags & 0x4) : (queryFlags & 0x8)))) {
--            s_casterModels.push_back(model);
-+            Choose(model, band);
+@@ -1419,21 +1568,11 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
          }
      }
  
@@ -1589,7 +1568,10 @@ index 9094651d..cd5699af 100644
 -        }
 -
 -        s_casterModels[i]->GatherModelBatchesShadowMap(CShadowQuery::s_bandBuffers[band].m_untextured, CShadowQuery::s_bandBuffers[band].m_textured);
--    }
++    for (CM2Model* model : s_casterModels) { // Zeppelin ACI-480
++        Choose(model, band);
+     }
++
 +    Chosen();
  }
  
