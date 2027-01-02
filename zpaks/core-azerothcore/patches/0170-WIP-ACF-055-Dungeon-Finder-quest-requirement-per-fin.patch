@@ -1,0 +1,161 @@
+From a70dbaeaa78bcb5894a553a5e63fd44d49abc5c0 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 3 Jan 2027 01:30:05 +0800
+Subject: [PATCH] WIP: ACF-055 - Dungeon Finder quest requirement per finder
+ entry
+
+New table zep_lfg_dungeon_quest (lfgdungeons ID, quest): a player without the
+quest gets lock status 1022 for that entry only, so Upper Blackrock Spire can
+need the Seal of Ascension while Lower (same map 229) stays open.
+.reload zep_lfg_dungeon_quest rechecks everyone online.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/DungeonFinding/LFGMgr.cpp | 57 +++++++++++++++++++++++
+ src/server/game/DungeonFinding/LFGMgr.h   |  3 ++
+ src/server/game/World/World.cpp           |  3 ++
+ src/server/scripts/Commands/cs_reload.cpp | 10 ++++
+ 4 files changed, 73 insertions(+)
+
+diff --git a/src/server/game/DungeonFinding/LFGMgr.cpp b/src/server/game/DungeonFinding/LFGMgr.cpp
+index 886acc51ed..c6af213386 100644
+--- a/src/server/game/DungeonFinding/LFGMgr.cpp
++++ b/src/server/game/DungeonFinding/LFGMgr.cpp
+@@ -353,6 +353,49 @@ namespace lfg
+         }
+     }
+ 
++    // ACF-055: `dungeon_access_requirements` locks a whole map, this table locks a single finder entry
++    // (Upper and Lower Blackrock Spire share map 229).
++    uint32 LFGMgr::LoadDungeonQuestRequirements(bool reload /* = false */)
++    {
++        uint32 oldMSTime = getMSTime();
++
++        DungeonQuestStore.clear();
++
++        if (QueryResult result = WorldDatabase.Query("SELECT dungeon_id, quest_id FROM zep_lfg_dungeon_quest"))
++        {
++            do
++            {
++                Field* fields = result->Fetch();
++                uint32 dungeonId = fields[0].Get<uint32>();
++                uint32 questId = fields[1].Get<uint32>();
++
++                if (!GetLFGDungeon(dungeonId))
++                {
++                    LOG_ERROR("sql.sql", "Table `zep_lfg_dungeon_quest` has dungeon {} which does not exist, skipped.", dungeonId);
++                    continue;
++                }
++
++                if (!sObjectMgr->GetQuestTemplate(questId))
++                {
++                    LOG_ERROR("sql.sql", "Table `zep_lfg_dungeon_quest` has quest {} for dungeon {} which does not exist, skipped.", questId, dungeonId);
++                    continue;
++                }
++
++                DungeonQuestStore.emplace(dungeonId, questId);
++            } while (result->NextRow());
++        }
++
++        if (reload)
++            for (auto const& [guid, data] : PlayersStore)
++                if (Player* player = ObjectAccessor::FindConnectedPlayer(guid))
++                    InitializeLockedDungeons(player, player->GetGroup());
++
++        LOG_INFO("server.loading", ">> Loaded {} LFG Dungeon Quest Requirements in {} ms", DungeonQuestStore.size(), GetMSTimeDiffToNow(oldMSTime));
++        LOG_INFO("server.loading", " ");
++
++        return uint32(DungeonQuestStore.size());
++    }
++
+     void LFGMgr::Update(uint32 tdiff, uint8 task)
+     {
+         if (!isOptionEnabled(LFG_OPTION_ENABLE_DUNGEON_FINDER | LFG_OPTION_ENABLE_RAID_BROWSER | LFG_OPTION_ENABLE_SEASONAL_BOSSES))
+@@ -547,6 +590,20 @@ namespace lfg
+                 }
+             }
+ 
++            // ACF-055: quests needed for this finder entry only, by every member
++            if (!lockData)
++            {
++                auto const& [begin, end] = DungeonQuestStore.equal_range(dungeon->id);
++                for (auto itr = begin; itr != end; ++itr)
++                {
++                    if (!player->GetQuestRewardStatus(itr->second))
++                    {
++                        lockData = LFG_LOCKSTATUS_QUEST_NOT_COMPLETED;
++                        break;
++                    }
++                }
++            }
++
+             sScriptMgr->OnInitializeLockedDungeons(player, level, lockData, dungeon);
+ 
+             /* TODO VoA closed if WG is not under team control (LFG_LOCKSTATUS_RAID_LOCKED)
+diff --git a/src/server/game/DungeonFinding/LFGMgr.h b/src/server/game/DungeonFinding/LFGMgr.h
+index dd1cd6e149..67071be966 100644
+--- a/src/server/game/DungeonFinding/LFGMgr.h
++++ b/src/server/game/DungeonFinding/LFGMgr.h
+@@ -472,6 +472,8 @@ namespace lfg
+         void LoadRewards();
+         /// Loads dungeons from dbc and adds teleport coords
+         void LoadLFGDungeons(bool reload = false);
++        /// Loads `zep_lfg_dungeon_quest`: quests a player needs to queue for a dungeon (ACF-055)
++        uint32 LoadDungeonQuestRequirements(bool reload = false);
+         /// Filters out recently completed dungeons from the proposal set for the given players
+         LfgDungeonSet FilterCooldownDungeons(LfgDungeonSet const& dungeons, LfgRolesMap const& players);
+         /// Clears all dungeon cooldowns for all players
+@@ -666,6 +668,7 @@ namespace lfg
+         // Reward System
+         LfgRewardContainer RewardMapStore;                 ///< Stores rewards for random dungeons
+         LFGDungeonContainer  LfgDungeonStore;
++        std::unordered_multimap<uint32 /*dungeonId*/, uint32 /*questId*/> DungeonQuestStore;
+         // Rolecheck - Proposal - Vote Kicks
+         LfgRoleCheckContainer RoleChecksStore;             ///< Current Role checks
+         LfgProposalContainer ProposalsStore;               ///< Current Proposals
+diff --git a/src/server/game/World/World.cpp b/src/server/game/World/World.cpp
+index 1b16e8cbd6..6215a0d811 100644
+--- a/src/server/game/World/World.cpp
++++ b/src/server/game/World/World.cpp
+@@ -734,6 +734,9 @@ void World::SetInitialWorldSettings()
+     LOG_INFO("server.loading", "Loading LFG Entrance Positions..."); // Must be after areatriggers
+     sLFGMgr->LoadLFGDungeons();
+ 
++    LOG_INFO("server.loading", "Loading LFG Dungeon Quest Requirements..."); // Must be after quests and LFG dungeons
++    sLFGMgr->LoadDungeonQuestRequirements();
++
+     LOG_INFO("server.loading", "Loading Dungeon Boss Data...");
+     sObjectMgr->LoadInstanceEncounters();
+ 
+diff --git a/src/server/scripts/Commands/cs_reload.cpp b/src/server/scripts/Commands/cs_reload.cpp
+index 7d35e3bce1..c7a949ea8a 100644
+--- a/src/server/scripts/Commands/cs_reload.cpp
++++ b/src/server/scripts/Commands/cs_reload.cpp
+@@ -183,6 +183,7 @@ public:
+             { "vehicle_accessory",             HandleReloadVehicleAccessoryCommand,           rbac::RBAC_PERM_COMMAND_RELOAD_VEHICLE_ACCESSORY, Console::Yes },
+             { "vehicle_template_accessory",    HandleReloadVehicleTemplateAccessoryCommand,   rbac::RBAC_PERM_COMMAND_RELOAD_VEHICLE_TEMPLATE_ACCESSORY, Console::Yes },
+             { "zep_block_value_per_pct",       HandleReloadBlockValuePerPctCommand,           rbac::RBAC_PERM_COMMAND_RELOAD, Console::Yes },
++            { "zep_lfg_dungeon_quest",         HandleReloadLfgDungeonQuestCommand,            rbac::RBAC_PERM_COMMAND_RELOAD, Console::Yes },
+         };
+         static ChatCommandTable commandTable =
+         {
+@@ -1271,6 +1272,15 @@ public:
+         return true;
+     }
+ 
++    // ACF-055: quests needed to queue for a dungeon; rechecks everyone online.
++    static bool HandleReloadLfgDungeonQuestCommand(ChatHandler* handler)
++    {
++        LOG_INFO("server.loading", "Reloading `zep_lfg_dungeon_quest`...");
++        uint32 const count = sLFGMgr->LoadDungeonQuestRequirements(true);
++        handler->SendGlobalGMSysMessage(Acore::StringFormat("DB table `zep_lfg_dungeon_quest` reloaded: {} requirements.", count).c_str());
++        return true;
++    }
++
+     // F-194: reloads the zone phasing rows and re-phases everyone online. Conditions are a separate
+     // table: run `.reload conditions` first when those changed too.
+     static bool HandleReloadPhaseDefinitionsCommand(ChatHandler* handler)
+-- 
+2.34.1
+
