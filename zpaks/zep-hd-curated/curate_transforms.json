@@ -25092,5 +25092,38 @@
   ],
   "result_sha256": "1cc0a6aac7738a09b971d066e4732310590479a378c8346c1515c50c51864f1a",
   "base_winner": true
+ },
+ "world/generic/human/passive doodads/weapons&armor/crimsonwallshield01.m2": {
+  "source": "projectreforged-wotlk-1.5.5",
+  "note": "ACI-438: the pack's mesh is laid out for its shield item texture (blue rim, lion crest), but its texture names point at the wall-decoration folder: the old crimson plaque texture of the same file name was smeared over it, and armorreflect4 does not exist there. Names moved to item/objectcomponents/shield, as the pack's own wallshield03 has them.",
+  "base_sha256": "958400478d7b766fe2b00d2e37a9f6df41e17c87e101697333caa3ed3385278f",
+  "result_sha256": "17c58b0807c954525a0ea4f62c7a38f1b611ecb16e601ad6a5379643f2477df4",
+  "ops": [
+   {
+    "op": "m2.texture.set",
+    "index": 0,
+    "expect_type": 0,
+    "expect_name": "world/generic/human/passive doodads/weapons&armor/crimsonwallshield02.blp",
+    "name": "item/objectcomponents/shield/crimsonwallshield02.blp"
+   },
+   {
+    "op": "m2.texture.set",
+    "index": 1,
+    "expect_type": 0,
+    "expect_name": "world/generic/human/passive doodads/weapons&armor/armorreflect4.blp",
+    "name": "item/objectcomponents/shield/armorreflect4.blp"
+   },
+   {
+    "op": "m2.texture.set",
+    "index": 2,
+    "expect_type": 0,
+    "expect_name": "world/generic/human/passive doodads/weapons&armor/crimsonwallshield02.blp",
+    "name": "item/objectcomponents/shield/crimsonwallshield02.blp"
+   }
+  ],
+  "ship": [
+   "item/objectcomponents/shield/crimsonwallshield02.blp",
+   "item/objectcomponents/shield/armorreflect4.blp"
+  ]
  }
 }
