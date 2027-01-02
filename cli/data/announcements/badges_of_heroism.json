@@ -1,0 +1,59 @@
+{
+ "key": "badges_of_heroism",
+ "kicker": "New feature",
+ "title": "Badges of Heroism",
+ "opener": "Classic dungeons now pay Badges of Heroism, which buy the original raid tier sets and PvP armor piece by piece.",
+ "blurb": "Classic dungeons pay a currency of their own. Save it up and buy the raid pieces that never dropped for you.",
+ "panels": [
+  {
+   "item": 58200
+  },
+  {
+   "heading": "How to earn them",
+   "points": [
+    "First random classic dungeon of the day: 1 badge",
+    "First random Heroic of the day: 2 badges",
+    "First random Mythic of the day: 3 badges",
+    "Daily classic dungeon quest: 1 badge, or 3 for the Mythic one"
+   ]
+  },
+  {
+   "tiers": [
+    {
+     "entry": 16866,
+     "name": "Tier 1",
+     "points": [
+      "Molten Core",
+      "5 badges a piece"
+     ]
+    },
+    {
+     "entry": 16963,
+     "name": "Tier 2",
+     "points": [
+      "Blackwing Lair",
+      "15 badges a piece"
+     ]
+    },
+    {
+     "entry": 22418,
+     "name": "Tier 3",
+     "points": [
+      "Ahn'Qiraj and level 60 Naxxramas",
+      "40 badges a piece"
+     ]
+    }
+   ],
+   "caption": "Raid tier sets, sold by Banana inside each raid"
+  },
+  {
+   "heading": "Classic PvP armor",
+   "points": [
+    "Captain Dirgehammer in Stormwind, Lady Palanseer in Orgrimmar",
+    "Epic pieces cost 15 badges, once you have defeated Onyxia",
+    "Rare pieces cost 5 badges, once you have finished Ahn'Qiraj"
+   ]
+  }
+ ],
+ "issue": "ACF-064"
+}
