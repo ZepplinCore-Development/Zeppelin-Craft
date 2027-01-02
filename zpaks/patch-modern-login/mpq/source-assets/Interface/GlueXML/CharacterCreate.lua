@@ -478,7 +478,6 @@ function CharacterCreate_OnShow()
 	end
 
 	CharacterCreate.subRaces = nil;	-- F-151: re-derive the sub-race from the new character's skin
-	CharacterCreate.racePicked = PAID_SERVICE_TYPE ~= nil;	-- F-151: a new character opens on the two factions
 	CharacterCreate_ShowOutfit(true);	-- F-151: every visit starts dressed
 
 	if ( PAID_SERVICE_TYPE ) then
@@ -490,6 +489,9 @@ function CharacterCreate_OnShow()
 		CharacterCreateNameEdit:SetText("");
 	end
 
+	-- F-151: the creator opens with the rolled race, sub-race and class selected (Justin, 2027-01-02). racePicked is
+	-- false only before the first roll; test overlays wait for it before they ask for the selected class
+	CharacterCreate.racePicked = true;
 	CharacterCreateEnumerateRaces(GetAvailableRaces());
 	SetCharacterRace(GetSelectedRace());
 
@@ -1314,10 +1316,7 @@ function CharacterCreate_UpdateHairCustomization()
 end
 
 function CharacterCreate_Forward()
-	if ( CharacterCreate.step == 1 ) then	-- F-151: Race goes on to Appearance, once a race is picked
-		if ( not CharacterCreate.racePicked ) then
-			return;
-		end
+	if ( CharacterCreate.step == 1 ) then	-- F-151: Race goes on to Appearance
 		PlaySound("gsCharacterCreationClass");
 		CharCreate_SetStep(2);
 		return;
@@ -1406,7 +1405,6 @@ end
 
 function CharacterRace_OnClick(self, id, forceSelect)
 	if( self:IsEnabled() ) then
-		CharacterCreate.racePicked = true;	-- F-151: the creator opens with no race picked
 		PlaySound("gsCharacterCreationClass");
 		if ( GetSelectedRace() ~= id or forceSelect ) then
 			SetSelectedRace(id);
@@ -2382,7 +2380,7 @@ function CharCreateLayout_RefreshRaces()
 				end
 
 				local subRaces = SetCharCustomizationFilter and raceButton.fileString and CHAR_CREATE_SUBRACES[raceButton.fileString];
-				local selected = CharacterCreate.racePicked and (i == CharacterCreate.selectedRace);
+				local selected = (i == CharacterCreate.selectedRace);
 				raceButton:SetChecked(0);	-- the selection's gold ring is in the middle; the race's slot holds the crest
 				-- the round portrait: the race's first sub-race icon, or its own file name's
 				raceButton.roundTexture = CHAR_CREATE_ROUND..((subRaces and subRaces[1].icon) or raceButton.fileString).."_"..gender;
@@ -2442,31 +2440,6 @@ function CharCreateLayout_RefreshRaces()
 	end
 	CharCreateLayout_RingUpdate(0);
 	CharCreate_UpdatePanelHeadings();
-	CharCreateLayout_ShowPicked();
-end
-
--- the creator opens on the two factions with no race picked (CharacterCreate.racePicked): until one is, the Race step
--- shows only the rings and "Choose a race", and Customize waits
-CHAR_CREATE_CHOOSE_RACE = "Choose a race";
-function CharCreateLayout_ShowPicked()
-	if ( CharacterCreate.step ~= 1 ) then
-		return;
-	end
-	local picked = CharacterCreate.racePicked;
-	for _, frame in ipairs({ CharCreateRaceLore, CharCreateClassLore, CharCreateClassFrame }) do
-		if ( picked ) then
-			frame:Show();
-		else
-			frame:Hide();
-		end
-	end
-	if ( picked ) then
-		CharCreateOkayButton:Enable();
-		CharCreateClassName:SetText(GetSelectedClass() or "");
-	else
-		CharCreateOkayButton:Disable();
-		CharCreateClassName:SetText(CHAR_CREATE_CHOOSE_RACE);
-	end
 end
 
 -- places the open inner ring, easing its radius out over CHAR_CREATE_RING_FAN_TIME (CharacterCreateFrame_OnUpdate)
@@ -2687,7 +2660,7 @@ function CharCreate_SetStep(step)
 	Shown(CharCreateRaceFrame, race);
 	Shown(CharCreateRaceLore, race);
 	Shown(CharCreateClassLore, race);
-	Shown(CharCreateClassFrame, race);	-- CharCreateLayout_ShowPicked hides these again until a race is picked
+	Shown(CharCreateClassFrame, race);
 	Shown(CharCreateClassName, race);
 	Shown(CharCreateMaleButton, race);
 	Shown(CharCreateFemaleButton, race);
@@ -2708,13 +2681,13 @@ function CharCreate_SetStep(step)
 	Shown(CharCreateOutfitButton, not race and SetCharacterCreateOutfitShown ~= nil);
 	if ( race ) then
 		CharacterCreateNameEdit:ClearFocus();
+		CharCreateOkayButton:Enable();	-- a random name still on its way had disabled it
 		CharCreateLayout_RefreshClass();
 	else
 		CharacterCreateNameEdit:SetFocus();
 		CharCreateLayout_RefreshOptions();
 	end
 	CharCreate_UpdatePanelHeadings();
-	CharCreateLayout_ShowPicked();
 	-- F-236: the Race step shows the worgen; the form toggle is a Customize-step control
 	if ( race and IsViewingAlteredForm and IsViewingAlteredForm() ) then
 		CharCreate_SetAlteredForm(false);
