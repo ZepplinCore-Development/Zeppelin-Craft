@@ -1,0 +1,36 @@
+{
+ "key": "universal_lockpicking",
+ "kicker": "New feature",
+ "title": "Lockpicking for Every Class",
+ "opener": "Every class can now pick locks, and Engineers craft practice locks to train the skill.",
+ "blurb": "Lockpicking is no longer only for Rogues. Every character knows Pick Lock from level 1, so you can open your own lockboxes.",
+ "panels": [
+  {
+   "icons": [1804]
+  },
+  {
+   "heading": "How it works",
+   "points": [
+    "Lockpicking is listed under Secondary Skills, and its maximum is 5 points per level",
+    "You can also unlock a lockbox for another player in the trade window",
+    "Eternium Lockboxes now need Lockpicking 275"
+   ]
+  },
+  {
+   "heading": "Train Lockpicking with practice locks",
+   "points": [
+    "Engineering trainers teach them at skill 50, 100, 150 and 200",
+    "A practice lock is used up when you pick it"
+   ]
+  },
+  {
+   "tiers": [
+    {"entry": 6712, "points": ["Lockpicking 1-100"]},
+    {"entry": 57220, "points": ["Lockpicking 50-150"]},
+    {"entry": 57221, "points": ["Lockpicking 100-200"]},
+    {"entry": 57222, "points": ["Lockpicking 150-250"]}
+   ]
+  }
+ ],
+ "issue": "ACF-031"
+}
