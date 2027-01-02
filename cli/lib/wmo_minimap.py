@@ -55,6 +55,9 @@ Traps:
     the quads from low to high with the current group last (RenderInsideSortQuads), so a solid
     roof picture would cover the room under it. Never render those "better" with minimap-gen.
   * NOROW quads also name the stock tile of that room when the stock WMO had it ('want').
+  * An added building can be a stock one under another folder with more rooms and other group
+    numbers (Open Azeroth's OPEN_SILVERMOON, ACI-726): stock_twin finds it by file name, and
+    --fix gives its rooms rows that point at the stock tiles.
   * --fix re-points WRONG and NOROW quads at the stock tile named by 'want' (a row only, the
     stock file already ships). It leaves alone what has no usable stock tile: want None (new
     geometry) or want_fit under MIN_INK (Undercity's throne dome: the stock tile is blank).
@@ -239,6 +242,7 @@ class WmoMinimapAudit:
             self.trs = parse_trs(self.fs.read('TEXTURES\\MINIMAP\\MD5TRANSLATE.TRS'))
         self.maps, self._ms = parse_wdbc(self.fs.read('DBFilesClient\\Map.dbc'))
         self._cata = None
+        self._by_name = None
         # the stock layer: what the client had before our (PATCH-*) archives
         self._stock = {}
         rank = {m: i for i, m in enumerate(self.fs.order)}
@@ -269,9 +273,26 @@ class WmoMinimapAudit:
         finally:
             self.fs.index[k] = saved
 
-    def stock_boxes(self, wmo: str) -> Dict[int, tuple]:
-        """{group number: MOGP bbox} of the stock WMO a patch replaced ({} if not replaced)."""
-        if self._stock.get(norm(wmo)) in (None, self.fs.where(wmo)):
+    def stock_twin(self, wmo: str) -> str:
+        """The stock WMO whose rooms and tiles `wmo` may share: itself when the stock client has
+        it, else the stock building of the same file name in another folder (Open Azeroth's
+        OPEN_SILVERMOON\\SILVERMOON_CITY_01 is SILVERMOON\\SILVERMOON_CITY_01 with more groups).
+        Rooms are still matched one by one on their floor box, so a mere namesake gives none."""
+        k = norm(wmo)
+        if k in self._stock:
+            return wmo
+        if self._by_name is None:
+            self._by_name = {}
+            for f in sorted(self._stock):
+                if f.endswith('.WMO'):
+                    self._by_name.setdefault(f.split('\\')[-1], f)
+        return self._by_name.get(k.split('\\')[-1], wmo)
+
+    def stock_boxes(self, wmo: str, twin: bool = False) -> Dict[int, tuple]:
+        """{group number: MOGP bbox} of the stock WMO a patch replaced ({} if not replaced).
+        twin=True: wmo is the stock_twin of an added building, replaced or not."""
+        where = self._stock.get(norm(wmo))
+        if where is None or (where == self.fs.where(wmo) and not twin):
             return {}
         out = {}
         for g in range(1000):
@@ -438,7 +459,9 @@ class WmoMinimapAudit:
             if m == 'MOHD':
                 ng = struct.unpack_from('<I', root, o + 4)[0]
         stem = wmo[len('WORLD\\'):-len('.WMO')]
-        out, boxes = [], self.stock_boxes(wmo)
+        twin = self.stock_twin(wmo)
+        tstem = twin[len('WORLD\\'):-len('.WMO')]
+        out, boxes = [], self.stock_boxes(twin, twin != wmo)
         self.warm('%s_%03d.WMO' % (wmo[:-4], g) for g in range(ng))
         self.warm('TEXTURES\\MINIMAP\\' + r[1] for k, r in self.trs.items()
                   if re.fullmatch(re.escape(stem.lower()) + r'_\d{3}_\d\d_\d\d\.blp', k))
@@ -462,9 +485,9 @@ class WmoMinimapAudit:
                 rec.update(wmo=wmo, group=g, x=x, y=y, texels=(tx, ty), indoor=bool(flags & 0x2000))
                 rec['cata'] = str(self.cata_tile(rec['src']) or '') or None
                 if rec['status'] == 'OK':
-                    self.judge_art(rec, bbox, gd, boxes, stem)
+                    self.judge_art(rec, bbox, gd, boxes, tstem)
                 elif rec['status'] == 'NOROW':
-                    self.find_want(rec, bbox, gd, boxes, stem)
+                    self.find_want(rec, bbox, gd, boxes, tstem)
                 out.append(rec)
         return out
 
@@ -517,8 +540,10 @@ def repair(records: List[dict], fs, zpak_dir: Path, sql_path: Path, task: str,
             if not fs.exists('TEXTURES\\MINIMAP\\' + r['want_dst']):
                 log('  SKIP %s: %s is not shipped' % (r['src'], r['want_dst']))
                 continue
-            # the stock row's own spelling with this room's group number
-            src = r['want'][:-len('_000_00_00.blp')] + r['src'][-len('_000_00_00.blp'):]
+            # the stock row's own spelling with this room's group number (and folder: stock_twin)
+            cased = {c.lower(): c for c in r['want'][:-len('_000_00_00.blp')].split('\\')}
+            src = '\\'.join(cased.get(c.lower(), c.title()) for c in
+                            r['src'][:-len('_000_00_00.blp')].split('\\')) + r['src'][-len('_000_00_00.blp'):]
             log('  %-9s row     %s -> %s (stock group %s)' % (
                 r['status'], src, r['want_dst'], r['want'][-len('000_00_00.blp'):][:3]))
             dst = r['want_dst']

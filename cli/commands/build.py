@@ -2408,7 +2408,7 @@ def build_minimap_survey(zones, details, with_stock, sheet, report, jobs, trs_fr
 @click.option('--preview', is_flag=True, help="Write PNG previews only, change nothing")
 @click.option('--zpak', 'zpak_name', default='zep-legacy', help="Zpak that ships the tiles")
 @click.option('--task', 'task_id', default='ACF-217', help="Task ID for the emitted SQL (file name gets the bare tag)")
-@click.option('--allow-multi', is_flag=True, help="(legacy, unused - the client only reads _00_00)")
+@click.option('--allow-multi', is_flag=True, help="(legacy, unused - a room over 128 yd gets all its _XX_YY tiles)")
 @click.option('--composite/--no-composite', default=False,
               help="Composite every overlapping group into each tile. OFF by default: stock "
                    "tiles hold only their OWN group's geometry, and compositing makes adjacent "
@@ -2427,6 +2427,9 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
     sparse pockets (I-371). This composites every group overlapping each tile's
     cell and cuts roof geometry away, giving a complete local floor map.
 
+    A room over 128 yd gets one tile per 128 yd cell. Rows of earlier runs in the same
+    SQL file are kept, so bright and dark rooms can be rendered with their own --gamma.
+
     Manual by design - point it at a flagged area, check --preview, then write.
 
     Examples:
@@ -2438,7 +2441,7 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
     from lib.minimap_gen import (AssetIndex, Renderer, group_data, tiles_for,
                                  auto_zcut, tile_resolution, CELL, TILE_PX)
     from lib.blp_image import write_minimap_blp
-    from lib.wmo_minimap import MD5NAME_MAX, stock_name
+    from lib.wmo_minimap import MD5NAME_MAX, QUAD, group_quads, stock_name
 
     craft_root = ctx.obj['craft_root']
     # textures for the WMO: STOCK (newest MPQ first), then the legacy retroport pack (was GAME ASSETS, 2026-11-09)
@@ -2555,10 +2558,12 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
         indoor = bool(info[gi]['flags'] & 0x2000)
         res = tile_resolution(bbox)
         # The cell: fixed 2 px/yd, anchored at the bbox MINIMUM (measured in game).
-        cover = (bbox[0], bbox[1], bbox[2],
-                 bbox[0] + res[0] / px_per_yard,
-                 bbox[1] + res[1] / px_per_yard,
-                 bbox[5])
+        # A room over 128 yd takes several quads (_XX_YY: X along world X, Y along world Y),
+        # each asked for on its own (MapObj.cpp GetMinimapQuads; ACI-726).
+        quads = [(x, y, (bbox[0] + x * QUAD, bbox[1] + y * QUAD, bbox[2],
+                         bbox[0] + x * QUAD + res[0] / px_per_yard,
+                         bbox[1] + y * QUAD + res[1] / px_per_yard,
+                         bbox[5])) for x, y, _tx, _ty in group_quads(bbox)]
         if composite:
             # Composite every overlapping group of the SAME indoor/outdoor kind.
             # A coverage threshold was tried and abandoned: the cell is fixed by
@@ -2577,8 +2582,6 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
         # clamp to this room's own vertical extent (small margin for thresholds)
         zwin = (bbox[2] - 3.0, bbox[5] + 3.0) if indoor else None
 
-        # The client only ever requests _00_00 - confirmed in game, every cell
-        # index read 00,00 - so one tile covers the whole group.
         # Cut EVERY composited group at its OWN height, not the target's. Sharing
         # one plane made the corridor render differently depending on whose tile
         # drew it, which is what changed on entering the tunnel (I-371).
@@ -2589,42 +2592,46 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
         else:
             frac = 0.40 if zcut == 'auto' else float(zcut)
             zc_map = {j: auto_zcut(info[j]['bbox'], frac) for j in over}
-        img = rend.render(over, cover, size=res,
-                          zcut=zc_map,
-                          headroom=headroom, gamma=gamma, zwindow=zwin)
-        lit = float((img.mean(axis=2) > 40).mean())
-        ci = gi + client_offset
-        name = f"{stem}_{ci:03d}_00_00.blp"
-        if preview:
-            from PIL import Image
-            Image.fromarray(img).save(prev_dir / name.replace('.blp', '.png'))
-        else:
-            src = (f"WMO\\{Path(wmo_rel).parent.as_posix().replace('/', chr(92))}"
-                   f"\\{stem}_{ci:03d}_00_00.blp")
-            src = existing_src.get(src.lower(), src)
-            if src.lower() not in existing_src and existing_src:
-                # New row: no stored casing to reuse. Copy the casing of a sibling
-                # row in the same directory rather than emitting a lowercase path -
-                # every stock row is 'WMO\\Kalimdor\\Ogrimmar\\Ogrimmar_...'.
-                pre = src.rsplit('\\', 1)[0].lower() + '\\' + stem.lower() + '_'
-                for k, v in existing_src.items():
-                    if k.startswith(pre):          # same directory AND same WMO stem
-                        sib_dir, sib_file = v.rsplit('\\', 1)
-                        stem_cased = sib_file[:len(stem)]
-                        tail = src.rsplit('\\', 1)[1][len(stem) + 1:]
-                        src = f"{sib_dir}\\{stem_cased}_{tail}"
-                        break
-            dst = f"{str(rel_dir).replace('/', chr(92))}\\{name}"
-            if len(dst) > MD5NAME_MAX:      # the client cuts it at 39 chars: solid green (ACI-595)
-                dst = stock_name(src)
-            tile = tile_root.joinpath(*dst.split(chr(92)))
-            tile.parent.mkdir(parents=True, exist_ok=True)
-            write_minimap_blp(tile, img)
-            rows.append((src, dst))
-        click.echo(f"  group {gi:03d} -> tile {ci:03d}  {res[0]}x{res[1]}px covering "
-                   f"{cover[3]-cover[0]:.0f}x{cover[4]-cover[1]:.0f} yd "
-                   f"({res[0]/(cover[3]-cover[0]):.1f}x{res[1]/(cover[4]-cover[1]):.1f} px/yd)"
-                   f"  lit {lit:.0%}")
+        for qx, qy, cover in quads:
+            img = rend.render(over, cover, size=res,
+                              zcut=zc_map,
+                              headroom=headroom, gamma=gamma, zwindow=zwin)
+            lit = float((img.mean(axis=2) > 40).mean())
+            if len(quads) > 1 and not (img.sum(axis=2) > 24).any():
+                click.echo(f"  group {gi:03d} quad {qx:02d}_{qy:02d} empty, no row")
+                continue
+            ci = gi + client_offset
+            name = f"{stem}_{ci:03d}_{qx:02d}_{qy:02d}.blp"
+            if preview:
+                from PIL import Image
+                Image.fromarray(img).save(prev_dir / name.replace('.blp', '.png'))
+            else:
+                src = (f"WMO\\{Path(wmo_rel).parent.as_posix().replace('/', chr(92))}"
+                       f"\\{name}")
+                src = existing_src.get(src.lower(), src)
+                if src.lower() not in existing_src and existing_src:
+                    # New row: no stored casing to reuse. Copy the casing of a sibling
+                    # row in the same directory rather than emitting a lowercase path -
+                    # every stock row is 'WMO\\Kalimdor\\Ogrimmar\\Ogrimmar_...'.
+                    pre = src.rsplit('\\', 1)[0].lower() + '\\' + stem.lower() + '_'
+                    for k, v in existing_src.items():
+                        if k.startswith(pre):          # same directory AND same WMO stem
+                            sib_dir, sib_file = v.rsplit('\\', 1)
+                            stem_cased = sib_file[:len(stem)]
+                            tail = src.rsplit('\\', 1)[1][len(stem) + 1:]
+                            src = f"{sib_dir}\\{stem_cased}_{tail}"
+                            break
+                dst = f"{str(rel_dir).replace('/', chr(92))}\\{name}"
+                if len(dst) > MD5NAME_MAX:      # the client cuts it at 39 chars: solid green (ACI-595)
+                    dst = stock_name(src)
+                tile = tile_root.joinpath(*dst.split(chr(92)))
+                tile.parent.mkdir(parents=True, exist_ok=True)
+                write_minimap_blp(tile, img)
+                rows.append((src, dst))
+            click.echo(f"  group {gi:03d} -> tile {ci:03d} {qx:02d}_{qy:02d}  {res[0]}x{res[1]}px covering "
+                       f"{cover[3]-cover[0]:.0f}x{cover[4]-cover[1]:.0f} yd "
+                       f"({res[0]/(cover[3]-cover[0]):.1f}x{res[1]/(cover[4]-cover[1]):.1f} px/yd)"
+                       f"  lit {lit:.0%}")
 
     for gi, why in skipped:
         click.echo(click.style(f"  group {gi:03d} SKIPPED ({why}) - "
@@ -2639,6 +2646,11 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
         from lib.task_ids import file_tag  # bare tag in filenames
         f = sql_dir / f"[{file_tag(task_id)}]_md5translate_{Path(wmo_rel).parent.name.lower()}.sql"
         d = f"WMO\\{Path(wmo_rel).parent.as_posix().replace('/', chr(92))}"
+        # keep the rows of earlier runs (other groups, another --gamma); this run's win
+        from lib.wmo_minimap import sql_rows
+        kept = {k: v[:2] for k, v in sql_rows(f).items()}
+        kept.update({s_.lower(): (s_, d_) for s_, d_ in rows})
+        n_new, rows = len(rows), sorted(kept.values(), key=lambda v: v[0].lower())
         body = [f"-- [{task_id}] minimap rows for tiles generated by 'zep build minimap-gen'",
                 f"-- Source: our own {stem}.wmo geometry, composited per cell with a roof cut.", ""]
         body.append("DELETE FROM `md5translate` WHERE `src` IN (%s);" %
@@ -2646,6 +2658,6 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
         body.append("INSERT INTO `md5translate` (`src`, `dst`, `dir`) VALUES")
         body.append(",\n".join(f"({sql_str(s)}, {sql_str(dd)}, {sql_str(d)})" for s, dd in rows) + ";")
         f.write_text("\n".join(body) + "\n")
-        click.echo(click.style(f"\n{len(rows)} tiles -> {tile_root}", fg='green'))
+        click.echo(click.style(f"\n{n_new} tiles -> {tile_root}", fg='green'))
         click.echo(click.style(f"rows -> {f}", fg='green'))
         click.echo("next: zep dbc db rebuild -t md5translate && zep build patch-mpq -p Z --parse-build")
